@@ -9,13 +9,12 @@ de ritmo, T71 gesto com hora e calibração, T72 música em partes e robôs de p
 
 ## Pendentes
 
-**A D2 foi aprovada pelo usuário em 2026-12-08 (A)** e está em Decididas; a L.2 pode começar. A D5 (ficha abaixo) já foi ao usuário e só bloqueia a L.5. As outras vão ao usuário cada uma na sua hora:
+**A D2 e a D4 foram aprovadas pelo usuário em 2026-12-08 (A e A)** e estão em Decididas; a L.2 pode começar, com o gate no OPPO com folga. A D5 (ficha abaixo) já foi ao usuário e só bloqueia a L.5. As outras vão ao usuário cada uma na sua hora:
 
 | Id | Assunto | Quando | Bloqueia |
 |---|---|---|---|
 | D1 | Nome na loja (o atual, "jogo lutador" / BlowsPerMinute, é de trabalho; busca de marca e na loja antes) e application ID definitivo | antes da entrega de loja | a publicação (L.9) |
 | D3 | Mercado e idioma do lançamento (Brasil ou global; português e/ou inglês) | antes dos textos finais da fatia jogável | textos finais e loja |
-| D4 | Aparelho do gate enquanto o Mi 9T Pro não volta (a P2 manda medir no Mi; o OPPO é o único disponível) | antes do gate da L.2 | o aceite de desempenho da L.2 |
 | D5 | Qual chefe sobe ao ringue: o próprio Rei Sucata ou uma armadura dele (GDD 12.9), com imagens | ficha pronta (L.1, 2026-12-08); pode esperar a L.5 | o modelo do chefe (L.5) |
 
 Também em aberto, sem ficha ainda (GDD seção 12; entram como fichas quando a entrega que depende delas chegar): direção
@@ -157,3 +156,18 @@ Ficha apresentada pelo maestro no chat em 2026-12-08 (L.1; segunda opinião fabl
 "D2: A". **Texto aprovado:** "A ficha de arte da L.1 vale como direção do jogo: o primeiro adversário é o Rebite (nome de trabalho), robô capanga de metal azul-aço escuro, cabeça de balde, olhos azuis que acendem em amarelo no preparo do golpe e luvas laranja (laranja = o que bate, em todos os adversários); as mãos do Bibopzi aparecem enfaixadas, e a cor das faixas é a pintura que o jogador troca (de fábrica, verde-azulado); o ringue tem lona lilás clara, cordas em cores apagadas, salão escuro, holofotes que pulsam na batida e plateia de Bibopzis com rosto; a fonte é a Lilita One (licença livre SIL OFL 1.1, conferida ao baixar); o tom do som é o eletrônico de metal dos dois trechos; o público é 13+ (vilão com cara de vilão, nada infantil). O chefe fica para a D5." **Opções recusadas:** B (aprovar com ajustes), C (refazer a direção), D (adiar).
 Prévias: [`ficha-de-arte.md`](ficha-de-arte.md) e a página privada https://claude.ai/artifact/PGAwbaGW1qyJ1kJiX2zEkz.
 Pendente sem bloquear: a licença da fonte Lilita One é conferida no arquivo ao baixá-la na L.2. Destrava a L.2.
+
+### 2026-12-08 — D4 — Aparelho do gate enquanto o Mi 9T Pro não volta — A (OPPO com folga, Mi confirma até a L.4) — usuário
+
+Ficha apresentada pelo maestro no chat em 2026-12-08 (segunda opinião fable incorporada: o Mi é o mais fraco, risco
+média-alta, folga no OPPO, prazo para a confirmação). Resposta do usuário: "A". **Texto aprovado:** "Enquanto o Mi 9T
+Pro não estiver disponível: (1) o gate de desempenho é medido no OPPO CPH2791 com folga: CPU principal e GPU p95 ≤
+2,75 ms (metade do teto da P2; teto provisório, a calibrar), quadro p95 ≤ 16,7 ms, < 5% de quadros perdidos, PSS ≤ 450
+MB, sem alocação por quadro; (2) isso vale como aceite da L.2 e da L.3 (na L.3 o usuário joga no OPPO); (3) três rodadas,
+a 60 fps firmes, sem queda para 30 fps na luta, com os números das três guardados para comparar com o Mi; (4) o mesmo
+gate roda no Mi assim que ele voltar, no máximo antes do playtest da L.4; se o Mi não tiver voltado nessa hora, a
+decisão volta ao usuário; se reprovar no Mi, vira ficha antes de seguir; (5) o Mi continua o aparelho de referência
+da P2." **Opções recusadas:** B (esperar o Mi), C (trocar a referência para o OPPO de vez), D (adiar).
+Fatos da ficha: o Mi é mais fraco que o OPPO (match-3, D9, afirmação registrada, não medida lado a lado); cena de palco
+do match-3 no Mi deu CPU p95 6,2–6,6 ms e GPU p95 8,7–8,8 ms (match-3, plano, M.8b). A razão Mi/OPPO ≈ 3× é inferência
+[I]. A calibração de latência é por aparelho. Destrava o gate da L.2.
