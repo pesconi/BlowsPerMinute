@@ -9,12 +9,11 @@ de ritmo, T71 gesto com hora e calibração, T72 música em partes e robôs de p
 
 ## Pendentes
 
-**A D2 espera o usuário** (ficha abaixo; bloqueia a L.2); a D5 vai junto, mas só bloqueia a L.5. As outras vão ao usuário cada uma na sua hora:
+**A D2 foi aprovada pelo usuário em 2026-12-08 (A)** e está em Decididas; a L.2 pode começar. A D5 (ficha abaixo) já foi ao usuário e só bloqueia a L.5. As outras vão ao usuário cada uma na sua hora:
 
 | Id | Assunto | Quando | Bloqueia |
 |---|---|---|---|
 | D1 | Nome na loja (o atual, "jogo lutador" / BlowsPerMinute, é de trabalho; busca de marca e na loja antes) e application ID definitivo | antes da entrega de loja | a publicação (L.9) |
-| D2 | Ficha de arte do jogo (adversário 1, mãos enfaixadas, paleta e luz do ringue, fonte, tom do som, público 13+), com imagens | **ficha pronta (L.1, 2026-12-08), esperando o usuário** | a cena de palco (L.2) |
 | D3 | Mercado e idioma do lançamento (Brasil ou global; português e/ou inglês) | antes dos textos finais da fatia jogável | textos finais e loja |
 | D4 | Aparelho do gate enquanto o Mi 9T Pro não volta (a P2 manda medir no Mi; o OPPO é o único disponível) | antes do gate da L.2 | o aceite de desempenho da L.2 |
 | D5 | Qual chefe sobe ao ringue: o próprio Rei Sucata ou uma armadura dele (GDD 12.9), com imagens | ficha pronta (L.1, 2026-12-08); pode esperar a L.5 | o modelo do chefe (L.5) |
@@ -23,83 +22,6 @@ Também em aberto, sem ficha ainda (GDD seção 12; entram como fichas quando a 
 da esquiva, aparar por toque ou por segurar, decisão por pontos como vitória, vidas do jogador, ordem das 18 lutas,
 história dos capangas, combos, o que a moeda compra, tamanho das faixas, jogar sem som,
 canhotos e acessibilidade, vitrine da loja.
-
-### Ficha D2 — a cara e o som do jogo (2026-12-08, L.1)
-
-```text
-DECISÃO D2 — A cara e o som do jogo (ficha de arte, sem o chefe)
-
-O que você está aprovando: "A ficha de arte da L.1 vale como direção do jogo: o primeiro
-adversário é o Rebite (nome de trabalho), robô capanga de metal azul-aço escuro, cabeça de
-balde, olhos azuis que acendem em amarelo no preparo do golpe e luvas laranja (laranja = o
-que bate, em todos os adversários); as mãos do Bibopzi aparecem enfaixadas, e a cor das
-faixas é a pintura que o jogador troca (de fábrica, verde-azulado); o ringue tem lona lilás
-clara, cordas em cores apagadas, salão escuro, holofotes que pulsam na batida e plateia de
-Bibopzis com rosto; a fonte é a Lilita One (licença livre SIL OFL 1.1, conferida ao baixar);
-o tom do som é o eletrônico de metal dos dois trechos; o público é 13+ (vilão com cara de
-vilão, nada infantil). O chefe fica para a D5."
-
-Por que agora: a cena de palco (L.2), que constrói o Rebite, as mãos e o ringue no jogo de
-verdade, só começa com a direção aprovada. Sem prazo; enquanto isso nada de arte entra.
-
-Contexto que você precisa saber:
-- Página de prévia no celular: https://claude.ai/artifact/PGAwbaGW1qyJ1kJiX2zEkz — 14 imagens, as 3 fontes, os 2 trechos de som.
-  Tudo feito por código do estúdio, sem IA (fato: scripts em Tools/arte e Tools/audio).
-- São conceitos para decidir, não o jogo: na L.2 cada peça é refeita com o shader do kit e
-  tem de passar nos 60 fps do aparelho. O traço é o do Bibopzi (figurinha: dois tons,
-  contorno escuro, sombra roxa) (fato: mesmo material do pacote do personagem).
-- Já decidido (P1, 2026-12-06): adversários são robôs capangas do Rei Sucata, nenhum humano;
-  o muay thai fica no ritual (faixas, ringue, gongo).
-- Faixas: o desenho do jogo (GDD 7.1) diz que a cor das faixas é a pintura que se troca e
-  se vende; por isso as faixas inteiras levam a cor (uma primeira versão creme foi trocada
-  antes de mostrar, pela segunda opinião).
-- Fonte: as 3 candidatas são gratuitas para uso comercial (SIL OFL 1.1: pode embutir, não
-  pode vender a fonte sozinha) — de memória, não verificado; confere-se no arquivo de
-  licença ao baixar na L.2. A Baloo 2 é a dos outros jogos do estúdio; a Lilita One tem mais
-  cara de cartaz de luta (inferência nossa). Outros alfabetos dependem da D3 (idioma).
-- Som: trecho 1 = adversário 1 a 96 batidas por minuto (BPM); trecho 2 = final do chefe a
-  144 BPM. Cada golpe tem um aviso meia batida antes. Ninguém na sessão ouviu: só medimos
-  que todo golpe cai no tempo (erro < 0,1 ms). O chefe que acelera durante a música precisa
-  de uma peça nova no kit, pedida para a L.5 (fato: hoje o kit tem um andamento por música).
-- 13+ na loja: público declarado "não destinado a crianças" (anúncios fora das regras de
-  apps infantis); classificação pelo questionário do Google Play (L.7 e L.9).
-- As 14 imagens foram conferidas contra a lista "low-cost" do estúdio e por um revisor
-  independente; o que ele apontou (plateia fofa, sombra em lascas nas faixas, faixa sem a
-  pintura) foi corrigido antes de mostrar.
-- A L.2 também precisa da D4 (aparelho do teste de desempenho) para fechar o aceite.
-
-Opções:
-A) Aprovar como está (fonte Lilita One)
-   + A L.2 começa com uma regra visual simples para o jogador: laranja bate, olho aceso avisa.
-   - Riscos: mudar o Rebite, a paleta ou a fonte depois da L.2 custa refazer a cena e o teste
-     de desempenho (chance: baixa; impacto: médio, 1 sessão). Nome "Rebite" pode colidir com
-     marcas (chance: baixa; impacto: baixo) — é de trabalho, a busca vem com a D1. Plateia
-     colorida pode disputar atenção com as mãos (chance: baixa; impacto: baixo) — a L.2 mede.
-   Custo: nenhum dinheiro; a L.2 segue (cerca de 2 sessões). Volta atrás? Sim; barato até a
-   L.2, com custo depois.
-B) Aprovar com ajustes (diga o quê: outro nome, a Baloo 2 ou a Titan One, outra cor de
-   faixa de fábrica, outro tom de som...)
-   + Você corrige o que não gostou sem refazer o resto.
-   - Riscos: ajuste grande de traço (ex.: menos "desenho animado") pede nova ficha (chance:
-     baixa; impacto: médio, uma sessão a mais).
-   Custo: uma sessão curta se o ajuste mudar imagem. Volta atrás: sim.
-C) Refazer a direção (não gostou do adversário, da paleta ou do som)
-   + Nada entra no jogo de que você não goste.
-   - Riscos: atrasa a cena de palco e a primeira versão jogável em 1 a 2 sessões (certo;
-     impacto: médio).
-   Custo: 1 a 2 sessões. Volta atrás: sim.
-D) Adiar
-   - A L.2 não começa; o resto do jogo depende dela.
-
-Recomendação: A — o traço já aprovado do Bibopzi, uma regra visual clara para o jogador e a
-pintura à vista em toda tela.
-Segunda opinião (fable): concorda com o Rebite, a paleta, o ringue e a fonte; discordou de
-fechar o chefe junto, sem vê-lo na vista do jogo — por isso o chefe saiu desta ficha (D5) e
-ganhou as imagens na vista do jogo.
-Se você não responder: nada de arte entra no jogo; a L.2 espera.
-
-Responda: A, B + ajuste, C, D, ou "explica melhor".
-```
 
 ### Ficha D5 — qual chefe sobe ao ringue (2026-12-08, L.1)
 
@@ -228,3 +150,10 @@ MB de WAV que não entram no jogo, o script os refaz byte a byte (conferido em d
 fica na ficha. É um desvio consciente do padrão de arte, seção 3 ("o que é gerado é versionado"), só para prévias; as
 faixas do jogo são versionadas. A fonte aparece na página pela folha de estilos do Google Fonts; o arquivo dela entra
 no jogo na L.2, baixado do repositório oficial com a licença ao lado.
+
+### 2026-12-08 — D2 — A cara e o som do jogo (ficha de arte, sem o chefe) — A — usuário
+
+Ficha apresentada pelo maestro no chat em 2026-12-08 (L.1; segunda opinião fable incorporada). Resposta do usuário:
+"D2: A". **Texto aprovado:** "A ficha de arte da L.1 vale como direção do jogo: o primeiro adversário é o Rebite (nome de trabalho), robô capanga de metal azul-aço escuro, cabeça de balde, olhos azuis que acendem em amarelo no preparo do golpe e luvas laranja (laranja = o que bate, em todos os adversários); as mãos do Bibopzi aparecem enfaixadas, e a cor das faixas é a pintura que o jogador troca (de fábrica, verde-azulado); o ringue tem lona lilás clara, cordas em cores apagadas, salão escuro, holofotes que pulsam na batida e plateia de Bibopzis com rosto; a fonte é a Lilita One (licença livre SIL OFL 1.1, conferida ao baixar); o tom do som é o eletrônico de metal dos dois trechos; o público é 13+ (vilão com cara de vilão, nada infantil). O chefe fica para a D5." **Opções recusadas:** B (aprovar com ajustes), C (refazer a direção), D (adiar).
+Prévias: [`ficha-de-arte.md`](ficha-de-arte.md) e a página privada https://claude.ai/artifact/PGAwbaGW1qyJ1kJiX2zEkz.
+Pendente sem bloquear: a licença da fonte Lilita One é conferida no arquivo ao baixá-la na L.2. Destrava a L.2.

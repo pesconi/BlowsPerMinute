@@ -28,7 +28,7 @@ repositório: `CLAUDE.md`.
   novo.
 - Push: `origin/main`, só fast-forward; nunca force-push.
 - Lembretes: remover o app de teste do aparelho antes de encerrar (`adb uninstall com.jungledegree.blowsperminute.dev`);
-  avisar quando a próxima entrega exigir o usuário (D2 na L.1; D4 antes do gate da L.2; jogar na L.3; playtest na L.4;
+  avisar quando a próxima entrega exigir o usuário (D4 antes do gate da L.2; D5 antes da L.5; jogar na L.3; playtest na L.4;
   escuta das faixas na L.5; D1 e D3 antes da loja).
 
 ## Maestro
