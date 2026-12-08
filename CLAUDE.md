@@ -1,0 +1,90 @@
+# BlowsPerMinute — regras do repositório
+
+Jogo mobile da Jungle Degree (nome de trabalho "jogo lutador"; "BlowsPerMinute" é o nome do repositório e o nome
+provisório interno, o nome da loja é a decisão D1): jogo de **ritmo** em primeira pessoa, em retrato. O jogador é o
+Bibopzi (só as mãos enfaixadas à vista) e **só defende**: desliza para esquivar e toca no tempo para aparar os golpes de
+robôs capangas do Rei Sucata, que atacam **nas batidas da música**. Cada luta é uma música com começo e fim. Unity
+6000.6.7f1, URP, Android, retrato, sobre o pacote `com.jungledegree.studiokit` (motor, com o assembly `Rhythm`) e o
+`com.jungledegree.studiocast` (o personagem do estúdio e as mãos em primeira pessoa), lidos da pasta ao lado
+(`C:\projects\games\studiokit`).
+
+Leia o Painel de [`docs/plano-de-entregas.md`](docs/plano-de-entregas.md) antes de trabalhar. Decisões em
+[`docs/decisoes.md`](docs/decisoes.md); perfil de sessão do maestro em [`.claude/sessao.md`](.claude/sessao.md).
+Desenho do jogo e plano de origem (no kit, só leitura): [`gdd.md`](../studiokit/docs/jogos/lutador/gdd.md) e
+[`plano.md`](../studiokit/docs/jogos/lutador/plano.md). O guia do estúdio para jogo novo manda na ordem das
+entregas: [`jogo-novo.md`](../studiokit/docs/jogo-novo.md).
+
+## Regras do estúdio (inegociáveis)
+
+1. **Sem segredos no repositório:** nada de keystores, `signing.properties`, senhas, tokens, chaves, contas de
+   serviço nem IDs reais de AdMob/Play (só o App ID de exemplo público do Google). Nunca ler, imprimir nem versionar
+   esses arquivos.
+2. **Nunca enviar nada ao Play Console nem ao AdMob**, nem clicar/aceitar termos neles. Isso é sempre do usuário.
+3. **60 fps obrigatórios e desempenho só aprovado pelo gate 3× no aparelho** (decisão 2 do usuário, 2026-12-06,
+   registrada como P2): quadro p95 ≤ 16,7 ms, CPU principal e GPU p95 ≤ 5,5 ms, < 5% de quadros perdidos, PSS ≤ 450 MB,
+   sem alocação por quadro; **sem queda para 30 fps durante a luta** (o `FrameRateGovernor` do kit não pode baixar a
+   taxa no round). Aparelho de gate: Xiaomi Mi 9T Pro (hoje fora do alcance do usuário); o dia a dia é o OPPO CPH2791
+   (série `3B161Q017KU00000`). Ambos são compartilhados com outros jogos: **só instalar, medir, capturar e remover o
+   nosso app**. Compilar ou rodar no Editor não aprova desempenho.
+4. **Padrão de arte do estúdio desde a primeira versão**
+   ([`padrao-de-arte.md`](../studiokit/docs/padrao-de-arte.md)): nada da lista "low-cost" em nada mostrado ao usuário.
+   Protótipo de formas simples só existe dentro de uma sessão, para medir; **nunca é mostrado nem entregue**. Antes de
+   mostrar, conferir as capturas contra a lista. A cena vazia da L.0 é só a prova de que o projeto abre no aparelho:
+   não é versão do jogo e não vai ao usuário.
+5. **Sem IA externa na arte nem no som:** imagens, modelos e áudio saem de código do estúdio (fábricas do kit),
+   repetível; fonte, som ou imagem de terceiros só com a licença registrada. **Ninguém na sessão ouve:** toda faixa vai
+   ao usuário pela página de escuta do kit antes de entrar no jogo.
+6. **Reuso só pelo pacote.** Nunca copiar C# ou assets de outro jogo (jogo de corrida, Runner vs Tower, match-3,
+   IdleRecycling). O personagem do estúdio e as mãos vêm do `studiocast`; o ritmo (relógio, pauta, juiz, latência, som
+   agendado, gesto, calibração, músicas por síntese, robôs de pauta) vem do kit. O que faltar vira entrega `K.x`/`C.x`
+   no `studiokit`, com o aceite de lá; **este jogo nunca escreve no `studiokit`**. O kit nunca cita este jogo; a lista
+   de termos do jogo para o validador de isolamento fica aqui (`Assets/Editor/StudioKitIsolationTerms.txt`).
+7. **Nada copiado de jogos existentes:** nome, arte, telas, músicas e textos são próprios.
+8. **A música manda.** O relógio é o de áudio (`BeatClock` do kit), nunca `Time.time` nem `AudioSource.time`; tudo o que
+   soa junto com a batida (aviso, golpe) é agendado com a música; o toque é julgado pela hora do evento
+   (`GestureInput`), não pela hora do quadro. A pauta sai do mesmo arquivo que faz a música (`synth.song`).
+9. **Nada de `Instantiate`/`Destroy` em runtime** para golpes, efeitos ou UI dinâmica: tudo em pool pré-alocado. Zero
+   alocação por quadro nos laços quentes; sem `GetComponent`/LINQ por quadro.
+10. `[SerializeField] private` em vez de campos públicos. Mover asset Unity sempre com o `.meta`.
+11. **Ajuste como dado:** janelas, antecedência do preparo, dano, stamina e frases do adversário ficam em dados
+    (`OpponentDefinition` e a pauta), conferidos pelos robôs de pauta do kit (`RhythmChartValidation`). Saves (chaves e
+    formato) preservados depois que existirem, salvo mudança aprovada.
+
+## Padrão de qualidade (maestro)
+
+Todo código aqui é **limpo, escalável e seguro** (`~/.claude/skills/maestro/decisao.md`, seção 5):
+- limpo: responsabilidades separadas, sem duplicação, nomes claros, sem código morto;
+- escalável: adversários, pautas e ajustes como dados; extensão por lote (arrays fixos, um `Update` percorrendo
+  arrays), nunca um componente por golpe;
+- seguro: validar toda entrada externa (saves, argumentos de linha de comando, perfis de latência); dependências de
+  fonte confiável e com versão fixa; permissões mínimas (**o jogo nunca pede microfone**; só o APK da bancada do kit
+  pede).
+
+Decisões técnicas são da sessão, registradas em [`docs/decisoes.md`](docs/decisoes.md) ("técnica — decidida pelo
+maestro"). Produto, dinheiro ou algo irreversível vai ao usuário como ficha, na seção "Pendentes" do mesmo arquivo.
+
+## Projeto
+
+- Assemblies: `JungleDegree.BlowsPerMinute` (jogo, `Assets/BlowsPerMinute/Runtime`), `.Editor` (configuração e build
+  em batchmode) e `.Tests` (EditMode).
+- Configuração repetível, com o Editor fechado:
+  `-batchmode -projectPath C:\projects\games\BlowsPerMinute -buildTarget Android -executeMethod JungleDegree.BlowsPerMinute.Editor.ProjectSetup.ConfigureAndQuit`
+  (`PASS configure` no log). APK de desenvolvimento:
+  `-executeMethod JungleDegree.BlowsPerMinute.Editor.AndroidSetup.BuildDevelopmentApkAndQuit [-bpmApk <caminho .apk fora do projeto>]`
+  (padrão `C:\temp\lutador\BlowsPerMinuteDev.apk`).
+- Identidade provisória: produto "BlowsPerMinute", application ID de desenvolvimento
+  `com.jungledegree.blowsperminute.dev` (o definitivo é a decisão D1 do usuário).
+- Arquivos temporários (logs, APKs, capturas, CSV): `C:\temp\lutador`.
+
+## Git e sessões
+
+- Trabalhar **direto em `main`**; não criar branches nem worktrees sem pedido do usuário.
+- Início de sessão: `git fetch`, `git pull --ff-only`, `git status`. Divergiu: parar e avisar.
+- Push só fast-forward; nunca force-push nem reescrever histórico publicado.
+- **Uma sessão escrevendo por repositório** (aqui e no `studiokit`). O kit vem por `file:`: com uma sessão K editando
+  o kit, o Unity daqui compila o trabalho dela pela metade; confira `git -C ../studiokit status` antes de rodar o Unity.
+- **Um commit por entrega**, só com os arquivos dela; mensagem em inglês `game: <resumo> (L.X)` ou
+  `docs: <resumo> (L.X)`, com a linha `Co-Authored-By` do agente. Nunca entram segredos, APKs/AABs, `Library/`,
+  `Temp/`, `Logs/`, `UserSettings/` nem `*.csproj` gerados pelo Unity.
+- **Fatos vs inferências:** o que não foi lido no código ou medido é marcado como inferência ([I]); números de aparelho
+  vêm com o comando que os gerou.

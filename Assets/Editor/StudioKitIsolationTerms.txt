@@ -1,0 +1,54 @@
+# Isolation list of this game (working title "jogo lutador", repository BlowsPerMinute), read by the kit's
+# EngineIsolationValidation (Tools > Validation > Engine Isolation). The kit must never name this game or its
+# theme. Directives:
+#   term <regex>           forbidden term, case-insensitive
+#   folder <path>          extra project folder that follows the same rule
+#   allow <file> <text>    text removed from that file's lines before the search (none)
+# The kit's rhythm assemblies speak of beats, events, windows, gestures, strikes, hits and charts generically, so
+# those words are not terms here; neither are "spark" (effects), "boxes" (layout rects), "z-fighting" (rendering)
+# nor "ring" (geometry), all used by the kit today (decision T1 of this game).
+# The studio character and its universe (its hands and the scrap king included) belong to the studio content
+# package, not to this game: not terms.
+# The studiokit TestProject list should carry the same terms (a kit delivery; this game never writes in the kit).
+
+# Game names (working and repository), application ID and folders.
+term blows ?per ?minute
+term jogo ?lutador
+term com\.jungledegree\.blowsperminute
+term Assets/BlowsPerMinute
+
+# Theme content, English.
+term muay ?thai
+term kick ?box
+term \bboxing\b
+term \bboxers?\b
+term punch
+term uppercut
+term \bjabs?\b
+term haymaker
+term knock ?(out|down)
+term sparring
+term \bfighters?\b
+term fight ?(game|club|night)
+term \bgong\b
+term letharg
+term stamina
+term \bdodg
+term \bparr(y|ied|ies)
+term counter ?-?attack
+term \bopponents?\b
+term referee
+
+# Theme content, Portuguese.
+term lutador
+term \bluta\b
+term \bboxe\b
+term \bsocos?\b
+term \bgolpes?\b
+term esquiv
+term aparad
+term nocaute
+term ringue
+term \bgongo\b
+term letarg
+term advers(a|á)ri

@@ -1,0 +1,14 @@
+{
+    "name": "JungleDegree.BlowsPerMinute",
+    "rootNamespace": "JungleDegree.BlowsPerMinute",
+    "references": [],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
