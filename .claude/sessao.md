@@ -1,0 +1,88 @@
+# Perfil de sessão — BlowsPerMinute ("jogo lutador")
+
+Usado pela skill global /maestro (modos abrir, fechar e orquestrador). Atualize quando o processo mudar. Regras do
+repositório: `CLAUDE.md`.
+
+## Abrir sessão
+- Ler: `CLAUDE.md`; `docs/plano-de-entregas.md` (Painel, a entrega marcada como próxima e o "Prompt da próxima
+  sessão"); `docs/decisoes.md` (Pendentes e as técnicas T*); no kit, `docs/jogo-novo.md`, o
+  `docs/jogos/lutador/gdd.md` nas seções que a entrega citar e o que mais ela citar.
+- Mostrar: última entrega feita, a próxima, **em qual repositório ela escreve** (este; o jogo nunca escreve no
+  `studiokit`), se ela exige o usuário (ficha, escuta, aparelho, playtest) e as decisões pendentes que a tocam.
+- Antes de editar: `git fetch`, `git pull --ff-only` e `git status` aqui; confirmar que nenhuma outra sessão escreve
+  neste repositório e que nenhum Unity está com este projeto aberto (`Get-CimInstance Win32_Process -Filter
+  "Name='Unity.exe'"` mostra a linha de comando de cada um); `git -C ../studiokit status` limpo antes de rodar o Unity
+  (o kit vem por `file:`; uma sessão K no meio do trabalho quebra a compilação daqui); anotar as versões do kit e do
+  elenco (`package.json` de cada pacote). Em modo maestro: mostrar o plano e seguir sem esperar.
+
+## Fechar sessão
+- Passagem: em `docs/plano-de-entregas.md` — Painel (próxima entrega, decisões e aceites pendentes, entrega feita
+  riscada em "Feitas" com o resultado em uma linha), campos **Feito** e **Resultado** na entrega feita, uma linha no
+  Histórico e o "Prompt da próxima sessão" (última seção) substituído pelo da entrega seguinte.
+- Confirmação: pedir ao usuário; em modo maestro, automática.
+- Commit: um por entrega, só com os arquivos dela, mensagem em inglês `game: <resumo> (L.X)` ou
+  `docs: <resumo> (L.X)`, com a linha `Co-Authored-By` do agente. Nunca entram segredos, keystores, APKs/AABs,
+  `Library/`, `Temp/`, `Logs/`, `UserSettings/`, `*.csproj` do Unity.
+- Reverter antes do commit: o que o Unity em batchmode reescrever sem ser da entrega. Se o Unity injetar pacotes no
+  `Packages/manifest.json` ou criar `Assets/Resources` vazia, volte ao manifest enxuto (T2) e rode a configuração de
+  novo.
+- Push: `origin/main`, só fast-forward; nunca force-push.
+- Lembretes: remover o app de teste do aparelho antes de encerrar (`adb uninstall com.jungledegree.blowsperminute.dev`);
+  avisar quando a próxima entrega exigir o usuário (D2 na L.1; D4 antes do gate da L.2; jogar na L.3; playtest na L.4;
+  escuta das faixas na L.5; D1 e D3 antes da loja).
+
+## Maestro
+- Branch de trabalho: main
+- Plano: `docs/plano-de-entregas.md`; painel:
+  `sed -n '/^## Painel/,/^---$/p;/^## Prompt da próxima sessão/,$p' docs/plano-de-entregas.md`
+- Entrega: `sed -n '/^### L\.X /,/^### /p' docs/plano-de-entregas.md` (troque X, ex.: `L\.1`)
+- Validação: a do campo **Aceite** da entrega e, com o Editor fechado e o `studiokit` sem trabalho pela metade (Unity
+  6000.6.7f1, sempre `-buildTarget Android`; `$u='C:\Program Files\Unity\Hub\Editor\6000.6.7f1\Editor\Unity.exe'`,
+  rodar com `Start-Process $u -ArgumentList ... -Wait -PassThru` e ler o código de saída):
+  configuração `-batchmode -projectPath C:\projects\games\BlowsPerMinute -buildTarget Android -executeMethod
+  JungleDegree.BlowsPerMinute.Editor.ProjectSetup.ConfigureAndQuit -logFile C:\temp\lutador\configure.log`
+  (`PASS configure`); EditMode com `-runTests -testPlatform EditMode -assemblyNames JungleDegree.BlowsPerMinute.Tests
+  -testResults C:\temp\lutador\editmode.xml` (sem `-quit`; `result="Passed"`); isolamento com `-executeMethod
+  JungleDegree.StudioKit.Editor.EngineIsolationValidation.RunAndQuit` (`PASS engine isolation`); no aparelho, APK com
+  `-executeMethod JungleDegree.BlowsPerMinute.Editor.AndroidSetup.BuildDevelopmentApkAndQuit` (`PASS android build`),
+  `adb -s 3B161Q017KU00000 install -r 'C:\temp\lutador\BlowsPerMinuteDev.apk'`, abrir pelo ícone (`adb shell monkey -p
+  com.jungledegree.blowsperminute.dev -c android.intent.category.LAUNCHER 1`), conferir a atividade em primeiro plano,
+  o logcat e uma captura, e remover o app. A partir da L.2, o gate 3× a 60 fps do kit (`Tools~/stage7-measure.sh`,
+  `DevFrameTimingProbe`). Para documentação: conferir que todo link relativo entre os `.md` existe.
+- Custo: **nenhum gasto e nenhuma conta nova.** Liberado sem pedir ok: Unity em batchmode; `adb` no OPPO CPH2791 e no
+  Mi 9T Pro para instalar, medir, capturar e remover o nosso app; arquivos em `C:\temp\lutador`; páginas privadas de
+  prévia para o usuário ver e ouvir no celular. Parar e perguntar: qualquer coisa no Play Console ou no AdMob, keystore
+  ou senha, publicar ou enviar build, gastar ou assinar algo, conta nova, application ID definitivo.
+- Contexto: jogo mobile da Jungle Degree (estúdio de duas pessoas, sem prazo): jogo de ritmo em primeira pessoa, em
+  retrato — as mãos enfaixadas do Bibopzi esquivam (deslize) e aparam (toque no tempo) os golpes de robôs capangas do
+  Rei Sucata, que atacam nas batidas da música; 60 fps obrigatórios. Sobre o studiokit (assembly `Rhythm`) e o
+  studiocast, por `file:` da pasta ao lado; este jogo nunca escreve no kit. Fase 2 do plano do kit: L.0 feita; ficha
+  de arte → cena de palco → fatia jogável → playtest (ponto de parada) → conteúdo e loja.
+- Concluída quando: commit novo da entrega em `origin/main`, árvore limpa, o Painel do `docs/plano-de-entregas.md`
+  apontando a entrega seguinte com o prompt dela, e nenhum app nosso instalado no aparelho.
+- Decisões: `docs/decisoes.md` (pendentes em: seção "Pendentes" do mesmo arquivo).
+- Revisor: fable
+- Qualidade: além do padrão de `decisao.md` seção 5 — padrão de arte do estúdio desde a primeira versão (nada
+  "low-cost" mostrado; formas simples só para medir dentro da sessão); **gate 3× a 60 fps** (quadro p95 ≤ 16,7 ms, CPU
+  e GPU p95 ≤ 5,5 ms, sem alocação por quadro, sem queda para 30 fps na luta) no Mi 9T Pro, ou no OPPO conforme a D4;
+  a música manda (relógio de áudio, sons da batida agendados, toque pela hora do evento); pautas conferidas pelos robôs
+  do kit; nada de `Instantiate`/`Destroy` em runtime; reuso só pelo pacote; `.meta` sempre junto.
+- Canal: celular, com fichas autossuficientes (`~/.claude/skills/maestro/decisao.md`) e uma notificação a cada
+  decisão; o usuário não acompanha as sessões.
+
+## Aprendizados
+- 2026-12-08 (L.0): o Unity abrindo uma pasta sem `ProjectSettings/` cria o projeto e **injeta pacotes padrão** no
+  `Packages/manifest.json` e uma `Assets/Resources` vazia: volte ao manifest enxuto e rode a configuração de novo.
+- 2026-12-08 (L.0): no Git Bash, `adb install` com caminho `/c/temp/...` falha ("failed to stat") quando
+  `MSYS_NO_PATHCONV=1` está ligado: passe o caminho do Windows entre aspas (`'C:\temp\lutador\...apk'`). O
+  `BuildReport.totalSize` do Unity não é o tamanho do APK (deu 704 MB para um APK de 46 MB): leia o arquivo.
+- 2026-12-08 (L.0): no OPPO, o logcat do app traz `ClassNotFoundException ... AssetPackManager` na abertura: é o Unity
+  procurando o Play Asset Delivery, que o projeto não usa; não é falha do jogo.
+- 2026-12-08 (L.0): uma sessão aberta pelo maestro que só compartilha a pasta não pode gravar em `.claude/` (o hook
+  recusa); o perfil foi escrito na pasta de notas e gravado pela sessão do maestro.
+- Herdados dos outros jogos: no Git Bash, o `python` é o atalho da Microsoft Store e fica esperando (não chame); o
+  `sed` do Git Bash não casa `…`, então os comandos do painel usam só ASCII; heredoc longo com português pode falhar:
+  escreva `.md` com a ferramenta de edição. O OPPO instala por `adb install`, vai à tela inicial por
+  `am start -c android.intent.category.HOME`, apaga a tela em 10 min (mande `input keyevent KEYCODE_WAKEUP` antes de
+  cada rodada) e guarda só 256 KiB de logcat (`adb logcat -G 16M` antes de medir). O Xiaomi (MIUI) não instala pelo
+  cabo: copie o APK para `/sdcard/Download/` e peça ao usuário para instalar.
