@@ -10,22 +10,27 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
 
 ## Painel
 
-- **Próxima entrega: L.1 — ficha de arte** (só documentos e imagens de prévia feitas por código; vai ao usuário como a
-  ficha D2). Prompt no fim deste arquivo.
+- **Próxima entrega: L.2 — cena de palco**, que **depende da aprovação da D2** (ficha de arte, esperando o usuário) e,
+  para o aceite de desempenho (gate 3×), da **D4** (aparelho do gate). Prompt no fim deste arquivo.
 - **Kit em uso:** `studiokit` 0.35.0 e `studiocast` 0.4.0 (pasta ao lado). Nada do jogo espera entrega nova do kit.
 - **Pedido ao kit, junto da próxima entrega K:** pôr os termos deste jogo na lista de isolamento do `TestProject` do
   kit (T1; a lista do jogo é `Assets/Editor/StudioKitIsolationTerms.txt`). Este repositório não escreve no kit.
-- **Decisões pendentes do usuário:** D1 nome na loja e application ID definitivo, D2 ficha de arte (é a L.1), D3
-  mercado e idioma, D4 aparelho do gate enquanto o Mi 9T Pro não volta ([`decisoes.md`](decisoes.md#pendentes)).
-  Nenhuma bloqueia a L.1.
-- **O que vai exigir o usuário:** aprovar a ficha de arte pelas imagens e ouvir os 2 trechos de som (L.1); D4 antes do
-  gate da L.2; jogar no aparelho (L.3); jogar 10 lutas com a esposa e dizer se é divertido (L.4, ponto de parada);
+- **Decisões pendentes do usuário:** **D2 ficha de arte (bloqueia a L.2; ficha pronta, página de prévia
+  https://claude.ai/artifact/PGAwbaGW1qyJ1kJiX2zEkz)**, D4 aparelho do gate enquanto o Mi 9T Pro não volta (antes do
+  gate da L.2), D5 qual chefe (até a L.5), D1 nome na loja e application ID definitivo, D3 mercado e idioma
+  ([`decisoes.md`](decisoes.md#pendentes)).
+- **O que vai exigir o usuário:** aprovar a ficha de arte (D2) pelas imagens e ouvir os 2 trechos de som, e escolher o
+  chefe (D5, pode esperar a L.5); D4 antes do gate da L.2; jogar no aparelho (L.3); jogar 10 lutas com a esposa e dizer se é divertido (L.4, ponto de parada);
   ouvir cada faixa (L.5); D1 e D3 antes da loja; enviar ao Play Console e ao AdMob (L.9, sempre dele).
 - **Aceites pendentes, não bloqueantes, vindos do kit:** confirmação da bancada no Mi 9T Pro (T68 do kit; se reprovar,
   volta como ficha antes da L.3); escuta da música de exemplo (K.r4, T72); olhar a prévia das mãos (C.1, T73).
 - **Feitas:** ~~L.0~~ projeto Unity sobre o kit e o elenco (compila em lote; EditMode 4/4; isolamento PASS; cena vazia
-  abre no OPPO), regras, este plano e o registro de decisões (2026-12-08).
-- **Ordem:** ~~L.0~~ → L.1 ficha de arte → L.2 cena de palco → L.3 fatia jogável (a "primeira versão") → L.4 playtest
+  abre no OPPO), regras, este plano e o registro de decisões (2026-12-08). ~~L.1~~ ficha de arte: 14 imagens por script
+  (Rebite, dois chefes, mãos enfaixadas, ringue), 3 fontes, 2 trechos de som na página de escuta; fichas D2 e D5 com
+  segunda opinião (2026-12-08).
+- **Pedido ao kit, para a L.5:** mapa de andamento no `BeatMap` (o chefe acelera de parte em parte; hoje o kit tem um
+  andamento por música, T69 do kit).
+- **Ordem:** ~~L.0~~ → ~~L.1~~ ficha de arte (aceite: D2 do usuário) → L.2 cena de palco → L.3 fatia jogável (a "primeira versão") → L.4 playtest
   (ponto de decisão) → L.5 adversários 2–5 e o chefe → L.6 progressão e economia → L.7 monetização e medição → L.8
   telas e acabamento → L.9 loja.
 - **Pontos de parada barata:** depois da L.4 (cerca de 14 sessões gastas no projeto todo), se não for divertido.
@@ -53,7 +58,7 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
   desenvolvimento (46 MB) instalado no OPPO CPH2791, aberto pelo ícone (atividade em primeiro plano, céu padrão em
   retrato, sem exceção do jogo no logcat) e removido. A cena vazia não é versão do jogo e não foi mostrada ao usuário.
 
-### L.1 — Ficha de arte (D2)
+### L.1 — Ficha de arte (D2) (feita em 2026-12-08; aceite pendente do usuário: D2)
 
 - **Repositório:** este (documento e prévias); nada no kit. **Sessões:** 1.
 - **Escopo:** uma página (`docs/ficha-de-arte.md`) com imagens feitas por código do estúdio (sem IA externa), no
@@ -70,6 +75,20 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
 - **Aceite:** o usuário aprova no celular (ficha D2 pelo `~/.claude/skills/maestro/decisao.md`, imagens numa página
   privada); a resposta é registrada em `decisoes.md`. Nenhuma prévia mostrada tem item da lista "low-cost".
 - **Exige o usuário:** decidir a D2 e ouvir os 2 trechos.
+- **Feito:** [`ficha-de-arte.md`](ficha-de-arte.md) com as imagens em [`ficha-de-arte/`](ficha-de-arte/) (WebP sem
+  perda) e os scripts que as refazem: [`Tools/arte/ficha_arte.py`](../Tools/arte/ficha_arte.py) (Blender 5.3; materiais
+  e primitivas do `studiocast`, malhas das mãos e da multidão do elenco, atlas de rostos) e
+  [`Tools/audio/trechos_ficha.py`](../Tools/audio/trechos_ficha.py) (`synth.song` do kit). Adversário 1 "Rebite" em
+  guarda, preparo e silhueta; chefe A (o próprio Rei Sucata) e B (a armadura) de 3/4, em silhueta e na vista do jogo;
+  mãos em guarda, preparo do adversário, esquiva e aparada, com a receita das faixas na cor da pintura (GDD 7.1); o
+  ringue com holofotes que pulsam e a plateia de Bibopzis com rosto; paleta; 3 fontes OFL (Lilita One recomendada);
+  2 trechos (96 e 144 BPM); público 13+. Fichas D2 (direção, sem o chefe) e D5 (qual chefe, até a L.5) em
+  [`decisoes.md`](decisoes.md#pendentes); técnica T4. Página privada: https://claude.ai/artifact/PGAwbaGW1qyJ1kJiX2zEkz.
+- **Resultado:** os 2 trechos passam no `song_check` do kit (22,500 s e 21,667 s em compassos exatos; ataques a no
+  máximo 0,091 ms da grade; golpes a 0,011 ms do seu ataque) e saem com os mesmos bytes em duas rodadas; as 14 imagens
+  conferidas contra a lista "low-cost" (o que falhou foi corrigido antes de mostrar: plateia sem rosto e depois fofa,
+  sombra das faixas em lascas, faixa sem a pintura). Segunda opinião (fable): separar o chefe numa ficha própria e
+  vê-lo na vista do jogo, feito. Ninguém na sessão ouviu os trechos; o aceite (D2) é do usuário.
 
 ### L.2 — Cena de palco
 
@@ -133,19 +152,29 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
 
 - 2026-12-08 — L.0 feita: projeto Unity sobre o kit 0.35.0 e o elenco 0.4.0, regras, plano e decisões; cena vazia
   abre no OPPO.
+- 2026-12-08 — L.1 feita: ficha de arte (14 imagens por script, 3 fontes, 2 trechos de som), fichas D2 e D5 ao
+  usuário, página privada de prévia; a L.2 espera a D2.
 
 ---
 
 ## Prompt da próxima sessão
 
-Faça a entrega **L.1 — Ficha de arte** deste repositório (`docs/plano-de-entregas.md`, entrega L.1). Leia antes o
-`CLAUDE.md`, o Painel deste plano, `docs/decisoes.md` (P1–P3, D2), no kit `docs/jogo-novo.md`,
-`docs/padrao-de-arte.md`, `docs/guia-de-estilo-figurinha.md` e as seções 4 (adversários), 7 (direção de arte) e 8
-(áudio) do `docs/jogos/lutador/gdd.md`, e o README do `com.jungledegree.studiocast` (mãos em primeira pessoa, C.1).
-Produza `docs/ficha-de-arte.md` com prévias feitas por código do estúdio (Blender por script como as fábricas do kit,
-saídas em `Tools/` deste repositório; nada de IA externa): adversário 1 e o chefe (Rei Sucata ou a armadura dele, com
-as duas opções), as mãos enfaixadas em guarda/esquiva/aparada, paleta e luz do ringue, fonte com licença livre
-registrada, 2 trechos de som por `synth.song` na página de escuta do kit, público 13+. Publique as imagens e os trechos
-numa página privada e escreva a ficha D2 completa em `docs/decisoes.md` (pela `~/.claude/skills/maestro/decisao.md`).
-Confira cada prévia contra a lista "o que é low-cost" antes de mostrar. Não escreva no `studiokit`. Aceite: o usuário
-aprova a D2 no celular (fica pendente dele: a sessão entrega a ficha e a página).
+**Só comece com a D2 aprovada pelo usuário** (registrada em `docs/decisoes.md`, seção Decididas). Sem ela, pare e diga
+que a L.2 espera a ficha de arte. O gate 3× do aceite pede também a D4 (aparelho do gate); sem a D4, faça tudo menos o
+aceite de desempenho e deixe-o pendente.
+
+Faça a entrega **L.2 — Cena de palco** deste repositório (`docs/plano-de-entregas.md`, entrega L.2). Leia antes o
+`CLAUDE.md`, o Painel deste plano, `docs/decisoes.md` (D2 com a resposta do usuário e os ajustes dele, D4, T1–T4),
+`docs/ficha-de-arte.md` (o que foi aprovado: Rebite, mãos com as faixas na cor da pintura, ringue, paleta, luz que
+pulsa na batida, plateia, fonte), no kit `docs/jogo-novo.md`, `docs/padrao-de-arte.md`,
+`docs/guia-de-estilo-figurinha.md`, o README do kit (fábrica de modelos `Tools~/blender`, figurinhas, `ToonOutline`,
+`StickerInstanced`, fonte `SdfFontFactory`, `BeatClock`) e o do `com.jungledegree.studiocast` (mãos `HandsFolder`,
+`BibopziStage` para a plateia, atlas de rostos). Escopo: o Rebite como dados simples pela fábrica de modelos do kit (script
+em `Tools/` deste repositório, a partir do `Tools/arte/ficha_arte.py`), a pulsar na batida (olhos e preparo por código,
+peças rígidas); as mãos do elenco com a receita das faixas num material do jogo sobre o UV0; ringue, lona, cordas,
+holofotes e poça de luz que pulsam com o relógio de áudio; plateia de Bibopzis em figurinhas com rosto, saltando no
+ritmo; o HUD parado com a fonte aprovada (baixada do repositório oficial `github.com/google/fonts`, com o `OFL.txt` e a
+linha no registro de licenças); tudo pré-alocado, sem `Instantiate`/`Destroy` em runtime. Ponha os termos novos do jogo
+(nome do adversário) na lista de isolamento. Aceite: capturas nos enquadramentos fixos (os da ficha: guarda, preparo,
+esquiva, aparada e o ringue), lista "low-cost" sem nenhuma falta, gate 3× a 60 fps no aparelho da D4 e nenhum app
+nosso deixado no aparelho. Não escreva no `studiokit`.
