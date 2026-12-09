@@ -20,12 +20,16 @@ entregas: [`jogo-novo.md`](../studiokit/docs/jogo-novo.md).
    serviço nem IDs reais de AdMob/Play (só o App ID de exemplo público do Google). Nunca ler, imprimir nem versionar
    esses arquivos.
 2. **Nunca enviar nada ao Play Console nem ao AdMob**, nem clicar/aceitar termos neles. Isso é sempre do usuário.
-3. **60 fps obrigatórios e desempenho só aprovado pelo gate 3× no aparelho** (decisão 2 do usuário, 2026-12-06,
-   registrada como P2): quadro p95 ≤ 16,7 ms, CPU principal e GPU p95 ≤ 5,5 ms, < 5% de quadros perdidos, PSS ≤ 450 MB,
-   sem alocação por quadro; **sem queda para 30 fps durante a luta** (o `FrameRateGovernor` do kit não pode baixar a
-   taxa no round). Aparelho de gate: Xiaomi Mi 9T Pro (hoje fora do alcance do usuário); o dia a dia é o OPPO CPH2791
-   (série `3B161Q017KU00000`). Ambos são compartilhados com outros jogos: **só instalar, medir, capturar e remover o
-   nosso app**. Compilar ou rodar no Editor não aprova desempenho.
+3. **60 fps obrigatórios, gate enxuto na fazenda de celulares** (P2 do usuário, 2026-12-06, revista pela D7 em
+   2026-12-09; estúdio de uma pessoa: provar que não trava, sem perseguir perfeição). Uma luta inteira jogada pelo robô,
+   depois do impulso de abertura, nos três aparelhos da D7 na Developer Device Platform do Google (fraco Galaxy A06,
+   médio Galaxy A36 5G, forte Pixel 9): quadro p95 ≤ 16,7 ms, nenhum quadro > 50 ms, < 5% de quadros perdidos,
+   PSS ≤ 450 MB, sem alocação por quadro, o app não fecha; CPU e GPU registradas, sem reprovar. Uma rodada por aparelho
+   (reprovou: mais duas, vale 2 de 3), **só nos marcos** (antes da L.5, depois do chefe, antes da loja). **Sem queda
+   para 30 fps durante a luta** (o `FrameRateGovernor` do kit não pode baixar a taxa no round). O OPPO CPH2791 (série
+   `3B161Q017KU00000`) é o aparelho do dia a dia e do que precisa de mão humana; é compartilhado com outros jogos:
+   **só instalar, medir, capturar e remover o nosso app**. Execução na fazenda com tempo máximo de 10 min; nenhuma
+   credencial do Google Cloud no repositório. Compilar ou rodar no Editor não aprova desempenho.
 4. **Padrão de arte do estúdio desde a primeira versão**
    ([`padrao-de-arte.md`](../studiokit/docs/padrao-de-arte.md)): nada da lista "low-cost" em nada mostrado ao usuário.
    Protótipo de formas simples só existe dentro de uma sessão, para medir; **nunca é mostrado nem entregue**. Antes de

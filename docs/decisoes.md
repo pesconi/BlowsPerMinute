@@ -9,13 +9,12 @@ de ritmo, T71 gesto com hora e calibração, T72 música em partes e robôs de p
 
 ## Pendentes
 
-**A D2 e a D4 foram aprovadas pelo usuário em 2026-12-08 (A e A)** e estão em Decididas; a L.2 pode começar, com o gate no OPPO com folga. A D5 (ficha abaixo) já foi ao usuário e só bloqueia a L.5. As outras vão ao usuário cada uma na sua hora:
+**A D2, a D3 e a D7 foram decididas pelo usuário** (a D7 substitui a D4 e encerra a D6 sem resposta) e estão em Decididas. A D5 (ficha abaixo) já foi ao usuário e só bloqueia a L.5. As outras vão ao usuário cada uma na sua hora:
 
 | Id | Assunto | Quando | Bloqueia |
 |---|---|---|---|
 | D1 | Nome na loja (o atual, "jogo lutador" / BlowsPerMinute, é de trabalho; busca de marca e na loja antes) e application ID definitivo | antes da entrega de loja | a publicação (L.9) |
 | D5 | Qual chefe sobe ao ringue: o próprio Rei Sucata ou uma armadura dele (GDD 12.9), com imagens | ficha pronta (L.1, 2026-12-08); pode esperar a L.5 | o modelo do chefe (L.5) |
-| D6 | Como ler o teto de CPU de 2,75 ms da D4 no OPPO depois que o Android tira o impulso de abertura | ficha pronta (L.3, 2026-12-09) | o aceite do gate da L.3 (não o código) |
 
 Também em aberto, sem ficha ainda (GDD seção 12; entram como fichas quando a entrega que depende delas chegar): direção
 da esquiva, aparar por toque ou por segurar, decisão por pontos como vitória, vidas do jogador, ordem das 18 lutas,
@@ -75,55 +74,6 @@ e apontou o risco de bloco do A (incluído acima, com a mitigação).
 Se você não responder: nada muda até a L.5; lá esta ficha volta.
 
 Responda: A, B, C, D, ou "explica melhor".
-```
-
-### Ficha D6 — o teto de CPU do OPPO depois do impulso de abertura (2026-12-09, L.3)
-
-```text
-DECISÃO D6 — Como ler o teto de CPU de 2,75 ms no OPPO
-
-O que você está aprovando: "No OPPO, o teto de CPU principal p95 de 2,75 ms da D4 vale
-para <A: a luta inteira, inclusive depois do impulso de abertura | B: os primeiros 30 s
-(com o impulso); depois do impulso vale o teto da P2, 5,5 ms | C: nenhum dos dois: o
-veredito de CPU espera o Mi 9T Pro>." O resto da D4 não muda.
-
-Por que agora: é o aceite do gate da L.3 (e, olhando para trás, da L.2). Não bloqueia
-código: a L.4 pode começar com qualquer resposta.
-
-Contexto que você precisa saber:
-- A D4 (sua, 2026-12-08) pôs no OPPO metade do teto da P2 (2,75 ms), "teto provisório,
-  a calibrar", porque o OPPO é mais rápido que o Mi.
-- Fato medido na L.3: uns 30–35 s depois de abrir o app, o Android do OPPO tira o impulso
-  de abertura e passa o jogo dos núcleos grandes para os pequenos, com relógio baixo.
-  Tudo fica ~2× mais lento de uma vez, até com a cena parada. Isso não é o jogo: o
-  aparelho economiza bateria porque o quadro sobra.
-- Números da luta (3 rodadas, robô automático): quadro sempre 16 ms (60 fps firmes),
-  0 quadros perdidos, PSS 366–377 MB, GPU p95 2,4 ms com o impulso e 2,6 ms depois. CPU
-  principal p95: 1,8–2,2 ms com o impulso; 4,8–5,3 ms depois dele. A cena da L.2 sozinha, parada, dá 4,0–4,6 ms depois
-  do impulso: a L.2 só passou porque a medida dela caiu dentro do impulso.
-- A cena já é enxuta (33 chamadas de desenho, sem sombras, sem MSAA); o que sobra é o
-  custo fixo do motor (URP) num núcleo pequeno. Cortar pela metade não tem caminho barato.
-- Tela de resultado (fora da luta): GPU p95 5,4 ms com a cena atrás do cartão; a cena
-  deixou de ser desenhada ali e ficou em 4,1 ms (o resto é o cartão; rever na L.8).
-
-Opções:
-A) O teto vale sempre
-   + O mais rígido.
-   - A L.2 e a L.3 ficam reprovadas sem caminho barato; trabalho de otimização no motor
-     antes da L.4 (chance de não chegar: alta; impacto: alto, sessões a mais).
-B) 2,75 ms com o impulso; 5,5 ms (P2) depois dele
-   + Mede o que o OPPO mostra sobre a folga; continua a 60 fps firmes; a L.3 passa.
-   - Se o Mi também mudar de núcleo, pode passar de 5,5 ms lá (chance: média; impacto:
-     médio) — o gate do Mi (D4 item 4, antes da L.4) confirma ou reprova.
-C) CPU só no Mi
-   + A medida que vale de verdade.
-   - Sem veredito de CPU até o Mi voltar.
-
-Recomendação: B, com o gate do Mi antes do playtest como já está na D4.
-Segunda opinião: ainda não rodada (a sessão da L.3 não roda o revisor; fica com o maestro).
-Se você não responder: a L.3 fica com o aceite de CPU pendente; nada mais muda.
-
-Responda: A, B, C, ou "explica melhor".
 ```
 
 ## Decididas
@@ -335,3 +285,84 @@ Resposta do usuário no chat (2026-12-09), ao confirmar a suposição do maestro
 português), e é publicado no Google Play para todos os países, com o jogo e a ficha da loja traduzidos. Idiomas: português
 e inglês no mínimo; outros idiomas e a variante do português (Brasil/Portugal) são técnicos, decididos na entrega de
 textos (L.8) e de loja (L.9). Destrava a escolha dos aparelhos de teste (D7) e os textos finais.
+
+
+### 2026-12-09 — D6 — Teto de CPU do OPPO depois do impulso de abertura — encerrada sem resposta (superada pela D7)
+
+A ficha (abaixo, como foi apresentada) deixou de ter objeto: a D7 tirou o teto de CPU/GPU do gate. Números e linha de
+base da L.3 continuam registrados no plano (T14).
+
+
+```text
+DECISÃO D6 — Como ler o teto de CPU de 2,75 ms no OPPO
+
+O que você está aprovando: "No OPPO, o teto de CPU principal p95 de 2,75 ms da D4 vale
+para <A: a luta inteira, inclusive depois do impulso de abertura | B: os primeiros 30 s
+(com o impulso); depois do impulso vale o teto da P2, 5,5 ms | C: nenhum dos dois: o
+veredito de CPU espera o Mi 9T Pro>." O resto da D4 não muda.
+
+Por que agora: é o aceite do gate da L.3 (e, olhando para trás, da L.2). Não bloqueia
+código: a L.4 pode começar com qualquer resposta.
+
+Contexto que você precisa saber:
+- A D4 (sua, 2026-12-08) pôs no OPPO metade do teto da P2 (2,75 ms), "teto provisório,
+  a calibrar", porque o OPPO é mais rápido que o Mi.
+- Fato medido na L.3: uns 30–35 s depois de abrir o app, o Android do OPPO tira o impulso
+  de abertura e passa o jogo dos núcleos grandes para os pequenos, com relógio baixo.
+  Tudo fica ~2× mais lento de uma vez, até com a cena parada. Isso não é o jogo: o
+  aparelho economiza bateria porque o quadro sobra.
+- Números da luta (3 rodadas, robô automático): quadro sempre 16 ms (60 fps firmes),
+  0 quadros perdidos, PSS 366–377 MB, GPU p95 2,4 ms com o impulso e 2,6 ms depois. CPU
+  principal p95: 1,8–2,2 ms com o impulso; 4,8–5,3 ms depois dele. A cena da L.2 sozinha, parada, dá 4,0–4,6 ms depois
+  do impulso: a L.2 só passou porque a medida dela caiu dentro do impulso.
+- A cena já é enxuta (33 chamadas de desenho, sem sombras, sem MSAA); o que sobra é o
+  custo fixo do motor (URP) num núcleo pequeno. Cortar pela metade não tem caminho barato.
+- Tela de resultado (fora da luta): GPU p95 5,4 ms com a cena atrás do cartão; a cena
+  deixou de ser desenhada ali e ficou em 4,1 ms (o resto é o cartão; rever na L.8).
+
+Opções:
+A) O teto vale sempre
+   + O mais rígido.
+   - A L.2 e a L.3 ficam reprovadas sem caminho barato; trabalho de otimização no motor
+     antes da L.4 (chance de não chegar: alta; impacto: alto, sessões a mais).
+B) 2,75 ms com o impulso; 5,5 ms (P2) depois dele
+   + Mede o que o OPPO mostra sobre a folga; continua a 60 fps firmes; a L.3 passa.
+   - Se o Mi também mudar de núcleo, pode passar de 5,5 ms lá (chance: média; impacto:
+     médio) — o gate do Mi (D4 item 4, antes da L.4) confirma ou reprova.
+C) CPU só no Mi
+   + A medida que vale de verdade.
+   - Sem veredito de CPU até o Mi voltar.
+
+Recomendação: B, com o gate do Mi antes do playtest como já está na D4.
+Segunda opinião: ainda não rodada (a sessão da L.3 não roda o revisor; fica com o maestro).
+Se você não responder: a L.3 fica com o aceite de CPU pendente; nada mais muda.
+
+Responda: A, B, C, ou "explica melhor".
+```
+
+
+### 2026-12-09 — D7 — Como testamos o desempenho — A (enxuto, três aparelhos na fazenda, só nos marcos) — usuário
+
+Ficha apresentada pelo maestro no chat em 2026-12-09 (segunda opinião fable incorporada: a prévia da Developer Device
+Platform só roda instrumentação, não "game loop"; fazenda fora da frente da L.4; saída combinada para o A06; som e toque
+no aparelho fraco sem cobertura). Contexto do usuário: "sou um studio de uma pessoa só [...] não é pra ficar travando,
+mas tbm não vamos gastar todo o orçamento em teste de estress para jogos casuais". Resposta do usuário: "A".
+**Texto aprovado:** "Para este jogo: (1) o teste de desempenho roda na fazenda de celulares do Google (Developer Device
+Platform, projeto do usuário no Google Cloud) em três aparelhos: fraco Galaxy A06, médio Galaxy A36 5G, forte Pixel 9;
+(2) critério igual nos três, numa luta inteira jogada pelo robô (depois do impulso de abertura, T14): 60 fps, quadro p95
+≤ 16,7 ms, nenhum quadro acima de 50 ms, menos de 5% de quadros perdidos, PSS ≤ 450 MB, sem alocação por quadro, o app
+não fecha; CPU e GPU ficam registradas e não reprovam; (3) uma rodada por aparelho; se reprovar, mais duas e vale 2 de
+3; (4) só nos marcos: antes da L.5, depois do chefe e antes da loja (este com 3 lutas seguidas no fraco); (5) se o fraco
+reprovar: uma sessão de correção; se não passar, volta como ficha (nível de qualidade mais leve, trocar o fraco pelo
+Galaxy A16, ou declarar o A06 abaixo do mínimo); (6) saem o teto de 5,5 ms com folga 3× e as 3 rodadas da P2, a D4
+inteira (o Mi 9T Pro deixa de ser referência) e a D6; (7) ficam os 60 fps obrigatórios, sem queda para 30 na luta;
+(8) a L.2 e a L.3 ficam aceitas no desempenho com os números do OPPO (60 fps, 0 perdidos, PSS ≤ 377 MB), e a fazenda
+confirma antes da L.5; (9) o OPPO fica para o que precisa de mão humana (toque, calibração, playtest) e para as medidas
+do dia a dia." **Opções recusadas:** B (gate completo só nos marcos), C (manter OPPO/D4/D6 e esperar o Mi), D (adiar).
+Custo e limites: cerca de US$ 1,25 por marco ao preço de hoje (muda depois de 30/04/2027, a conferir); a entrega do kit
+que roda o teste na fazenda (instrumentação com arquivo de resultado, também portável para a AWS Device Farm) põe tempo
+máximo de 10 min por execução, porque o alerta de orçamento só avisa. O usuário instala o gcloud no Windows e entra com a
+própria conta; nenhuma chave entra no repositório. Riscos aceitos: o A06 pode não segurar 60 fps (chance média-alta);
+som e latência de toque no aparelho fraco ficam sem medida (complemento possível: comprar um A06 depois da L.4); serrilhado
+das cordas em 720p conferido pelas capturas da fazenda; a confirmação da bancada de latência no Mi (T68 do kit) deixa de
+existir. Escopo: só este jogo; o padrão do estúdio é decisão do kit.

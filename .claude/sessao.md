@@ -28,9 +28,8 @@ repositório: `CLAUDE.md`.
   novo.
 - Push: `origin/main`, só fast-forward; nunca force-push.
 - Lembretes: remover o app de teste do aparelho antes de encerrar (`adb uninstall com.jungledegree.blowsperminute.dev`);
-  avisar quando a próxima entrega exigir o usuário (gate no Mi quando ele voltar, D4, antes da L.4; D6 leitura da CPU depois do
-  impulso; D5 antes da L.5; jogar na L.3; playtest na L.4;
-  escuta das faixas na L.5; D1 e D3 antes da loja).
+  avisar quando a próxima entrega exigir o usuário (jogar a L.3 no OPPO; playtest na L.4; gate da D7 na fazenda antes
+  da L.5; D5 antes da L.5; escuta das faixas na L.5; D1 antes da loja).
 
 ## Maestro
 - Branch de trabalho: main
@@ -48,13 +47,14 @@ repositório: `CLAUDE.md`.
   `-executeMethod JungleDegree.BlowsPerMinute.Editor.AndroidSetup.BuildDevelopmentApkAndQuit` (`PASS android build`),
   `adb -s 3B161Q017KU00000 install -r 'C:\temp\lutador\BlowsPerMinuteDev.apk'`, abrir pelo ícone (`adb shell monkey -p
   com.jungledegree.blowsperminute.dev -c android.intent.category.LAUNCHER 1`), conferir a atividade em primeiro plano,
-  o logcat e uma captura, e remover o app. A partir da L.2, o gate 3× a 60 fps do kit (`Tools~/stage7-measure.sh`,
-  `DevFrameTimingProbe`). Para documentação: conferir que todo link relativo entre os `.md` existe.
-- Custo: **nenhum gasto e nenhuma conta nova.** Liberado sem pedir ok: Unity em batchmode; `adb` no OPPO CPH2791 e no
-  Mi 9T Pro para instalar, medir, capturar e remover o nosso app; arquivos em `C:\temp\lutador`; páginas privadas de
+  o logcat e uma captura, e remover o app. Medida do dia a dia no OPPO pelo kit (`Tools~/scene-measure-run.sh`, `DevFrameTimingProbe`); o gate
+  de desempenho é o da D7, na fazenda, só nos marcos (antes da L.5, depois do chefe, antes da loja). Para documentação: conferir que todo link relativo entre os `.md` existe.
+- Custo: **nenhum gasto e nenhuma conta nova.** Liberado sem pedir ok: Unity em batchmode; `adb` no OPPO CPH2791 para
+  instalar, medir, capturar e remover o nosso app; nos marcos da D7, o gate na Developer Device Platform do projeto
+  Google Cloud do usuário (três aparelhos, uma rodada, tempo máximo de 10 min por execução, com o gcloud dele); arquivos em `C:\temp\lutador`; páginas privadas de
   prévia para o usuário ver e ouvir no celular. Parar e perguntar: qualquer coisa no Play Console ou no AdMob, keystore
   ou senha, publicar ou enviar build, gastar ou assinar algo, conta nova, application ID definitivo.
-- Contexto: jogo mobile da Jungle Degree (estúdio de duas pessoas, sem prazo): jogo de ritmo em primeira pessoa, em
+- Contexto: jogo mobile da Jungle Degree (estúdio de uma pessoa, sem prazo): jogo de ritmo em primeira pessoa, em
   retrato — as mãos enfaixadas do Bibopzi esquivam (deslize) e aparam (toque no tempo) os golpes de robôs capangas do
   Rei Sucata, que atacam nas batidas da música; 60 fps obrigatórios. Sobre o studiokit (assembly `Rhythm`) e o
   studiocast, por `file:` da pasta ao lado; este jogo nunca escreve no kit. Fase 2 do plano do kit: L.0 feita; ficha
@@ -64,8 +64,9 @@ repositório: `CLAUDE.md`.
 - Decisões: `docs/decisoes.md` (pendentes em: seção "Pendentes" do mesmo arquivo).
 - Revisor: fable
 - Qualidade: além do padrão de `decisao.md` seção 5 — padrão de arte do estúdio desde a primeira versão (nada
-  "low-cost" mostrado; formas simples só para medir dentro da sessão); **gate 3× a 60 fps** (quadro p95 ≤ 16,7 ms, CPU
-  e GPU p95 ≤ 5,5 ms, sem alocação por quadro, sem queda para 30 fps na luta) no Mi 9T Pro, ou no OPPO conforme a D4;
+  "low-cost" mostrado; formas simples só para medir dentro da sessão); **60 fps com o gate enxuto da D7** (quadro p95 ≤
+  16,7 ms, nenhum quadro > 50 ms, < 5% perdidos, PSS ≤ 450 MB, sem alocação por quadro, sem queda para 30 na luta),
+  só nos marcos; estúdio de uma pessoa: provar que não trava, sem perseguir perfeição;
   a música manda (relógio de áudio, sons da batida agendados, toque pela hora do evento); pautas conferidas pelos robôs
   do kit; nada de `Instantiate`/`Destroy` em runtime; reuso só pelo pacote; `.meta` sempre junto.
 - Canal: celular, com fichas autossuficientes (`~/.claude/skills/maestro/decisao.md`) e uma notificação a cada
