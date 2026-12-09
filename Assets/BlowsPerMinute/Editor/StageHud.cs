@@ -8,14 +8,18 @@ using TMPro;
 using UnityEditor;
 using UnityEditor.PackageManager;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
 
 namespace JungleDegree.BlowsPerMinute.Editor
 {
     /// <summary>
-    /// The fight's HUD, still (L.2): the hero's plate on the left (the cast's face in a round portrait, the name and four
-    /// hearts), the opponent's on the right (name, life and stamina bars) and the round under them, in the approved font
-    /// (Lilita One, decision D2) through the kit's UI builder. Nothing on it moves yet (the playable slice, L.3, drives it).
+    /// The fight's screens in the approved font (Lilita One, decision D2) through the kit's UI builder: the HUD (the hero's
+    /// plate on the left with the cast's face in a round portrait, the name and four hearts; the opponent's on the right
+    /// with name, life and stamina bars; the part of the song under them; the popups and the red edge of a strike taken),
+    /// the warm-up's words over the bag and the result page (stars, counts, the timing histogram, the buttons), with the
+    /// UI's event system. The fight drives them (<see cref="FightHud"/>, <see cref="WarmUpScreen"/>, <see cref="ResultScreen"/>).
     /// </summary>
     public static class StageHud
     {
@@ -25,6 +29,8 @@ namespace JungleDegree.BlowsPerMinute.Editor
         public const string OnColorPath = FontFolder + "/LilitaOne OnColor.mat";
         public const string OnCardPath = FontFolder + "/LilitaOne OnCard.mat";
         public const string CirclePath = "Assets/BlowsPerMinute/UI/Circle.png";
+        public const string EdgePath = "Assets/BlowsPerMinute/UI/Edge.png";
+        public const string StarPath = "Assets/BlowsPerMinute/UI/Star.png";
         public const string HeroName = "BIBOPZI";
         public const int HeroHearts = 4;
 
@@ -139,12 +145,21 @@ namespace JungleDegree.BlowsPerMinute.Editor
             return AssetDatabase.LoadAssetAtPath<Sprite>(CirclePath);
         }
 
-        /// <summary>Builds the HUD canvas in the open scene.</summary>
-        public static Canvas Build(UiBuilder.Skin skin)
+        /// <summary>What the scene's builder wires to the fight director.</summary>
+        public sealed class Screens
+        {
+            public FightHud Hud;
+            public ResultScreen Result;
+            public WarmUpScreen WarmUp;
+            public GameObject UiInput;
+        }
+
+        /// <summary>Builds the HUD canvas, the result and warm-up pages and the UI's event system in the open scene.</summary>
+        public static Screens Build(UiBuilder.Skin skin)
         {
             var builder = new UiBuilder(skin);
             UiRoleColors colors = builder.Colors;
-            var canvasObject = new GameObject("HUD", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
+            var canvasObject = new GameObject("HUD", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
             var canvas = canvasObject.GetComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             canvas.pixelPerfect = false;
@@ -153,8 +168,17 @@ namespace JungleDegree.BlowsPerMinute.Editor
             scaler.referenceResolution = new Vector2(ScreenFit.Width, 1920f);
             scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
             scaler.matchWidthOrHeight = 0f;
+            var root = (RectTransform)canvasObject.transform;
 
-            RectTransform safe = UiBuilder.Stretch("Safe", canvasObject.transform);
+            // The red edge of a strike taken, over everything but the pages.
+            Image edge = UiBuilder.Image("Hurt Edge", root, Edge(), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, colors.Danger);
+            edge.rectTransform.anchorMin = Vector2.zero;
+            edge.rectTransform.anchorMax = Vector2.one;
+            edge.rectTransform.sizeDelta = Vector2.zero;
+            edge.raycastTarget = false;
+            edge.enabled = false;
+
+            RectTransform safe = UiBuilder.Stretch("Safe", root);
             safe.gameObject.AddComponent<SafeAreaFitter>();
 
             const float plateWidth = 440f;
@@ -163,23 +187,32 @@ namespace JungleDegree.BlowsPerMinute.Editor
             float side = ScreenFit.SideMargin + plateWidth / 2f;
             float plateY = -(top + plateHeight / 2f);
 
-            // The hero: portrait, name, hearts.
+            // The hero: portrait, name, hearts (a dark disc each, its red fill emptying by halves).
             Image heroPlate = builder.Plate("Hero", safe, new Vector2(0f, 1f), new Vector2(side, plateY),
                 new Vector2(plateWidth, plateHeight), 0.62f);
             ClayUi.AddInkLine(heroPlate, StageArt.Ink, 3f);
             Image portrait = UiBuilder.Image("Portrait", heroPlate.transform, skin.Pill, new Vector2(0f, 0.5f), new Vector2(78f, 0f),
                 new Vector2(124f, 124f), HeroPaint);
             ClayUi.AddInkLine(portrait, StageArt.Ink, 4f);
-            Face(portrait.rectTransform);
+            RawImage face = Face(portrait.rectTransform);
             TextMeshProUGUI heroName = builder.Caption("Name", heroPlate.transform, new Vector2(0f, 0.5f), new Vector2(276f, 30f),
                 new Vector2(250f, 56f), 48f, Color.white, false);
             heroName.text = HeroName;
             heroName.alignment = TextAlignmentOptions.Left;
+            var heartFills = new Image[HeroHearts];
             for (int i = 0; i < HeroHearts; i++)
             {
                 Image heart = UiBuilder.Image("Heart " + (i + 1), heroPlate.transform, skin.Pill, new Vector2(0f, 0.5f),
-                    new Vector2(172f + i * 52f, -34f), new Vector2(40f, 40f), colors.Danger);
+                    new Vector2(172f + i * 52f, -34f), new Vector2(40f, 40f), UiRoleColors.WithAlpha(colors.Ink, 0.85f));
                 ClayUi.AddInkLine(heart, StageArt.Ink, 3f);
+                Image fill = UiBuilder.Image("Fill", heart.transform, skin.Pill, new Vector2(0.5f, 0.5f), Vector2.zero,
+                    new Vector2(40f, 40f), colors.Danger);
+                fill.type = Image.Type.Filled;
+                fill.fillMethod = Image.FillMethod.Horizontal;
+                fill.fillOrigin = (int)Image.OriginHorizontal.Left;
+                fill.fillAmount = 1f;
+                fill.raycastTarget = false;
+                heartFills[i] = fill;
             }
 
             // The opponent: name, life, stamina.
@@ -190,21 +223,170 @@ namespace JungleDegree.BlowsPerMinute.Editor
                 new Vector2(260f, 56f), 48f, Color.white, false);
             foeName.text = StageArt.OpponentName;
             foeName.alignment = TextAlignmentOptions.Right;
-            Bar(builder, skin, foePlate.transform, "Life", new Vector2(-206f, -16f), new Vector2(370f, 30f), colors.Danger);
-            Bar(builder, skin, foePlate.transform, "Stamina", new Vector2(-206f, -54f), new Vector2(370f, 20f), colors.Reward);
+            RectTransform life = Bar(builder, skin, foePlate.transform, "Life", new Vector2(-206f, -16f), new Vector2(370f, 30f), colors.Danger);
+            RectTransform stamina = Bar(builder, skin, foePlate.transform, "Stamina", new Vector2(-206f, -54f), new Vector2(370f, 20f),
+                colors.Reward);
 
-            // The round.
+            // The part of the song.
             Image roundPlate = builder.Plate("Round", safe, new Vector2(0.5f, 1f), new Vector2(0f, -(top + plateHeight + 46f)),
                 new Vector2(250f, 64f), 0.62f);
             ClayUi.AddInkLine(roundPlate, StageArt.Ink, 3f);
             TextMeshProUGUI round = builder.Caption("Text", roundPlate.transform, new Vector2(0.5f, 0.5f), Vector2.zero,
                 new Vector2(230f, 56f), 40f, colors.Reward, false);
             round.text = "ROUND 1";
-            return canvas;
+
+            // The words that pop on a defence, a counter, a fury blow.
+            var popups = new TMP_Text[6];
+            for (int i = 0; i < popups.Length; i++)
+            {
+                TextMeshProUGUI popup = builder.Caption("Popup " + (i + 1), safe, new Vector2(0.5f, 0.5f), new Vector2(0f, 330f),
+                    new Vector2(900f, 120f), 84f, Color.white, false);
+                popup.enableAutoSizing = false;
+                popup.text = "PERFEITO!";
+                popups[i] = popup;
+            }
+
+            var hud = canvasObject.AddComponent<FightHud>();
+            var serialized = new SerializedObject(hud);
+            Fill(serialized.FindProperty("heartFills"), heartFills);
+            serialized.FindProperty("lifeFill").objectReferenceValue = life;
+            serialized.FindProperty("staminaFill").objectReferenceValue = stamina;
+            serialized.FindProperty("partText").objectReferenceValue = round;
+            serialized.FindProperty("face").objectReferenceValue = face;
+            serialized.FindProperty("hurtEdge").objectReferenceValue = edge;
+            Fill(serialized.FindProperty("popups"), popups);
+            Fill(serialized.FindProperty("plates"), new UnityEngine.Object[] { heroPlate.gameObject, foePlate.gameObject, roundPlate.gameObject });
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+
+            return new Screens
+            {
+                Hud = hud,
+                WarmUp = WarmUpPage(builder, skin, root),
+                Result = ResultPage(builder, skin, root),
+                UiInput = UiInput(),
+            };
         }
 
-        // A bar: the ink track and a full fill inside it (the slice moves the fill).
-        private static void Bar(UiBuilder builder, UiBuilder.Skin skin, Transform parent, string name, Vector2 position, Vector2 size,
+        // ---- the warm-up --------------------------------------------------------------------------------------------------
+        private static WarmUpScreen WarmUpPage(UiBuilder builder, UiBuilder.Skin skin, RectTransform root)
+        {
+            UiRoleColors colors = builder.Colors;
+            RectTransform page = UiBuilder.Stretch("WarmUp", root);
+            RectTransform safe = UiBuilder.Stretch("Safe", page);
+            safe.gameObject.AddComponent<SafeAreaFitter>();
+            Image plate = builder.Plate("Instruction", safe, new Vector2(0.5f, 1f), new Vector2(0f, -170f), new Vector2(960f, 250f), 0.62f);
+            ClayUi.AddInkLine(plate, StageArt.Ink, 3f);
+            TextMeshProUGUI instruction = builder.Caption("Text", plate.transform, new Vector2(0.5f, 0.5f), Vector2.zero,
+                new Vector2(900f, 220f), 60f, Color.white, false);
+            instruction.text = "AQUECIMENTO";
+            Image countPlate = builder.Plate("Count", safe, new Vector2(0.5f, 0f), new Vector2(0f, 470f), new Vector2(560f, 250f), 0.62f);
+            ClayUi.AddInkLine(countPlate, StageArt.Ink, 3f);
+            TextMeshProUGUI counter = builder.Caption("Number", countPlate.transform, new Vector2(0.5f, 0.5f), new Vector2(0f, 30f),
+                new Vector2(400f, 150f), 130f, colors.Reward, false);
+            counter.text = "0";
+            TextMeshProUGUI label = builder.Caption("Label", countPlate.transform, new Vector2(0.5f, 0.5f), new Vector2(0f, -78f),
+                new Vector2(520f, 60f), 44f, Color.white, false);
+            label.text = "TOQUES NO TEMPO";
+            (Button skip, _) = builder.PillButton("Skip", safe, new Vector2(0.5f, 0f), new Vector2(0f, 230f), new Vector2(460f, 130f),
+                colors.Primary, "PULAR", 56);
+
+            // On the canvas, not the page: the page is saved hidden and a hidden object's components do not wake.
+            var screen = root.gameObject.AddComponent<WarmUpScreen>();
+            var serialized = new SerializedObject(screen);
+            serialized.FindProperty("page").objectReferenceValue = page.gameObject;
+            serialized.FindProperty("instruction").objectReferenceValue = instruction;
+            serialized.FindProperty("counter").objectReferenceValue = counter;
+            serialized.FindProperty("skipButton").objectReferenceValue = skip;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            page.gameObject.SetActive(false);
+            return screen;
+        }
+
+        // ---- the result ---------------------------------------------------------------------------------------------------
+        private static ResultScreen ResultPage(UiBuilder builder, UiBuilder.Skin skin, RectTransform root)
+        {
+            UiRoleColors colors = builder.Colors;
+            RectTransform content = builder.MenuPage("Result", root, 0.72f, out RectTransform page);
+            Image card = builder.Card("Card", content, new Vector2(0.5f, 0.5f), new Vector2(0f, 90f), new Vector2(940f, 1240f));
+            RectTransform c = card.rectTransform;
+            TextMeshProUGUI title = builder.Caption("Title", c, new Vector2(0.5f, 0.5f), new Vector2(0f, 520f), new Vector2(860f, 120f),
+                92f, colors.Primary, false);
+            title.text = "NOCAUTE!";
+
+            Sprite starSprite = Star();
+            var stars = new Image[3];
+            for (int i = 0; i < stars.Length; i++)
+            {
+                stars[i] = UiBuilder.Image("Star " + (i + 1), c, starSprite, new Vector2(0.5f, 0.5f),
+                    new Vector2((i - 1) * 170f, i == 1 ? 385f : 365f), new Vector2(150f, 150f), colors.Reward);
+                ClayUi.AddInkLine(stars[i], StageArt.Ink, 4f);
+            }
+
+            TextMeshProUGUI counts = builder.Caption("Counts", c, new Vector2(0.5f, 0.5f), new Vector2(0f, 175f), new Vector2(840f, 190f),
+                46f, colors.Ink, true);
+            counts.text = "Defesas 0";
+            counts.textWrappingMode = TextWrappingModes.Normal;
+
+            // The timing: 21 bars of 10 ms, early on the left, on time in the middle.
+            const int binCount = 21;
+            const float barWidth = 30f;
+            const float barStep = 38f;
+            var bars = new RectTransform[binCount];
+            for (int i = 0; i < binCount; i++)
+            {
+                Color paint = i == binCount / 2 ? colors.Reward : HeroPaint;
+                Image bar = UiBuilder.Image("Bin " + (i + 1), c, skin.Pill, new Vector2(0.5f, 0.5f),
+                    new Vector2((i - binCount / 2) * barStep, -200f), new Vector2(barWidth, 4f), paint);
+                bar.rectTransform.pivot = new Vector2(0.5f, 0f);
+                bar.rectTransform.anchoredPosition = new Vector2((i - binCount / 2) * barStep, -200f);
+                ClayUi.MakePill(bar, skin.Pill, barWidth);
+                bars[i] = bar.rectTransform;
+            }
+
+            Image axis = UiBuilder.Image("Axis", c, skin.Pill, new Vector2(0.5f, 0.5f), new Vector2(0f, -206f),
+                new Vector2(binCount * barStep, 6f), colors.Ink);
+            axis.raycastTarget = false;
+            TextMeshProUGUI early = builder.Caption("Early", c, new Vector2(0.5f, 0.5f), new Vector2(-330f, -240f), new Vector2(200f, 50f),
+                34f, colors.Ink, true);
+            early.text = "cedo";
+            TextMeshProUGUI late = builder.Caption("Late", c, new Vector2(0.5f, 0.5f), new Vector2(330f, -240f), new Vector2(200f, 50f),
+                34f, colors.Ink, true);
+            late.text = "tarde";
+            TextMeshProUGUI timing = builder.Caption("Timing", c, new Vector2(0.5f, 0.5f), new Vector2(0f, -320f), new Vector2(860f, 110f),
+                38f, colors.Ink, true);
+            timing.text = "Erro médio 0 ms";
+
+            (Button fight, _) = builder.PillButton("Fight", c, new Vector2(0.5f, 0.5f), new Vector2(0f, -460f),
+                new Vector2(720f, 140f), colors.Primary, "LUTAR DE NOVO", 64);
+            (Button warmUp, _) = builder.PillButton("WarmUp", content, new Vector2(0.5f, 0f), new Vector2(0f, 120f),
+                new Vector2(720f, 120f), HeroPaint, "AQUECER E CALIBRAR", 48);
+
+            var screen = root.gameObject.AddComponent<ResultScreen>();
+            var serialized = new SerializedObject(screen);
+            serialized.FindProperty("page").objectReferenceValue = page.gameObject;
+            serialized.FindProperty("title").objectReferenceValue = title;
+            Fill(serialized.FindProperty("stars"), stars);
+            serialized.FindProperty("counts").objectReferenceValue = counts;
+            Fill(serialized.FindProperty("bars"), bars);
+            serialized.FindProperty("timing").objectReferenceValue = timing;
+            serialized.FindProperty("fightButton").objectReferenceValue = fight;
+            serialized.FindProperty("warmUpButton").objectReferenceValue = warmUp;
+            serialized.FindProperty("starOn").colorValue = colors.Reward;
+            serialized.FindProperty("starOff").colorValue = colors.Unavailable;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            page.gameObject.SetActive(false);
+            return screen;
+        }
+
+        private static GameObject UiInput()
+        {
+            var go = new GameObject("UI Input", typeof(EventSystem), typeof(InputSystemUIInputModule));
+            go.GetComponent<InputSystemUIInputModule>().AssignDefaultActions();
+            return go;
+        }
+
+        // A bar: the ink track and a fill inside it growing from the left (the fight sets its width).
+        private static RectTransform Bar(UiBuilder builder, UiBuilder.Skin skin, Transform parent, string name, Vector2 position, Vector2 size,
             Color fill)
         {
             Image track = UiBuilder.Image(name, parent, skin.Pill, new Vector2(1f, 0.5f), position, size,
@@ -212,12 +394,15 @@ namespace JungleDegree.BlowsPerMinute.Editor
             ClayUi.MakePill(track, skin.Pill, size.y);
             ClayUi.AddInkLine(track, StageArt.Ink, 3f);
             Vector2 inner = size - new Vector2(8f, 8f);
-            Image bar = UiBuilder.Image("Fill", track.transform, skin.Pill, new Vector2(0.5f, 0.5f), Vector2.zero, inner, fill);
+            Image bar = UiBuilder.Image("Fill", track.transform, skin.Pill, new Vector2(0f, 0.5f), new Vector2(4f, 0f), inner, fill);
+            bar.rectTransform.pivot = new Vector2(0f, 0.5f);
+            bar.rectTransform.anchoredPosition = new Vector2(4f, 0f);
             ClayUi.MakePill(bar, skin.Pill, inner.y);
+            return bar.rectTransform;
         }
 
-        // The cast's fighting face (the face atlas's "effort" cell) inside the portrait.
-        private static void Face(RectTransform portrait)
+        // The cast's fighting face (the face atlas's "effort" cell) inside the portrait; the fight changes the cell.
+        private static RawImage Face(RectTransform portrait)
         {
             Texture2D atlas = BibopziFaceAtlas.Load() ?? throw new InvalidOperationException("the cast's face atlas is missing");
             var go = new GameObject("Face", typeof(RectTransform), typeof(RawImage));
@@ -236,6 +421,81 @@ namespace JungleDegree.BlowsPerMinute.Editor
             int row = cell / BibopziFaces.Columns;
             image.uvRect = new Rect(column * width, 1f - (row + 1) * height, width, height);
             image.raycastTarget = false;
+            return image;
+        }
+
+        // ---- generated sprites --------------------------------------------------------------------------------------------
+        /// <summary>The red edge: clear in the middle, the colour coming in toward the borders (written once).</summary>
+        private static Sprite Edge()
+        {
+            return GeneratedSprite(EdgePath, 128, (u, v) =>
+            {
+                float dx = Mathf.Abs(u - 0.5f) * 2f;
+                float dy = Mathf.Abs(v - 0.5f) * 2f;
+                float d = Mathf.Max(Mathf.Pow(dx, 3f), Mathf.Pow(dy, 3f));
+                return Mathf.SmoothStep(0f, 0.8f, (d - 0.25f) / 0.75f);
+            });
+        }
+
+        /// <summary>A five-pointed star, antialiased (written once).</summary>
+        private static Sprite Star()
+        {
+            return GeneratedSprite(StarPath, 128, (u, v) =>
+            {
+                float x = (u - 0.5f) * 2f;
+                float y = (v - 0.5f) * 2f + 0.05f;
+                float r = Mathf.Sqrt(x * x + y * y);
+                float a = Mathf.Atan2(x, y);
+                float sector = Mathf.PI * 2f / 5f;
+                float k = Mathf.Abs(Mathf.Repeat(a + sector / 2f, sector) - sector / 2f) / (sector / 2f);
+                float edge = Mathf.Lerp(0.95f, 0.42f, k);
+                return Mathf.Clamp01((edge - r) * 64f + 0.5f);
+            });
+        }
+
+        private static Sprite GeneratedSprite(string path, int size, Func<float, float, float> alphaAt)
+        {
+            if (!File.Exists(path))
+            {
+                ProjectSetup.EnsureFolder(Path.GetDirectoryName(path).Replace('\\', '/'));
+                var texture = new Texture2D(size, size, TextureFormat.RGBA32, false);
+                var pixels = new Color32[size * size];
+                for (int y = 0; y < size; y++)
+                {
+                    for (int x = 0; x < size; x++)
+                    {
+                        float alpha = alphaAt((x + 0.5f) / size, (y + 0.5f) / size);
+                        pixels[y * size + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(255f * Mathf.Clamp01(alpha)));
+                    }
+                }
+
+                texture.SetPixels32(pixels);
+                File.WriteAllBytes(path, texture.EncodeToPNG());
+                UnityEngine.Object.DestroyImmediate(texture);
+                AssetDatabase.ImportAsset(path);
+            }
+
+            var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+            if (importer.textureType != TextureImporterType.Sprite)
+            {
+                importer.textureType = TextureImporterType.Sprite;
+                importer.spriteImportMode = SpriteImportMode.Single;
+                importer.spritePixelsPerUnit = 100f;
+                importer.mipmapEnabled = false;
+                importer.alphaIsTransparency = true;
+                importer.SaveAndReimport();
+            }
+
+            return AssetDatabase.LoadAssetAtPath<Sprite>(path);
+        }
+
+        private static void Fill(SerializedProperty array, UnityEngine.Object[] values)
+        {
+            array.arraySize = values.Length;
+            for (int i = 0; i < values.Length; i++)
+            {
+                array.GetArrayElementAtIndex(i).objectReferenceValue = values[i];
+            }
         }
     }
 }

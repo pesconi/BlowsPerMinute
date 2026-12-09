@@ -10,15 +10,22 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
 
 ## Painel
 
-- **Próxima entrega: L.3 — fatia jogável** (a "primeira versão": uma luta do começo ao fim). Prompt no fim deste
-  arquivo.
-- **Kit em uso:** `studiokit` 0.35.0 e `studiocast` 0.4.0 (pasta ao lado). Nada do jogo espera entrega nova do kit.
+- **Próxima entrega: L.4 — playtest e sensação** (ponto de decisão). Prompt no fim deste arquivo. Antes dela: o
+  usuário joga a L.3 no OPPO (aceite pendente abaixo), ouve a faixa 1 e responde a D6; o gate do Mi 9T Pro (D4).
+- **Kit em uso:** `studiokit` 0.35.0 e `studiocast` 0.5.0 (pasta ao lado; a L.3 foi compilada com o kit em 9623b77). Nada do jogo espera entrega nova do kit.
 - **Pedido ao kit, junto da próxima entrega K:** pôr os termos deste jogo na lista de isolamento do `TestProject` do
   kit (T1; a lista do jogo é `Assets/Editor/StudioKitIsolationTerms.txt`). Este repositório não escreve no kit.
-- **Decisões pendentes do usuário:** D5 qual chefe (até a L.5), D1 nome na loja e application ID definitivo, D3
+- **Decisões pendentes do usuário:** D6 como ler o teto de CPU do OPPO depois do impulso de abertura (aceite do gate
+  da L.3), D5 qual chefe (até a L.5), D1 nome na loja e application ID definitivo, D3
   mercado e idioma ([`decisoes.md`](decisoes.md#pendentes)). D2 (direção de arte) e D4 (gate no OPPO com folga) foram
   decididas em 2026-12-08.
-- **O que vai exigir o usuário:** escolher o chefe (D5, pode esperar a L.5); jogar no aparelho (L.3); o gate no Mi 9T
+- **Aceite pendente da L.3 (do usuário):** abrir "BlowsPerMinute" no OPPO (já instalado), fazer o aquecimento no saco
+  (tocar junto com cada batida) e jogar a luta; a tela de resultado mostra o erro médio, o espalhamento e o histograma
+  (aceite: média dentro de ±15 ms, espalhamento ≤ 40 ms); ouvir a faixa 1, o aquecimento e os efeitos na página
+  privada https://claude.ai/artifact/UQom4eLuTNf44TPj5MFrZG; responder a D6. Os números de cada luta também saem por
+  `adb shell run-as com.jungledegree.blowsperminute.dev cat files/lutas.csv`. Depois:
+  `adb uninstall com.jungledegree.blowsperminute.dev`.
+- **O que vai exigir o usuário:** escolher o chefe (D5, pode esperar a L.5); o gate no Mi 9T
   Pro quando ele voltar (D4, no máximo antes do playtest da L.4); jogar 10 lutas com a esposa e dizer se é divertido (L.4, ponto de parada);
   ouvir cada faixa (L.5); D1 e D3 antes da loja; enviar ao Play Console e ao AdMob (L.9, sempre dele).
 - **Aceites pendentes, não bloqueantes, vindos do kit:** confirmação da bancada no Mi 9T Pro (T68 do kit; se reprovar,
@@ -27,11 +34,16 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
   abre no OPPO), regras, este plano e o registro de decisões (2026-12-08). ~~L.1~~ ficha de arte: 14 imagens por script
   (Rebite, dois chefes, mãos enfaixadas, ringue), 3 fontes, 2 trechos de som na página de escuta; fichas D2 e D5 com
   segunda opinião (2026-12-08); D2 aprovada. ~~L.2~~ cena de palco: Rebite, mãos enfaixadas, ringue, plateia de 85
-  Bibopzis e luzes pulsando com o relógio de áudio, HUD em Lilita One; gate 3× aprovado no OPPO com a folga da D4
-  (2026-12-09).
+  Bibopzis e luzes pulsando com o relógio de áudio, HUD em Lilita One (2026-12-09); o gate 3× no OPPO passou com a
+  folga da D4 só dentro do impulso de abertura; depois dele, o aceite de CPU da L.2 e da L.3 fica pendente até a D6
+  (T14). ~~L.3~~ fatia jogável: a luta inteira contra o
+  Rebite na faixa 1, aquecimento com calibração, resultado com histograma (2026-12-09; aceite do usuário pendente).
+- **Pedido ao kit (K.x), junto da próxima entrega K:** o `scene-measure-run.sh` amostrar também depois do impulso de
+  abertura do Android (espera ≥ 40 s) e dizer em que núcleos o Unity rodou; hoje a espera padrão de 8 s mede só o
+  aparelho acelerado (T14).
 - **Pedido ao kit, para a L.5:** mapa de andamento no `BeatMap` (o chefe acelera de parte em parte; hoje o kit tem um
   andamento por música, T69 do kit).
-- **Ordem:** ~~L.0~~ → ~~L.1~~ ficha de arte → ~~L.2~~ cena de palco → L.3 fatia jogável (a "primeira versão") → L.4 playtest
+- **Ordem:** ~~L.0~~ → ~~L.1~~ ficha de arte → ~~L.2~~ cena de palco → ~~L.3~~ fatia jogável (a "primeira versão") → L.4 playtest
   (ponto de decisão) → L.5 adversários 2–5 e o chefe → L.6 progressão e economia → L.7 monetização e medição → L.8
   telas e acabamento → L.9 loja.
 - **Pontos de parada barata:** depois da L.4 (cerca de 14 sessões gastas no projeto todo), se não for divertido.
@@ -130,6 +142,39 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
 - **Aceite:** o usuário joga no Mi 9T Pro (ou no aparelho da D4); depois de calibrar, a média dos erros dele fica
   dentro de ±15 ms e o espalhamento ≤ 40 ms (lido do histograma); gate 3× a 60 fps sem alocação por quadro; nenhuma
   falta de low-cost.
+- **Feito (2026-12-09):** a faixa 1 inteira e o aquecimento por síntese (`Tools/audio/faixa_rebite.py`: 4 camadas
+  cada, 9 efeitos; pauta do mesmo `synth.song`, sha256 conferido no `SongImport`; T11); a luta em classes puras
+  (`FightReferee`, `FightScore`, `StrikeTimeline`, `FightMotion`) e um `FightDirector` (T10); o Rebite prepara (olhos
+  amarelos, vapor) uma batida antes e golpeia na batida, reto ou gancho; tocar apara, deslizar esquiva, julgados pela
+  hora do toque; contra-ataque na batida seguinte, letargia na pausa ("SOQUE!", fúria), corações, vida e stamina no
+  HUD, tremor, borda vermelha e vibração ao levar; nocaute, decisão por pontos e derrota; tela de resultado com
+  estrelas, contagens, erro médio, espalhamento e histograma de 21 barras; aquecimento no saco de pancada
+  (`Tools/blender/saco.py`) com a calibração do kit na primeira abertura e de novo pelo botão do resultado; perfil de
+  latência em PlayerPrefs e registro `lutas.csv` (T12); robô automático e momentos de captura só no build de
+  desenvolvimento (T13); poses novas do Rebite (gancho dos dois lados, atordoado) e das mãos (soco, recuo).
+- **Resultado:** configuração PASS; EditMode 35/35; robôs de pauta do kit PASS nas 2 pautas (`charts.csv`: o perfeito
+  acerta tudo, o típico 95,9%); isolamento PASS. Luta do robô no OPPO: nocaute na pausa, 3 estrelas, 43 defesas
+  perfeitas, 29 contra-ataques, 11 de fúria, 54 erros medidos todos 0 ms. Capturas no OPPO em [`luta/`](luta/)
+  (guarda, preparo, aparada, contra, esquiva, golpe, letargia, resultado, aquecimento) conferidas contra a lista
+  "low-cost"; corrigidos antes: soco que saía da tela, saco cobrindo o contador, texto do contra apagado na captura.
+  Gate 3× no OPPO CPH2791 (Vulkan), luta inteira com o robô
+  (`SCENE_EXTRA="-e unity -bpmAutoplay" Tools~/scene-measure-run.sh L3-luta-runN com.jungledegree.blowsperminute.dev
+  40 10 Fight` do kit, janelas 9–10, depois do impulso; e `L3-impulso-runN ... 20 8 Fight`, janelas 4–5, com o
+  impulso, como na L.2):
+
+  | Rodada | fps médio | quadro p95 | perdidos | CPU principal p95 (com impulso / depois) | GPU p95 (idem) | PSS | alocação |
+  |---|---|---|---|---|---|---|---|
+  | 1 | 62,4–62,5 | 16 ms | 0 | 1,8 / 4,9–5,2 ms | 2,4 / 2,6 ms | 366–374 MB | 4–15 KB em 1–2 quadros por janela de 303, gc+=0 |
+  | 2 | 62,5 | 16 ms | 0 | 1,9–2,0 / 4,8–5,3 ms | 2,4 / 2,6 ms | 369–371 MB | idem |
+  | 3 | 62,4–62,5 | 16 ms | 0 | 2,1–2,2 / 4,8 ms | 2,4 / 2,6 ms | 368–377 MB | idem |
+
+  60 fps firmes, nenhum quadro perdido, sem queda para 30, sem alocação por quadro (a linha do medidor é por janela).
+  **CPU:** dentro da folga da D4 enquanto o Android mantém o impulso de abertura; depois dele (≈ 35 s) o jogo vai para
+  os núcleos pequenos e a CPU principal p95 fica em 4,8–5,3 ms (linha de base para alarme de regressão), acima de 2,75 e abaixo do teto de 5,5 da P2 — a mesma
+  coisa acontece com a cena da L.2 parada (T14). Como ler isso é a ficha **D6**. A tela de resultado (fora da luta)
+  dava GPU p95 5,4 ms; agora a câmera só limpa o fundo atrás do cartão e fica em 4,1 ms (o resto é o próprio cartão;
+  rever na L.8). **Fica para o usuário:** jogar, o histograma, a escuta e a D6; **fica para o Mi 9T Pro** (D4): o
+  mesmo gate.
 
 ### L.4 — Playtest e sensação (ponto de decisão)
 
@@ -179,6 +224,9 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
   abre no OPPO.
 - 2026-12-08 — L.1 feita: ficha de arte (14 imagens por script, 3 fontes, 2 trechos de som), fichas D2 e D5 ao
   usuário, página privada de prévia; a L.2 espera a D2.
+- 2026-12-09 — L.3 feita: luta inteira contra o Rebite na faixa 1, aquecimento com calibração, resultado com
+  histograma; gate a 60 fps firmes, CPU acima da folga da D4 depois do impulso de abertura (ficha D6); APK deixado no
+  OPPO para o usuário jogar.
 - 2026-12-09 — L.2 feita: cena de palco com o Rebite, as mãos enfaixadas, o ringue, a plateia e o HUD; gate 3× no
   OPPO com a folga da D4 (GPU p95 2,4 ms, PSS ≤ 359 MB) depois de tirar o MSAA (T9).
 
@@ -186,16 +234,12 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
 
 ## Prompt da próxima sessão
 
-Faça a entrega **L.3 — Fatia jogável** deste repositório (`docs/plano-de-entregas.md`, entrega L.3): uma luta do
-começo ao fim sobre a cena de palco da L.2. Leia antes o `CLAUDE.md`, o Painel deste plano, `docs/decisoes.md` (D2, D4,
-T5–T9: a cena é montada pelo Editor em `StageBuilder`, o ritmo vem do `BeatClock`/`ScheduledAudio` do kit, o palco não
-usa MSAA), o GDD do kit (`docs/jogos/lutador/gdd.md`: preparo e aviso, esquiva, aparada, contra-ataque, letargia,
-vida) e o README do kit para o assembly `Rhythm` (pauta `synth.song`, juiz, `GestureInput`, latência e calibração,
-robôs de pauta `RhythmChartValidation`). Escopo: a faixa 1 com a camada de golpes e a pauta tirada do mesmo
-`synth.song`; o Rebite preparando e golpeando nas batidas da pauta (antecedência e janelas como dados no
-`OpponentDefinition`); deslizar para esquivar e tocar no tempo para aparar, julgados pela hora do evento; contra-ataque,
-letargia, vida e a tela de resultado; aquecimento e calibração na primeira abertura com o perfil de latência do kit;
-tudo pré-alocado. Antes de rodar o Unity, confira `git -C ../studiokit status --short`. Aceite: o usuário joga no OPPO
-(D4) e, depois de calibrar, a média dos erros dele fica dentro de ±15 ms e o espalhamento ≤ 40 ms (histograma); gate
-3× a 60 fps com a folga da D4 e sem alocação por quadro; nenhuma falta de low-cost; nenhum app nosso deixado no
-aparelho. Não escreva no `studiokit`; o que faltar no kit vira pedido `K.x` no Painel.
+Faça a entrega **L.4 — Playtest e sensação** deste repositório (`docs/plano-de-entregas.md`, entrega L.4). Leia antes o
+`CLAUDE.md`, o Painel deste plano e `docs/decisoes.md` (D4, D6, T10–T14: a luta é `FightDirector` sobre classes puras
+em `Runtime/Fight`, o ajuste fica no `OpponentDefinition` do Rebite e na pauta, os robôs de pauta do kit conferem).
+Comece pelo que o usuário respondeu do aceite da L.3 (histograma depois de calibrar, escuta da faixa 1, D6) e pelo gate
+no Mi 9T Pro (D4 item 4; se o Mi não voltou, a decisão volta ao usuário). Escopo: acertar janelas, antecedência do
+preparo, força da vibração e peso do contra-ataque a partir do que o usuário sentir (os números de cada luta saem em
+`lutas.csv` e no logcat `[Fight]`); deixar o APK no OPPO para ele e a esposa jogarem 10 lutas cada. Antes de rodar o
+Unity, confira `git -C ../studiokit status --short`. Aceite: eles dizem se é divertido; se não for, para-se aqui. Não
+escreva no `studiokit`; o que faltar no kit vira pedido `K.x` no Painel.

@@ -10,7 +10,7 @@ using UnityEngine;
 
 namespace JungleDegree.BlowsPerMinute.Tests
 {
-    /// <summary>The stage scene (L.2): its data, its arithmetic and how the built scene is wired.</summary>
+    /// <summary>The stage scene (L.2, the fight of L.3): its data, its arithmetic and how the built scene is wired.</summary>
     public sealed class StageTests
     {
         private static string ProjectFile(string relative) => Path.Combine(SimpleMeshData.ProjectRoot, relative);
@@ -53,36 +53,19 @@ namespace JungleDegree.BlowsPerMinute.Tests
             }
         }
 
-        // ---- the rehearsal's arithmetic -------------------------------------------------------------------------------
         [Test]
-        public void TheStrikeLandsOnTheBarsLastBeat()
+        public void TheMomentsStopInOrderAndTheResultWaits()
         {
-            var timeline = new RehearsalTimeline(4, 1f);
-            Assert.AreEqual(3f, timeline.HitBeat);
-            Assert.AreEqual(1f, timeline.Strike(timeline.HitBeat), 1e-4f);
-            Assert.AreEqual(0f, timeline.Strike(1f), 1e-4f);
-            Assert.AreEqual(0f, timeline.WindUp(timeline.HitBeat), 1e-4f);
-            Assert.Greater(timeline.WindUp(timeline.HitBeat - 0.5f), 0.5f);
-            Assert.AreEqual(1f, timeline.Reaction(timeline.HitBeat), 1e-4f);
-            Assert.AreEqual(0f, timeline.Flash(timeline.HitBeat - 0.01f));
-            Assert.AreEqual(1f, timeline.Flash(timeline.HitBeat), 1e-4f);
-            Assert.AreEqual(0f, timeline.Flash(timeline.HitBeat + RehearsalTimeline.FlashBeats));
-        }
-
-        [Test]
-        public void TheMomentsStopWhereTheyShow()
-        {
-            var timeline = new RehearsalTimeline(4, 1f);
-            (int bar, float beat) windUp = StageMoments.Instant(StageMoment.WindUp, timeline);
-            Assert.Greater(timeline.WindUp(windUp.beat), 0.5f);
-            (int bar, float beat) dodge = StageMoments.Instant(StageMoment.Dodge, timeline);
-            Assert.AreEqual(0, dodge.bar % 2, "dodges in even bars");
-            Assert.Greater(timeline.Reaction(dodge.beat), 0.9f);
-            (int bar, float beat) parry = StageMoments.Instant(StageMoment.Parry, timeline);
-            Assert.AreEqual(1, parry.bar % 2, "parries in odd bars");
-            Assert.Greater(timeline.Flash(parry.beat), 0.5f);
-            (int bar, float beat) guard = StageMoments.Instant(StageMoment.Guard, timeline);
-            Assert.AreEqual(0f, timeline.WindUp(guard.beat) + timeline.Strike(guard.beat) + timeline.Reaction(guard.beat), 1e-4f);
+            Assert.Less(StageMoments.BeatOf(StageMoment.Guard), StageMoments.BeatOf(StageMoment.WindUp));
+            Assert.Less(StageMoments.BeatOf(StageMoment.WindUp), StageMoments.BeatOf(StageMoment.Parry));
+            Assert.Less(StageMoments.BeatOf(StageMoment.Parry), StageMoments.BeatOf(StageMoment.Counter));
+            Assert.Less(StageMoments.BeatOf(StageMoment.Counter), StageMoments.BeatOf(StageMoment.Dodge));
+            Assert.Less(StageMoments.BeatOf(StageMoment.Dodge), StageMoments.BeatOf(StageMoment.Lethargy));
+            Assert.Less(StageMoments.BeatOf(StageMoment.Result), 0d);
+            Assert.Less(StageMoments.BeatOf(StageMoment.Live), 0d);
+            Assert.IsTrue(StageMoments.InWarmUp(StageMoment.WarmUp));
+            Assert.IsTrue(StageMoments.HasFlag(new[] { "app", FightDirector.AutoplayArgument }, FightDirector.AutoplayArgument));
+            Assert.IsFalse(StageMoments.HasFlag(null, FightDirector.AutoplayArgument));
         }
 
         [Test]
@@ -100,7 +83,7 @@ namespace JungleDegree.BlowsPerMinute.Tests
         {
             string[] files = Directory.GetFiles(ProjectFile(StageArt.ModelData), "*.json")
                 .Where(f => Path.GetFileName(f) != StageArt.RigFile).ToArray();
-            Assert.That(files.Length, Is.EqualTo(17), "7 stage pieces and 10 opponent pieces");
+            Assert.That(files.Length, Is.EqualTo(18), "7 stage pieces, 10 opponent pieces and the bag");
             foreach (string file in files)
             {
                 SimpleMeshData data = SimpleMeshData.Read(StageArt.ModelData + "/" + Path.GetFileName(file));
@@ -126,8 +109,16 @@ namespace JungleDegree.BlowsPerMinute.Tests
             Assert.IsNotNull(definition);
             Assert.IsNull(definition.Validate());
             Assert.AreEqual(StageArt.OpponentName, definition.DisplayName);
-            Assert.Greater(definition.Strike.standAt, 0f);
-            Assert.Less(definition.Strike.standAt, definition.Guard.standAt, "the strike lunges toward the hero");
+            float guard = definition.PoseOf(OpponentPose.Guard).standAt;
+            foreach (OpponentPose strike in new[] { OpponentPose.Strike, OpponentPose.Hook, OpponentPose.HookMirror })
+            {
+                Assert.Greater(definition.PoseOf(strike).standAt, 0f, strike.ToString());
+                Assert.Less(definition.PoseOf(strike).standAt, guard, strike + " lunges toward the hero");
+            }
+
+            Assert.Greater(definition.PoseOf(OpponentPose.Hurt).standAt, guard, "the hurt recoil steps back");
+            Assert.AreEqual(OpponentPose.Hook, OpponentRig.StrikeOf(FightKind.FromLeft));
+            Assert.AreEqual(OpponentPose.HookWindUpMirror, OpponentRig.WindUpOf(FightKind.FromRight));
         }
 
         // ---- the scene --------------------------------------------------------------------------------------------------
@@ -138,7 +129,8 @@ namespace JungleDegree.BlowsPerMinute.Tests
             MonoBehaviour[] ours =
             {
                 Single<StageBoot>(), Single<StageBeat>(), Single<OpponentRig>(), Single<HeroHands>(), Single<RingLights>(),
-                Single<CrowdBeat>(), Single<StageRehearsal>(),
+                Single<CrowdBeat>(), Single<BagRig>(), Single<FightDirector>(), Single<FightHud>(), Single<ResultScreen>(),
+                Single<WarmUpScreen>(),
             };
             foreach (MonoBehaviour component in ours)
             {
@@ -157,6 +149,10 @@ namespace JungleDegree.BlowsPerMinute.Tests
             Assert.AreEqual(1, Object.FindObjectsByType<Light>(FindObjectsInactive.Include, FindObjectsSortMode.None).Length);
             Camera[] cameras = Object.FindObjectsByType<Camera>(FindObjectsInactive.Include, FindObjectsSortMode.None);
             Assert.AreEqual(1, cameras.Count(c => c.enabled), "the eye camera only");
+            Assert.AreEqual(1, Object.FindObjectsByType<JungleDegree.StudioKit.RhythmInput.GestureInput>(FindObjectsInactive.Include,
+                FindObjectsSortMode.None).Length);
+            Assert.AreEqual(1, Object.FindObjectsByType<UnityEngine.EventSystems.EventSystem>(FindObjectsInactive.Include,
+                FindObjectsSortMode.None).Length);
             BibopziStage crowd = Single<BibopziStage>();
             Assert.AreEqual(StageBuilder.CrowdRows.Sum(r => r.count), crowd.FigureCount);
             Assert.IsNull(crowd.Validate());
@@ -181,15 +177,22 @@ namespace JungleDegree.BlowsPerMinute.Tests
 
         // ---- sounds, font and the kit's isolation ---------------------------------------------------------------------
         [Test]
-        public void TheMusicAndTheFontAreRegistered()
+        public void TheSoundsAndTheFontAreRegistered()
         {
             string register = File.ReadAllText(ProjectFile("docs/licencas.md"));
-            foreach (string layer in StageBuilder.MusicLayers)
+            foreach (string name in new[] { SongImport.FightSong, SongImport.WarmUpSong })
             {
-                StringAssert.Contains(layer + ".wav", register);
-                var clip = AssetDatabase.LoadAssetAtPath<AudioClip>(StageBuilder.AudioFolder + "/" + layer + ".wav");
-                Assert.IsNotNull(clip, layer);
-                Assert.AreEqual(AudioClipLoadType.DecompressOnLoad, clip.loadType, layer);
+                var song = AssetDatabase.LoadAssetAtPath<SongDefinition>(SongImport.AssetPath(name));
+                foreach (AudioClip layer in song.Layers)
+                {
+                    StringAssert.Contains(layer.name + ".wav", register);
+                    Assert.AreEqual(AudioClipLoadType.DecompressOnLoad, layer.loadType, layer.name);
+                }
+            }
+
+            foreach (string file in Directory.GetFiles(ProjectFile(StageBuilder.AudioFolder), "Efeito_*.wav"))
+            {
+                StringAssert.Contains(Path.GetFileName(file), register);
             }
 
             StringAssert.Contains("LilitaOne-Regular.ttf", register);

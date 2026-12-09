@@ -6,42 +6,49 @@ using UnityEngine;
 namespace JungleDegree.BlowsPerMinute
 {
     /// <summary>
-    /// The stage's beat, read from the audio clock (rule 8: the music leads). Plays the stage song's layers on the kit's
+    /// The stage's beat, read from the audio clock (rule 8: the music leads). Plays a song's layers once on the kit's
     /// <see cref="ScheduledAudio"/> and, once per frame after it sampled the clock, turns the system time into the song
     /// position heard now (the output latency of the <see cref="LatencyProfile"/> taken out): <see cref="Beat"/> in beats
-    /// (negative before the first one) and <see cref="Pulse"/>, 1 on a beat falling to 0 before the next. The song plays
-    /// again when it ends. Every view of the stage reads these two values; nothing here allocates per frame.
-    /// A capture can <see cref="Freeze"/> the beat (the music keeps playing, the pictures stop on one instant).
+    /// (negative before the first one) and <see cref="Pulse"/>, 1 on a beat falling to 0 before the next. A touch's own
+    /// time is turned into a song time the same way (<see cref="SongSecondsAt"/>). Effects that sound with the beat are
+    /// scheduled on the song (<see cref="PlayAt"/>); a reply to a touch plays at once (<see cref="PlayNow"/>). Every view of
+    /// the stage reads these values; nothing here allocates per frame. A capture can <see cref="Freeze"/> the beat.
     /// </summary>
     [DefaultExecutionOrder(100)]
     [DisallowMultipleComponent]
     public sealed class StageBeat : MonoBehaviour
     {
         [SerializeField] private ScheduledAudio scheduledAudio;
-        [Tooltip("The song's layers (rhythm music: PCM, decompressed on load), all the same length.")]
-        [SerializeField] private AudioClip[] layers = Array.Empty<AudioClip>();
-        [SerializeField, Range(30f, 300f)] private float beatsPerMinute = 96f;
-        [SerializeField, Range(1, 8)] private int beatsPerBar = 4;
-        [Tooltip("Bars at the start of the song before the fight's beat (the count-in).")]
-        [SerializeField, Min(0)] private int countInBars = 1;
 
         private LatencyProfile latency;
         private Action<AudioOutputKind> onOutputChanged;
+        private SongDefinition song;
         private bool frozen;
         private double frozenBeat;
 
-        /// <summary>Song position heard now, in beats from the song's start (negative before it starts).</summary>
+        /// <summary>Song position heard now, in beats from the song's start (negative before it starts or when stopped).</summary>
         public double Beat { get; private set; } = -1d;
+
+        /// <summary>Song position heard now, in seconds.</summary>
+        public double SongSeconds { get; private set; } = -1d;
 
         /// <summary>1 on a beat, falling to 0 just before the next (cubic); 0 before the song starts.</summary>
         public float Pulse { get; private set; }
 
-        public int BeatsPerBar => beatsPerBar;
+        public SongDefinition Song => song;
 
-        /// <summary>Beats of the count-in: the fight's bars start after them.</summary>
-        public int CountInBeats => countInBars * beatsPerBar;
+        public int BeatsPerBar => song != null ? song.BeatsPerBar : 4;
 
         public bool IsFrozen => frozen;
+
+        /// <summary>True while the song plays (the clock has a song time).</summary>
+        public bool IsPlaying => scheduledAudio != null && scheduledAudio.State == SongState.Playing;
+
+        /// <summary>True once the song played to its end.</summary>
+        public bool HasEnded => scheduledAudio != null && scheduledAudio.State == SongState.Ended;
+
+        /// <summary>The output in use (for its latency profile).</summary>
+        public AudioOutputKind Output => scheduledAudio != null ? scheduledAudio.Output : AudioOutputKind.Speaker;
 
         /// <summary>1 on a beat, cubic fall to 0 before the next; 0 for a negative beat.</summary>
         public static float PulseAt(double beat)
@@ -55,29 +62,88 @@ namespace JungleDegree.BlowsPerMinute
             return rest * rest * rest;
         }
 
-        /// <summary>Shows <paramref name="beat"/> from now on, whatever the music does (captures).</summary>
+        /// <summary>The latency profile every song time is corrected with (the game's, saved between runs).</summary>
+        public void UseLatency(LatencyProfile profile)
+        {
+            latency = profile ?? throw new ArgumentNullException(nameof(profile));
+            latency.SetCurrent(Output);
+        }
+
+        /// <summary>Loads a song and plays it from its first sample (allocates the clock: a song start, not a frame).</summary>
+        public void Play(SongDefinition next)
+        {
+            if (scheduledAudio == null || next == null || latency == null)
+            {
+                throw new InvalidOperationException("The beat needs its scheduled audio, a song and a latency profile.");
+            }
+
+            song = next;
+            frozen = false;
+            scheduledAudio.Load(next.Layers, next.BeatsPerMinute, next.BeatsPerBar);
+            latency.SetCurrent(scheduledAudio.Output);
+            scheduledAudio.Play();
+            Show(-1d);
+        }
+
+        /// <summary>Stops the song and every scheduled sound.</summary>
+        public void Stop()
+        {
+            if (scheduledAudio != null)
+            {
+                scheduledAudio.Stop();
+            }
+
+            Show(-1d);
+        }
+
+        /// <summary>Shows <paramref name="beat"/> from now on, whatever the music does (captures); the music stops.</summary>
         public void Freeze(double beat)
         {
             frozen = true;
             frozenBeat = beat;
+            if (scheduledAudio != null)
+            {
+                scheduledAudio.Stop();
+            }
+
             Show(beat);
         }
 
-        private void Start()
+        /// <summary>Song seconds heard at a system time (a touch's event time); NaN when no song is playing.</summary>
+        public double SongSecondsAt(double systemSeconds)
         {
-            if (scheduledAudio == null || layers.Length == 0)
+            BeatClock clock = scheduledAudio != null ? scheduledAudio.Clock : null;
+            return IsPlaying && clock != null && clock.IsReady && clock.IsSongStarted
+                ? clock.SongSecondsAt(systemSeconds, latency.CurrentLatencySeconds)
+                : double.NaN;
+        }
+
+        /// <summary>The playing song's clock (for the calibration), or null.</summary>
+        public BeatClock Clock => scheduledAudio != null ? scheduledAudio.Clock : null;
+
+        /// <summary>Schedules an effect to sound at a song beat (false when it is too late to be on time).</summary>
+        public bool PlayAt(AudioClip clip, double beat, float volume = 1f)
+        {
+            return song != null && scheduledAudio.PlayAt(clip, beat * 60d / song.BeatsPerMinute, volume);
+        }
+
+        /// <summary>Plays an effect now (a reply to a touch, or something the song does not know in advance).</summary>
+        public void PlayNow(AudioClip clip, float volume = 1f)
+        {
+            scheduledAudio.PlayNow(clip, volume);
+        }
+
+        private void Awake()
+        {
+            if (scheduledAudio == null)
             {
-                Debug.LogError("[Stage] the beat needs the scheduled audio and the song's layers", this);
+                Debug.LogError("[Stage] the beat needs the scheduled audio", this);
                 enabled = false;
                 return;
             }
 
-            latency = new LatencyProfile();
-            onOutputChanged = latency.SetCurrent;
+            onOutputChanged = output => latency?.SetCurrent(output);
             scheduledAudio.OutputChanged += onOutputChanged;
-            scheduledAudio.Load(layers, beatsPerMinute, beatsPerBar);
-            latency.SetCurrent(scheduledAudio.Output);
-            scheduledAudio.Play();
         }
 
         private void OnDestroy()
@@ -96,19 +162,14 @@ namespace JungleDegree.BlowsPerMinute
                 return;
             }
 
-            if (scheduledAudio.State == SongState.Ended)
-            {
-                scheduledAudio.Play();
-            }
-
-            BeatClock clock = scheduledAudio.Clock;
-            bool heard = scheduledAudio.State == SongState.Playing && clock != null && clock.IsReady && clock.IsSongStarted;
-            Show(heard ? clock.SongBeatsAt(Time.realtimeSinceStartupAsDouble, latency.CurrentLatencySeconds) : -1d);
+            double seconds = song != null ? SongSecondsAt(Time.realtimeSinceStartupAsDouble) : double.NaN;
+            Show(double.IsNaN(seconds) ? -1d : seconds * song.BeatsPerMinute / 60d);
         }
 
         private void Show(double beat)
         {
             Beat = beat;
+            SongSeconds = song != null && beat >= 0d ? beat * 60d / song.BeatsPerMinute : beat;
             Pulse = PulseAt(beat);
         }
     }

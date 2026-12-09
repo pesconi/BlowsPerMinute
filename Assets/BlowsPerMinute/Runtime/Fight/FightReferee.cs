@@ -1,0 +1,516 @@
+using System;
+using JungleDegree.StudioKit.Rhythm;
+
+namespace JungleDegree.BlowsPerMinute
+{
+    /// <summary>What a player's gesture did, for the hero's move, the popups and the latency's fine tune.</summary>
+    public enum ReplyKind : byte
+    {
+        /// <summary>Answered nothing (no strike near, or a gesture this game does not use).</summary>
+        Stray = 0,
+
+        /// <summary>The right answer in the good window: <see cref="FightReply.Verdict"/> is perfect or good.</summary>
+        Defence = 1,
+
+        /// <summary>The right answer, but early or late (outside the good window): the strike lands.</summary>
+        Off = 2,
+
+        /// <summary>The wrong answer to a strike in its good window (GDD 2.4): the strike lands.</summary>
+        Wrong = 3,
+
+        /// <summary>A tap on a beat of the lethargy: a fury blow.</summary>
+        Fury = 4,
+
+        /// <summary>A tap in the lethargy too far from a free beat.</summary>
+        FuryMiss = 5,
+    }
+
+    public readonly struct FightReply
+    {
+        public FightReply(ReplyKind kind, HitVerdict verdict, int eventIndex, double errorSeconds, int damage)
+        {
+            Kind = kind;
+            Verdict = verdict;
+            EventIndex = eventIndex;
+            ErrorSeconds = errorSeconds;
+            Damage = damage;
+        }
+
+        public ReplyKind Kind { get; }
+
+        public HitVerdict Verdict { get; }
+
+        /// <summary>The chart event answered (−1 for none, a fury blow included).</summary>
+        public int EventIndex { get; }
+
+        /// <summary>Touch minus the strike (or the fury's beat), seconds: negative is early. 0 when nothing was answered.</summary>
+        public double ErrorSeconds { get; }
+
+        /// <summary>Life the fury blow took.</summary>
+        public int Damage { get; }
+
+        /// <summary>True when the touch was on time (a defence or a fury blow): its error is the player's timing.</summary>
+        public bool IsTimed => Kind == ReplyKind.Defence || Kind == ReplyKind.Fury;
+    }
+
+    /// <summary>Things that happen in the fight, in song order, for the director to show and sound.</summary>
+    public enum FightNews : byte
+    {
+        /// <summary>A strike reached its beat and was defended (<see cref="FightNote.Verdict"/> perfect or good).</summary>
+        Defended = 0,
+
+        /// <summary>A strike landed (<see cref="FightNote.Amount"/> half hearts).</summary>
+        Taken = 1,
+
+        /// <summary>A parry's counter landed on the next beat (<see cref="FightNote.Amount"/> life).</summary>
+        Counter = 2,
+
+        /// <summary>The pause began; <see cref="FightNote.Amount"/> 1 when the opponent is lethargic.</summary>
+        PauseBegan = 3,
+
+        PauseEnded = 4,
+
+        /// <summary>The fight is over (<see cref="FightScore.End"/> says how).</summary>
+        Ended = 5,
+    }
+
+    public readonly struct FightNote
+    {
+        public FightNote(FightNews news, int eventIndex, FightKind kind, HitVerdict verdict, int amount)
+        {
+            News = news;
+            EventIndex = eventIndex;
+            Kind = kind;
+            Verdict = verdict;
+            Amount = amount;
+        }
+
+        public FightNews News { get; }
+
+        public int EventIndex { get; }
+
+        public FightKind Kind { get; }
+
+        public HitVerdict Verdict { get; }
+
+        public int Amount { get; }
+    }
+
+    /// <summary>
+    /// The fight's rules over one song (pure logic, decision T10): gestures are judged by the kit's <see cref="HitJudge"/>
+    /// at the song time of the touch (the touch-down event, rule 8), each strike's outcome is settled once and takes effect
+    /// on its beat (or as soon as it is known, if later): a defence tires the opponent and a parry's counter lands on the
+    /// next beat; a wrong answer, an early or late one, or none lets the strike land. Taps on the pause's beats are fury
+    /// blows while the opponent is lethargic. The errors of every timed touch go to a histogram and a fixed list (the
+    /// player's mean and spread, the acceptance of the calibration). No allocation after construction.
+    /// </summary>
+    public sealed class FightReferee
+    {
+        public const int NoteCapacity = 64;
+
+        /// <summary>The histogram's bins (10 ms) and range (±100 ms): 21 bars on the result screen.</summary>
+        public const double HistogramBinSeconds = 0.01d;
+        public const double HistogramRangeSeconds = 0.1d;
+
+        private enum Outcome : byte
+        {
+            Pending = 0,
+            Defended = 1,
+            Taken = 2,
+        }
+
+        private readonly BeatMap map;
+        private readonly ChartRules rules;
+        private readonly HitJudge judge;
+        private readonly HitWindows furyWindows;
+        private readonly Outcome[] outcomes;
+        private readonly HitVerdict[] verdicts;
+        private readonly bool[] furyUsed;
+        private readonly int[] counterEvents;
+        private readonly double[] errors;
+        private readonly FightNote[] notes = new FightNote[NoteCapacity];
+        private readonly double secondsPerBeat;
+        private readonly int pauseFirstBeat;
+        private readonly int pauseEndBeat;
+        private readonly int endBeat;
+        private double maxGood;
+        private int applyNext;
+        private int counterHead;
+        private int counterCount;
+        private int errorCount;
+        private int noteHead;
+        private int noteCount;
+        private bool pauseBegun;
+        private bool pauseEnded;
+        private bool endNoted;
+
+        /// <param name="map">The song's chart.</param>
+        /// <param name="rules">Each kind's gesture and windows (<see cref="FightKinds.Rules"/>).</param>
+        /// <param name="tuning">The opponent's numbers.</param>
+        /// <param name="pauseFirstBeat">First beat of the pause (lethargy); equal to <paramref name="pauseEndBeat"/> for none.</param>
+        /// <param name="pauseEndBeat">The beat after the pause.</param>
+        /// <param name="endBeat">The song's last beat: the fight is decided there.</param>
+        public FightReferee(BeatMap map, ChartRules rules, FightTuning tuning, int pauseFirstBeat, int pauseEndBeat, int endBeat)
+        {
+            this.map = map ?? throw new ArgumentNullException(nameof(map));
+            this.rules = rules ?? throw new ArgumentNullException(nameof(rules));
+            if (rules.KindCount != FightKinds.Count)
+            {
+                throw new ArgumentException("The rules must give every fight kind.", nameof(rules));
+            }
+
+            if (pauseFirstBeat < 0 || pauseEndBeat < pauseFirstBeat || endBeat < pauseEndBeat)
+            {
+                throw new ArgumentOutOfRangeException(nameof(pauseFirstBeat), "The pause must lie inside the song.");
+            }
+
+            for (int i = 0; i < map.EventCount; i++)
+            {
+                if (map.Kind(i) >= FightKinds.Count || map.Length(i) != 0)
+                {
+                    throw new ArgumentException($"Event {i} is not a strike of this game.", nameof(map));
+                }
+
+                double beat = map.Beat(i);
+                if (beat >= pauseFirstBeat && beat < pauseEndBeat)
+                {
+                    throw new ArgumentException($"Event {i} falls in the pause.", nameof(map));
+                }
+            }
+
+            judge = new HitJudge(map, rules.WindowsByKind());
+            furyWindows = rules.Rule((int)FightKind.Straight).Windows;
+            for (int k = 0; k < FightKinds.Count; k++)
+            {
+                maxGood = Math.Max(maxGood, rules.Rule(k).Windows.Good);
+            }
+
+            Score = new FightScore(tuning);
+            Histogram = new ErrorHistogram(HistogramBinSeconds, HistogramRangeSeconds);
+            outcomes = new Outcome[map.EventCount];
+            verdicts = new HitVerdict[map.EventCount];
+            furyUsed = new bool[pauseEndBeat - pauseFirstBeat];
+            counterEvents = new int[map.EventCount];
+            errors = new double[map.EventCount + furyUsed.Length];
+            secondsPerBeat = map.SecondsPerTick * map.TicksPerBeat;
+            this.pauseFirstBeat = pauseFirstBeat;
+            this.pauseEndBeat = pauseEndBeat;
+            this.endBeat = endBeat;
+            Restart();
+        }
+
+        public BeatMap Map => map;
+
+        public ChartRules Rules => rules;
+
+        public FightScore Score { get; }
+
+        /// <summary>Errors of the timed touches (10 ms bins, ±100 ms).</summary>
+        public ErrorHistogram Histogram { get; }
+
+        public double SecondsPerBeat => secondsPerBeat;
+
+        public int PauseFirstBeat => pauseFirstBeat;
+
+        public int PauseEndBeat => pauseEndBeat;
+
+        public int EndBeat => endBeat;
+
+        /// <summary>Timed touches so far.</summary>
+        public int ErrorCount => errorCount;
+
+        public double ErrorAt(int index) => errors[index];
+
+        /// <summary>Mean of the timed touches' errors, seconds (0 for none).</summary>
+        public double MeanError
+        {
+            get
+            {
+                double sum = 0d;
+                for (int i = 0; i < errorCount; i++)
+                {
+                    sum += errors[i];
+                }
+
+                return errorCount == 0 ? 0d : sum / errorCount;
+            }
+        }
+
+        /// <summary>Sample standard deviation of the timed touches' errors, seconds (0 below two).</summary>
+        public double Spread
+        {
+            get
+            {
+                if (errorCount < 2)
+                {
+                    return 0d;
+                }
+
+                double mean = MeanError;
+                double sum = 0d;
+                for (int i = 0; i < errorCount; i++)
+                {
+                    double d = errors[i] - mean;
+                    sum += d * d;
+                }
+
+                return Math.Sqrt(sum / (errorCount - 1));
+            }
+        }
+
+        /// <summary>The outcome's verdict of a strike: perfect or good once defended, None while open or when it landed.</summary>
+        public HitVerdict VerdictOf(int eventIndex) => verdicts[eventIndex];
+
+        /// <summary>True once the strike landed on the hero.</summary>
+        public bool Landed(int eventIndex) => outcomes[eventIndex] == Outcome.Taken;
+
+        /// <summary>Song beat of a strike.</summary>
+        public double BeatOf(int eventIndex) => map.Beat(eventIndex);
+
+        public FightKind KindOf(int eventIndex) => (FightKind)map.Kind(eventIndex);
+
+        /// <summary>True inside the pause's beats.</summary>
+        public bool InPause(double beat) => beat >= pauseFirstBeat && beat < pauseEndBeat;
+
+        /// <summary>Everything back to the start of the song.</summary>
+        public void Restart()
+        {
+            judge.Restart(0d);
+            Score.Reset();
+            Histogram.Clear();
+            Array.Clear(outcomes, 0, outcomes.Length);
+            Array.Clear(verdicts, 0, verdicts.Length);
+            Array.Clear(furyUsed, 0, furyUsed.Length);
+            applyNext = counterHead = counterCount = errorCount = noteHead = noteCount = 0;
+            pauseBegun = pauseEnded = endNoted = false;
+        }
+
+        /// <summary>A recognized gesture (tap, swipe or hold start), at the song time of its touch.</summary>
+        public FightReply Answer(GestureEvent gesture, double songSeconds)
+        {
+            if (Score.IsOver || double.IsNaN(songSeconds) || double.IsInfinity(songSeconds))
+            {
+                return default;
+            }
+
+            double beat = songSeconds / secondsPerBeat;
+            if (Score.Lethargic && gesture.Kind == GestureKind.Tap && InPause(beat))
+            {
+                return FuryTap(songSeconds, beat);
+            }
+
+            int kind = rules.KindOf(gesture);
+            return kind < 0 ? Wrong(songSeconds) : Answer(kind, songSeconds);
+        }
+
+        /// <summary>An answer of a kind at a song time (what a gesture of that kind does; the autoplay calls it directly).</summary>
+        public FightReply Answer(int kind, double songSeconds)
+        {
+            if (Score.IsOver)
+            {
+                return default;
+            }
+
+            if (Score.Lethargic && kind == (int)FightKind.Straight && InPause(songSeconds / secondsPerBeat))
+            {
+                return FuryTap(songSeconds, songSeconds / secondsPerBeat);
+            }
+
+            HitResult result = judge.Judge(songSeconds, kind);
+            if (result.Verdict == HitVerdict.None)
+            {
+                return Wrong(songSeconds);
+            }
+
+            int index = result.EventIndex;
+            if (outcomes[index] != Outcome.Pending)
+            {
+                // Spoiled by a wrong answer before: it lands whatever comes after.
+                return new FightReply(ReplyKind.Stray, HitVerdict.None, -1, 0d, 0);
+            }
+
+            if (result.IsHit)
+            {
+                outcomes[index] = Outcome.Defended;
+                verdicts[index] = result.Verdict;
+                AddError(result.ErrorSeconds);
+                return new FightReply(ReplyKind.Defence, result.Verdict, index, result.ErrorSeconds, 0);
+            }
+
+            outcomes[index] = Outcome.Taken;
+            return new FightReply(ReplyKind.Off, result.Verdict, index, result.ErrorSeconds, 0);
+        }
+
+        /// <summary>
+        /// Once per frame with the song time heard now: strikes past their window land, outcomes take effect on their beats,
+        /// counters land, the pause begins and ends, the song ends. What happened waits in <see cref="TryTakeNote"/>.
+        /// </summary>
+        public void Update(double songSeconds)
+        {
+            if (double.IsNaN(songSeconds) || double.IsInfinity(songSeconds))
+            {
+                return;
+            }
+
+            while (judge.TryNextMiss(songSeconds, out HitResult miss))
+            {
+                if (outcomes[miss.EventIndex] == Outcome.Pending)
+                {
+                    outcomes[miss.EventIndex] = Outcome.Taken;
+                }
+            }
+
+            double beat = songSeconds / secondsPerBeat;
+            while (!Score.IsOver && applyNext < outcomes.Length && map.Beat(applyNext) <= beat && outcomes[applyNext] != Outcome.Pending)
+            {
+                Apply(applyNext);
+                applyNext++;
+            }
+
+            while (!Score.IsOver && counterCount > 0 && map.Beat(counterEvents[counterHead]) + 1d <= beat)
+            {
+                int index = counterEvents[counterHead];
+                counterHead = (counterHead + 1) % counterEvents.Length;
+                counterCount--;
+                int damage = Score.Counter(verdicts[index] == HitVerdict.Perfect);
+                Note(FightNews.Counter, index, verdicts[index], damage);
+            }
+
+            if (!pauseBegun && beat >= pauseFirstBeat && pauseEndBeat > pauseFirstBeat)
+            {
+                pauseBegun = true;
+                Score.BeginPause();
+                Note(FightNews.PauseBegan, -1, HitVerdict.None, Score.Lethargic ? 1 : 0);
+            }
+
+            if (pauseBegun && !pauseEnded && beat >= pauseEndBeat)
+            {
+                pauseEnded = true;
+                Score.EndPause();
+                Note(FightNews.PauseEnded, -1, HitVerdict.None, 0);
+            }
+
+            if (beat >= endBeat)
+            {
+                Score.SongEnded();
+            }
+
+            if (Score.IsOver && !endNoted)
+            {
+                endNoted = true;
+                Note(FightNews.Ended, -1, HitVerdict.None, (int)Score.End);
+            }
+        }
+
+        /// <summary>The oldest thing that happened and was not taken yet.</summary>
+        public bool TryTakeNote(out FightNote note)
+        {
+            if (noteCount == 0)
+            {
+                note = default;
+                return false;
+            }
+
+            note = notes[noteHead];
+            noteHead = (noteHead + 1) % NoteCapacity;
+            noteCount--;
+            return true;
+        }
+
+        private void Apply(int index)
+        {
+            if (outcomes[index] == Outcome.Defended)
+            {
+                FightKind kind = KindOf(index);
+                Score.Defend(kind, verdicts[index] == HitVerdict.Perfect);
+                if (FightKinds.IsParry(kind))
+                {
+                    counterEvents[(counterHead + counterCount) % counterEvents.Length] = index;
+                    counterCount++;
+                }
+
+                Note(FightNews.Defended, index, verdicts[index], 0);
+            }
+            else
+            {
+                int taken = Score.Take();
+                Note(FightNews.Taken, index, HitVerdict.Miss, taken);
+            }
+        }
+
+        /// <summary>A wrong answer spoils the nearest open strike whose good window holds it; otherwise it is a stray.</summary>
+        private FightReply Wrong(double songSeconds)
+        {
+            int best = -1;
+            double bestDistance = double.MaxValue;
+            for (int i = judge.FirstOpenEvent; i < outcomes.Length; i++)
+            {
+                double error = songSeconds - map.Seconds(i);
+                if (error < -maxGood)
+                {
+                    break;
+                }
+
+                double distance = Math.Abs(error);
+                if (outcomes[i] == Outcome.Pending && distance <= rules.Rule(map.Kind(i)).Windows.Good && distance < bestDistance)
+                {
+                    best = i;
+                    bestDistance = distance;
+                }
+            }
+
+            if (best < 0)
+            {
+                return new FightReply(ReplyKind.Stray, HitVerdict.None, -1, 0d, 0);
+            }
+
+            outcomes[best] = Outcome.Taken;
+            return new FightReply(ReplyKind.Wrong, HitVerdict.None, best, songSeconds - map.Seconds(best), 0);
+        }
+
+        private FightReply FuryTap(double songSeconds, double beat)
+        {
+            long nearest = (long)Math.Floor(beat + 0.5d);
+            double error = songSeconds - nearest * secondsPerBeat;
+            double distance = Math.Abs(error);
+            long slot = nearest - pauseFirstBeat;
+            if (slot < 0 || slot >= furyUsed.Length || furyUsed[slot] || distance > furyWindows.Good)
+            {
+                return new FightReply(ReplyKind.FuryMiss, HitVerdict.None, -1, error, 0);
+            }
+
+            furyUsed[slot] = true;
+            bool perfect = distance <= furyWindows.Perfect;
+            AddError(error);
+            int damage = Score.Fury(perfect);
+            if (Score.IsOver && !endNoted)
+            {
+                endNoted = true;
+                Note(FightNews.Ended, -1, HitVerdict.None, (int)Score.End);
+            }
+
+            return new FightReply(ReplyKind.Fury, perfect ? HitVerdict.Perfect : HitVerdict.Good, -1, error, damage);
+        }
+
+        private void AddError(double errorSeconds)
+        {
+            Histogram.Add(errorSeconds);
+            if (errorCount < errors.Length)
+            {
+                errors[errorCount++] = errorSeconds;
+            }
+        }
+
+        private void Note(FightNews news, int eventIndex, HitVerdict verdict, int amount)
+        {
+            if (noteCount == NoteCapacity)
+            {
+                return;
+            }
+
+            FightKind kind = eventIndex >= 0 ? KindOf(eventIndex) : FightKind.Straight;
+            notes[(noteHead + noteCount) % NoteCapacity] = new FightNote(news, eventIndex, kind, verdict, amount);
+            noteCount++;
+        }
+    }
+}

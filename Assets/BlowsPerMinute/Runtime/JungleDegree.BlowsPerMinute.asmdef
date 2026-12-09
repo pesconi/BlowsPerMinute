@@ -2,11 +2,16 @@
     "name": "JungleDegree.BlowsPerMinute",
     "rootNamespace": "JungleDegree.BlowsPerMinute",
     "references": [
+        "JungleDegree.StudioKit.Core",
         "JungleDegree.StudioKit.Rhythm",
         "JungleDegree.StudioKit.RhythmAudio",
+        "JungleDegree.StudioKit.RhythmInput",
         "JungleDegree.StudioKit.Crowd",
         "JungleDegree.StudioKit.Toon",
-        "JungleDegree.StudioCast"
+        "JungleDegree.StudioKit.UI",
+        "JungleDegree.StudioCast",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

@@ -13,7 +13,10 @@
         "JungleDegree.StudioCast",
         "JungleDegree.StudioCast.Editor",
         "Unity.TextMeshPro",
-        "UnityEngine.UI"
+        "UnityEngine.UI",
+        "Unity.InputSystem",
+        "JungleDegree.StudioKit.RhythmInput",
+        "JungleDegree.StudioKit.Crowd"
     ],
     "includePlatforms": [
         "Editor"

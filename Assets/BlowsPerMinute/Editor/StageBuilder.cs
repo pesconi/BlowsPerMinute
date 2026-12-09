@@ -4,6 +4,7 @@ using JungleDegree.StudioCast;
 using JungleDegree.StudioCast.Editor;
 using JungleDegree.StudioKit.Editor;
 using JungleDegree.StudioKit.RhythmAudio;
+using JungleDegree.StudioKit.RhythmInput;
 using JungleDegree.StudioKit.Toon;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -14,22 +15,23 @@ using UnityEngine.SceneManagement;
 namespace JungleDegree.BlowsPerMinute.Editor
 {
     /// <summary>
-    /// The stage scene (L.2), rebuilt from data every time: the ring and its lights (Tools/blender/palco.py), the first
-    /// opponent and its rig (Tools/blender/rebite.py), the hero's hands (the studio cast, C.1) in the wraps, the crowd of the
-    /// cast's stickers on the bleachers, the still HUD, the stage music (the approved sheet's first excerpt, its three
-    /// layers) and the rehearsal that runs it all on the audio clock. Layout and colours are the approved art sheet's
+    /// The stage scene (L.2, the fight of L.3), rebuilt from data every time: the ring and its lights
+    /// (Tools/blender/palco.py), the first opponent and its rig (Tools/blender/rebite.py), the warm-up's bag
+    /// (Tools/blender/saco.py), the hero's hands (the studio cast, C.1) in the wraps, the crowd of the cast's stickers on the
+    /// bleachers, the HUD and the result and warm-up pages, the songs and effects (Tools/audio/faixa_rebite.py) and the
+    /// fight's director that runs it all on the audio clock. Layout and colours are the approved art sheet's
     /// (Tools/arte/ficha_arte.py, decision D2). Called by <see cref="ProjectSetup.Configure"/>; nothing here runs in the game.
     /// </summary>
     public static class StageBuilder
     {
         public const string CastFolder = "Assets/BlowsPerMinute/Cast";
         public const string AudioFolder = "Assets/BlowsPerMinute/Audio";
-        public const string MusicHowToMake = "python Tools/audio/musica_palco.py (the art sheet's Trecho1_Novato layers)";
-        public static readonly string[] MusicLayers = { "Trecho1_Novato_Drums", "Trecho1_Novato_Harmony", "Trecho1_Novato_Lead" };
+        public const int Voices = 6;
 
         public static readonly Color Arena = new Color32(0x17, 0x14, 0x2A, 0xFF);
         public static readonly Vector3 Eyes = new Vector3(0f, 0.45f, -0.95f);
         public static readonly Vector3 FlashCentre = new Vector3(0f, 0.47f, -0.36f);
+        public static readonly Vector3 BagPivot = new Vector3(0f, 2.3f, 0.9f);
         public static readonly Vector3 KeyForward = new Vector3(3f, -6f, 4f);
         public static readonly Vector3 WidePosition = new Vector3(-2.2f, 2.2f, -3.6f);
         public static readonly Vector3 WideTarget = new Vector3(0f, 0.5f, 1.0f);
@@ -69,7 +71,9 @@ namespace JungleDegree.BlowsPerMinute.Editor
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             // Then the font: baking its atlas refreshes the asset database, which would leave assets made before it stale.
             UiBuilder.Skin skin = StageHud.Skin();
-            AudioClip[] music = Music();
+            SongDefinition fightSong = SongImport.Import(SongImport.FightSong);
+            SongDefinition warmUpSong = SongImport.Import(SongImport.WarmUpSong);
+            FightSounds sounds = Sounds();
             Cast cast = BibopziCast.Build(Order);
             List<string> castProblems = BibopziCast.Problems(Order);
             if (castProblems.Count > 0)
@@ -78,7 +82,7 @@ namespace JungleDegree.BlowsPerMinute.Editor
             }
 
             ToonVinylLook look = StageArt.Look();
-            Opponent(StageArt.ReadRig());
+            Opponent(StageArt.ReadRig(), fightSong);
             AssetDatabase.SaveAssets();
             OpponentDefinition definition = AssetDatabase.LoadAssetAtPath<OpponentDefinition>(StageArt.OpponentPath);
             look = AssetDatabase.LoadAssetAtPath<ToonVinylLook>(StageArt.LookPath);
@@ -94,7 +98,7 @@ namespace JungleDegree.BlowsPerMinute.Editor
             Set(lookObject.GetComponent<ToonVinylLookApplier>(), ("look", look), ("keyLight", key));
             ToonVinylLookApplier.ApplyGlobally(look, key);
 
-            StageBeat beat = Beat(music);
+            StageBeat beat = Beat(Math.Max(fightSong.Layers.Length, warmUpSong.Layers.Length));
             RingLights lights = Ring(key);
             OpponentRig opponent = OpponentRig(definition);
             (HeroHands hands, Camera eyeCamera) = Hero(cast);
@@ -106,39 +110,71 @@ namespace JungleDegree.BlowsPerMinute.Editor
             MeshRenderer flash = Piece("Flash", null, "palco_clarao", StageArt.Vinyl("Flash", Color.white, true), null);
             flash.transform.position = FlashCentre;
             flash.enabled = false;
-            StageHud.Build(skin);
+            BagRig bag = Bag();
+            StageHud.Screens screens = StageHud.Build(skin);
+            var input = new GameObject("Gestures", typeof(GestureInput));
 
-            var rehearsal = new GameObject("Rehearsal", typeof(StageRehearsal));
-            Set(rehearsal.GetComponent<StageRehearsal>(), ("beat", beat), ("opponent", opponent), ("hands", hands), ("lights", lights),
-                ("crowd", crowd), ("flash", flash), ("eyeCamera", eyeCamera), ("wideCamera", wideCamera));
+            var director = new GameObject("Fight", typeof(FightDirector));
+            var fight = director.GetComponent<FightDirector>();
+            Set(fight, ("beat", beat), ("gestures", input.GetComponent<GestureInput>()), ("opponent", opponent), ("hands", hands),
+                ("bag", bag), ("lights", lights), ("crowd", crowd), ("flash", flash), ("eyeCamera", eyeCamera),
+                ("wideCamera", wideCamera), ("hud", screens.Hud), ("result", screens.Result), ("warmUp", screens.WarmUp),
+                ("uiInput", screens.UiInput), ("warmUpSong", warmUpSong));
+            SetSounds(fight, sounds);
             boot.transform.SetAsFirstSibling();
 
             EditorSceneManager.SaveScene(scene, ProjectSetup.ScenePath);
             AssetDatabase.SaveAssets();
         }
 
-        // ---- music --------------------------------------------------------------------------------------------------------
-        private static AudioClip[] Music()
+        // ---- sound --------------------------------------------------------------------------------------------------------
+        private static FightSounds Sounds()
         {
-            var clips = new AudioClip[MusicLayers.Length];
-            for (int i = 0; i < clips.Length; i++)
+            return new FightSounds
             {
-                clips[i] = AudioClipImport.Load(AudioFolder + "/" + MusicLayers[i] + ".wav", AudioClipRole.RhythmMusic, MusicHowToMake);
-            }
-
-            return clips;
+                parry = SongImport.Effect("Aparada"),
+                dodge = SongImport.Effect("Esquiva"),
+                hit = SongImport.Effect("Golpe"),
+                counter = SongImport.Effect("Contra"),
+                fury = SongImport.Effect("Furia"),
+                gong = SongImport.Effect("Gongo"),
+                knockOut = SongImport.Effect("Nocaute"),
+                victory = SongImport.Effect("Vitoria"),
+                defeat = SongImport.Effect("Derrota"),
+            };
         }
 
-        private static StageBeat Beat(AudioClip[] music)
+        private static void SetSounds(FightDirector director, FightSounds sounds)
+        {
+            var serialized = new SerializedObject(director);
+            SerializedProperty property = serialized.FindProperty("sounds");
+            property.FindPropertyRelative("parry").objectReferenceValue = sounds.parry;
+            property.FindPropertyRelative("dodge").objectReferenceValue = sounds.dodge;
+            property.FindPropertyRelative("hit").objectReferenceValue = sounds.hit;
+            property.FindPropertyRelative("counter").objectReferenceValue = sounds.counter;
+            property.FindPropertyRelative("fury").objectReferenceValue = sounds.fury;
+            property.FindPropertyRelative("gong").objectReferenceValue = sounds.gong;
+            property.FindPropertyRelative("knockOut").objectReferenceValue = sounds.knockOut;
+            property.FindPropertyRelative("victory").objectReferenceValue = sounds.victory;
+            property.FindPropertyRelative("defeat").objectReferenceValue = sounds.defeat;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static StageBeat Beat(int layerCount)
         {
             var go = new GameObject("Music", typeof(ScheduledAudio), typeof(StageBeat));
-            var layers = new UnityEngine.Object[music.Length];
-            for (int i = 0; i < music.Length; i++)
+            var layers = new UnityEngine.Object[layerCount];
+            for (int i = 0; i < layerCount; i++)
             {
                 layers[i] = Source(go.transform, "Layer " + (i + 1));
             }
 
-            var voices = new UnityEngine.Object[] { Source(go.transform, "Voice 1"), Source(go.transform, "Voice 2") };
+            var voices = new UnityEngine.Object[Voices];
+            for (int i = 0; i < voices.Length; i++)
+            {
+                voices[i] = Source(go.transform, "Voice " + (i + 1));
+            }
+
             var scheduled = go.GetComponent<ScheduledAudio>();
             var serialized = new SerializedObject(scheduled);
             Fill(serialized.FindProperty("layers"), layers);
@@ -149,7 +185,6 @@ namespace JungleDegree.BlowsPerMinute.Editor
             var beat = go.GetComponent<StageBeat>();
             var stage = new SerializedObject(beat);
             stage.FindProperty("scheduledAudio").objectReferenceValue = scheduled;
-            Fill(stage.FindProperty("layers"), music);
             stage.ApplyModifiedPropertiesWithoutUndo();
             return beat;
         }
@@ -250,7 +285,7 @@ namespace JungleDegree.BlowsPerMinute.Editor
         }
 
         // ---- the opponent -------------------------------------------------------------------------------------------------
-        private static OpponentDefinition Opponent(StageArt.Rig rig)
+        private static OpponentDefinition Opponent(StageArt.Rig rig, SongDefinition fightSong)
         {
             ProjectSetup.EnsureFolder("Assets/BlowsPerMinute/Data");
             var definition = AssetDatabase.LoadAssetAtPath<OpponentDefinition>(StageArt.OpponentPath);
@@ -262,8 +297,14 @@ namespace JungleDegree.BlowsPerMinute.Editor
 
             StageArt.Pose guard = rig.PoseNamed("guard");
             string[] pieces = Array.ConvertAll(guard.rotations, turn => turn.piece);
-            definition.Set(StageArt.OpponentName, pieces, Pose(guard, pieces), Pose(rig.PoseNamed("wind"), pieces),
-                Pose(rig.PoseNamed("punch"), pieces));
+            var poses = new OpponentDefinition.Pose[OpponentDefinition.PoseCount];
+            for (int i = 0; i < poses.Length; i++)
+            {
+                poses[i] = Pose(rig.PoseNamed(OpponentDefinition.PoseNames[i]), pieces);
+            }
+
+            definition.SetLook(StageArt.OpponentName, pieces, poses);
+            definition.SetSong(fightSong);
             string problem = definition.Validate();
             if (problem != null)
             {
@@ -291,7 +332,7 @@ namespace JungleDegree.BlowsPerMinute.Editor
         {
             StageArt.Rig rig = StageArt.ReadRig();
             var root = new GameObject("Rebite", typeof(OpponentRig));
-            root.transform.position = new Vector3(0f, 0f, definition.Guard.standAt);
+            root.transform.position = new Vector3(0f, 0f, definition.PoseOf(OpponentPose.Guard).standAt);
             root.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
 
             Material body = StageArt.Vinyl("Rebite", Color.white, false, 0.15f);
@@ -340,6 +381,10 @@ namespace JungleDegree.BlowsPerMinute.Editor
         private static readonly HeroHands.ArmPose ParryRight = Arm(new Vector3(0.01f, -0.07f, 0.44f), new Vector3(-0.85f, 0.42f, 0.32f),
             new Vector3(0.15f, 0.3f, -1.0f), 22f);
 
+        // The jab reaches up and in toward the opponent's chin, the elbow low under the view.
+        private static readonly HeroHands.ArmPose JabRight = Arm(new Vector3(0.05f, -0.05f, 0.5f), new Vector3(-0.1f, 0.55f, 0.85f),
+            new Vector3(0.25f, 0.85f, -0.45f), 4f);
+
         private static HeroHands.ArmPose Arm(Vector3 wrist, Vector3 along, Vector3 back, float bend)
         {
             return new HeroHands.ArmPose { wrist = wrist, along = along.normalized, back = back.normalized, bend = bend };
@@ -387,13 +432,28 @@ namespace JungleDegree.BlowsPerMinute.Editor
                 left = Shifted(Guard, new Vector3(0.02f, -0.012f, 0f)),
             };
             var parry = new HeroHands.Pose { right = ParryRight, left = Shifted(Guard, new Vector3(0f, -0.02f, -0.03f)) };
-            hands.SetPoses(guard, dodge, parry);
+            // The jab: the right fist shoots out at the opponent's chin, the left one stays up.
+            var jab = new HeroHands.Pose
+            {
+                headOffset = new Vector3(0.015f, 0f, 0.03f),
+                right = JabRight,
+                left = Shifted(Guard, new Vector3(0.01f, 0.01f, -0.02f)),
+            };
+            // The recoil: the head knocked back and rolled a little, the guard pulled in to the face.
+            var recoil = new HeroHands.Pose
+            {
+                headOffset = new Vector3(0.02f, 0.025f, -0.06f),
+                roll = 5f,
+                right = Shifted(Guard, new Vector3(-0.015f, 0.03f, -0.07f)),
+                left = Shifted(Guard, new Vector3(-0.01f, 0.035f, -0.07f)),
+            };
+            hands.SetPoses(new HeroHands.PoseSet { guard = guard, dodge = dodge, parry = parry, jab = jab, recoil = recoil });
             if (!hands.Prepare())
             {
                 throw new InvalidOperationException("hero hands: missing pieces");
             }
 
-            hands.Show(0f, 0f, 0f); // saved in the guard
+            hands.Show(default, 0f); // saved in the guard
             EditorUtility.SetDirty(hands);
             return (hands, camera);
         }
@@ -405,6 +465,17 @@ namespace JungleDegree.BlowsPerMinute.Editor
             go.GetComponent<MeshFilter>().sharedMesh = mesh ?? throw new InvalidOperationException("the cast has no " + name);
             Dress(go.GetComponent<MeshRenderer>(), surface, outline);
             return go.transform;
+        }
+
+        // ---- the warm-up's bag ---------------------------------------------------------------------------------------------
+        private static BagRig Bag()
+        {
+            MeshRenderer bag = Piece("Saco", null, "saco_pancada", StageArt.Vinyl("Bag", Color.white, false, 0.2f),
+                StageArt.Outline("BagInk", OpponentOutline));
+            bag.transform.position = BagPivot;
+            var rig = bag.gameObject.AddComponent<BagRig>();
+            bag.gameObject.SetActive(false);
+            return rig;
         }
 
         // ---- the crowd ----------------------------------------------------------------------------------------------------

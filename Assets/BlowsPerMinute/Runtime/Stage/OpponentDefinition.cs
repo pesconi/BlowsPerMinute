@@ -1,18 +1,40 @@
 using System;
+using JungleDegree.StudioKit.Rhythm;
 using UnityEngine;
 
 namespace JungleDegree.BlowsPerMinute
 {
+    /// <summary>The opponent's poses, in the order of <see cref="OpponentDefinition.Poses"/> (the model script's names).</summary>
+    public enum OpponentPose
+    {
+        Guard = 0,
+        WindUp = 1,
+        Strike = 2,
+        HookWindUp = 3,
+        Hook = 4,
+        HookWindUpMirror = 5,
+        HookMirror = 6,
+        Hurt = 7,
+        Dazed = 8,
+    }
+
     /// <summary>
-    /// One opponent as data (rule 11): its name on the HUD, the eye colours (cold in guard, hot in the wind-up), how long
-    /// before the hit the wind-up starts, and its three poses: guard, wind-up and strike. A pose is where the figure stands
-    /// (metres from the ring's centre toward its corner, along +Z) and one local rotation per moving piece of its rig, in
-    /// the order of <see cref="MovingPieces"/>. The Editor writes the poses from the model script's rig
-    /// (Tools/blender/rebite.py); the fight's windows, damage and stamina join this asset in the playable slice (L.3).
+    /// One opponent as data (rule 11). Its look: the name on the HUD, the eye colours (cold in guard, hot in the wind-up)
+    /// and its poses, each where the figure stands (metres from the ring's centre toward its corner, along +Z) and one local
+    /// rotation per moving piece of its rig, in the order of <see cref="MovingPieces"/>; the Editor writes them from the
+    /// model script's rig (Tools/blender/rebite.py). Its fight (GDD 2.4, 3.3, 3.5 and 4.2): how early the wind-up shows,
+    /// the timing windows of a parry and of a dodge, how much a strike hurts the hero, its life and stamina, what each
+    /// defence costs it, what the counter and the fury take from it, and its song (the chart is in the song).
     /// </summary>
     [CreateAssetMenu(menuName = "BlowsPerMinute/Opponent", fileName = "Opponent")]
     public sealed class OpponentDefinition : ScriptableObject
     {
+        public const int PoseCount = 9;
+
+        /// <summary>The model script's pose names, in the order of <see cref="OpponentPose"/>.</summary>
+        public static readonly string[] PoseNames =
+            { "guard", "wind", "punch", "hook_wind", "hook", "hook_wind_mirror", "hook_mirror", "hurt", "dazed" };
+
         [Serializable]
         public struct Pose
         {
@@ -22,37 +44,83 @@ namespace JungleDegree.BlowsPerMinute
             public Quaternion[] rotations;
         }
 
+        /// <summary>Timing windows of one answer, half-widths in milliseconds (GDD 2.4).</summary>
+        [Serializable]
+        public struct Windows
+        {
+            [Range(10, 200)] public int perfectMs;
+            [Range(10, 300)] public int goodMs;
+            [Tooltip("Beyond good and up to here an answer is early or late: it uses up the strike and lets it land.")]
+            [Range(10, 400)] public int outerMs;
+
+            public Windows(int perfect, int good, int outer)
+            {
+                perfectMs = perfect;
+                goodMs = good;
+                outerMs = outer;
+            }
+
+            public bool IsValid => perfectMs > 0 && perfectMs <= goodMs && goodMs <= outerMs && outerMs <= 400;
+
+            public HitWindows ToHitWindows() => HitWindows.FromMilliseconds(perfectMs, goodMs, outerMs);
+        }
+
+        [Header("Look")]
         [SerializeField] private string displayName = "";
         [SerializeField] private Color eyeIdle = new Color32(0x7F, 0xD3, 0xEE, 0xFF);
         [SerializeField] private Color eyeHot = new Color32(0xFF, 0xC8, 0x3A, 0xFF);
-        [Tooltip("Beats between the start of the wind-up and the hit (how early the opponent shows the strike).")]
-        [SerializeField, Range(0.25f, 2f)] private float windUpBeats = 1f;
         [Tooltip("Names of the rig's moving pieces, in the order of every pose's rotations.")]
         [SerializeField] private string[] movingPieces = Array.Empty<string>();
-        [SerializeField] private Pose guard;
-        [SerializeField] private Pose windUp;
-        [SerializeField] private Pose strike;
+        [Tooltip("One pose per OpponentPose, in its order.")]
+        [SerializeField] private Pose[] poses = Array.Empty<Pose>();
+
+        [Header("Fight")]
+        [SerializeField] private SongDefinition song;
+        [Tooltip("Beats between the start of the wind-up and the hit (GDD 3.3: never under 300 ms at the song's tempo).")]
+        [SerializeField, Range(0.25f, 2f)] private float windUpBeats = 1f;
+        [SerializeField] private Windows parry = new Windows(45, 90, 150);
+        [SerializeField] private Windows dodge = new Windows(60, 130, 180);
+        [Tooltip("Half hearts a strike that lands takes from the hero.")]
+        [SerializeField, Range(1, 8)] private int strikeDamage = 1;
+        [SerializeField, Range(1, 1000)] private int life = 160;
+        [Tooltip("Defences that bring it to lethargy if they come before the pause (GDD 3.5: about 70% of them).")]
+        [SerializeField, Range(1, 200)] private int stamina = 30;
+        [SerializeField, Range(0, 20)] private int staminaPerDodge = 1;
+        [SerializeField, Range(0, 20)] private int staminaPerParry = 1;
+        [SerializeField, Range(0, 100)] private int counterDamage = 3;
+        [SerializeField, Range(0, 100)] private int counterDamagePerfect = 4;
+        [SerializeField, Range(0, 100)] private int furyDamage = 3;
+        [SerializeField, Range(0, 100)] private int furyDamagePerfect = 4;
 
         public string DisplayName => displayName;
         public Color EyeIdle => eyeIdle;
         public Color EyeHot => eyeHot;
-        public float WindUpBeats => windUpBeats;
         public string[] MovingPieces => movingPieces;
-        public Pose Guard => guard;
-        public Pose WindUp => windUp;
-        public Pose Strike => strike;
+        public Pose PoseOf(OpponentPose pose) => poses[(int)pose];
+        public SongDefinition Song => song;
+        public float WindUpBeats => windUpBeats;
+        public Windows Parry => parry;
+        public Windows Dodge => dodge;
 
-        /// <summary>Fills the asset (the Editor's builder; nothing calls it at run time).</summary>
-        public void Set(string name, string[] pieces, Pose guardPose, Pose windUpPose, Pose strikePose)
+        /// <summary>The fight's numbers, for the referee (pure logic).</summary>
+        public FightTuning Tuning => new FightTuning(strikeDamage, life, stamina, staminaPerDodge, staminaPerParry, counterDamage,
+            counterDamagePerfect, furyDamage, furyDamagePerfect);
+
+        /// <summary>Fills the look (the Editor's builder; nothing calls it at run time).</summary>
+        public void SetLook(string name, string[] pieces, Pose[] posesInOrder)
         {
             displayName = name;
             movingPieces = pieces;
-            guard = guardPose;
-            windUp = windUpPose;
-            strike = strikePose;
+            poses = posesInOrder;
         }
 
-        /// <summary>Null when the data can drive a rig, otherwise what is wrong.</summary>
+        /// <summary>Sets the song (the Editor's builder).</summary>
+        public void SetSong(SongDefinition fightSong)
+        {
+            song = fightSong;
+        }
+
+        /// <summary>Null when the data can drive a rig and a fight, otherwise what is wrong.</summary>
         public string Validate()
         {
             if (string.IsNullOrWhiteSpace(displayName))
@@ -65,7 +133,12 @@ namespace JungleDegree.BlowsPerMinute
                 return "no moving pieces";
             }
 
-            foreach (Pose pose in new[] { guard, windUp, strike })
+            if (poses == null || poses.Length != PoseCount)
+            {
+                return "not one pose per OpponentPose";
+            }
+
+            foreach (Pose pose in poses)
             {
                 if (pose.rotations == null || pose.rotations.Length != movingPieces.Length)
                 {
@@ -87,7 +160,28 @@ namespace JungleDegree.BlowsPerMinute
                 }
             }
 
-            return null;
+            if (!parry.IsValid || !dodge.IsValid)
+            {
+                return "the windows must be 0 < perfect <= good <= outer <= 400 ms";
+            }
+
+            if (song == null)
+            {
+                return "no song";
+            }
+
+            string songProblem = song.Validate();
+            if (songProblem != null)
+            {
+                return "song: " + songProblem;
+            }
+
+            if (windUpBeats * 60d / song.BeatsPerMinute < 0.3d)
+            {
+                return "the wind-up shows less than 300 ms before the hit";
+            }
+
+            return Tuning.Validate();
         }
     }
 }

@@ -9,7 +9,9 @@
         "JungleDegree.StudioKit.Editor",
         "JungleDegree.StudioKit.Rhythm",
         "JungleDegree.StudioKit.Toon",
-        "JungleDegree.StudioCast"
+        "JungleDegree.StudioCast",
+        "JungleDegree.StudioKit.RhythmInput",
+        "UnityEngine.UI"
     ],
     "includePlatforms": [
         "Editor"

@@ -16,6 +16,7 @@ de ritmo, T71 gesto com hora e calibração, T72 música em partes e robôs de p
 | D1 | Nome na loja (o atual, "jogo lutador" / BlowsPerMinute, é de trabalho; busca de marca e na loja antes) e application ID definitivo | antes da entrega de loja | a publicação (L.9) |
 | D3 | Mercado e idioma do lançamento (Brasil ou global; português e/ou inglês) | antes dos textos finais da fatia jogável | textos finais e loja |
 | D5 | Qual chefe sobe ao ringue: o próprio Rei Sucata ou uma armadura dele (GDD 12.9), com imagens | ficha pronta (L.1, 2026-12-08); pode esperar a L.5 | o modelo do chefe (L.5) |
+| D6 | Como ler o teto de CPU de 2,75 ms da D4 no OPPO depois que o Android tira o impulso de abertura | ficha pronta (L.3, 2026-12-09) | o aceite do gate da L.3 (não o código) |
 
 Também em aberto, sem ficha ainda (GDD seção 12; entram como fichas quando a entrega que depende delas chegar): direção
 da esquiva, aparar por toque ou por segurar, decisão por pontos como vitória, vidas do jogador, ordem das 18 lutas,
@@ -75,6 +76,55 @@ e apontou o risco de bloco do A (incluído acima, com a mitigação).
 Se você não responder: nada muda até a L.5; lá esta ficha volta.
 
 Responda: A, B, C, D, ou "explica melhor".
+```
+
+### Ficha D6 — o teto de CPU do OPPO depois do impulso de abertura (2026-12-09, L.3)
+
+```text
+DECISÃO D6 — Como ler o teto de CPU de 2,75 ms no OPPO
+
+O que você está aprovando: "No OPPO, o teto de CPU principal p95 de 2,75 ms da D4 vale
+para <A: a luta inteira, inclusive depois do impulso de abertura | B: os primeiros 30 s
+(com o impulso); depois do impulso vale o teto da P2, 5,5 ms | C: nenhum dos dois: o
+veredito de CPU espera o Mi 9T Pro>." O resto da D4 não muda.
+
+Por que agora: é o aceite do gate da L.3 (e, olhando para trás, da L.2). Não bloqueia
+código: a L.4 pode começar com qualquer resposta.
+
+Contexto que você precisa saber:
+- A D4 (sua, 2026-12-08) pôs no OPPO metade do teto da P2 (2,75 ms), "teto provisório,
+  a calibrar", porque o OPPO é mais rápido que o Mi.
+- Fato medido na L.3: uns 30–35 s depois de abrir o app, o Android do OPPO tira o impulso
+  de abertura e passa o jogo dos núcleos grandes para os pequenos, com relógio baixo.
+  Tudo fica ~2× mais lento de uma vez, até com a cena parada. Isso não é o jogo: o
+  aparelho economiza bateria porque o quadro sobra.
+- Números da luta (3 rodadas, robô automático): quadro sempre 16 ms (60 fps firmes),
+  0 quadros perdidos, PSS 366–377 MB, GPU p95 2,4 ms com o impulso e 2,6 ms depois. CPU
+  principal p95: 1,8–2,2 ms com o impulso; 4,8–5,3 ms depois dele. A cena da L.2 sozinha, parada, dá 4,0–4,6 ms depois
+  do impulso: a L.2 só passou porque a medida dela caiu dentro do impulso.
+- A cena já é enxuta (33 chamadas de desenho, sem sombras, sem MSAA); o que sobra é o
+  custo fixo do motor (URP) num núcleo pequeno. Cortar pela metade não tem caminho barato.
+- Tela de resultado (fora da luta): GPU p95 5,4 ms com a cena atrás do cartão; a cena
+  deixou de ser desenhada ali e ficou em 4,1 ms (o resto é o cartão; rever na L.8).
+
+Opções:
+A) O teto vale sempre
+   + O mais rígido.
+   - A L.2 e a L.3 ficam reprovadas sem caminho barato; trabalho de otimização no motor
+     antes da L.4 (chance de não chegar: alta; impacto: alto, sessões a mais).
+B) 2,75 ms com o impulso; 5,5 ms (P2) depois dele
+   + Mede o que o OPPO mostra sobre a folga; continua a 60 fps firmes; a L.3 passa.
+   - Se o Mi também mudar de núcleo, pode passar de 5,5 ms lá (chance: média; impacto:
+     médio) — o gate do Mi (D4 item 4, antes da L.4) confirma ou reprova.
+C) CPU só no Mi
+   + A medida que vale de verdade.
+   - Sem veredito de CPU até o Mi voltar.
+
+Recomendação: B, com o gate do Mi antes do playtest como já está na D4.
+Segunda opinião: ainda não rodada (a sessão da L.3 não roda o revisor; fica com o maestro).
+Se você não responder: a L.3 fica com o aceite de CPU pendente; nada mais muda.
+
+Responda: A, B, C, ou "explica melhor".
 ```
 
 ## Decididas
@@ -204,6 +254,57 @@ golpes, que volta na L.3 com a pauta).
 - **Câmera de largura fixa (`ConstantWidthCamera`).** A ficha de arte é 9:16 e o OPPO é 19,5:9; a câmera guarda o
   campo de visão horizontal do conceito (≈37,3° no olho) e abre o vertical conforme a tela, para o Rebite e as mãos
   ficarem do mesmo tamanho em qualquer aparelho em retrato.
+
+### 2026-12-09 — T10 — A luta em classes puras, dirigida por um componente só — técnica — decidida pelo maestro
+
+A regra da luta não depende do Unity: `FightReferee` (juiz do kit sobre a pauta, um golpe por evento), `FightScore`
+(vida, corações, stamina, letargia, estrelas), `StrikeTimeline` (preparo e golpe de cada evento, em batidas) e
+`FightMotion` (envelopes das poses em batidas) são classes com arrays fixos, testadas no EditMode (luta perfeita do
+robô termina em nocaute na pausa). Um único `FightDirector` liga relógio, gestos, som agendado, poses, HUD e telas num
+`Update`. Golpes por tipo na pauta: reto (tocar = aparar), por cima e gancho da esquerda/direita (deslizar para o lado
+oposto = esquivar). Resposta errada (gesto de outro tipo) estraga o golpe: conta como levado. Ajuste no
+`OpponentDefinition` do Rebite: preparo 1 batida; aparada perfeita/boa/limite 45/90/150 ms, esquiva 60/130/180 ms;
+golpe tira meio coração (8 meios); vida 160, stamina 30 (−1 por defesa), contra 3/4 (perfeito), fúria 3/4. Nocaute
+quando a vida acaba; fim da música sem nocaute é decisão por pontos (2 estrelas com ≥ 80% de defesas). Os robôs de
+pauta do kit (`FightCharts`) conferem a pauta da faixa 1 e a do aquecimento com essas janelas.
+
+### 2026-12-09 — T11 — Música inteira da faixa 1 e aquecimento por síntese; trecho da L.2 removido — técnica — decidida pelo maestro
+
+`Tools/audio/faixa_rebite.py` gera, com o sintetizador do kit, a faixa 1 (96 BPM, 31 compassos: gongo e contagem,
+entrada, A, B, pausa de 4 compassos, final, fim) em quatro camadas (bateria, harmonia, melodia, golpes) e o aquecimento
+(4 camadas), mais 9 efeitos. A pauta sai do mesmo `synth.song` que faz a camada de golpes (regra 8); o arquivo
+`*_Song.json` guarda as partes e o sha256 de cada WAV, conferidos pelo `SongImport` do Editor. Segue o tom aprovado na
+D2. O trecho de 8 compassos da L.2 (`musica_palco.py`, `Trecho1_Novato_*`) saiu. Tudo aguarda a escuta do usuário
+(página privada https://claude.ai/artifact/UQom4eLuTNf44TPj5MFrZG).
+
+### 2026-12-09 — T12 — Calibração no aquecimento, perfil salvo em PlayerPrefs — técnica — decidida pelo maestro
+
+Na primeira abertura o jogo roda o aquecimento no saco de pancada: o jogador toca junto com as batidas e o
+`LatencyCalibration` do kit mede a latência (repete uma vez se o espalhamento sair alto; "Pular" usa a de fábrica). O
+perfil é guardado no formato A1 do kit (`LatencyProfile.Write`, validado por `TryRead` ao ler) na chave `bpm.latency`;
+`bpm.warmup` marca o aquecimento feito. Os toques julgados na luta afinam o perfil (`ReportHitError`), salvo no fim de
+cada luta de verdade (nunca no robô automático). Cada luta escreve uma linha em `lutas.csv` na pasta do app (as 200
+últimas) e no logcat com a tag `[Fight]`: final, estrelas, contagens, erro médio, espalhamento, latência e os erros
+em ms, para o histograma do aceite.
+
+### 2026-12-09 — T13 — Robô automático e momentos só no build de desenvolvimento — técnica — decidida pelo maestro
+
+`-bpmAutoplay` (só com `Debug.isDebugBuild`) responde cada evento na hora exata, para o gate e para as capturas. Os
+momentos do T8 viraram instantes da luta jogada pelo robô: guarda, preparo, aparada, contra, esquiva, golpe (o robô
+deixa o primeiro golpe passar), letargia, resultado, aquecimento e ringue. O ensaio da L.2 (`StageRehearsal`,
+`RehearsalTimeline`) saiu. Durante a luta o `EventSystem` da UI fica desligado (os toques são do `GestureInput`).
+
+### 2026-12-09 — T14 — O gate no OPPO mede depois do impulso de abertura — técnica — decidida pelo maestro
+
+Fato medido na L.3: cerca de 30–35 s depois de abrir o app, o Android do OPPO tira o impulso de abertura e passa as
+threads do Unity dos núcleos grandes (6) para os pequenos (0–3), com o relógio baixo. Tudo fica ~2× mais lento de uma
+vez (renderização, áudio e scripts), inclusive com a cena parada (momento `guarda`, CPU principal p95 1,5–2,7 ms antes,
+4,0–4,6 ms depois). A cena tem 33 chamadas de desenho, 9 trocas de material, 28 mil vértices e nenhuma sombra; o URP
+já está enxuto (sem MSAA, HDR, textura de profundidade ou recursos de renderização). O gate da L.2 (8 s de espera e 20
+s de amostra) caiu inteiro dentro do impulso. A partir da L.3 o gate registra as duas janelas; como ler o teto de 2,75
+ms da D4 no estado depois do impulso é a ficha D6 (do usuário). **Linha de base** da luta depois do impulso, para
+alarme de regressão: CPU principal p95 4,8–5,3 ms (L.3, OPPO). O jogo não força núcleos grandes nem pede desempenho
+ao sistema para caber no número.
 
 ### 2026-12-08 — D2 — A cara e o som do jogo (ficha de arte, sem o chefe) — A — usuário
 

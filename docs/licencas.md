@@ -13,18 +13,34 @@ registrada aqui. Os testes EditMode conferem que cada som e a fonte do jogo est�
 
 ## Sons
 
-Feitos pelo estúdio, por síntese em código (sem IA externa, sem amostras de terceiros). Ouvidos e aprovados pelo usuário
-na página de escuta da ficha de arte (decisão D2). Licença: do estúdio.
+Feitos pelo estúdio, por síntese em código (sem IA externa, sem amostras de terceiros), com o sintetizador do kit
+(`com.jungledegree.studiokit/Tools~/audio/synth.py`). A faixa 1 segue a especificação do trecho aprovado na ficha de arte
+(decisão D2: mesmo andamento, tom e timbres; a parte A é o trecho ouvido); o aquecimento e os efeitos são novos e vão ao
+usuário na página de escuta da L.3 antes de serem dados como aprovados. Licença: do estúdio.
 
 | Arquivo | Como refazer | Conferido |
 | --- | --- | --- |
-| `Assets/BlowsPerMinute/Audio/Trecho1_Novato_Drums.wav` | `python Tools/audio/musica_palco.py` (refaz as camadas do primeiro trecho da ficha e confere o SHA-256 contra os bytes ouvidos) | L.2: mesmos bytes do trecho aprovado. |
-| `Assets/BlowsPerMinute/Audio/Trecho1_Novato_Harmony.wav` | idem | idem |
-| `Assets/BlowsPerMinute/Audio/Trecho1_Novato_Lead.wav` | idem | idem |
+| `Assets/BlowsPerMinute/Audio/Faixa1_Rebite_Drums.wav` | `py -3 -X utf8 Tools/audio/faixa_rebite.py` (determinístico; o SHA-256 das camadas fica no `_Song.json` ao lado e a configuração recusa bytes diferentes) | L.3, 2026-12-09: feito pelo script; aguarda a escuta do usuário (regra 5, aceite pendente da L.3). |
+| `Assets/BlowsPerMinute/Audio/Faixa1_Rebite_Harmony.wav` | idem | idem |
+| `Assets/BlowsPerMinute/Audio/Faixa1_Rebite_Lead.wav` | idem | idem |
+| `Assets/BlowsPerMinute/Audio/Faixa1_Rebite_Strike.wav` | idem | idem |
+| `Assets/BlowsPerMinute/Audio/Aquecimento_Drums.wav` | idem | idem |
+| `Assets/BlowsPerMinute/Audio/Aquecimento_Harmony.wav` | idem | idem |
+| `Assets/BlowsPerMinute/Audio/Aquecimento_Lead.wav` | idem | idem |
+| `Assets/BlowsPerMinute/Audio/Aquecimento_Strike.wav` | idem | idem |
+| `Assets/BlowsPerMinute/Audio/Efeito_Aparada.wav` | idem | idem |
+| `Assets/BlowsPerMinute/Audio/Efeito_Esquiva.wav` | idem | idem |
+| `Assets/BlowsPerMinute/Audio/Efeito_Golpe.wav` | idem | idem |
+| `Assets/BlowsPerMinute/Audio/Efeito_Contra.wav` | idem | idem |
+| `Assets/BlowsPerMinute/Audio/Efeito_Furia.wav` | idem | idem |
+| `Assets/BlowsPerMinute/Audio/Efeito_Gongo.wav` | idem | idem |
+| `Assets/BlowsPerMinute/Audio/Efeito_Nocaute.wav` | idem | idem |
+| `Assets/BlowsPerMinute/Audio/Efeito_Vitoria.wav` | idem | idem |
+| `Assets/BlowsPerMinute/Audio/Efeito_Derrota.wav` | idem | idem |
 
 ## Modelos e imagens
 
-Feitos pelo estúdio em código: os modelos do palco e do adversário (`Tools/blender/palco.py`, `Tools/blender/rebite.py`,
+Feitos pelo estúdio em código: os modelos do palco e do adversário (`Tools/blender/palco.py`, `Tools/blender/rebite.py`, `Tools/blender/saco.py`,
 dados em `Tools/blender/out`) pela fábrica de modelos do kit; o personagem, as mãos e o atlas de rostos vêm do pacote
-`com.jungledegree.studiocast`; o círculo da interface (`Assets/BlowsPerMinute/UI/Circle.png`) é desenhado pela
-configuração. Licença: do estúdio.
+`com.jungledegree.studiocast`; o círculo, a estrela e a borda vermelha da interface (`Assets/BlowsPerMinute/UI/Circle.png`, `Star.png`, `Edge.png`)
+são desenhados pela configuração. Licença: do estúdio.

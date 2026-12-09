@@ -1,0 +1,166 @@
+using System;
+using JungleDegree.StudioKit.Rhythm;
+using UnityEngine;
+
+namespace JungleDegree.BlowsPerMinute
+{
+    /// <summary>What a part of a song is for (GDD 3.2), as the music script names it.</summary>
+    public enum SongRole : byte
+    {
+        Count = 0,
+        Intro = 1,
+        Fight = 2,
+        Pause = 3,
+        End = 4,
+        WarmUp = 5,
+    }
+
+    /// <summary>
+    /// One song as data (rule 8: the chart comes from the file that makes the music): its layers (rhythm music, all the same
+    /// length, started on one sample), its tempo and bar, the <c>B1</c> chart written by the same script and its parts with
+    /// their role. The Editor writes it from <c>Tools/audio</c>'s JSON (and refuses layers that are not that script's
+    /// bytes); the game reads the chart through the kit's validated <see cref="BeatMap"/> and refuses a song that fails
+    /// <see cref="Validate"/>.
+    /// </summary>
+    [CreateAssetMenu(menuName = "BlowsPerMinute/Song", fileName = "Song")]
+    public sealed class SongDefinition : ScriptableObject
+    {
+        public const int MaxParts = 32;
+
+        [Serializable]
+        public struct Part
+        {
+            public string name;
+            public SongRole role;
+            public int firstBar;
+            public int bars;
+        }
+
+        [SerializeField] private string songName = "";
+        [SerializeField] private AudioClip[] layers = Array.Empty<AudioClip>();
+        [SerializeField] private int milliBeatsPerMinute = 96000;
+        [SerializeField] private int beatsPerBar = 4;
+        [SerializeField, TextArea] private string chart = "";
+        [SerializeField] private Part[] parts = Array.Empty<Part>();
+
+        public string SongName => songName;
+        public AudioClip[] Layers => layers;
+        public double BeatsPerMinute => milliBeatsPerMinute / 1000d;
+        public int BeatsPerBar => beatsPerBar;
+        public string Chart => chart;
+        public int PartCount => parts.Length;
+        public Part PartAt(int index) => parts[index];
+
+        /// <summary>Bars from the first part's start to the last part's end.</summary>
+        public int Bars => parts.Length == 0 ? 0 : parts[parts.Length - 1].firstBar + parts[parts.Length - 1].bars;
+
+        /// <summary>Fills the asset (the Editor's importer; nothing calls it at run time).</summary>
+        public void Set(string name, AudioClip[] clips, int milliBpm, int barBeats, string chartText, Part[] songParts)
+        {
+            songName = name;
+            layers = clips;
+            milliBeatsPerMinute = milliBpm;
+            beatsPerBar = barBeats;
+            chart = chartText;
+            parts = songParts;
+        }
+
+        /// <summary>The chart, read and checked by the kit (null when it does not read).</summary>
+        public BeatMap ReadChart()
+        {
+            return BeatMap.TryRead(chart, out BeatMap map) ? map : null;
+        }
+
+        /// <summary>The first part with <paramref name="role"/>: its first beat and the beat after its end. False when none.</summary>
+        public bool TryGetPart(SongRole role, out int firstBeat, out int endBeat)
+        {
+            for (int i = 0; i < parts.Length; i++)
+            {
+                if (parts[i].role == role)
+                {
+                    firstBeat = parts[i].firstBar * beatsPerBar;
+                    endBeat = (parts[i].firstBar + parts[i].bars) * beatsPerBar;
+                    return true;
+                }
+            }
+
+            firstBeat = endBeat = 0;
+            return false;
+        }
+
+        /// <summary>The part playing at a song beat (−1 before the first or after the last).</summary>
+        public int PartAtBeat(double beat)
+        {
+            if (beatsPerBar <= 0 || beat < 0d)
+            {
+                return -1;
+            }
+
+            int bar = (int)Math.Floor(beat / beatsPerBar);
+            for (int i = 0; i < parts.Length; i++)
+            {
+                if (bar >= parts[i].firstBar && bar < parts[i].firstBar + parts[i].bars)
+                {
+                    return i;
+                }
+            }
+
+            return -1;
+        }
+
+        /// <summary>Null when the song can be played; otherwise what is wrong.</summary>
+        public string Validate()
+        {
+            if (string.IsNullOrWhiteSpace(songName))
+            {
+                return "no name";
+            }
+
+            if (layers == null || layers.Length == 0 || Array.IndexOf(layers, null) >= 0)
+            {
+                return "a layer is missing";
+            }
+
+            if (beatsPerBar < SongTransport.MinBeatsPerBar || beatsPerBar > SongTransport.MaxBeatsPerBar)
+            {
+                return "beats per bar out of range";
+            }
+
+            BeatMap map = ReadChart();
+            if (map == null)
+            {
+                return "the chart does not read as B1";
+            }
+
+            if (map.MilliBeatsPerMinute != milliBeatsPerMinute)
+            {
+                return "the chart's tempo is not the song's";
+            }
+
+            if (parts == null || parts.Length == 0 || parts.Length > MaxParts)
+            {
+                return "no parts";
+            }
+
+            int nextBar = 0;
+            foreach (Part part in parts)
+            {
+                if (string.IsNullOrWhiteSpace(part.name) || part.bars < 1 || part.firstBar != nextBar
+                    || !Enum.IsDefined(typeof(SongRole), part.role))
+                {
+                    return "the parts do not follow each other";
+                }
+
+                nextBar += part.bars;
+            }
+
+            double lastEventBeat = map.Beat(map.EventCount - 1) + (double)map.Length(map.EventCount - 1) / map.TicksPerBeat;
+            if (lastEventBeat >= nextBar * beatsPerBar)
+            {
+                return "the chart goes past the song";
+            }
+
+            return null;
+        }
+    }
+}

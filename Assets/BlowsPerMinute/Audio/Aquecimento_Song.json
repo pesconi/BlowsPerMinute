@@ -1,0 +1,33 @@
+{
+ "format": "blowsperminute.song/1",
+ "name": "Aquecimento",
+ "milliBpm": 96000,
+ "beatsPerBar": 4,
+ "chart": "B1|96|4|16:0;20:0;24:0;28:0;32:0;36:0;40:0;44:0;48:0;52:0;56:0;60:0;64:0;68:0;72:0;76:0;80:0;84:0;88:0;92:0;96:0;100:0;104:0;108:0",
+ "parts": [
+  {
+   "name": "Gongo e contagem",
+   "role": "count",
+   "firstBar": 0,
+   "bars": 1
+  },
+  {
+   "name": "Aquecimento",
+   "role": "warmup",
+   "firstBar": 1,
+   "bars": 6
+  }
+ ],
+ "layers": [
+  "Aquecimento_Drums.wav",
+  "Aquecimento_Harmony.wav",
+  "Aquecimento_Lead.wav",
+  "Aquecimento_Strike.wav"
+ ],
+ "sha256": [
+  "41e96369bd556570fc896466b77b8ad62c2aa3b82f200d51b0adf30f9caecbe7",
+  "0f802104a241fa9071a6a23c6dc25d0d850561ea30749c89bd73b07433d1f76b",
+  "8bff2f50e22897a51e2c785a718e60f8881b38f4392931694074c11a5a010cfc",
+  "b0242b8a175c1a85c42bfc47d5579a6cab37da7510e64b2ec43c77718b42cb66"
+ ]
+}

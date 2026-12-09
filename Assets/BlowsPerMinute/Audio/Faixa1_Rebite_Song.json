@@ -1,0 +1,63 @@
+{
+ "format": "blowsperminute.song/1",
+ "name": "Faixa1_Rebite",
+ "milliBpm": 96000,
+ "beatsPerBar": 4,
+ "chart": "B1|96|4|32:0;40:0;48:0;64:2;72:3;80:0;84:0;96:0;104:0;112:3;128:2;136:0;144:0;148:0;152:0;160:0;164:2;168:0;176:3;184:0;188:0;192:0;196:0;200:2;204:3;208:0;216:0;220:0;224:2;228:0;232:3;236:0;240:0;244:0;248:0;256:3;260:2;264:0;268:0;272:0;276:3;280:0;284:2;352:0;356:0;360:2;364:0;368:3;372:0;376:0;380:0;384:2;388:3;392:2;396:0;400:0;404:0;408:0;412:0;416:0;420:2;424:0;428:3;432:2;436:0;440:3;444:0;448:0;452:0;456:2;460:3;464:0;468:0;472:0;476:0",
+ "parts": [
+  {
+   "name": "Gongo e contagem",
+   "role": "count",
+   "firstBar": 0,
+   "bars": 1
+  },
+  {
+   "name": "Entrada",
+   "role": "intro",
+   "firstBar": 1,
+   "bars": 1
+  },
+  {
+   "name": "A",
+   "role": "fight",
+   "firstBar": 2,
+   "bars": 8
+  },
+  {
+   "name": "B",
+   "role": "fight",
+   "firstBar": 10,
+   "bars": 8
+  },
+  {
+   "name": "Pausa",
+   "role": "pause",
+   "firstBar": 18,
+   "bars": 4
+  },
+  {
+   "name": "Final",
+   "role": "fight",
+   "firstBar": 22,
+   "bars": 8
+  },
+  {
+   "name": "Fim",
+   "role": "end",
+   "firstBar": 30,
+   "bars": 1
+  }
+ ],
+ "layers": [
+  "Faixa1_Rebite_Drums.wav",
+  "Faixa1_Rebite_Harmony.wav",
+  "Faixa1_Rebite_Lead.wav",
+  "Faixa1_Rebite_Strike.wav"
+ ],
+ "sha256": [
+  "6b4581a94c9ea4b3f9d6a989218fcd23a78e2b000a2a8cbe498921937908a981",
+  "4c2547da478749ef21cd32c327d82aff26d5277f20913a6742401472b908de86",
+  "5c030c7363377da380de178fe2f6748456d6bd9947ea6223d9b7540b120c99c4",
+  "73edbe07399991385416b3ff3927c04a512858b02a715b47dbaa502a1420dbc3"
+ ]
+}

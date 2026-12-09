@@ -3,29 +3,51 @@ using System;
 namespace JungleDegree.BlowsPerMinute
 {
     /// <summary>
-    /// The fixed shots of the art sheet, which the captures stop on (the same framing from delivery to delivery): the guard
-    /// between beats, the opponent's wind-up, the dodge and the parry on the hit, and the ring seen wide. Live is the
-    /// rehearsal playing with the music.
+    /// The fixed shots the captures stop on (the same framing from delivery to delivery), each a beat of the first fight
+    /// played by the autoplay (or of the warm-up): the guard before the first strike, the opponent's wind-up, the parry on
+    /// the hit, the counter on the next beat, the dodge of the first hook, the first strike taken (the autoplay lets it
+    /// through), the lethargy of the pause, the result screen, the warm-up on the bag and the ring seen wide. Live is the
+    /// game as the player gets it.
     /// </summary>
     public enum StageMoment
     {
         Live,
         Guard,
         WindUp,
-        Dodge,
         Parry,
+        Counter,
+        Dodge,
+        Hit,
+        Lethargy,
+        Result,
+        WarmUp,
         Ring,
     }
 
     public static class StageMoments
     {
-        /// <summary>The launch argument that picks a moment: <c>-bpmMoment guarda|preparo|esquiva|aparada|ringue</c>.</summary>
+        /// <summary>The launch argument that picks a moment: <c>-bpmMoment guarda|preparo|aparada|...</c>.</summary>
         public const string Argument = "-bpmMoment";
 
-        private static readonly string[] Names = { "ao-vivo", "guarda", "preparo", "esquiva", "aparada", "ringue" };
+        private static readonly string[] Names =
+        {
+            "ao-vivo", "guarda", "preparo", "aparada", "contra", "esquiva", "golpe", "letargia", "resultado", "aquecimento", "ringue",
+        };
+
+        // The song beat each moment stops on (Faixa1_Rebite: the first strike, a jab, on beat 8; the first hook, from the
+        // left, on beat 16; the pause on beats 72 to 87; the warm-up's taps from beat 4). The counter and the hit stop when
+        // their words have popped; the hit's strike lands when its window closes (a quarter beat late). The result has no
+        // beat: it waits for the end of the fight.
+        private static readonly double[] Beats = { -1d, 6.5d, 7.5d, 8.05d, 9.2d, 16.05d, 8.45d, 75.5d, -1d, 8.05d, 4d };
 
         /// <summary>The name of a moment (as the captures and the argument call it).</summary>
         public static string NameOf(StageMoment moment) => Names[(int)moment];
+
+        /// <summary>The song beat the moment freezes on (negative: it does not freeze).</summary>
+        public static double BeatOf(StageMoment moment) => Beats[(int)moment];
+
+        /// <summary>True for the moments taken in the warm-up rather than the fight.</summary>
+        public static bool InWarmUp(StageMoment moment) => moment == StageMoment.WarmUp;
 
         /// <summary>The moment named <paramref name="name"/>; false (and Live) for anything else.</summary>
         public static bool TryParse(string name, out StageMoment moment)
@@ -75,26 +97,18 @@ namespace JungleDegree.BlowsPerMinute
             return StageMoment.Live;
         }
 
-        /// <summary>
-        /// Where in the bar a moment stops (beats; the hit is on the bar's last beat) and in which bar (even = dodge, odd =
-        /// parry). The guard is between two beats (the lights at half), the wind-up half way to the hit, the dodge and the
-        /// parry just after the hit (the lights full), the ring on a beat.
-        /// </summary>
-        public static (int bar, float beat) Instant(StageMoment moment, RehearsalTimeline timeline)
+        /// <summary>True when the launch arguments hold <paramref name="flag"/> (a word alone, as <c>-bpmAutoplay</c>).</summary>
+        public static bool HasFlag(string[] arguments, string flag)
         {
-            switch (moment)
+            for (int i = 0; arguments != null && i < arguments.Length; i++)
             {
-                case StageMoment.Guard:
-                    return (0, 1.5f);
-                case StageMoment.WindUp:
-                    return (0, timeline.HitBeat - 0.5f * timeline.WindUpBeats);
-                case StageMoment.Dodge:
-                    return (0, timeline.HitBeat + 0.05f);
-                case StageMoment.Parry:
-                    return (1, timeline.HitBeat + 0.05f);
-                default:
-                    return (0, 0f);
+                if (string.Equals(arguments[i], flag, StringComparison.Ordinal))
+                {
+                    return true;
+                }
             }
+
+            return false;
         }
     }
 }

@@ -1,0 +1,141 @@
+namespace JungleDegree.BlowsPerMinute
+{
+    /// <summary>
+    /// The moves the fight shows besides the opponent's strikes (pure state on the song beat, decision T10): the hero's
+    /// dodge, parry, jab (a counter or a fury blow) and recoil (a strike taken), the opponent's hurt recoil and dazed slump,
+    /// the parry's flash and the view's shake. Each move is an envelope that rises in <see cref="RiseBeats"/>, holds until
+    /// its end and falls in <see cref="FallBeats"/>; the director starts them from the gestures and the referee's notes and
+    /// reads the weights every frame. Allocates nothing.
+    /// </summary>
+    public sealed class FightMotion
+    {
+        public const float RiseBeats = 0.12f;
+        public const float FallBeats = 0.35f;
+
+        /// <summary>A move answered with no strike near still shows this long (beats).</summary>
+        public const float BareMoveBeats = 0.3f;
+
+        /// <summary>How long after the strike's beat a defence stays in its pose (beats).</summary>
+        public const float HoldAfterHitBeats = 0.2f;
+
+        private struct Envelope
+        {
+            public double Start;
+            public double End;
+            public bool On;
+
+            public float At(double beat)
+            {
+                if (!On || beat < Start)
+                {
+                    return 0f;
+                }
+
+                return Up(beat, Start, Start + RiseBeats) * (1f - Up(beat, End, End + FallBeats));
+            }
+        }
+
+        private Envelope dodge;
+        private Envelope parry;
+        private Envelope jab;
+        private Envelope recoil;
+        private Envelope hurt;
+        private Envelope flash;
+        private Envelope dazed;
+
+        /// <summary>Side of the last dodge: −1 left, +1 right.</summary>
+        public int DodgeSide { get; private set; } = -1;
+
+        /// <summary>Everything back to the guard.</summary>
+        public void Clear()
+        {
+            dodge = parry = jab = recoil = hurt = flash = dazed = default;
+            DodgeSide = -1;
+        }
+
+        /// <summary>A dodge to a side, from <paramref name="beat"/> until just after the strike it answers (or briefly).</summary>
+        public void Dodge(double beat, int side, double hitBeat)
+        {
+            DodgeSide = side > 0 ? 1 : -1;
+            parry = default;
+            dodge = Make(beat, HoldUntil(beat, hitBeat));
+        }
+
+        /// <summary>A parry from <paramref name="beat"/> until just after the strike it answers (or briefly).</summary>
+        public void Parry(double beat, double hitBeat)
+        {
+            dodge = default;
+            parry = Make(beat, HoldUntil(beat, hitBeat));
+        }
+
+        /// <summary>The parry met the glove on its beat: the flash pops.</summary>
+        public void Flash(double beat)
+        {
+            flash = Make(beat - RiseBeats, beat + 0.05d);
+        }
+
+        /// <summary>The hero's jab lands on the opponent (a counter or a fury blow).</summary>
+        public void Jab(double beat)
+        {
+            jab = Make(beat - RiseBeats, beat + 0.1d);
+            hurt = Make(beat - 0.5d * RiseBeats, beat + 0.15d);
+        }
+
+        /// <summary>A strike landed on the hero.</summary>
+        public void Recoil(double beat)
+        {
+            dodge = parry = default;
+            recoil = Make(beat - 0.5d * RiseBeats, beat + 0.1d);
+        }
+
+        /// <summary>The opponent slumps from <paramref name="beat"/> (the lethargy) until <see cref="WakeUp"/>.</summary>
+        public void Daze(double beat)
+        {
+            dazed = Make(beat, double.MaxValue);
+        }
+
+        public void WakeUp(double beat)
+        {
+            if (dazed.On && dazed.End > beat)
+            {
+                dazed.End = beat;
+            }
+        }
+
+        public float DodgeAt(double beat) => dodge.At(beat);
+
+        public float ParryAt(double beat) => parry.At(beat);
+
+        public float JabAt(double beat) => jab.At(beat);
+
+        public float RecoilAt(double beat) => recoil.At(beat);
+
+        public float HurtAt(double beat) => hurt.At(beat);
+
+        public float FlashAt(double beat) => flash.At(beat);
+
+        public float DazedAt(double beat) => dazed.At(beat);
+
+        /// <summary>The view's shake: with a strike taken, and a little with a parry's flash.</summary>
+        public float ShakeAt(double beat) => System.Math.Max(recoil.At(beat), 0.5f * flash.At(beat));
+
+        private static double HoldUntil(double beat, double hitBeat)
+        {
+            double bare = beat + BareMoveBeats;
+            double held = hitBeat + HoldAfterHitBeats;
+            return double.IsNaN(hitBeat) || held < bare ? bare : held;
+        }
+
+        private static Envelope Make(double start, double end)
+        {
+            return new Envelope { Start = start, End = end, On = true };
+        }
+
+        private static float Up(double beat, double from, double to)
+        {
+            double t = (beat - from) / (to - from);
+            t = t < 0d ? 0d : t > 1d ? 1d : t;
+            return (float)(t * t * (3d - 2d * t));
+        }
+    }
+}

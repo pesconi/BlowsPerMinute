@@ -1,0 +1,313 @@
+using JungleDegree.BlowsPerMinute.Editor;
+using JungleDegree.StudioKit.Rhythm;
+using NUnit.Framework;
+using UnityEditor;
+
+namespace JungleDegree.BlowsPerMinute.Tests
+{
+    /// <summary>The fight's rules (L.3): score, referee, the strikes' timeline, the moves, and the real song and opponent.</summary>
+    public sealed class FightTests
+    {
+        // 120 bpm (half a second a beat): a jab on beat 2, a hook from the left on 4, one from the right on 6, a jab on 8;
+        // the pause on beats 10 to 13; a jab on 14; the end on beat 16.
+        private const string Chart = "B1|120|4|8:0;16:2;24:3;32:0;56:0";
+        private const int PauseFirst = 10;
+        private const int PauseEnd = 14;
+        private const int End = 16;
+
+        private static FightTuning Tuning(int life = 20, int stamina = 4) => new FightTuning(1, life, stamina, 1, 1, 3, 4, 3, 4);
+
+        private static ChartRules Rules() => FightKinds.Rules(HitWindows.FromMilliseconds(45, 90, 150),
+            HitWindows.FromMilliseconds(60, 130, 180), GestureSettings.Default);
+
+        private static FightReferee Referee(FightTuning tuning)
+        {
+            Assert.IsTrue(BeatMap.TryRead(Chart, out BeatMap map), Chart);
+            return new FightReferee(map, Rules(), tuning, PauseFirst, PauseEnd, End);
+        }
+
+        private static void PlayTo(FightReferee referee, double beat)
+        {
+            int steps = (int)System.Math.Round(beat * 20d);
+            for (int i = 0; i <= steps; i++)
+            {
+                referee.Update(i / 20d * 0.5d);
+            }
+        }
+
+        // ---- the score ------------------------------------------------------------------------------------------------
+        [Test]
+        public void DefencesTireTheOpponentUntilTheLethargy()
+        {
+            var score = new FightScore(Tuning(stamina: 2));
+            score.Defend(FightKind.Straight, true);
+            score.Defend(FightKind.FromLeft, false);
+            Assert.AreEqual(0, score.OpponentStamina);
+            Assert.AreEqual(2, score.Defences);
+            Assert.AreEqual(1, score.PerfectDefences);
+            Assert.AreEqual(0, score.Fury(true), "no fury before the pause");
+            score.BeginPause();
+            Assert.IsTrue(score.Lethargic);
+            Assert.AreEqual(4, score.Fury(true));
+            score.EndPause();
+            Assert.IsFalse(score.Lethargic);
+            Assert.AreEqual(2, score.OpponentStamina);
+        }
+
+        [Test]
+        public void EightStrikesTakenAreADefeat()
+        {
+            var score = new FightScore(Tuning());
+            for (int i = 0; i < FightScore.HeroHalfHearts; i++)
+            {
+                Assert.IsFalse(score.IsOver);
+                Assert.AreEqual(1, score.Take());
+            }
+
+            Assert.AreEqual(FightEnd.Defeat, score.End);
+            Assert.AreEqual(0, score.Stars(10));
+        }
+
+        [Test]
+        public void TheStarsFollowTheEnd()
+        {
+            var score = new FightScore(Tuning(life: 3));
+            score.Counter(false);
+            Assert.AreEqual(FightEnd.KnockOut, score.End);
+            Assert.AreEqual(3, score.Stars(10));
+
+            var decided = new FightScore(Tuning());
+            for (int i = 0; i < 8; i++)
+            {
+                decided.Defend(FightKind.Straight, false);
+            }
+
+            decided.SongEnded();
+            Assert.AreEqual(FightEnd.Decision, decided.End);
+            Assert.AreEqual(2, decided.Stars(10));
+            Assert.AreEqual(1, decided.Stars(11));
+        }
+
+        [Test]
+        public void BadTuningIsRefused()
+        {
+            Assert.IsNotNull(new FightTuning(0, 20, 4, 1, 1, 3, 4, 3, 4).Validate());
+            Assert.IsNotNull(new FightTuning(1, 20, 4, 1, 1, 5, 4, 3, 4).Validate(), "a perfect counter hurts at least as much");
+            Assert.IsNull(Tuning().Validate());
+        }
+
+        // ---- the referee ----------------------------------------------------------------------------------------------
+        [Test]
+        public void APerfectParryCountersOnTheNextBeat()
+        {
+            FightReferee referee = Referee(Tuning());
+            FightReply reply = referee.Answer((int)FightKind.Straight, 1.0d);
+            Assert.AreEqual(ReplyKind.Defence, reply.Kind);
+            Assert.AreEqual(HitVerdict.Perfect, reply.Verdict);
+            PlayTo(referee, 2.5d);
+            Assert.IsTrue(referee.TryTakeNote(out FightNote defended));
+            Assert.AreEqual(FightNews.Defended, defended.News);
+            Assert.IsFalse(referee.TryTakeNote(out _), "the counter waits for its beat");
+            PlayTo(referee, 3.0d);
+            Assert.IsTrue(referee.TryTakeNote(out FightNote counter));
+            Assert.AreEqual(FightNews.Counter, counter.News);
+            Assert.AreEqual(4, counter.Amount);
+            Assert.AreEqual(16, referee.Score.OpponentLife);
+        }
+
+        [Test]
+        public void TheWrongAnswerLetsTheStrikeLand()
+        {
+            FightReferee referee = Referee(Tuning());
+            // A tap (parry) to the hook from the left on beat 4, 40 ms late.
+            FightReply reply = referee.Answer((int)FightKind.Straight, 2.04d);
+            Assert.AreEqual(ReplyKind.Wrong, reply.Kind);
+            Assert.AreEqual(1, reply.EventIndex);
+            Assert.AreEqual(ReplyKind.Stray, referee.Answer((int)FightKind.FromLeft, 2.05d).Kind, "spoiled: the right answer after is too late");
+            PlayTo(referee, 4.2d);
+            Assert.AreEqual(2, referee.Score.StrikesTaken, "the spoiled hook and the jab of beat 2, missed");
+            Assert.AreEqual(0, referee.ErrorCount, "only timed touches are measured");
+        }
+
+        [Test]
+        public void EarlyAndLateAreTakenAndMissesLand()
+        {
+            FightReferee referee = Referee(Tuning());
+            Assert.AreEqual(ReplyKind.Off, referee.Answer((int)FightKind.Straight, 0.88d).Kind);
+            Assert.AreEqual(ReplyKind.Defence, referee.Answer((int)FightKind.FromLeft, 2.1d).Kind);
+            PlayTo(referee, 8.5d);
+            Assert.AreEqual(3, referee.Score.StrikesTaken, "beat 2 early, beats 6 and 8 missed");
+            Assert.AreEqual(1, referee.Score.Defences);
+            Assert.AreEqual(1, referee.ErrorCount);
+            Assert.AreEqual(0.1d, referee.ErrorAt(0), 1e-9);
+        }
+
+        [Test]
+        public void ATiredOpponentTakesFuryBlowsInThePause()
+        {
+            FightReferee referee = Referee(Tuning(life: 40, stamina: 4));
+            AnswerAllBefore(referee, PauseFirst);
+            PlayTo(referee, PauseFirst + 0.01d);
+            Assert.IsTrue(referee.Score.Lethargic);
+            int lifeBefore = referee.Score.OpponentLife;
+            FightReply fury = referee.Answer((int)FightKind.Straight, (PauseFirst + 1) * 0.5d + 0.02d);
+            Assert.AreEqual(ReplyKind.Fury, fury.Kind);
+            Assert.AreEqual(HitVerdict.Perfect, fury.Verdict);
+            Assert.AreEqual(lifeBefore - 4, referee.Score.OpponentLife);
+            Assert.AreEqual(ReplyKind.FuryMiss, referee.Answer((int)FightKind.Straight, (PauseFirst + 1) * 0.5d + 0.03d).Kind,
+                "one blow a beat");
+            PlayTo(referee, PauseEnd + 0.01d);
+            Assert.IsFalse(referee.Score.Lethargic);
+            Assert.AreEqual(4, referee.Score.OpponentStamina);
+        }
+
+        [Test]
+        public void TheSongsEndIsADecisionAndTheNotesSayIt()
+        {
+            FightReferee referee = Referee(Tuning(life: 100));
+            AnswerAllBefore(referee, End);
+            PlayTo(referee, End + 0.1d);
+            Assert.AreEqual(FightEnd.Decision, referee.Score.End);
+            FightNote last = default;
+            while (referee.TryTakeNote(out FightNote note))
+            {
+                last = note;
+            }
+
+            Assert.AreEqual(FightNews.Ended, last.News);
+            Assert.AreEqual((int)FightEnd.Decision, last.Amount);
+            Assert.AreEqual(0d, referee.MeanError, 1e-9);
+            Assert.AreEqual(5, referee.Histogram.CountAt(referee.Histogram.BinCount / 2));
+        }
+
+        [Test]
+        public void AChartWithAStrikeInThePauseIsRefused()
+        {
+            Assert.IsTrue(BeatMap.TryRead("B1|120|4|8:0;44:0", out BeatMap map));
+            Assert.Throws<System.ArgumentException>(() => new FightReferee(map, Rules(), Tuning(), PauseFirst, PauseEnd, End));
+        }
+
+        private static void AnswerAllBefore(FightReferee referee, double beat)
+        {
+            BeatMap map = referee.Map;
+            for (int i = 0; i < map.EventCount && map.Beat(i) < beat; i++)
+            {
+                Assert.AreEqual(ReplyKind.Defence, referee.Answer(map.Kind(i), map.Seconds(i)).Kind);
+            }
+        }
+
+        // ---- the strikes and the moves --------------------------------------------------------------------------------
+        [Test]
+        public void TheOpponentWindsUpBeforeTheBeatAndStrikesOnIt()
+        {
+            Assert.IsTrue(BeatMap.TryRead(Chart, out BeatMap map));
+            var timeline = new StrikeTimeline(map, 1f);
+            Assert.AreEqual(0f, timeline.At(0.5d).WindUp, 1e-4f);
+            StrikeMotion wind = timeline.At(3.5d);
+            Assert.AreEqual(FightKind.FromLeft, wind.WindKind);
+            Assert.Greater(wind.WindUp, 0.9f);
+            Assert.AreEqual(1, wind.WindEvent);
+            StrikeMotion hit = timeline.At(4.0d);
+            Assert.AreEqual(FightKind.FromLeft, hit.StrikeKind);
+            Assert.AreEqual(1f, hit.Strike, 1e-4f);
+            Assert.AreEqual(0f, hit.WindUp, 1e-4f);
+            Assert.AreEqual(0f, timeline.At(4.0d + StrikeTimeline.ReturnBeats).Strike, 1e-4f);
+            Assert.AreEqual(0f, timeline.At(2.0d).WindUp, 1e-4f, "a jump back finds its place");
+        }
+
+        [Test]
+        public void TheMovesRiseHoldAndFall()
+        {
+            var motion = new FightMotion();
+            motion.Parry(1.8d, 2.0d);
+            Assert.AreEqual(0f, motion.ParryAt(1.7d));
+            Assert.AreEqual(1f, motion.ParryAt(2.0d + FightMotion.HoldAfterHitBeats), 1e-4f);
+            Assert.AreEqual(0f, motion.ParryAt(2.0d + FightMotion.HoldAfterHitBeats + FightMotion.FallBeats), 1e-4f);
+            motion.Dodge(3d, 1, double.NaN);
+            Assert.AreEqual(1, motion.DodgeSide);
+            Assert.AreEqual(1f, motion.DodgeAt(3d + FightMotion.BareMoveBeats), 1e-4f);
+            motion.Daze(10d);
+            Assert.AreEqual(1f, motion.DazedAt(50d), 1e-4f);
+            motion.WakeUp(51d);
+            Assert.AreEqual(0f, motion.DazedAt(52d), 1e-4f);
+        }
+
+        // ---- the real data --------------------------------------------------------------------------------------------
+        [Test]
+        public void TheSongsAreTheScriptsAndValid()
+        {
+            foreach (string name in new[] { SongImport.FightSong, SongImport.WarmUpSong })
+            {
+                var song = AssetDatabase.LoadAssetAtPath<SongDefinition>(SongImport.AssetPath(name));
+                Assert.IsNotNull(song, name);
+                Assert.IsNull(song.Validate(), name);
+                Assert.AreEqual(4, song.Layers.Length, name);
+            }
+        }
+
+        [Test]
+        public void ThePerfectFightKnocksRebiteOutInThePauseAfterTheLethargyShot()
+        {
+            var opponent = AssetDatabase.LoadAssetAtPath<OpponentDefinition>(StageArt.OpponentPath);
+            Assert.IsNull(opponent.Validate());
+            SongDefinition song = opponent.Song;
+            Assert.IsTrue(song.TryGetPart(SongRole.Pause, out int pauseFirst, out int pauseEnd));
+            Assert.IsTrue(song.TryGetPart(SongRole.End, out int end, out _));
+            BeatMap map = song.ReadChart();
+            var referee = new FightReferee(map, FightCharts.RulesOf(opponent), opponent.Tuning, pauseFirst, pauseEnd, end);
+            int next = 0;
+            double koBeat = -1d;
+            for (double beat = 0d; beat < end + 1d && koBeat < 0d; beat += 0.02d)
+            {
+                double seconds = beat * referee.SecondsPerBeat;
+                while (next < map.EventCount && map.Seconds(next) <= seconds)
+                {
+                    referee.Answer(map.Kind(next), map.Seconds(next));
+                    next++;
+                }
+
+                if (referee.Score.Lethargic && System.Math.Abs(beat - System.Math.Round(beat)) < 0.011d)
+                {
+                    referee.Answer((int)FightKind.Straight, System.Math.Round(beat) * referee.SecondsPerBeat);
+                }
+
+                referee.Update(seconds);
+                if (referee.Score.IsOver)
+                {
+                    koBeat = beat;
+                }
+            }
+
+            Assert.AreEqual(FightEnd.KnockOut, referee.Score.End);
+            Assert.Greater(koBeat, StageMoments.BeatOf(StageMoment.Lethargy) + 0.5d, "the lethargy shot comes before the knockout");
+            Assert.Less(koBeat, pauseEnd, "a perfect fight ends in the pause");
+            Assert.GreaterOrEqual(StageMoments.BeatOf(StageMoment.Lethargy), pauseFirst);
+        }
+
+        [Test]
+        public void TheMomentsFallOnTheirStrikes()
+        {
+            var opponent = AssetDatabase.LoadAssetAtPath<OpponentDefinition>(StageArt.OpponentPath);
+            BeatMap map = opponent.Song.ReadChart();
+            Assert.AreEqual(8d, map.Beat(0), 1e-9, "the first strike, a jab, on beat 8");
+            Assert.AreEqual((int)FightKind.Straight, map.Kind(0));
+            int firstHook = -1;
+            for (int i = 0; i < map.EventCount && firstHook < 0; i++)
+            {
+                firstHook = map.Kind(i) == (int)FightKind.FromLeft ? i : -1;
+            }
+
+            Assert.AreEqual(16d, map.Beat(firstHook), 1e-9, "the first hook, from the left, on beat 16");
+            Assert.AreEqual(StageMoments.BeatOf(StageMoment.Dodge), map.Beat(firstHook) + 0.05d, 1e-9);
+            Assert.AreEqual(StageMoments.BeatOf(StageMoment.Parry), map.Beat(0) + 0.05d, 1e-9);
+        }
+
+        [Test]
+        public void TheHudNamesTheSongsParts()
+        {
+            var opponent = AssetDatabase.LoadAssetAtPath<OpponentDefinition>(StageArt.OpponentPath);
+            int[] parts = FightDirector.HudParts(opponent.Song);
+            CollectionAssert.AreEqual(new[] { 0, 0, 0, 1, 2, 3, 4 }, parts);
+        }
+    }
+}

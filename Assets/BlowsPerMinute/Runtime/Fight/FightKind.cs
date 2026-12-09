@@ -1,0 +1,85 @@
+using System;
+using JungleDegree.StudioKit.Rhythm;
+
+namespace JungleDegree.BlowsPerMinute
+{
+    /// <summary>
+    /// The game's meaning of a chart event's kind (the <c>B1</c> chart's kind number, written by Tools/audio): which strike
+    /// the opponent throws and so which answer it asks (GDD 2.3 and 3.4). The sides are the player's: a strike from the
+    /// left is dodged by swiping right, away from it.
+    /// </summary>
+    public enum FightKind : byte
+    {
+        /// <summary>The straight: tap to parry it (and counter on the next beat).</summary>
+        Straight = 0,
+
+        /// <summary>From above: swipe down to duck it (opponents after the first).</summary>
+        Overhead = 1,
+
+        /// <summary>A hook from the player's left: swipe right.</summary>
+        FromLeft = 2,
+
+        /// <summary>A hook from the player's right: swipe left.</summary>
+        FromRight = 3,
+    }
+
+    public static class FightKinds
+    {
+        public const int Count = 4;
+
+        /// <summary>True for the strike that is parried (a tap); every other kind is dodged.</summary>
+        public static bool IsParry(FightKind kind) => kind == FightKind.Straight;
+
+        /// <summary>The gesture that answers a kind.</summary>
+        public static ChartGesture Gesture(FightKind kind)
+        {
+            switch (kind)
+            {
+                case FightKind.Straight:
+                    return ChartGesture.Tap;
+                case FightKind.Overhead:
+                    return ChartGesture.SwipeDown;
+                case FightKind.FromLeft:
+                    return ChartGesture.SwipeRight;
+                case FightKind.FromRight:
+                    return ChartGesture.SwipeLeft;
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(kind));
+            }
+        }
+
+        /// <summary>
+        /// Which way the hero's head goes for a kind: −1 to the left, +1 to the right, 0 for a parry. A dodge leaves toward
+        /// the swipe (away from the strike); ducking goes straight down (shown as a small lean to the left).
+        /// </summary>
+        public static int DodgeSide(FightKind kind)
+        {
+            switch (kind)
+            {
+                case FightKind.FromLeft:
+                    return 1;
+                case FightKind.FromRight:
+                case FightKind.Overhead:
+                    return -1;
+                default:
+                    return 0;
+            }
+        }
+
+        /// <summary>
+        /// The kit's chart rules for this game: each kind's gesture and windows (the parry's for the straight, the dodge's for
+        /// every other kind), with the gesture thresholds in use. The robots of the kit and the fight's referee both read these.
+        /// </summary>
+        public static ChartRules Rules(HitWindows parry, HitWindows dodge, GestureSettings gestures)
+        {
+            var kinds = new ChartKindRule[Count];
+            for (int i = 0; i < Count; i++)
+            {
+                var kind = (FightKind)i;
+                kinds[i] = new ChartKindRule(Gesture(kind), IsParry(kind) ? parry : dodge);
+            }
+
+            return new ChartRules(kinds, gestures);
+        }
+    }
+}

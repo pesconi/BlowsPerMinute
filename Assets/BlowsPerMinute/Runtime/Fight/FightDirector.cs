@@ -1,0 +1,686 @@
+using System;
+using JungleDegree.StudioCast;
+using JungleDegree.StudioKit.Core;
+using JungleDegree.StudioKit.Rhythm;
+using JungleDegree.StudioKit.RhythmInput;
+using UnityEngine;
+
+namespace JungleDegree.BlowsPerMinute
+{
+    /// <summary>The fight's sounds besides the music (Tools/audio/faixa_rebite.py).</summary>
+    [Serializable]
+    public struct FightSounds
+    {
+        public AudioClip parry;
+        public AudioClip dodge;
+        public AudioClip hit;
+        public AudioClip counter;
+        public AudioClip fury;
+        public AudioClip gong;
+        public AudioClip knockOut;
+        public AudioClip victory;
+        public AudioClip defeat;
+
+        public bool IsComplete => parry != null && dodge != null && hit != null && counter != null && fury != null && gong != null
+            && knockOut != null && victory != null && defeat != null;
+    }
+
+    /// <summary>
+    /// Runs the playable slice (L.3): the warm-up on the bag with the kit's calibration the first time the game opens (and
+    /// from the result screen), then one fight against the opponent on its song, then the result. Every frame it reads the
+    /// beat heard now from <see cref="StageBeat"/>, hands the gestures to the <see cref="FightReferee"/> at the song time of
+    /// their touch, shows what the referee's notes say (moves, flash, sounds, vibration, HUD) and the opponent's strikes
+    /// from the chart (<see cref="StrikeTimeline"/>). Sounds on the beat are scheduled on the song; replies to a touch play
+    /// at once. A development launch argument plays the fight by itself (<c>-bpmAutoplay</c>: every strike answered perfect,
+    /// for the device gate) and <c>-bpmMoment</c> freezes one of the capture shots. Nothing allocates per frame.
+    /// </summary>
+    [DefaultExecutionOrder(200)]
+    [DisallowMultipleComponent]
+    public sealed class FightDirector : MonoBehaviour
+    {
+        public const string AutoplayArgument = "-bpmAutoplay";
+
+        /// <summary>The warm-up song's first counted beat (after its count-in bar).</summary>
+        public const int WarmUpFirstBeat = 4;
+
+        private const double WarmUpOutcomeSeconds = 2.2d;
+        private const double ResultDelaySeconds = 2.5d;
+        private const int LethargyPart = 5;
+        private int stageLayers = ~0;
+
+        private enum Phase
+        {
+            Idle,
+            WarmUp,
+            WarmUpDone,
+            Fight,
+            Ending,
+            Result,
+        }
+
+        [SerializeField] private StageBeat beat;
+        [SerializeField] private GestureInput gestures;
+        [SerializeField] private OpponentRig opponent;
+        [SerializeField] private HeroHands hands;
+        [SerializeField] private BagRig bag;
+        [SerializeField] private RingLights lights;
+        [SerializeField] private CrowdBeat crowd;
+        [Tooltip("The parry's flash (a star with ink), scaled from nothing to full.")]
+        [SerializeField] private Renderer flash;
+        [SerializeField] private Camera eyeCamera;
+        [SerializeField] private Camera wideCamera;
+        [SerializeField] private FightHud hud;
+        [SerializeField] private ResultScreen result;
+        [SerializeField] private WarmUpScreen warmUp;
+        [Tooltip("The UI's event system: on for the warm-up's and the result's buttons, off during the fight.")]
+        [SerializeField] private GameObject uiInput;
+        [SerializeField] private SongDefinition warmUpSong;
+        [SerializeField] private FightSounds sounds;
+        [Tooltip("How far the view shakes on a hit (metres).")]
+        [SerializeField, Range(0f, 0.03f)] private float shake = 0.008f;
+        [SerializeField] private Color perfectColor = new Color(1f, 0.85f, 0.3f);
+        [SerializeField] private Color goodColor = Color.white;
+        [SerializeField] private Color missColor = new Color(1f, 0.45f, 0.45f);
+        [SerializeField] private Color counterColor = new Color(1f, 0.7f, 0.25f);
+        [Tooltip("The moment shown when the launch arguments ask for none (the Editor's captures set it).")]
+        [SerializeField] private StageMoment moment = StageMoment.Live;
+
+        private LatencyProfile profile;
+        private LatencyCalibration calibration;
+        private FightReferee referee;
+        private StrikeTimeline timeline;
+        private readonly FightMotion motion = new FightMotion();
+        private SongDefinition song;
+        private BeatMap map;
+        private int[] hudParts;
+        private Phase phase;
+        private bool autoplay;
+        private int autoNext;
+        private int furyNext;
+        private int lastWindEvent = -1;
+        private int warmUpTouches;
+        private double lastWarmUpBeat;
+        private double phaseSince;
+        private bool gongScheduled;
+        private bool frozen;
+        private Vector3 flashScale;
+
+        public StageMoment Moment => moment;
+
+        public FightReferee Referee => referee;
+
+        private void Start()
+        {
+            if (beat == null || gestures == null || opponent == null || hands == null || bag == null || lights == null
+                || crowd == null || flash == null || hud == null || result == null || warmUp == null || uiInput == null || warmUpSong == null
+                || !sounds.IsComplete || opponent.Definition == null)
+            {
+                Debug.LogError("[Fight] director: missing pieces", this);
+                enabled = false;
+                return;
+            }
+
+            OpponentDefinition definition = opponent.Definition;
+            string problem = definition.Validate() ?? warmUpSong.Validate();
+            if (problem != null)
+            {
+                Debug.LogError("[Fight] " + problem, this);
+                enabled = false;
+                return;
+            }
+
+            profile = new LatencyProfile();
+            bool saved = LatencyStore.Load(profile);
+            beat.UseLatency(profile);
+            calibration = new LatencyCalibration(profile);
+
+            song = definition.Song;
+            map = song.ReadChart();
+            GestureSettings settings = gestures.Recognizer != null ? gestures.Recognizer.Settings : GestureSettings.Default;
+            ChartRules rules = FightKinds.Rules(definition.Parry.ToHitWindows(), definition.Dodge.ToHitWindows(), settings);
+            song.TryGetPart(SongRole.Pause, out int pauseFirst, out int pauseEnd);
+            song.TryGetPart(SongRole.End, out int endBeat, out _);
+            referee = new FightReferee(map, rules, definition.Tuning, pauseFirst, pauseEnd, endBeat);
+            timeline = new StrikeTimeline(map, definition.WindUpBeats);
+            hudParts = HudParts(song);
+            flashScale = flash.transform.localScale;
+            result.FightAgain += StartFight;
+            result.WarmUpAgain += StartWarmUp;
+            warmUp.Skipped += SkipWarmUp;
+
+            string[] arguments = Environment.GetCommandLineArgs();
+            StageMoment asked = StageMoments.FromArguments(arguments, out string error);
+            if (error != null)
+            {
+                Debug.LogWarning("[Stage] " + error);
+            }
+
+            moment = asked != StageMoment.Live ? asked : moment;
+            autoplay = moment != StageMoment.Live || (Debug.isDebugBuild && StageMoments.HasFlag(arguments, AutoplayArgument));
+            bool wide = moment == StageMoment.Ring;
+            eyeCamera.enabled = !wide;
+            wideCamera.enabled = wide;
+            stageLayers = eyeCamera.cullingMask;
+            hands.gameObject.SetActive(!wide);
+            Debug.Log($"[Fight] on: moment {StageMoments.NameOf(moment)}, autoplay {autoplay}, latency saved {saved}, " +
+                $"output {beat.Output} {profile.LatencyMs(beat.Output)} ms");
+
+            if (StageMoments.InWarmUp(moment) || (moment == StageMoment.Live && !autoplay && !LatencyStore.WarmUpDone))
+            {
+                StartWarmUp();
+            }
+            else
+            {
+                StartFight();
+            }
+        }
+
+        private void OnDestroy()
+        {
+            if (result != null)
+            {
+                result.FightAgain -= StartFight;
+                result.WarmUpAgain -= StartWarmUp;
+            }
+
+            if (warmUp != null)
+            {
+                warmUp.Skipped -= SkipWarmUp;
+            }
+        }
+
+        // ---- phases ---------------------------------------------------------------------------------------------------
+        private void StartWarmUp()
+        {
+            phase = Phase.WarmUp;
+            phaseSince = Now;
+            frozen = false;
+            ShowFighters(false);
+            uiInput.SetActive(true);
+            result.Hide();
+            hud.ShowPlates(false);
+            warmUp.Show("AQUECIMENTO\nToque na tela junto com cada batida no saco");
+            warmUpTouches = 0;
+            lastWarmUpBeat = WarmUpFirstBeat - 1;
+            beat.Play(warmUpSong);
+            calibration.Begin(beat.Output, WarmUpFirstBeat);
+        }
+
+        private void SkipWarmUp()
+        {
+            if (phase != Phase.WarmUp)
+            {
+                return;
+            }
+
+            calibration.Skip();
+            LatencyStore.MarkWarmUpDone();
+            StartFight();
+        }
+
+        private void FinishWarmUp()
+        {
+            CalibrationState state = calibration.Finish();
+            Debug.Log($"[Fight] warm-up round: {calibration.LastVerdict}, {calibration.LastCountedTouches} touches, " +
+                $"median {calibration.LastMedianMs:0} ms, spread {calibration.LastSpreadMs:0} ms -> {state}, {calibration.ResultMs} ms");
+            if (state == CalibrationState.RetryOffered)
+            {
+                warmUp.Show("QUASE!\nMais uma vez: toque junto com a batida");
+                warmUpTouches = 0;
+                lastWarmUpBeat = WarmUpFirstBeat - 1;
+                beat.Play(warmUpSong);
+                calibration.Retry(WarmUpFirstBeat);
+                return;
+            }
+
+            LatencyStore.Save(profile);
+            LatencyStore.MarkWarmUpDone();
+            warmUp.Say(state == CalibrationState.Calibrated
+                ? "PRONTO!\nSom ajustado: " + calibration.ResultMs + " ms"
+                : "PRONTO!\nUsando o ajuste padrão do aparelho");
+            phase = Phase.WarmUpDone;
+            phaseSince = Now;
+        }
+
+        private void StartFight()
+        {
+            phase = Phase.Fight;
+            phaseSince = Now;
+            frozen = false;
+            referee.Restart();
+            motion.Clear();
+            autoNext = 0;
+            furyNext = referee.PauseFirstBeat;
+            lastWindEvent = -1;
+            gongScheduled = false;
+            ShowFighters(true);
+            uiInput.SetActive(false);
+            warmUp.Hide();
+            result.Hide();
+            hud.ShowPlates(true);
+            beat.Play(song);
+            if (!beat.PlayAt(sounds.gong, 0d))
+            {
+                beat.PlayNow(sounds.gong);
+            }
+        }
+
+        private void ShowResult()
+        {
+            phase = Phase.Result;
+            FightScore score = referee.Score;
+            int stars = score.Stars(map.EventCount);
+            if (!autoplay)
+            {
+                LatencyStore.Save(profile); // the fine tune of the fight (the autoplay's touches are not the player's)
+            }
+
+            FightLog.Write(FightLog.Line(DateTime.UtcNow, song.SongName, referee, stars, profile));
+            hud.ShowPlates(false);
+            uiInput.SetActive(true);
+            DrawStage(false);
+            result.Show(referee, stars, profile.LatencyMs(profile.Current));
+            beat.PlayNow(score.End == FightEnd.Defeat ? sounds.defeat : sounds.victory);
+        }
+
+        // Behind the result card the eye only clears to its background color: the stage under the veil costs the GPU
+        // more than the fight itself (5.4 against 2.6 ms p95 on the OPPO) and nothing on it moves the player.
+        private void DrawStage(bool draw)
+        {
+            eyeCamera.cullingMask = draw ? stageLayers : 0;
+        }
+
+        private void ShowFighters(bool fight)
+        {
+            DrawStage(true);
+            opponent.gameObject.SetActive(fight);
+            bag.gameObject.SetActive(!fight);
+        }
+
+        // ---- frames ---------------------------------------------------------------------------------------------------
+        private void Update()
+        {
+            double now = Now;
+            switch (phase)
+            {
+                case Phase.WarmUp:
+                case Phase.WarmUpDone:
+                    UpdateWarmUp(now);
+                    break;
+                case Phase.Fight:
+                case Phase.Ending:
+                case Phase.Result:
+                    UpdateFight(now);
+                    break;
+            }
+
+            FreezeAtMoment();
+            ShowStage(now);
+        }
+
+        private void UpdateWarmUp(double now)
+        {
+            BeatClock clock = beat.Clock;
+            while (gestures.TryTake(out GestureEvent gesture))
+            {
+                if (gesture.Kind != GestureKind.Press || phase != Phase.WarmUp)
+                {
+                    continue;
+                }
+
+                bag.Hit(now);
+                if (clock != null && calibration.Touch(clock, gesture.Time))
+                {
+                    warmUp.ShowCount(++warmUpTouches);
+                }
+            }
+
+            if (autoplay && beat.Beat >= lastWarmUpBeat + 1d)
+            {
+                lastWarmUpBeat = Math.Floor(beat.Beat);
+                bag.Hit(now);
+            }
+
+            if (phase == Phase.WarmUp && clock != null && !frozen
+                && (calibration.IsRoundOver(clock, now) || beat.HasEnded) && calibration.State == CalibrationState.Listening)
+            {
+                FinishWarmUp();
+            }
+            else if (phase == Phase.WarmUpDone && now - phaseSince >= WarmUpOutcomeSeconds)
+            {
+                StartFight();
+            }
+        }
+
+        private void UpdateFight(double now)
+        {
+            double songBeat = beat.Beat;
+            double songSeconds = beat.SongSeconds;
+            if (phase == Phase.Fight && !frozen)
+            {
+                while (gestures.TryTake(out GestureEvent gesture))
+                {
+                    if (gesture.Kind == GestureKind.Press || gesture.Kind == GestureKind.HoldEnd)
+                    {
+                        continue;
+                    }
+
+                    double at = beat.SongSecondsAt(gesture.Time);
+                    if (!double.IsNaN(at))
+                    {
+                        Answered(referee.Answer(gesture, at), MoveOf(gesture), at / referee.SecondsPerBeat);
+                    }
+                }
+
+                if (autoplay && songSeconds >= 0d)
+                {
+                    Autoplay(songSeconds, songBeat);
+                }
+
+                if (songSeconds >= 0d)
+                {
+                    referee.Update(songSeconds);
+                }
+
+                while (referee.TryTakeNote(out FightNote note))
+                {
+                    Noted(note, songBeat);
+                }
+
+                if (!gongScheduled && songBeat >= referee.EndBeat - 2d && !referee.Score.IsOver)
+                {
+                    gongScheduled = beat.PlayAt(sounds.gong, referee.EndBeat);
+                }
+            }
+            else
+            {
+                // Out of the fight the touches are the buttons' (the event system reads them); the gestures are dropped.
+                while (gestures.TryTake(out _))
+                {
+                }
+            }
+
+            if (phase == Phase.Ending && now - phaseSince >= ResultDelaySeconds)
+            {
+                ShowResult();
+            }
+        }
+
+        private void Autoplay(double songSeconds, double songBeat)
+        {
+            while (autoNext < map.EventCount && map.Seconds(autoNext) <= songSeconds)
+            {
+                if (moment == StageMoment.Hit && autoNext == 0)
+                {
+                    autoNext++; // the hit's shot lets the first strike through
+                    continue;
+                }
+
+                int kind = map.Kind(autoNext);
+                double at = map.Seconds(autoNext);
+                Answered(referee.Answer(kind, at), MoveOf((FightKind)kind), at / referee.SecondsPerBeat);
+                autoNext++;
+            }
+
+            while (referee.Score.Lethargic && furyNext < referee.PauseEndBeat && furyNext <= songBeat)
+            {
+                double at = furyNext * referee.SecondsPerBeat;
+                Answered(referee.Answer((int)FightKind.Straight, at), Move.Parry, furyNext);
+                furyNext++;
+            }
+        }
+
+        private enum Move
+        {
+            None,
+            Parry,
+            DodgeLeft,
+            DodgeRight,
+        }
+
+        private static Move MoveOf(GestureEvent gesture)
+        {
+            if (gesture.Kind == GestureKind.Tap)
+            {
+                return Move.Parry;
+            }
+
+            if (gesture.Kind != GestureKind.Swipe)
+            {
+                return Move.None;
+            }
+
+            switch (gesture.Direction)
+            {
+                case SwipeDirection.Right:
+                    return Move.DodgeRight;
+                case SwipeDirection.Left:
+                case SwipeDirection.Down:
+                    return Move.DodgeLeft;
+                default:
+                    return Move.None;
+            }
+        }
+
+        private static Move MoveOf(FightKind kind)
+        {
+            if (FightKinds.IsParry(kind))
+            {
+                return Move.Parry;
+            }
+
+            return FightKinds.DodgeSide(kind) > 0 ? Move.DodgeRight : Move.DodgeLeft;
+        }
+
+        /// <summary>What a gesture (or the autoplay) did: the hero moves, the popup, the reply's sound and vibration.</summary>
+        private void Answered(FightReply reply, Move move, double touchBeat)
+        {
+            if (reply.IsTimed && !autoplay)
+            {
+                profile.ReportHitError(reply.ErrorSeconds);
+            }
+
+            if (reply.Kind == ReplyKind.Fury)
+            {
+                motion.Jab(touchBeat);
+                beat.PlayNow(sounds.fury);
+                GameHaptics.Pulse(25, 200);
+                hud.Pop("FÚRIA!", reply.Damage, counterColor);
+                return;
+            }
+
+            double hitBeat = reply.EventIndex >= 0 ? referee.BeatOf(reply.EventIndex) : double.NaN;
+            switch (move)
+            {
+                case Move.Parry:
+                    motion.Parry(touchBeat, hitBeat);
+                    break;
+                case Move.DodgeLeft:
+                    motion.Dodge(touchBeat, -1, hitBeat);
+                    break;
+                case Move.DodgeRight:
+                    motion.Dodge(touchBeat, 1, hitBeat);
+                    break;
+            }
+
+            switch (reply.Kind)
+            {
+                case ReplyKind.Defence:
+                    bool parried = FightKinds.IsParry(referee.KindOf(reply.EventIndex));
+                    beat.PlayNow(parried ? sounds.parry : sounds.dodge);
+                    if (parried)
+                    {
+                        GameHaptics.Pulse(25, 200);
+                    }
+
+                    bool perfect = reply.Verdict == HitVerdict.Perfect;
+                    hud.Pop(perfect ? "PERFEITO!" : "BOM!", 0, perfect ? perfectColor : goodColor);
+                    break;
+                case ReplyKind.Off:
+                    hud.Pop(reply.Verdict == HitVerdict.Early ? "CEDO!" : "TARDE!", 0, missColor);
+                    break;
+                case ReplyKind.Wrong:
+                    hud.Pop("ERROU!", 0, missColor);
+                    break;
+            }
+        }
+
+        /// <summary>What happened on the song's beats: the flash, the strike taken, the counter, the pause, the end.</summary>
+        private void Noted(FightNote note, double songBeat)
+        {
+            switch (note.News)
+            {
+                case FightNews.Defended:
+                    if (FightKinds.IsParry(note.Kind))
+                    {
+                        double hit = referee.BeatOf(note.EventIndex);
+                        motion.Flash(hit);
+                        beat.PlayAt(sounds.counter, hit + 1d);
+                    }
+
+                    break;
+                case FightNews.Taken:
+                    motion.Recoil(songBeat);
+                    beat.PlayNow(sounds.hit);
+                    GameHaptics.Pulse(70, 255);
+                    break;
+                case FightNews.Counter:
+                    motion.Jab(referee.BeatOf(note.EventIndex) + 1d);
+                    hud.Pop("CONTRA!", note.Amount, counterColor);
+                    break;
+                case FightNews.PauseBegan:
+                    if (note.Amount == 1)
+                    {
+                        motion.Daze(songBeat);
+                        hud.Pop("LETARGIA! SOQUE!", 0, counterColor);
+                    }
+
+                    break;
+                case FightNews.PauseEnded:
+                    motion.WakeUp(songBeat);
+                    break;
+                case FightNews.Ended:
+                    phase = Phase.Ending;
+                    phaseSince = Now;
+                    if (referee.Score.End == FightEnd.KnockOut)
+                    {
+                        motion.Daze(songBeat);
+                        beat.Freeze(songBeat);
+                        beat.PlayNow(sounds.knockOut);
+                    }
+                    else if (referee.Score.End == FightEnd.Defeat)
+                    {
+                        beat.Freeze(songBeat);
+                    }
+
+                    break;
+            }
+        }
+
+        private void FreezeAtMoment()
+        {
+            double at = StageMoments.BeatOf(moment);
+            if (!frozen && at >= 0d && beat.Beat >= at)
+            {
+                frozen = true;
+                beat.Freeze(at);
+                hud.Hold(true);
+                Debug.Log("[Stage] moment " + StageMoments.NameOf(moment) + " frozen at beat " + at);
+            }
+        }
+
+        // ---- the stage ------------------------------------------------------------------------------------------------
+        private void ShowStage(double now)
+        {
+            double songBeat = beat.Beat;
+            float pulse = beat.Pulse;
+            lights.Show(pulse);
+            crowd.Show(songBeat, beat.BeatsPerBar);
+            if (phase == Phase.WarmUp || phase == Phase.WarmUpDone)
+            {
+                bag.Show(now);
+                hands.Show(default, pulse);
+                ShowFlash(0f);
+                return;
+            }
+
+            StrikeMotion strike = songBeat >= 0d ? timeline.At(songBeat) : default;
+            if (strike.WindEvent >= 0 && strike.WindEvent != lastWindEvent && phase == Phase.Fight)
+            {
+                lastWindEvent = strike.WindEvent;
+                GameHaptics.Pulse(15, 60);
+            }
+
+            opponent.Show(strike, motion.HurtAt(songBeat), motion.DazedAt(songBeat), pulse, songBeat);
+            var weights = new HeroHands.Weights
+            {
+                Dodge = motion.DodgeAt(songBeat),
+                DodgeSide = motion.DodgeSide,
+                Parry = motion.ParryAt(songBeat),
+                Jab = motion.JabAt(songBeat),
+                Recoil = motion.RecoilAt(songBeat),
+            };
+            float wobble = (float)songBeat * 40f;
+            hands.Shake(new Vector3(Mathf.Sin(wobble), Mathf.Cos(wobble * 1.3f), 0f) * (shake * motion.ShakeAt(songBeat)));
+            hands.Show(weights, pulse);
+            ShowFlash(motion.FlashAt(songBeat));
+
+            FightScore score = referee.Score;
+            hud.ShowHearts(score.HeroLife);
+            hud.ShowLife(score.LifeFraction);
+            hud.ShowStamina(score.StaminaFraction);
+            int part = songBeat >= 0d ? song.PartAtBeat(songBeat) : 0;
+            hud.ShowPart(score.Lethargic ? LethargyPart : part >= 0 ? hudParts[part] : 0);
+            hud.ShowEdge(0.7f * weights.Recoil);
+            hud.ShowFace(weights.Recoil > 0.2f ? BibopziFace.Ouch
+                : score.End == FightEnd.KnockOut || score.Lethargic ? BibopziFace.Happy
+                : score.End == FightEnd.Defeat ? BibopziFace.Defeat
+                : BibopziFace.Effort);
+        }
+
+        private void ShowFlash(float amount)
+        {
+            bool visible = amount > 0.01f;
+            if (flash.enabled != visible)
+            {
+                flash.enabled = visible;
+            }
+
+            if (visible)
+            {
+                float pop = 0.6f + 0.4f * Mathf.Sin(Mathf.PI * 0.5f * (1f - amount)) + 0.4f * amount;
+                flash.transform.localScale = flashScale * pop;
+            }
+        }
+
+        /// <summary>The HUD's part (0 round 1, 1 round 2, 2 pause, 3 final, 4 end) of each part of the song.</summary>
+        public static int[] HudParts(SongDefinition fightSong)
+        {
+            var parts = new int[fightSong.PartCount];
+            int fights = 0;
+            for (int i = 0; i < parts.Length; i++)
+            {
+                switch (fightSong.PartAt(i).role)
+                {
+                    case SongRole.Fight:
+                        parts[i] = fights == 0 ? 0 : fights == 1 ? 1 : 3;
+                        fights++;
+                        break;
+                    case SongRole.Pause:
+                        parts[i] = 2;
+                        break;
+                    case SongRole.End:
+                        parts[i] = 4;
+                        break;
+                    default:
+                        parts[i] = 0;
+                        break;
+                }
+            }
+
+            return parts;
+        }
+
+        private static double Now => Time.realtimeSinceStartupAsDouble;
+    }
+}

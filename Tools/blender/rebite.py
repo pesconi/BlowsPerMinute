@@ -10,7 +10,8 @@ cut into rigid pieces that the game moves by code: the body (legs, hips, belt), 
 and exhaust pipes) that twists at the waist, the head that nods, the eyes (their own piece: the game lights them from cold
 blue to hot yellow for the wind-up), the halo behind the eyes and the puff of steam (both shown only in the wind-up), and
 per side the upper arm (turns at the shoulder) and the forearm with the orange glove (turns at the elbow). The sheet's
-guard, wind-up and punch become rotations of those pieces (the rig); the punch also lunges toward the hero.
+guard, the jab's wind-up and punch, the hook's wind-up and hook (and both mirrored, from the other side), the hurt recoil
+and the dazed slump of the lethargy (L.3) become rotations of those pieces (the rig); the strikes lunge toward the hero.
 
 Unity frame of every piece: metres, +Y up, the figure looking +Z, its right hand on +X; each piece's origin is its pivot.
 """
@@ -59,10 +60,33 @@ ARMS = {  # side: (elbow, fist); side -1 (Blender -X) is the figure's right arm,
     "guard": {1: ((0.68, -0.28, 1.18), (0.3, -0.6, 1.66)), -1: ((-0.68, -0.28, 1.18), (-0.3, -0.6, 1.66))},
     "wind": {1: ((0.66, -0.36, 1.2), (0.26, -0.62, 1.68)), -1: ((-0.98, 0.3, 1.3), (-0.92, 0.42, 1.78))},
     "punch": {1: ((0.66, -0.3, 1.2), (0.3, -0.58, 1.64)), -1: ((-0.42, -0.62, 1.32), (-0.1, -1.25, 1.08))},
+    # The hook (L.3, GDD 3.4 "the shoulder opens to one side"): the right elbow goes out at shoulder height with the
+    # forearm ahead, then the fist sweeps across in front of the hero's face. Seen from the hero, it comes from the left.
+    "hook_wind": {1: ((0.66, -0.34, 1.2), (0.28, -0.62, 1.68)), -1: ((-1.08, 0.06, 1.5), (-1.02, -0.42, 1.62))},
+    "hook": {1: ((0.7, -0.24, 1.16), (0.34, -0.56, 1.6)), -1: ((-0.56, -0.62, 1.5), (0.06, -0.9, 1.56))},
+    # Hit by the counter: the guard opens and the figure rocks back. Lethargic (the pause, GDD 3.5): arms hanging.
+    "hurt": {1: ((0.78, -0.12, 1.1), (0.58, -0.46, 1.34)), -1: ((-0.78, -0.12, 1.1), (-0.58, -0.46, 1.34))},
+    "dazed": {1: ((0.7, 0.0, 1.04), (0.62, -0.1, 0.72)), -1: ((-0.7, 0.0, 1.04), (-0.62, -0.1, 0.72))},
 }
-TORSO_TURN = {"guard": (0.0, 0.0, 0.0), "wind": (0.05, 0.0, 0.42), "punch": (-0.06, 0.0, -0.3)}
-STAND_AT = {"guard": 1.2, "wind": 1.2, "punch": 0.55}  # metres from the ring's centre mark; the punch lunges in
+TORSO_TURN = {"guard": (0.0, 0.0, 0.0), "wind": (0.05, 0.0, 0.42), "punch": (-0.06, 0.0, -0.3),
+              "hook_wind": (0.04, 0.0, 0.5), "hook": (-0.04, 0.0, -0.45), "hurt": (-0.24, 0.0, 0.12),
+              "dazed": (0.18, 0.0, 0.08)}
+STAND_AT = {"guard": 1.2, "wind": 1.2, "punch": 0.55, "hook_wind": 1.2, "hook": 0.62, "hurt": 1.45, "dazed": 1.3}
+MIRRORED = {"hook_wind_mirror": "hook_wind", "hook_mirror": "hook"}  # the left arm's hook: the right one mirrored
+POSES = ("guard", "wind", "punch", "hook_wind", "hook", "hook_wind_mirror", "hook_mirror", "hurt", "dazed")
 SIDE_NAME = {-1: "Right", 1: "Left"}  # the figure's own right and left
+
+
+def mirror_point(p):
+    return (-p[0], p[1], p[2])
+
+
+for _name, _source in MIRRORED.items():
+    # Across the figure's middle (x -> -x): each arm takes the other's place, and the waist turns the other way.
+    ARMS[_name] = {sx: tuple(mirror_point(p) for p in ARMS[_source][-sx]) for sx in (-1, 1)}
+    _x, _y, _z = TORSO_TURN[_source]
+    TORSO_TURN[_name] = (_x, -_y, -_z)
+    STAND_AT[_name] = STAND_AT[_source]
 
 BUDGET = (60, 6000)
 
@@ -194,7 +218,7 @@ def main():
         total += pecas.export(piece, name, file_name, PALETTE, COLOR, BUDGET, {}, scripts, TAG)
         rig.append({"name": name, "file": file_name, "parent": parent or "", "pivot": unity_point(pivot)})
     poses = [{"name": pose, "standAt": round(STAND_AT[pose], 5), "rotations": pose_rotations(pose)}
-             for pose in ("guard", "wind", "punch")]
+             for pose in POSES]
     data = {"format": "blowsperminute.rig/1", "name": "Rebite", "scale": S,
             "generator": {"scripts": [os.path.basename(s) for s in scripts], "sourceSha256": simple_mesh.source_hash(scripts),
                           "blender": bpy.app.version_string},

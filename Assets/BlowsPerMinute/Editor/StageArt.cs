@@ -132,7 +132,7 @@ namespace JungleDegree.BlowsPerMinute.Editor
                 }
             }
 
-            foreach (string poseName in new[] { "guard", "wind", "punch" })
+            foreach (string poseName in OpponentDefinition.PoseNames)
             {
                 Pose pose = rig.PoseNamed(poseName);
                 if (pose == null || pose.rotations == null || pose.rotations.Length == 0)

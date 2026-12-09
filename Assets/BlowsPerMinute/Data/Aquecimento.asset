@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 43000b16e7c886a49b493c591bbd68bd, type: 3}
+  m_Name: Aquecimento
+  m_EditorClassIdentifier: JungleDegree.BlowsPerMinute::JungleDegree.BlowsPerMinute.SongDefinition
+  songName: Aquecimento
+  layers:
+  - {fileID: 8300000, guid: dec2449f9e5c8b54e947e94343be92f7, type: 3}
+  - {fileID: 8300000, guid: 62fd615e68d4fb649838afb5bcece812, type: 3}
+  - {fileID: 8300000, guid: 627349a31b5a52247b590e9805ee42fe, type: 3}
+  - {fileID: 8300000, guid: fdb73fcf9304fc94185d130bf8368271, type: 3}
+  milliBeatsPerMinute: 96000
+  beatsPerBar: 4
+  chart: B1|96|4|16:0;20:0;24:0;28:0;32:0;36:0;40:0;44:0;48:0;52:0;56:0;60:0;64:0;68:0;72:0;76:0;80:0;84:0;88:0;92:0;96:0;100:0;104:0;108:0
+  parts:
+  - name: Gongo e contagem
+    role: 0
+    firstBar: 0
+    bars: 1
+  - name: Aquecimento
+    role: 5
+    firstBar: 1
+    bars: 6
