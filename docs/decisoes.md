@@ -543,7 +543,7 @@ que o usuário sente). Entrega L.4a-f no plano.
 
 A ficha D8 (L.4a-f) foi conferida por dois revisores independentes antes de ir ao usuário (um deles `fable`); os dois
 concluíram que ela não deve ir como está. Fatos (logcats e `result.json` das três rodadas em
-`C:	emp\lutadorarm-r{1,2,3}iles\job-000\execution-000\`): o sistema declara o painel do A06 em 60 Hz, mas o
+`C:\temp\lutador\farm-r{1,2,3}\files\job-000\execution-000\`): o sistema declara o painel do A06 em 60 Hz, mas o
 `hwcomposer updateFps` nunca passa de 56,98 fps nas três rodadas, inclusive antes da luta, e a fila do jogo marca
 56,8–56,9 fps já no aquecimento; o quadro é travado demais para ser carga (p50 17,57–17,58 ms, p95 17,65–17,71 ms) com a
 CPU principal em 8,5–10,6 ms e a de render em ~2 ms; a "GPU" de 17,2–17,4 ms acompanha o período e não mudou com a
