@@ -123,8 +123,10 @@ namespace JungleDegree.BlowsPerMinute
         [SerializeField] private Color eyeHot = new Color32(0xFF, 0xC8, 0x3A, 0xFF);
         [Tooltip("The idle eyes from an angry damage stage on.")]
         [SerializeField] private Color eyeAngry = new Color32(0xFF, 0x5A, 0x2E, 0xFF);
-        [Tooltip("The fists in the rehearsal (D9): a cold colour, not the wind-up's heat.")]
-        [SerializeField] private Color rehearsalGlow = new Color32(0x6F, 0xE6, 0xF2, 0xFF);
+        [Tooltip("L.4c: the colour of a strike to parry (a tap), shown by the rehearsal's fist, the timing ring and the HUD's sign. Green: apart from the wind-up's yellow and orange heat, and from the dodge's blue (also for the common colour blindness).")]
+        [SerializeField] private Color parryColor = new Color32(0x2F, 0xCB, 0x5B, 0xFF);
+        [Tooltip("L.4c: the colour of a strike to dodge (a swipe), the same three places. Deep blue: the dark side of the pair.")]
+        [SerializeField] private Color dodgeColor = new Color32(0x4F, 0x5B, 0xFF, 0xFF);
         [Tooltip("Names of the rig's moving pieces, in the order of every pose's rotations.")]
         [SerializeField] private string[] movingPieces = Array.Empty<string>();
         [Tooltip("One pose per OpponentPose, in its order.")]
@@ -162,7 +164,11 @@ namespace JungleDegree.BlowsPerMinute
         public Color EyeIdle => eyeIdle;
         public Color EyeHot => eyeHot;
         public Color EyeAngry => eyeAngry;
-        public Color RehearsalGlow => rehearsalGlow;
+        public Color ParryColor => parryColor;
+        public Color DodgeColor => dodgeColor;
+
+        /// <summary>The colour of the answer a strike asks: one per action, the single source of the rehearsal, the ring and the sign.</summary>
+        public Color ColorOf(FightKind kind) => FightKinds.IsParry(kind) ? parryColor : dodgeColor;
         public RehearsalRule Rehearsal => rehearsal;
         public float RingBeats => ringBeats;
         public int DamageStageCount => damageStages.Length;

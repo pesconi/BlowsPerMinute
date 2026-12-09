@@ -21,6 +21,29 @@ namespace JungleDegree.BlowsPerMinute.Tests
             return map;
         }
 
+        private static float Luma(Color c) => 0.2126f * c.r + 0.7152f * c.g + 0.0722f * c.b;
+
+        private static float Apart(Color a, Color b) => Mathf.Abs(a.r - b.r) + Mathf.Abs(a.g - b.g) + Mathf.Abs(a.b - b.b);
+
+        [Test]
+        public void EachActionHasItsOwnColourApartFromTheWindUpHeat()
+        {
+            var opponent = AssetDatabase.LoadAssetAtPath<OpponentDefinition>(StageArt.OpponentPath);
+            Assert.AreEqual(opponent.ParryColor, opponent.ColorOf(FightKind.Straight));
+            foreach (FightKind dodged in new[] { FightKind.Overhead, FightKind.FromLeft, FightKind.FromRight })
+            {
+                Assert.AreEqual(opponent.DodgeColor, opponent.ColorOf(dodged), dodged.ToString());
+            }
+
+            Assert.Greater(Apart(opponent.ParryColor, opponent.DodgeColor), 1f, "parry and dodge look different");
+            Assert.Greater(Mathf.Abs(Luma(opponent.ParryColor) - Luma(opponent.DodgeColor)), 0.2f, "and differ in brightness (colour blindness)");
+            foreach (Color heat in new[] { opponent.EyeHot, opponent.EyeAngry, opponent.EyeIdle })
+            {
+                Assert.Greater(Apart(opponent.ParryColor, heat), 0.6f);
+                Assert.Greater(Apart(opponent.DodgeColor, heat), 0.6f);
+            }
+        }
+
         [Test]
         public void EveryPhraseOfTheFightIsRehearsedInAnEmptyBarBeforeIt()
         {

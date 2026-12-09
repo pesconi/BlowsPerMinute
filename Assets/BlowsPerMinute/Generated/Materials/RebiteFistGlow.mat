@@ -42,7 +42,7 @@ Material:
     - _ZWrite: 1
     m_Colors:
     - _StructureWeights: {r: 0, g: 0, b: 0, a: 0}
-    - _TintColor: {r: 0.43529412, g: 0.9019608, b: 0.9490196, a: 1}
+    - _TintColor: {r: 0.18431373, g: 0.79607844, b: 0.35686275, a: 1}
     - _ToonSlot0: {r: 1, g: 1, b: 1, a: 1}
     - _ToonSlot1: {r: 1, g: 1, b: 1, a: 1}
     - _ToonSlot2: {r: 1, g: 1, b: 1, a: 1}

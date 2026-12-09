@@ -362,7 +362,7 @@ namespace JungleDegree.BlowsPerMinute.Editor
             Material body = StageArt.Vinyl("Rebite", Color.white, false, 0.15f);
             Material glow = StageArt.Vinyl("RebiteGlow", Color.white, true);
             Material eyes = StageArt.Vinyl("RebiteEyes", definition.EyeIdle, true);
-            Material fistGlow = StageArt.Vinyl("RebiteFistGlow", definition.RehearsalGlow, true);
+            Material fistGlow = StageArt.Vinyl("RebiteFistGlow", definition.ParryColor, true);
             Material ink = StageArt.Outline("RebiteInk", OpponentOutline);
             var made = new Dictionary<string, Transform>();
             foreach (StageArt.Piece piece in rig.pieces)

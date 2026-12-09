@@ -47,6 +47,7 @@ namespace JungleDegree.BlowsPerMinute
         private static readonly int TintColor = Shader.PropertyToID("_TintColor");
         private Material eyeMaterial;
         private readonly Material[] fistMaterials = new Material[2];
+        private readonly FightKind[] litKind = new FightKind[2];
         private Vector3 fistScale;
         private float rehearsal;
         private FightKind rehearsalKind;
@@ -109,7 +110,8 @@ namespace JungleDegree.BlowsPerMinute
             for (int i = 0; i < fistGlows.Length; i++)
             {
                 fistMaterials[i] = fistGlows[i].material;
-                fistMaterials[i].SetColor(TintColor, definition.RehearsalGlow);
+                fistMaterials[i].SetColor(TintColor, definition.ParryColor);
+                litKind[i] = FightKind.Straight;
                 fistGlows[i].enabled = false;
             }
 
@@ -167,6 +169,12 @@ namespace JungleDegree.BlowsPerMinute
 
                 if (visible)
                 {
+                    if (litKind[i] != kind)
+                    {
+                        litKind[i] = kind;
+                        fistMaterials[i].SetColor(TintColor, definition.ColorOf(kind));
+                    }
+
                     fistGlows[i].transform.localScale = fistScale * Mathf.Lerp(1f, rehearsalSwell, amount);
                 }
             }

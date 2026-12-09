@@ -587,3 +587,13 @@ desligados fora da luta e na fúria. (6) **Ajuste:** com menos golpes, Rebite pa
 29 golpes antes da pausa): a luta perfeita ainda deixa o Rebite abaixo de 35% antes da batida 70.5 e nocauteia na
 pausa (testes de nocaute e das fotos de dano e fúria). Os momentos de captura foram refeitos para a nova pauta e
 ganharam "ensaio" (batida 8) e "anel" (11.4).
+
+### 2026-12-09 — T23 — Uma cor por ação, de uma fonte só no `OpponentDefinition` — técnica — decidida pelo maestro
+
+Para a L.4c (pedido do usuário depois da L.4b: o punho azul-claro do ensaio não dizia se era aparar ou esquivar).
+`parryColor` (verde `#2FCB5B`) e `dodgeColor` (azul-escuro `#4F5BFF`) vivem no `OpponentDefinition`; `ColorOf(FightKind)`
+é a única escolha, lida pelo punho do ensaio (`OpponentRig`, `SetColor` só quando o tipo muda), pelo anel
+(`StrikeRings`) e pelo sinal e cartão do HUD (`FightHud.UseStrikeColors`, chamado pelo `FightDirector` na carga). Duas
+cores bastam: o lado da esquiva já se lê pelo punho que acende e pela seta do sinal. Verde e azul-escuro ficam longe do
+calor do preparo (olhos amarelos e laranja), diferem muito em brilho e no eixo azul×amarelo (daltonismo comum); o teste
+confere as distâncias.

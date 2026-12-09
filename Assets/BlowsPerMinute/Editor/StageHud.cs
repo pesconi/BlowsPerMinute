@@ -318,8 +318,6 @@ namespace JungleDegree.BlowsPerMinute.Editor
             serialized.FindProperty("signTap").objectReferenceValue = signTap;
             serialized.FindProperty("signArrow").objectReferenceValue = signArrow;
             serialized.FindProperty("signWord").objectReferenceValue = signWord;
-            serialized.FindProperty("parryColor").colorValue = HeroPaint;
-            serialized.FindProperty("dodgeColor").colorValue = colors.Primary;
             serialized.FindProperty("card").objectReferenceValue = card.gameObject;
             serialized.FindProperty("cardTitle").objectReferenceValue = cardTitle;
             serialized.FindProperty("cardLine").objectReferenceValue = cardLine;

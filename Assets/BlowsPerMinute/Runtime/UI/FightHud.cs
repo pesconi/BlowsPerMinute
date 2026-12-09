@@ -31,8 +31,6 @@ namespace JungleDegree.BlowsPerMinute
         [SerializeField] private Image signTap;
         [SerializeField] private RectTransform signArrow;
         [SerializeField] private TMP_Text signWord;
-        [SerializeField] private Color parryColor = new Color32(0x1E, 0x9E, 0x8C, 0xFF);
-        [SerializeField] private Color dodgeColor = new Color32(0xFF, 0x9F, 0x43, 0xFF);
         [Header("New strike card (L.4a)")]
         [SerializeField] private GameObject card;
         [SerializeField] private TMP_Text cardTitle;
@@ -72,6 +70,8 @@ namespace JungleDegree.BlowsPerMinute
         private BibopziFace shownFace = (BibopziFace)255;
         private float shownEdge = -1f;
         private StrikeSign shownSign = (StrikeSign)255;
+        private Color parryColor = Color.white;
+        private Color dodgeColor = Color.white;
         private int shownCard = int.MinValue;
         private bool shownFury = true;
         private Vector2 furyRingSize;
@@ -130,6 +130,13 @@ namespace JungleDegree.BlowsPerMinute
             }
 
             Canvas.ForceUpdateCanvases();
+        }
+
+        /// <summary>L.4c: the colours of the sign and the card, the opponent's own (the one source shared with the rehearsal and the ring).</summary>
+        public void UseStrikeColors(OpponentDefinition definition)
+        {
+            parryColor = definition.ParryColor;
+            dodgeColor = definition.DodgeColor;
         }
 
         public void ShowPlates(bool visible)

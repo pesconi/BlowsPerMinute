@@ -16,7 +16,8 @@ MonoBehaviour:
   eyeIdle: {r: 0.49803922, g: 0.827451, b: 0.93333334, a: 1}
   eyeHot: {r: 1, g: 0.78431374, b: 0.22745098, a: 1}
   eyeAngry: {r: 1, g: 0.3529412, b: 0.18039216, a: 1}
-  rehearsalGlow: {r: 0.43529412, g: 0.9019608, b: 0.9490196, a: 1}
+  parryColor: {r: 0.18431373, g: 0.79607844, b: 0.35686275, a: 1}
+  dodgeColor: {r: 0.30980393, g: 0.35686275, b: 1, a: 1}
   movingPieces:
   - RebiteTorso
   - RebiteUpperArmRight

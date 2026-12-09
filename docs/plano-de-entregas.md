@@ -10,13 +10,12 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
 
 ## Painel
 
-- **Próxima entrega: L.4 — playtest e sensação** (ponto de decisão), retomada depois da L.4b. Prompt no fim deste arquivo.
-- **ACEITE PENDENTE DA L.4b (para o usuário, no celular), 2026-12-09:** o APK com o ensaio e o anel (D9) está
-  instalado no OPPO como "BlowsPerMinute". **O que fazer:** jogar algumas lutas. **O que observar:** antes de cada
-  sequência o Rebite mostra a combinação num compasso (punho aceso em azul-claro, um som curto por golpe) e ataca no
-  compasso seguinte na mesma ordem; um anel dourado (aparar) ou azul (esquivar) fecha sobre o punho na batida. **O que
-  responder:** "agora acompanho" ou "ainda me perco" (e onde). Os sons novos estão no começo dos efeitos na página de
-  escuta (https://claude.ai/artifact/UQom4eLuTNf44TPj5MFrZG).
+- **Próxima entrega: L.4 — playtest e sensação** (ponto de decisão), retomada depois da L.4c. Prompt no fim deste arquivo.
+- **ACEITE PENDENTE DA L.4c (para o usuário, no celular), 2026-12-09:** o APK novo está instalado no OPPO como
+  "BlowsPerMinute". Pelo seu pedido ("cada ataque tem que ter sua cor"), o punho do ensaio, o anel e o sinal na tela
+  agora têm **uma cor por ação**: **verde = aparar (toque)**, **azul-escuro = esquivar (deslize)**; o lado do golpe é o
+  punho que acende e a seta do sinal. **O que fazer:** jogar algumas lutas. **O que responder:** "a cor deixa claro
+  aparar × esquivar" ou "ainda confunde" (e onde). A resposta da L.4b ("agora acompanho"/"ainda me perco") vale junto.
 - **Antes do gate da D7 (antes da L.5):** zerar o quadro com 24 bytes alocados visto na L.4b no OPPO ([I] texto do
   cartão aparecendo pela primeira vez).
 - **Kit em uso:** `studiokit` 0.36.1 (K.29, executor da fazenda; L.4a-f compilada com o kit em c75d018) e `studiocast` 0.5.0 (pasta ao lado). Nada do jogo espera entrega nova do kit.
@@ -60,14 +59,15 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
   EditMode 44/44, robôs de pauta e isolamento PASS). ~~L.4a-f~~ aceite da L.4a na fazenda: luta pelo robô nos três
   aparelhos da D7, A36 e Pixel 9 aprovados, A06 a ~57 por segundo (ficha D8), luta sem alocação e um rótulo por vez
   (2026-12-09). ~~L.4b~~ ensaio do robô e anel de tempo (D9, T22; EditMode 49/49, robôs de pauta e isolamento PASS,
-  60 fps no OPPO; 2026-12-09).
+  60 fps no OPPO; 2026-12-09). ~~L.4c~~ cor do ensaio por ação (verde aparar, azul esquivar; EditMode 50/50;
+  2026-12-09).
 - **Pedido ao kit (K.x), junto da próxima entrega K:** o `scene-measure-run.sh` amostrar também depois do impulso de
   abertura do Android (espera ≥ 40 s) e dizer em que núcleos o Unity rodou; hoje a espera padrão de 8 s mede só o
   aparelho acelerado (T14).
 - **Pedido ao kit, para a L.5:** mapa de andamento no `BeatMap` (o chefe acelera de parte em parte; hoje o kit tem um
   andamento por música, T69 do kit).
 - **Ordem:** ~~L.0~~ → ~~L.1~~ ficha de arte → ~~L.2~~ cena de palco → ~~L.3~~ fatia jogável (a "primeira versão") → ~~L.4a~~
-  ajuste de sensação → ~~L.4a-f~~ aceite na fazenda → ~~L.4b~~ ensaio e anel → L.4 playtest
+  ajuste de sensação → ~~L.4a-f~~ aceite na fazenda → ~~L.4b~~ ensaio e anel → ~~L.4c~~ cor por ação → L.4 playtest
   (ponto de decisão) → L.5 adversários 2–5 e o chefe → L.6 progressão e economia → L.7 monetização e medição → L.8
   telas e acabamento → L.9 loja.
 - **Pontos de parada barata:** depois da L.4 (cerca de 14 sessões gastas no projeto todo), se não for divertido.
@@ -313,6 +313,27 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
   atualizada (https://claude.ai/artifact/UQom4eLuTNf44TPj5MFrZG): faixa 1 com os compassos de ensaio e os quatro sons
   de ensaio no começo dos efeitos.
 
+### L.4c — Cor do ensaio por ação
+
+- **Repositório:** este. **Sessões:** 1. **Depende de:** L.4b. **Origem:** o usuário, depois de jogar a L.4b no OPPO: "o
+  que achei complicado foi entender se o punho azul-claro significa desvie ou defenda, acho que cada ataque tem que ter
+  sua cor". Antes, todo punho do ensaio acendia no mesmo azul-claro e só o anel mudava (dourado e azul, esse último
+  parecido com o do ensaio); o sinal do HUD tinha um terceiro par (verde-água e laranja).
+- **Escopo:** uma cor por ação, uma fonte só: `OpponentDefinition.parryColor`/`dodgeColor` e `ColorOf(FightKind)` valem
+  para o punho do ensaio, o anel e o sinal e o cartão do HUD (`FightHud.UseStrikeColors`); sem constantes duplicadas.
+  Verde (`#2FCB5B`, aparar) e azul-escuro (`#4F5BFF`, esquivar): longe do calor do preparo (amarelo e laranja), de
+  brilhos muito diferentes e no eixo azul×amarelo, que o daltonismo comum preserva. O lado da esquiva já é legível sem
+  cor nova: o punho que acende (o ensaio) e a seta do sinal. Troca da cor do punho só quando o tipo muda (`SetColor` no
+  material já resolvido, sem alocação). Novo momento de captura "ensaio-esquiva" (batida 18,2).
+- **Aceite:** configuração, EditMode, isolamento e robôs de pauta passando; no OPPO, APK novo instalado e deixado
+  instalado, capturas do ensaio de aparar e do de esquivar conferidas contra a lista "low-cost". Fica para o usuário:
+  jogar e dizer se a cor deixa claro aparar × esquivar.
+- **Feito/Resultado (2026-12-09):** PASS configure; EditMode 50/50 (novo teste `EachActionHasItsOwnColourApartFromTheWindUpHeat`);
+  isolamento PASS; PASS android build. No OPPO (`3B161Q017KU00000`), APK instalado e **deixado instalado**; capturas
+  `ensaio` (punho verde), `ensaio-esquiva` (punho azul, anel verde do golpe seguinte) e `sinal-esquiva` (anel azul,
+  sinal azul) em `C:/temp/lutador/l4c/`, sem nada da lista "low-cost". O gate de desempenho não foi refeito (só
+  cores de material, sem alocação nova).
+
 ### L.4 — Playtest e sensação (ponto de decisão)
 
 - **Repositório:** este. **Sessões:** 1.
@@ -369,6 +390,8 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
 - 2026-12-09 — L.4a-f feita: jogo ligado ao executor da fazenda do kit (0.36.1); três rodadas nos três aparelhos da
   D7: A36 e Pixel 9 aprovados, A06 reprovado a ~57 por segundo (ficha D8); alocação da luta zerada (T20), p95 julgado a
   16,7 (T18), escala adaptativa tentada e desfeita (T19).
+- 2026-12-09 — L.4c feita: cor do ensaio por ação (verde aparar, azul esquivar; uma fonte no `OpponentDefinition`, mesma no
+  punho, no anel e no sinal); APK no OPPO; aceite pendente: o usuário jogar e dizer se a cor deixa claro aparar × esquivar.
 - 2026-12-09 — L.4b feita: ensaio do robô e anel de tempo (D9, T22); testes, robôs de pauta e isolamento passando;
   APK deixado no OPPO, 60 fps na medida simples; aceite pendente: o usuário jogar de novo e dizer se acompanha as
   sequências.
@@ -385,7 +408,7 @@ em `Runtime/Fight`, o ajuste fica no `OpponentDefinition` do Rebite e na pauta, 
 corrida da fazenda está ligada pelo `DeviceRunRecorder` e o HUD se prepara na carga, T20). O aceite de aparelho da L.4a
 já foi feito na fazenda (L.4a-f). O usuário já jogou a L.4 uma vez ("jogável e legal", mas se perdia nas sequências):
 daí a L.4b (D9, T22: ensaio do robô e anel de tempo, `RehearsalPlan`/`TimingRings`/`StrikeRings`); comece pela
-resposta dele ao aceite da L.4b (acompanha as sequências ou não). Com o OPPO no `adb` (`3B161Q017KU00000`): refazer o APK, instalar e conferir uma
+resposta dele ao aceite da L.4b (acompanha as sequências ou não) e da L.4c (a cor por ação: verde aparar, azul esquivar). Com o OPPO no `adb` (`3B161Q017KU00000`): refazer o APK, instalar e conferir uma
 abertura normal (sem a corrida) e uma luta, e **deixar o APK no OPPO** para o usuário e a esposa jogarem 10 lutas
 cada; se o OPPO não estiver no cabo, encerre com ACEITE PENDENTE pedindo isso ao usuário. Com o que eles disserem e o
 `lutas.csv` (colunas `answers` e `recentreMs`: se os toques ainda saem deslocados, rever os 40 ms de tela da T15),

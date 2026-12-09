@@ -166,6 +166,7 @@ namespace JungleDegree.BlowsPerMinute
             timeline = new StrikeTimeline(map, definition.WindUpBeats);
             rehearsal = new RehearsalPlan(map, Rehearsals(song), song.BeatsPerBar, definition.Rehearsal);
             timingRings = new TimingRings(map, definition.RingBeats);
+            hud.UseStrikeColors(definition);
             tapErrors = new double[map.EventCount + (pauseEnd - pauseFirst)];
             StrikeCards.FirstBeats(map, firstCardBeats);
             seenCards = StrikeCards.LoadSeen();
