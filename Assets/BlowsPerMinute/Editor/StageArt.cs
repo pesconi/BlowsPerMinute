@@ -42,6 +42,7 @@ namespace JungleDegree.BlowsPerMinute.Editor
             public Source generator;
             public Piece[] pieces;
             public Pose[] poses;
+            public Damage[] damage;
 
             public Piece PieceNamed(string pieceName) => Array.Find(pieces, p => p.name == pieceName);
 
@@ -73,6 +74,15 @@ namespace JungleDegree.BlowsPerMinute.Editor
             public string name;
             public float standAt;
             public Turn[] rotations;
+        }
+
+        /// <summary>A damage look of the rig (L.4a): below a fraction of the life, these pieces show.</summary>
+        [Serializable]
+        public sealed class Damage
+        {
+            public float lifeBelow;
+            public string[] pieces;
+            public bool angry;
         }
 
         [Serializable]
@@ -111,6 +121,17 @@ namespace JungleDegree.BlowsPerMinute.Editor
             {
                 problems.Add("no pieces, poses or generator");
                 return problems;
+            }
+
+            foreach (Damage stage in rig.damage ?? Array.Empty<Damage>())
+            {
+                foreach (string piece in stage.pieces ?? Array.Empty<string>())
+                {
+                    if (rig.PieceNamed(piece) == null)
+                    {
+                        problems.Add("a damage stage names no piece " + piece);
+                    }
+                }
             }
 
             string hash = SimpleMeshData.SourceHash(rig.generator.scripts, ScriptFolders);

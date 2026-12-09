@@ -32,7 +32,11 @@ namespace JungleDegree.BlowsPerMinute
     /// their touch, shows what the referee's notes say (moves, flash, sounds, vibration, HUD) and the opponent's strikes
     /// from the chart (<see cref="StrikeTimeline"/>). Sounds on the beat are scheduled on the song; replies to a touch play
     /// at once. A development launch argument plays the fight by itself (<c>-bpmAutoplay</c>: every strike answered perfect,
-    /// for the device gate) and <c>-bpmMoment</c> freezes one of the capture shots. Nothing allocates per frame.
+    /// for the device gate) and <c>-bpmMoment</c> freezes one of the capture shots. Since L.4a (decisions T15–T17) the
+    /// rules run on the song heard now and the picture on the song heard when the frame reaches the glass; the hero shows a
+    /// parry or a dodge only when the referee took it; each strike's wind-up carries its sign, a new strike its card; the
+    /// opponent shows its damage as its life falls; the lethargy turns the screen to the fury; and after a fight the
+    /// player's taps re-centre the latency. Nothing allocates per frame.
     /// </summary>
     [DefaultExecutionOrder(200)]
     [DisallowMultipleComponent]
@@ -104,6 +108,10 @@ namespace JungleDegree.BlowsPerMinute
         private bool gongScheduled;
         private bool frozen;
         private Vector3 flashScale;
+        private double[] tapErrors;
+        private readonly double[] firstCardBeats = new double[StrikeCards.Count];
+        private int seenCards;
+        private int lastRecentreMs;
 
         public StageMoment Moment => moment;
 
@@ -140,8 +148,11 @@ namespace JungleDegree.BlowsPerMinute
             ChartRules rules = FightKinds.Rules(definition.Parry.ToHitWindows(), definition.Dodge.ToHitWindows(), settings);
             song.TryGetPart(SongRole.Pause, out int pauseFirst, out int pauseEnd);
             song.TryGetPart(SongRole.End, out int endBeat, out _);
-            referee = new FightReferee(map, rules, definition.Tuning, pauseFirst, pauseEnd, endBeat);
+            referee = new FightReferee(map, rules, definition.Tuning, pauseFirst, pauseEnd, endBeat, definition.AnswerRules);
             timeline = new StrikeTimeline(map, definition.WindUpBeats);
+            tapErrors = new double[map.EventCount + (pauseEnd - pauseFirst)];
+            StrikeCards.FirstBeats(map, firstCardBeats);
+            seenCards = StrikeCards.LoadSeen();
             hudParts = HudParts(song);
             flashScale = flash.transform.localScale;
             result.FightAgain += StartFight;
@@ -275,7 +286,22 @@ namespace JungleDegree.BlowsPerMinute
                 LatencyStore.Save(profile); // the fine tune of the fight (the autoplay's touches are not the player's)
             }
 
-            FightLog.Write(FightLog.Line(DateTime.UtcNow, song.SongName, referee, stars, profile));
+            lastRecentreMs = 0;
+            if (!autoplay)
+            {
+                // The fight's taps re-centre the latency when they agree on an offset the warm-up did not see (T15).
+                int taps = referee.TapErrors(tapErrors);
+                if (FightSync.TryRecentre(tapErrors, taps, out int shiftMs) && FightSync.Recentre(profile, shiftMs))
+                {
+                    lastRecentreMs = shiftMs;
+                    LatencyStore.Save(profile);
+                    Debug.Log($"[Fight] latency re-centred by {shiftMs} ms on {taps} taps: now {profile.LatencyMs(profile.Current)} ms");
+                }
+
+                StrikeCards.SaveSeen(seenCards);
+            }
+
+            FightLog.Write(FightLog.Line(DateTime.UtcNow, song.SongName, referee, stars, profile, lastRecentreMs));
             hud.ShowPlates(false);
             uiInput.SetActive(true);
             DrawStage(false);
@@ -354,8 +380,9 @@ namespace JungleDegree.BlowsPerMinute
 
         private void UpdateFight(double now)
         {
-            double songBeat = beat.Beat;
-            double songSeconds = beat.SongSeconds;
+            // The rules run on the song heard now; the picture (ShowStage) on the song heard when the frame is seen.
+            double songSeconds = beat.HeardSeconds;
+            double songBeat = songSeconds >= 0d ? songSeconds / referee.SecondsPerBeat : -1d;
             if (phase == Phase.Fight && !frozen)
             {
                 while (gestures.TryTake(out GestureEvent gesture))
@@ -368,7 +395,7 @@ namespace JungleDegree.BlowsPerMinute
                     double at = beat.SongSecondsAt(gesture.Time);
                     if (!double.IsNaN(at))
                     {
-                        Answered(referee.Answer(gesture, at), MoveOf(gesture), at / referee.SecondsPerBeat);
+                        Answered(referee.Answer(gesture, at), MoveOf(gesture), at / referee.SecondsPerBeat, gesture.Kind == GestureKind.Tap);
                     }
                 }
 
@@ -390,6 +417,11 @@ namespace JungleDegree.BlowsPerMinute
                 if (!gongScheduled && songBeat >= referee.EndBeat - 2d && !referee.Score.IsOver)
                 {
                     gongScheduled = beat.PlayAt(sounds.gong, referee.EndBeat);
+                }
+
+                if (!autoplay && songBeat >= 0d)
+                {
+                    seenCards = StrikeCards.SeenBy(songBeat, firstCardBeats, seenCards);
                 }
             }
             else
@@ -418,14 +450,14 @@ namespace JungleDegree.BlowsPerMinute
 
                 int kind = map.Kind(autoNext);
                 double at = map.Seconds(autoNext);
-                Answered(referee.Answer(kind, at), MoveOf((FightKind)kind), at / referee.SecondsPerBeat);
+                Answered(referee.Answer(kind, at), MoveOf((FightKind)kind), at / referee.SecondsPerBeat, FightKinds.IsParry((FightKind)kind));
                 autoNext++;
             }
 
             while (referee.Score.Lethargic && furyNext < referee.PauseEndBeat && furyNext <= songBeat)
             {
                 double at = furyNext * referee.SecondsPerBeat;
-                Answered(referee.Answer((int)FightKind.Straight, at), Move.Parry, furyNext);
+                Answered(referee.Answer((int)FightKind.Straight, at), Move.Parry, furyNext, true);
                 furyNext++;
             }
         }
@@ -456,7 +488,7 @@ namespace JungleDegree.BlowsPerMinute
                     return Move.DodgeRight;
                 case SwipeDirection.Left:
                 case SwipeDirection.Down:
-                    return Move.DodgeLeft;
+                    return Move.DodgeLeft; // ducking shows as a small lean to the left
                 default:
                     return Move.None;
             }
@@ -472,10 +504,14 @@ namespace JungleDegree.BlowsPerMinute
             return FightKinds.DodgeSide(kind) > 0 ? Move.DodgeRight : Move.DodgeLeft;
         }
 
-        /// <summary>What a gesture (or the autoplay) did: the hero moves, the popup, the reply's sound and vibration.</summary>
-        private void Answered(FightReply reply, Move move, double touchBeat)
+        /// <summary>
+        /// What a gesture (or the autoplay) did. The picture follows the referee (T17): the hero parries or dodges only when
+        /// the answer was taken; an early, late or wrong one shows its word and the strike lands on its beat.
+        /// </summary>
+        private void Answered(FightReply reply, Move move, double touchBeat, bool tap)
         {
-            if (reply.IsTimed && !autoplay)
+            // Only taps tune the latency: a swipe is judged with its own lead (T16), not at the moment the sound asks.
+            if (reply.IsTimed && tap && !autoplay)
             {
                 profile.ReportHitError(reply.ErrorSeconds);
             }
@@ -489,23 +525,23 @@ namespace JungleDegree.BlowsPerMinute
                 return;
             }
 
-            double hitBeat = reply.EventIndex >= 0 ? referee.BeatOf(reply.EventIndex) : double.NaN;
-            switch (move)
-            {
-                case Move.Parry:
-                    motion.Parry(touchBeat, hitBeat);
-                    break;
-                case Move.DodgeLeft:
-                    motion.Dodge(touchBeat, -1, hitBeat);
-                    break;
-                case Move.DodgeRight:
-                    motion.Dodge(touchBeat, 1, hitBeat);
-                    break;
-            }
-
             switch (reply.Kind)
             {
                 case ReplyKind.Defence:
+                    double hitBeat = referee.BeatOf(reply.EventIndex);
+                    switch (move)
+                    {
+                        case Move.Parry:
+                            motion.Parry(touchBeat, hitBeat);
+                            break;
+                        case Move.DodgeLeft:
+                            motion.Dodge(touchBeat, -1, hitBeat);
+                            break;
+                        case Move.DodgeRight:
+                            motion.Dodge(touchBeat, 1, hitBeat);
+                            break;
+                    }
+
                     bool parried = FightKinds.IsParry(referee.KindOf(reply.EventIndex));
                     beat.PlayNow(parried ? sounds.parry : sounds.dodge);
                     if (parried)
@@ -520,7 +556,8 @@ namespace JungleDegree.BlowsPerMinute
                     hud.Pop(reply.Verdict == HitVerdict.Early ? "CEDO!" : "TARDE!", 0, missColor);
                     break;
                 case ReplyKind.Wrong:
-                    hud.Pop("ERROU!", 0, missColor);
+                    // Say what the strike wanted, so the next one is read right.
+                    hud.Pop(FightKinds.IsParry(referee.KindOf(reply.EventIndex)) ? "ERA TOQUE!" : "ERA DESLIZE!", 0, missColor);
                     break;
             }
         }
@@ -552,7 +589,7 @@ namespace JungleDegree.BlowsPerMinute
                     if (note.Amount == 1)
                     {
                         motion.Daze(songBeat);
-                        hud.Pop("LETARGIA! SOQUE!", 0, counterColor);
+                        hud.Pop("ELE CANSOU!", 0, counterColor);
                     }
 
                     break;
@@ -594,8 +631,9 @@ namespace JungleDegree.BlowsPerMinute
         {
             double songBeat = beat.Beat;
             float pulse = beat.Pulse;
+            bool fury = phase == Phase.Fight && referee.Score.Lethargic;
             lights.Show(pulse);
-            crowd.Show(songBeat, beat.BeatsPerBar);
+            crowd.Show(songBeat, beat.BeatsPerBar, fury);
             if (phase == Phase.WarmUp || phase == Phase.WarmUpDone)
             {
                 bag.Show(now);
@@ -611,7 +649,10 @@ namespace JungleDegree.BlowsPerMinute
                 GameHaptics.Pulse(15, 60);
             }
 
+            ShowSignAndCard(strike, songBeat, fury);
+            opponent.ShowDamage(opponent.Definition.DamageReached(referee.Score.LifeFraction));
             opponent.Show(strike, motion.HurtAt(songBeat), motion.DazedAt(songBeat), pulse, songBeat);
+            hud.ShowFury(fury, pulse);
             var weights = new HeroHands.Weights
             {
                 Dodge = motion.DodgeAt(songBeat),
@@ -636,6 +677,25 @@ namespace JungleDegree.BlowsPerMinute
                 : score.End == FightEnd.KnockOut || score.Lethargic ? BibopziFace.Happy
                 : score.End == FightEnd.Defeat ? BibopziFace.Defeat
                 : BibopziFace.Effort);
+        }
+
+        // The wind-up's sign (which answer, which way) and a new strike's card, on the picture's beat.
+        private void ShowSignAndCard(StrikeMotion strike, double songBeat, bool fury)
+        {
+            bool fighting = phase == Phase.Fight && !fury && songBeat >= 0d;
+            if (fighting && strike.WindEvent >= 0)
+            {
+                double hit = referee.BeatOf(strike.WindEvent);
+                float amount = (float)((songBeat - (hit - timeline.WindUpBeats)) / timeline.WindUpBeats);
+                hud.ShowSign(StrikeCards.SignOf(referee.KindOf(strike.WindEvent)), amount);
+            }
+            else
+            {
+                hud.ShowSign(StrikeSign.None, 0f);
+            }
+
+            // The autoplay (captures, the gate) shows every card; a player sees each one until it was shown in full once.
+            hud.ShowCard(fighting ? StrikeCards.CardAt(songBeat, firstCardBeats, autoplay ? 0 : seenCards) : -1);
         }
 
         private void ShowFlash(float amount)

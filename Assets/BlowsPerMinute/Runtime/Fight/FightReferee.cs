@@ -96,6 +96,55 @@ namespace JungleDegree.BlowsPerMinute
         public int Amount { get; }
     }
 
+    /// <summary>One answer that named a strike or a fury beat, for the fight's log (every one, on time or not).</summary>
+    public readonly struct FightAnswer
+    {
+        public FightAnswer(ReplyKind reply, FightKind kind, bool tap, double errorSeconds)
+        {
+            Reply = reply;
+            Kind = kind;
+            Tap = tap;
+            ErrorSeconds = errorSeconds;
+        }
+
+        public ReplyKind Reply { get; }
+
+        /// <summary>The strike answered (the straight for a fury blow).</summary>
+        public FightKind Kind { get; }
+
+        /// <summary>True for a tap (judged at its touch), false for a swipe.</summary>
+        public bool Tap { get; }
+
+        /// <summary>The answer minus the strike or the fury's beat, seconds (negative: early).</summary>
+        public double ErrorSeconds { get; }
+    }
+
+    /// <summary>How forgiving the opponent is with the dodges (decision T16, data in the <c>OpponentDefinition</c>).</summary>
+    public readonly struct AnswerRules
+    {
+        public const double MaxSwipeLeadSeconds = 0.12d;
+
+        public AnswerRules(bool dodgeEitherSide, double swipeLeadSeconds)
+        {
+            if (!(swipeLeadSeconds >= 0d && swipeLeadSeconds <= MaxSwipeLeadSeconds))
+            {
+                throw new ArgumentOutOfRangeException(nameof(swipeLeadSeconds));
+            }
+
+            DodgeEitherSide = dodgeEitherSide;
+            SwipeLeadSeconds = swipeLeadSeconds;
+        }
+
+        /// <summary>A hook is dodged by a swipe to either side (the side of the swipe is where the hero goes).</summary>
+        public bool DodgeEitherSide { get; }
+
+        /// <summary>
+        /// A swipe is judged this long after its touch-down: the finger meets the glass before the dodge happens (the kit
+        /// measured 90–100 ms from the touch to the swipe distance, T71 of the kit).
+        /// </summary>
+        public double SwipeLeadSeconds { get; }
+    }
+
     /// <summary>
     /// The fight's rules over one song (pure logic, decision T10): gestures are judged by the kit's <see cref="HitJudge"/>
     /// at the song time of the touch (the touch-down event, rule 8), each strike's outcome is settled once and takes effect
@@ -128,6 +177,10 @@ namespace JungleDegree.BlowsPerMinute
         private readonly bool[] furyUsed;
         private readonly int[] counterEvents;
         private readonly double[] errors;
+        private readonly FightAnswer[] answers;
+        private readonly AnswerRules answerRules;
+        private double maxHookOuter;
+        private int answerCount;
         private readonly FightNote[] notes = new FightNote[NoteCapacity];
         private readonly double secondsPerBeat;
         private readonly int pauseFirstBeat;
@@ -150,7 +203,9 @@ namespace JungleDegree.BlowsPerMinute
         /// <param name="pauseFirstBeat">First beat of the pause (lethargy); equal to <paramref name="pauseEndBeat"/> for none.</param>
         /// <param name="pauseEndBeat">The beat after the pause.</param>
         /// <param name="endBeat">The song's last beat: the fight is decided there.</param>
-        public FightReferee(BeatMap map, ChartRules rules, FightTuning tuning, int pauseFirstBeat, int pauseEndBeat, int endBeat)
+        /// <param name="answerRules">How forgiving the dodges are (default: the side matters, swipes judged at the touch).</param>
+        public FightReferee(BeatMap map, ChartRules rules, FightTuning tuning, int pauseFirstBeat, int pauseEndBeat, int endBeat,
+            AnswerRules answerRules = default)
         {
             this.map = map ?? throw new ArgumentNullException(nameof(map));
             this.rules = rules ?? throw new ArgumentNullException(nameof(rules));
@@ -183,7 +238,13 @@ namespace JungleDegree.BlowsPerMinute
             for (int k = 0; k < FightKinds.Count; k++)
             {
                 maxGood = Math.Max(maxGood, rules.Rule(k).Windows.Good);
+                if (FightKinds.IsHook((FightKind)k))
+                {
+                    maxHookOuter = Math.Max(maxHookOuter, rules.Rule(k).Windows.Outer);
+                }
             }
+
+            this.answerRules = answerRules;
 
             Score = new FightScore(tuning);
             Histogram = new ErrorHistogram(HistogramBinSeconds, HistogramRangeSeconds);
@@ -192,6 +253,7 @@ namespace JungleDegree.BlowsPerMinute
             furyUsed = new bool[pauseEndBeat - pauseFirstBeat];
             counterEvents = new int[map.EventCount];
             errors = new double[map.EventCount + furyUsed.Length];
+            answers = new FightAnswer[2 * (map.EventCount + furyUsed.Length)];
             secondsPerBeat = map.SecondsPerTick * map.TicksPerBeat;
             this.pauseFirstBeat = pauseFirstBeat;
             this.pauseEndBeat = pauseEndBeat;
@@ -220,6 +282,27 @@ namespace JungleDegree.BlowsPerMinute
         public int ErrorCount => errorCount;
 
         public double ErrorAt(int index) => errors[index];
+
+        /// <summary>Answers that named a strike or a fury beat so far, on time or not (the fight's log).</summary>
+        public int AnswerCount => answerCount;
+
+        public FightAnswer AnswerAt(int index) => answers[index];
+
+        /// <summary>The errors of the taps that met a parry or a fury beat (on time, early or late), seconds; returns how many.</summary>
+        public int TapErrors(double[] into)
+        {
+            int count = 0;
+            for (int i = 0; i < answerCount && count < into.Length; i++)
+            {
+                FightAnswer answer = answers[i];
+                if (answer.Tap && (answer.Reply == ReplyKind.Defence || answer.Reply == ReplyKind.Off || answer.Reply == ReplyKind.Fury))
+                {
+                    into[count++] = answer.ErrorSeconds;
+                }
+            }
+
+            return count;
+        }
 
         /// <summary>Mean of the timed touches' errors, seconds (0 for none).</summary>
         public double MeanError
@@ -281,7 +364,7 @@ namespace JungleDegree.BlowsPerMinute
             Array.Clear(outcomes, 0, outcomes.Length);
             Array.Clear(verdicts, 0, verdicts.Length);
             Array.Clear(furyUsed, 0, furyUsed.Length);
-            applyNext = counterHead = counterCount = errorCount = noteHead = noteCount = 0;
+            applyNext = counterHead = counterCount = errorCount = noteHead = noteCount = answerCount = 0;
             pauseBegun = pauseEnded = endNoted = false;
         }
 
@@ -293,18 +376,35 @@ namespace JungleDegree.BlowsPerMinute
                 return default;
             }
 
+            bool tap = gesture.Kind == GestureKind.Tap;
             double beat = songSeconds / secondsPerBeat;
-            if (Score.Lethargic && gesture.Kind == GestureKind.Tap && InPause(beat))
+            if (Score.Lethargic && tap && InPause(beat))
             {
-                return FuryTap(songSeconds, beat);
+                return Logged(FuryTap(songSeconds, beat), FightKind.Straight, true);
             }
 
             int kind = rules.KindOf(gesture);
-            return kind < 0 ? Wrong(songSeconds) : Answer(kind, songSeconds);
+            if (gesture.Kind == GestureKind.Swipe)
+            {
+                songSeconds += answerRules.SwipeLeadSeconds;
+                if (kind >= 0 && answerRules.DodgeEitherSide && FightKinds.IsHook((FightKind)kind))
+                {
+                    kind = NearestOpenHook(kind, songSeconds);
+                }
+            }
+
+            FightReply reply = kind < 0 ? Wrong(songSeconds) : Judge(kind, songSeconds);
+            return Logged(reply, reply.EventIndex >= 0 ? KindOf(reply.EventIndex) : FightKind.Straight, tap);
         }
 
         /// <summary>An answer of a kind at a song time (what a gesture of that kind does; the autoplay calls it directly).</summary>
         public FightReply Answer(int kind, double songSeconds)
+        {
+            FightReply reply = Judge(kind, songSeconds);
+            return Logged(reply, reply.EventIndex >= 0 ? KindOf(reply.EventIndex) : FightKind.Straight, kind == (int)FightKind.Straight);
+        }
+
+        private FightReply Judge(int kind, double songSeconds)
         {
             if (Score.IsOver)
             {
@@ -339,6 +439,44 @@ namespace JungleDegree.BlowsPerMinute
 
             outcomes[index] = Outcome.Taken;
             return new FightReply(ReplyKind.Off, result.Verdict, index, result.ErrorSeconds, 0);
+        }
+
+        /// <summary>The hook nearest to a swipe among the open ones in reach (either side dodges it); the swipe's own kind when none.</summary>
+        private int NearestOpenHook(int kind, double songSeconds)
+        {
+            int best = kind;
+            double bestDistance = double.MaxValue;
+            for (int i = judge.FirstOpenEvent; i < outcomes.Length; i++)
+            {
+                double error = songSeconds - map.Seconds(i);
+                if (error < -maxHookOuter)
+                {
+                    break;
+                }
+
+                double distance = Math.Abs(error);
+                var eventKind = (FightKind)map.Kind(i);
+                if (outcomes[i] == Outcome.Pending && FightKinds.IsHook(eventKind) && distance <= rules.Rule((int)eventKind).Windows.Outer
+                    && distance < bestDistance)
+                {
+                    best = (int)eventKind;
+                    bestDistance = distance;
+                }
+            }
+
+            return best;
+        }
+
+        private FightReply Logged(FightReply reply, FightKind kind, bool tap)
+        {
+            bool named = reply.EventIndex >= 0 || reply.Kind == ReplyKind.Fury
+                || (reply.Kind == ReplyKind.FuryMiss && Math.Abs(reply.ErrorSeconds) < 0.5d * secondsPerBeat);
+            if (named && answerCount < answers.Length)
+            {
+                answers[answerCount++] = new FightAnswer(reply.Kind, kind, tap, reply.ErrorSeconds);
+            }
+
+            return reply;
         }
 
         /// <summary>

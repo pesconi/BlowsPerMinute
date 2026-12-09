@@ -8,8 +8,11 @@ namespace JungleDegree.BlowsPerMinute
     /// <summary>
     /// The stage's beat, read from the audio clock (rule 8: the music leads). Plays a song's layers once on the kit's
     /// <see cref="ScheduledAudio"/> and, once per frame after it sampled the clock, turns the system time into the song
-    /// position heard now (the output latency of the <see cref="LatencyProfile"/> taken out): <see cref="Beat"/> in beats
-    /// (negative before the first one) and <see cref="Pulse"/>, 1 on a beat falling to 0 before the next. A touch's own
+    /// position heard now (the output latency of the <see cref="LatencyProfile"/> taken out), <see cref="HeardSeconds"/>,
+    /// which the fight's rules run on, and the position the picture shows (decision T15): what will be heard when this frame
+    /// reaches the glass, <see cref="displayLatencyMs"/> later (<see cref="FightSync.PictureSeconds"/>), so the strikes, the
+    /// crowd and the lights land with the sound: <see cref="Beat"/> in beats (negative before the first one) and
+    /// <see cref="Pulse"/>, 1 on a beat falling to 0 before the next. A touch's own
     /// time is turned into a song time the same way (<see cref="SongSecondsAt"/>). Effects that sound with the beat are
     /// scheduled on the song (<see cref="PlayAt"/>); a reply to a touch plays at once (<see cref="PlayNow"/>). Every view of
     /// the stage reads these values; nothing here allocates per frame. A capture can <see cref="Freeze"/> the beat.
@@ -19,6 +22,9 @@ namespace JungleDegree.BlowsPerMinute
     public sealed class StageBeat : MonoBehaviour
     {
         [SerializeField] private ScheduledAudio scheduledAudio;
+        [Tooltip("From the frame's start to the glass (ms): measured on the OPPO, 22 ms from the GPU's end to the screen plus " +
+            "about a frame before it (decision T15). The picture shows the song this much ahead of now.")]
+        [SerializeField, Range(0, 120)] private int displayLatencyMs = 40;
 
         private LatencyProfile latency;
         private Action<AudioOutputKind> onOutputChanged;
@@ -29,8 +35,14 @@ namespace JungleDegree.BlowsPerMinute
         /// <summary>Song position heard now, in beats from the song's start (negative before it starts or when stopped).</summary>
         public double Beat { get; private set; } = -1d;
 
-        /// <summary>Song position heard now, in seconds.</summary>
+        /// <summary>Song position the picture shows (heard when the frame reaches the glass), in seconds.</summary>
         public double SongSeconds { get; private set; } = -1d;
+
+        /// <summary>Song position heard now, in seconds (negative before the song): the clock of the fight's rules.</summary>
+        public double HeardSeconds { get; private set; } = -1d;
+
+        /// <summary>The display's delay the picture is ahead by.</summary>
+        public double DisplaySeconds => displayLatencyMs / 1000d;
 
         /// <summary>1 on a beat, falling to 0 just before the next (cubic); 0 before the song starts.</summary>
         public float Pulse { get; private set; }
@@ -162,12 +174,18 @@ namespace JungleDegree.BlowsPerMinute
                 return;
             }
 
-            double seconds = song != null ? SongSecondsAt(Time.realtimeSinceStartupAsDouble) : double.NaN;
-            Show(double.IsNaN(seconds) ? -1d : seconds * song.BeatsPerMinute / 60d);
+            double now = Time.realtimeSinceStartupAsDouble;
+            double heard = song != null ? SongSecondsAt(now) : double.NaN;
+            double picture = double.IsNaN(heard)
+                ? double.NaN
+                : FightSync.PictureSeconds(scheduledAudio.Clock, now, latency.CurrentLatencySeconds, DisplaySeconds);
+            Show(double.IsNaN(picture) ? -1d : picture * song.BeatsPerMinute / 60d);
+            HeardSeconds = double.IsNaN(heard) ? -1d : heard;
         }
 
         private void Show(double beat)
         {
+            HeardSeconds = song != null && beat >= 0d ? beat * 60d / song.BeatsPerMinute : beat;
             Beat = beat;
             SongSeconds = song != null && beat >= 0d ? beat * 60d / song.BeatsPerMinute : beat;
             Pulse = PulseAt(beat);

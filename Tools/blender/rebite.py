@@ -13,10 +13,17 @@ per side the upper arm (turns at the shoulder) and the forearm with the orange g
 guard, the jab's wind-up and punch, the hook's wind-up and hook (and both mirrored, from the other side), the hurt recoil
 and the dazed slump of the lethargy (L.3) become rotations of those pieces (the rig); the strikes lunge toward the hero.
 
+The damage looks (L.4a): rigid pieces added on top of the figure as it loses life, never taken away, written with their
+stage into the rig (`damage`): below 80% of its life a chest plate knocked loose on one rivet, scratches on a shoulder pad
+and a dent in the bucket; below 60% it gets angry (heavy lids slanting over the eyes, which the game turns red, and a
+crack across the visor); below 35% a panel torn open with two wires hanging out and the sparks they throw (the game
+crackles them on the beat). A damaged Rebite is not weaker: the stages are looks only.
+
 Unity frame of every piece: metres, +Y up, the figure looking +Z, its right hand on +X; each piece's origin is its pivot.
 """
 
 import json
+import math
 import os
 import sys
 
@@ -32,7 +39,8 @@ TAG = "rebite"
 S = 0.5  # the concept's figure is shrunk by this in the ring (ficha_arte.py OUTLINE_SCALE)
 
 # ---- palette (the art sheet's, sRGB) ---------------------------------------------------------------------------------
-STEEL_DARK, STEEL, STEEL_LIGHT, RUST, VISOR, GLOVE, GLOVE_DARK, BELT, GRILLE, GLINT, EYE, HALO, SMOKE = range(13)
+(STEEL_DARK, STEEL, STEEL_LIGHT, RUST, VISOR, GLOVE, GLOVE_DARK, BELT, GRILLE, GLINT, EYE, HALO, SMOKE, WIRE_RED, WIRE_YELLOW,
+ SPARK) = range(16)
 PALETTE = [
     simple_mesh.palette_entry("steel_dark", hexc("343d57"), False),
     simple_mesh.palette_entry("steel", hexc("56617f"), False),
@@ -47,6 +55,9 @@ PALETTE = [
     simple_mesh.palette_entry("eye", hexc("ffffff"), True),          # tint: the game colours the eyes (cold, then hot)
     simple_mesh.palette_entry("halo", hexc("bc9636"), False),        # the hot eye, 90% saturation, 75% light
     simple_mesh.palette_entry("smoke", hexc("9d97ad"), False),
+    simple_mesh.palette_entry("wire_red", hexc("c8452f"), False),     # the torn panel's wires (L.4a)
+    simple_mesh.palette_entry("wire_yellow", hexc("d9a93a"), False),
+    simple_mesh.palette_entry("spark", hexc("ffe9a6"), False),        # shown with the glow material
 ]
 COLOR = {c: c for c in range(len(PALETTE))}
 
@@ -164,6 +175,59 @@ def forearm(p, sx):
     p.box(tuple(fist + d * 0.25), (0.3, 0.08, 0.04), GLOVE_DARK, bevel=0.02, rot=rot)  # knuckle ridge
 
 
+# ---- the damage looks (L.4a) ------------------------------------------------------------------------------------------
+WIRE_TIP = (-0.37, -0.47, 1.09)  # where the sparks fly from (the red wire's end)
+
+
+def dented(p):
+    """Below 80%: the chest plate hangs off one rivet, scratches on the left shoulder pad."""
+    p.box((0.05, -0.36, 1.37), (0.56, 0.045, 0.32), STEEL, bevel=0.04, rot=(0, 0.3, 0))
+    p.sphere((-0.2, -0.392, 1.48), 0.034, STEEL_LIGHT, segments=12, rings=8)  # the rivet it hangs from
+    p.box((0.22, -0.39, 1.26), (0.14, 0.02, 0.05), RUST, bevel=0.012, rot=(0, 0.3, 0))  # rust under its corner
+    for k, (x, z) in enumerate(((0.56, 1.7), (0.6, 1.64), (0.66, 1.6))):
+        p.box((x, -0.218, z), (0.16 - 0.03 * k, 0.012, 0.014), GLINT, bevel=0.005, segments=1, rot=(0, 0.55, 0))
+
+
+def dented_head(p):
+    """Below 80%: a dent in the bucket and its rim bent up at the front."""
+    p.box((-0.2, -0.285, 2.16), (0.13, 0.03, 0.09), STEEL_DARK, bevel=0.012, rot=(0, 0.5, 0))
+    p.box((-0.22, -0.32, 2.3), (0.26, 0.06, 0.06), STEEL_DARK, bevel=0.02, rot=(0.45, 0, 0.2))
+
+
+def angry(p):
+    """Below 60%: heavy lids slanting down to the middle over the eyes, and a crack across the visor."""
+    for sx in (-1, 1):
+        p.box((sx * 0.13, -0.357, 2.085), (0.27, 0.03, 0.085), STEEL_DARK, bevel=0.015, rot=(0, -sx * 0.5, 0))
+    for (x0, z0), (x1, z1) in (((-0.22, 1.93), (-0.12, 1.97)), ((-0.12, 1.97), (-0.05, 1.92)), ((-0.05, 1.92), (0.04, 1.95))):
+        mid = ((x0 + x1) / 2, -0.302, (z0 + z1) / 2)
+        length = ((x1 - x0) ** 2 + (z1 - z0) ** 2) ** 0.5
+        p.box(mid, (length + 0.01, 0.012, 0.012), GLINT, bevel=0.004, segments=1, rot=(0, -math.atan2(z1 - z0, x1 - x0), 0))
+
+
+def torn(p):
+    """Below 35%: a panel torn open low on the right of the chest, two wires hanging out of the dark hole."""
+    p.box((-0.3, -0.296, 1.2), (0.22, 0.02, 0.17), VISOR, bevel=0.01, segments=1)
+    p.box((-0.3, -0.33, 1.09), (0.22, 0.03, 0.12), STEEL, bevel=0.015, rot=(0.75, 0, 0.12))  # the flap, bent down
+    p.capsule((-0.33, -0.3, 1.22), WIRE_TIP, 0.018, WIRE_RED, segments=10)
+    p.capsule((-0.26, -0.3, 1.24), (-0.21, -0.45, 1.13), 0.018, WIRE_YELLOW, segments=10)
+    for tip in (WIRE_TIP, (-0.21, -0.45, 1.13)):
+        p.sphere(tip, 0.024, STEEL_LIGHT, segments=10, rings=6)  # the bare copper ends
+
+
+def sparks(p):
+    """The sparks the red wire throws: a small star, flat, facing the hero (crackled by the game)."""
+    x, y, z = WIRE_TIP
+    p.star(WIRE_TIP, (0.13, 0.035), SPARK, points=12)
+    p.star((x, y - 0.004, z), (0.07, 0.02), GLINT, points=12)
+    p.star((x - 0.09, y - 0.002, z - 0.07), (0.05, 0.015), SPARK, points=8)  # a stray spark flying off
+
+
+DAMAGE = [  # stage: below this fraction of its life, these pieces show (and from an angry stage on, the eyes burn)
+    {"lifeBelow": 0.8, "pieces": ["RebiteDamageDent", "RebiteDamageDentHead"], "angry": False},
+    {"lifeBelow": 0.6, "pieces": ["RebiteDamageAngry"], "angry": True},
+    {"lifeBelow": 0.35, "pieces": ["RebiteDamageTorn", "RebiteSparks"], "angry": True},
+]
+
 # Piece: (name, file, builder, pivot (concept frame), parent)
 PIECES = [
     ("RebiteBody", "rebite_body", body, (0.0, 0.0, 0.0), None),
@@ -178,6 +242,12 @@ PIECES = [
 ] + [
     (f"RebiteForearm{SIDE_NAME[sx]}", f"rebite_forearm_{SIDE_NAME[sx].lower()}", lambda p, sx=sx: forearm(p, sx),
      ARMS["guard"][sx][0], f"RebiteUpperArm{SIDE_NAME[sx]}") for sx in (-1, 1)
+] + [
+    ("RebiteDamageDent", "rebite_dano_placa", dented, WAIST, "RebiteTorso"),
+    ("RebiteDamageDentHead", "rebite_dano_balde", dented_head, NECK, "RebiteHead"),
+    ("RebiteDamageAngry", "rebite_dano_raiva", angry, NECK, "RebiteHead"),
+    ("RebiteDamageTorn", "rebite_dano_fios", torn, WAIST, "RebiteTorso"),
+    ("RebiteSparks", "rebite_faiscas", sparks, WIRE_TIP, "RebiteTorso"),
 ]
 
 C = Matrix(((-1, 0, 0), (0, 0, 1), (0, -1, 0)))  # Blender -> Unity, as simple_mesh.to_unity
@@ -222,7 +292,7 @@ def main():
     data = {"format": "blowsperminute.rig/1", "name": "Rebite", "scale": S,
             "generator": {"scripts": [os.path.basename(s) for s in scripts], "sourceSha256": simple_mesh.source_hash(scripts),
                           "blender": bpy.app.version_string},
-            "pieces": rig, "poses": poses}
+            "pieces": rig, "poses": poses, "damage": DAMAGE}
     with open(os.path.join(pecas.OUT, "rebite_rig.json"), "w", encoding="utf-8", newline="\n") as f:
         f.write(json.dumps(data, indent=1, sort_keys=False) + "\n")
     print(f"[{TAG}] {len(PIECES)} pieces, {total} triangles in all; rig with {len(poses)} poses")

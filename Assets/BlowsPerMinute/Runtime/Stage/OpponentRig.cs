@@ -6,8 +6,10 @@ namespace JungleDegree.BlowsPerMinute
     /// The opponent on the stage: rigid pieces moved by code (no skeleton). <see cref="Show"/> blends the definition's
     /// poses in a fixed order (guard, the wind-up of the kind being wound up, the strike of the kind being thrown, the hurt
     /// recoil of a counter or a fury blow, the dazed slump of the lethargy), lights the eyes from cold to hot with the halo
-    /// behind them (dim when dazed), puffs the steam and squashes the figure a little on every beat (volume kept).
-    /// Allocates nothing per call; the eyes get their own material once.
+    /// behind them (dim when dazed), puffs the steam and squashes the figure a little on every beat (volume kept). Since
+    /// L.4a it also shows the definition's damage stages for the life left (<see cref="ShowDamage"/>: extra rigid pieces,
+    /// sparks crackling on the beats, angry eyes and a steady smoke). Allocates nothing per call; the eyes get their own
+    /// material once.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class OpponentRig : MonoBehaviour
@@ -21,6 +23,12 @@ namespace JungleDegree.BlowsPerMinute
         [SerializeField] private Renderer eyes;
         [SerializeField] private Renderer halo;
         [SerializeField] private Renderer steam;
+        [Tooltip("The damage pieces, hidden until their stage.")]
+        [SerializeField] private Renderer[] damagePieces = System.Array.Empty<Renderer>();
+        [Tooltip("The stage (0 the first) each damage piece comes with, in the order of the pieces.")]
+        [SerializeField] private int[] damageStageOf = System.Array.Empty<int>();
+        [Tooltip("Among the damage pieces, the sparks: they crackle on the beats instead of staying on.")]
+        [SerializeField] private Renderer sparks;
         [Tooltip("How much the figure squashes on a beat (fraction of its height).")]
         [SerializeField, Range(0f, 0.1f)] private float beatSquash = 0.025f;
         [Tooltip("How far the head nods on a beat (degrees).")]
@@ -32,6 +40,9 @@ namespace JungleDegree.BlowsPerMinute
         private Material eyeMaterial;
         private Vector3 haloScale;
         private Vector3 steamScale;
+        private Vector3 sparksScale;
+        private int damage;
+        private bool angry;
         private bool ready;
 
         public OpponentDefinition Definition => definition;
@@ -68,7 +79,8 @@ namespace JungleDegree.BlowsPerMinute
         {
             string problem = definition == null ? "no definition" : definition.Validate();
             if (problem == null && (root == null || head == null || eyes == null || halo == null || steam == null
-                || movingPieces.Length != definition.MovingPieces.Length))
+                || movingPieces.Length != definition.MovingPieces.Length || damagePieces.Length != damageStageOf.Length
+                || System.Array.IndexOf(damagePieces, null) >= 0))
             {
                 problem = "the rig's pieces do not match the definition";
             }
@@ -83,7 +95,10 @@ namespace JungleDegree.BlowsPerMinute
             eyeMaterial = eyes.material;
             haloScale = halo.transform.localScale;
             steamScale = steam.transform.localScale;
+            sparksScale = sparks != null ? sparks.transform.localScale : Vector3.one;
             ready = true;
+            damage = -1;
+            ShowDamage(0);
             Show(default, 0f, 0f, 0f, 0d);
         }
 
@@ -92,6 +107,26 @@ namespace JungleDegree.BlowsPerMinute
             if (eyeMaterial != null)
             {
                 Destroy(eyeMaterial);
+            }
+        }
+
+        /// <summary>Shows the damage stages reached (0: none); only a change touches the renderers.</summary>
+        public void ShowDamage(int reached)
+        {
+            if (!ready || reached == damage)
+            {
+                return;
+            }
+
+            damage = reached;
+            angry = definition.AngryAt(reached);
+            for (int i = 0; i < damagePieces.Length; i++)
+            {
+                bool visible = damageStageOf[i] < reached;
+                if (damagePieces[i].enabled != visible)
+                {
+                    damagePieces[i].enabled = visible;
+                }
             }
         }
 
@@ -135,10 +170,29 @@ namespace JungleDegree.BlowsPerMinute
             head.localRotation = Quaternion.Euler(beatNod * pulse * (1f - dazed), 0f, sway);
 
             float heat = Mathf.Max(windUp, strike) * (1f - dazed);
-            Color cold = Color.Lerp(definition.EyeIdle, definition.EyeIdle * 0.35f, dazed);
+            Color idle = angry ? definition.EyeAngry : definition.EyeIdle;
+            Color cold = Color.Lerp(idle, idle * 0.35f, dazed);
             eyeMaterial.SetColor(TintColor, Color.Lerp(cold, definition.EyeHot, heat));
-            ShowScaled(halo, haloScale, heat);
-            ShowScaled(steam, steamScale, Mathf.Max(Mathf.Clamp01(motion.Puff), 0.6f * hurt));
+            ShowScaled(halo, haloScale, angry ? Mathf.Max(heat, 0.55f * (1f - dazed)) : heat);
+            // Angry, it fumes: a low puff that swells on every beat.
+            float fume = angry ? 0.35f + 0.25f * Mathf.Clamp01(pulse) : 0f;
+            ShowScaled(steam, steamScale, Mathf.Max(Mathf.Max(Mathf.Clamp01(motion.Puff), 0.6f * hurt), fume));
+            if (sparks != null && sparks.enabled)
+            {
+                ShowSparks(beat);
+            }
+        }
+
+        // The sparks crackle: a burst on each beat and a smaller one on the half beat, turning a little every time.
+        private void ShowSparks(double beat)
+        {
+            double phase = beat * 2d - System.Math.Floor(beat * 2d);
+            bool onBeat = ((long)System.Math.Floor(beat * 2d) & 1L) == 0L;
+            float burst = (float)(1d - phase / 0.35d);
+            float amount = burst > 0f ? burst * (onBeat ? 1f : 0.6f) : 0f;
+            Transform t = sparks.transform;
+            t.localScale = sparksScale * amount;
+            t.localRotation = Quaternion.Euler(0f, 0f, (float)(System.Math.Floor(beat * 2d) * 47d % 360d));
         }
 
         private static void ShowScaled(Renderer renderer, Vector3 full, float amount)

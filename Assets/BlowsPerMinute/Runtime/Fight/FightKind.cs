@@ -30,6 +30,31 @@ namespace JungleDegree.BlowsPerMinute
         /// <summary>True for the strike that is parried (a tap); every other kind is dodged.</summary>
         public static bool IsParry(FightKind kind) => kind == FightKind.Straight;
 
+        /// <summary>True for the hooks, dodged by a swipe to the side.</summary>
+        public static bool IsHook(FightKind kind) => kind == FightKind.FromLeft || kind == FightKind.FromRight;
+
+        /// <summary>
+        /// Which way the swipe goes that answers a kind, for the sign on the screen: −1 left, +1 right, 0 for a tap or a
+        /// swipe down (away from a hook: a hook from the left is dodged by swiping right).
+        /// </summary>
+        public static int SwipeSide(FightKind kind) => kind == FightKind.FromLeft ? 1 : kind == FightKind.FromRight ? -1 : 0;
+
+        /// <summary>The letter of a kind in the fight's log: R straight, E from the left, D from the right, C overhead.</summary>
+        public static char Letter(FightKind kind)
+        {
+            switch (kind)
+            {
+                case FightKind.FromLeft:
+                    return 'E';
+                case FightKind.FromRight:
+                    return 'D';
+                case FightKind.Overhead:
+                    return 'C';
+                default:
+                    return 'R';
+            }
+        }
+
         /// <summary>The gesture that answers a kind.</summary>
         public static ChartGesture Gesture(FightKind kind)
         {

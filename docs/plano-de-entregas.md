@@ -11,23 +11,26 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
 ## Painel
 
 - **Próxima entrega: L.4 — playtest e sensação** (ponto de decisão). Prompt no fim deste arquivo. Antes dela: o
-  usuário joga a L.3 no OPPO (aceite pendente abaixo), ouve a faixa 1 e responde a D6; o gate do Mi 9T Pro (D4).
+  aceite no aparelho da L.4a (abaixo), que precisa do OPPO ligado no cabo.
 - **Kit em uso:** `studiokit` 0.35.0 e `studiocast` 0.5.0 (pasta ao lado; a L.3 foi compilada com o kit em 9623b77). Nada do jogo espera entrega nova do kit.
 - **Pedido ao kit, junto da próxima entrega K:** pôr os termos deste jogo na lista de isolamento do `TestProject` do
   kit (T1; a lista do jogo é `Assets/Editor/StudioKitIsolationTerms.txt`). Este repositório não escreve no kit.
-- **Decisões pendentes do usuário:** D6 como ler o teto de CPU do OPPO depois do impulso de abertura (aceite do gate
-  da L.3), D5 qual chefe (até a L.5), D1 nome na loja e application ID definitivo, D3
-  mercado e idioma ([`decisoes.md`](decisoes.md#pendentes)). D2 (direção de arte) e D4 (gate no OPPO com folga) foram
-  decididas em 2026-12-08.
-- **Aceite pendente da L.3 (do usuário):** abrir "BlowsPerMinute" no OPPO (já instalado), fazer o aquecimento no saco
-  (tocar junto com cada batida) e jogar a luta; a tela de resultado mostra o erro médio, o espalhamento e o histograma
-  (aceite: média dentro de ±15 ms, espalhamento ≤ 40 ms); ouvir a faixa 1, o aquecimento e os efeitos na página
-  privada https://claude.ai/artifact/UQom4eLuTNf44TPj5MFrZG; responder a D6. Os números de cada luta também saem por
-  `adb shell run-as com.jungledegree.blowsperminute.dev cat files/lutas.csv`. Depois:
-  `adb uninstall com.jungledegree.blowsperminute.dev`.
-- **O que vai exigir o usuário:** escolher o chefe (D5, pode esperar a L.5); o gate no Mi 9T
-  Pro quando ele voltar (D4, no máximo antes do playtest da L.4); jogar 10 lutas com a esposa e dizer se é divertido (L.4, ponto de parada);
-  ouvir cada faixa (L.5); D1 e D3 antes da loja; enviar ao Play Console e ao AdMob (L.9, sempre dele).
+- **Decisões pendentes do usuário:** D5 qual chefe (até a L.5) e D1 nome na loja e application ID definitivo
+  ([`decisoes.md`](decisoes.md#pendentes)). Já decididas: D2 (direção de arte), D3 (Brasil e Portugal em foco, loja
+  traduzida e aberta ao mundo), D4 (gate no OPPO com folga), D7 (gate enxuto na fazenda, só nos marcos); a D6 foi
+  encerrada pela D7.
+- **Aceite pendente da L.4a (aparelho):** o OPPO não estava no `adb` quando a entrega fechou (2026-12-09). Com ele no
+  cabo: instalar `C:\temp\lutador\BlowsPerMinuteDev.apk` (refazer o APK se o código mudou), rodar a luta pelo robô
+  (`-bpmAutoplay`) e conferir a vitória no logcat `[Fight]`, capturar os momentos `aparada`, `sinal-esquiva`, `cartao`,
+  `dano` e `furia` e conferir contra a lista "low-cost", uma medida simples de 60 fps, e **deixar o app instalado** para
+  o usuário jogar. A sessão da L.4 faz isto primeiro.
+- **Aceite da L.3:** o usuário jogou 5 lutas no OPPO em 2026-12-09 (todas derrota, toques ~60 ms adiantados); o que
+  ele sentiu virou a L.4a. A escuta da faixa 1 continua na página privada
+  https://claude.ai/artifact/UQom4eLuTNf44TPj5MFrZG. Os números de cada luta saem por
+  `adb shell run-as com.jungledegree.blowsperminute.dev cat files/lutas.csv`.
+- **O que vai exigir o usuário:** escolher o chefe (D5, pode esperar a L.5); ligar o OPPO no cabo para o aceite
+  da L.4a; jogar 10 lutas com a esposa e dizer se é divertido (L.4, ponto de parada); o gate da D7 na fazenda antes da
+  L.5; ouvir cada faixa (L.5); D1 antes da loja; enviar ao Play Console e ao AdMob (L.9, sempre dele).
 - **Aceites pendentes, não bloqueantes, vindos do kit:** confirmação da bancada no Mi 9T Pro (T68 do kit; se reprovar,
   volta como ficha antes da L.3); escuta da música de exemplo (K.r4, T72); olhar a prévia das mãos (C.1, T73).
 - **Feitas:** ~~L.0~~ projeto Unity sobre o kit e o elenco (compila em lote; EditMode 4/4; isolamento PASS; cena vazia
@@ -35,15 +38,18 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
   (Rebite, dois chefes, mãos enfaixadas, ringue), 3 fontes, 2 trechos de som na página de escuta; fichas D2 e D5 com
   segunda opinião (2026-12-08); D2 aprovada. ~~L.2~~ cena de palco: Rebite, mãos enfaixadas, ringue, plateia de 85
   Bibopzis e luzes pulsando com o relógio de áudio, HUD em Lilita One (2026-12-09); o gate 3× no OPPO passou com a
-  folga da D4 só dentro do impulso de abertura; depois dele, o aceite de CPU da L.2 e da L.3 fica pendente até a D6
+  folga da D4 só dentro do impulso de abertura; depois dele, o aceite de CPU da L.2 e da L.3 passou ao gate da D7
   (T14). ~~L.3~~ fatia jogável: a luta inteira contra o
-  Rebite na faixa 1, aquecimento com calibração, resultado com histograma (2026-12-09; aceite do usuário pendente).
+  Rebite na faixa 1, aquecimento com calibração, resultado com histograma (2026-12-09). ~~L.4a~~ ajuste de sensação: imagem, som e juiz na mesma hora, esquiva tolerante, sinal de
+  "toque" ou "deslize" no preparo, cartão de golpe novo, Rebite se quebrando e a fúria de tela inteira (2026-12-09;
+  EditMode 44/44, robôs de pauta e isolamento PASS; aceite no aparelho pendente).
 - **Pedido ao kit (K.x), junto da próxima entrega K:** o `scene-measure-run.sh` amostrar também depois do impulso de
   abertura do Android (espera ≥ 40 s) e dizer em que núcleos o Unity rodou; hoje a espera padrão de 8 s mede só o
   aparelho acelerado (T14).
 - **Pedido ao kit, para a L.5:** mapa de andamento no `BeatMap` (o chefe acelera de parte em parte; hoje o kit tem um
   andamento por música, T69 do kit).
-- **Ordem:** ~~L.0~~ → ~~L.1~~ ficha de arte → ~~L.2~~ cena de palco → ~~L.3~~ fatia jogável (a "primeira versão") → L.4 playtest
+- **Ordem:** ~~L.0~~ → ~~L.1~~ ficha de arte → ~~L.2~~ cena de palco → ~~L.3~~ fatia jogável (a "primeira versão") → ~~L.4a~~
+  ajuste de sensação → L.4 playtest
   (ponto de decisão) → L.5 adversários 2–5 e o chefe → L.6 progressão e economia → L.7 monetização e medição → L.8
   telas e acabamento → L.9 loja.
 - **Pontos de parada barata:** depois da L.4 (cerca de 14 sessões gastas no projeto todo), se não for divertido.
@@ -176,6 +182,43 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
   rever na L.8). **Fica para o usuário:** jogar, o histograma, a escuta e a D6; **fica para o Mi 9T Pro** (D4): o
   mesmo gate.
 
+### L.4a — Ajuste de sensação (primeira parte da L.4)
+
+- **Repositório:** este. **Sessões:** 1. **Depende de:** L.3. **Não é marco da D7:** sem gate na fazenda; basta uma
+  medida simples de 60 fps no OPPO.
+- **Origem:** o primeiro playtest do usuário no OPPO (2026-12-09, 5 lutas, todas derrota por 8 golpes levados, 0 a 3
+  defesas, todas aparadas; erros −47 a −76 ms com espalhamento de 7 a 12 ms, latência calibrada 103 ms no alto-falante).
+  Disse: guiou-se pela música, pelo chefe e pela torcida; viu a esquiva e levou dano mesmo assim; não sabia quando aparar
+  e quando esquivar; perguntou se atacar é no ritmo ou sem parar; gostou muito do estilo; quer o chefe se quebrando
+  conforme perde vida (com raiva, não mais fraco) e um sinal claro na tela quando a stamina dele acaba.
+- **Escopo, nesta ordem:** (1) sincronia: achar a causa do erro de ~−60 ms; imagem, som e julgamento concordando para
+  quem se guia pelo som e pela imagem; teste EditMode e robô; causa no registro de decisões; o que faltar no kit vira
+  pedido `K.x`; (2) gestos que não contam: por que as esquivas não valeram, e a direção óbvia na tela ou a regra mais
+  tolerante; (3) a imagem segue o julgamento: esquiva e aparada só aparecem com acerto do juiz; (4) golpe legível: sinal
+  no preparo dizendo "aparar" ou "esquivar e para onde", cartão de cada golpe novo na primeira vez, e o aviso de que o
+  contra-ataque é automático e que bater em toda batida é só na fúria; (5) o Rebite se quebrando em estágios de dano
+  pela vida (placas soltas, faíscas, olhos de raiva), peças rígidas, como dado no `OpponentDefinition`, sem ficar mais
+  fraco; (6) fúria: efeito de tela inteira quando a stamina zera (borda pulsando na batida, "FÚRIA!", plateia, "toque em
+  toda batida"), tudo pré-alocado; (7) janelas e antecedência só depois do item 1, com os robôs de pauta do kit passando.
+- **Fora:** BPM pelo desempenho, camadas de música pelo desempenho, outros adversários.
+- **Aceite:** EditMode e robôs de pauta passando, isolamento PASS; o robô vencendo no OPPO; capturas no OPPO dos sinais
+  novos (aparar, esquivar com direção, cartão de golpe novo, chefe danificado, fúria) conferidas contra a lista
+  "low-cost"; 60 fps no OPPO (uma medida simples); o APK instalado no OPPO para o usuário jogar de novo.
+- **Feito (2026-12-09, duas sessões; a primeira foi pausada pelo limite do plano e a segunda conferiu e fechou):**
+  (1) `FightSync`: as regras no relógio do que se ouve agora, a imagem 40 ms à frente (o que se ouve quando o quadro
+  chega ao vidro), e os toques de cada luta recentram a latência (T15, com a causa do erro); (2) `AnswerRules` no
+  `OpponentDefinition`: gancho esquivado para qualquer lado, deslize julgado 40 ms depois do toque (T16); (3) as mãos
+  só aparam ou esquivam quando o juiz aceitou (T17); (4) sinal no preparo ("TOQUE!"/"DESLIZE!" com seta), cartões de
+  golpe novo (`StrikeCards`, salvos em `bpm.cards`), "O contra-ataque sai sozinho" no cartão e "TOQUE EM TODA BATIDA!" só
+  na fúria; (5) três estágios de dano do Rebite por fração de vida (`damageStages`; peças novas no `rebite.py`); (6)
+  fúria de tela inteira, pré-alocada; (7) janelas 50/100/160 ms (aparada) e 70/150/200 ms (esquiva), preparo em 1
+  batida. O `lutas.csv` ganhou as colunas `answers` e `recentreMs`. Quatro momentos de captura novos (`cartao`,
+  `sinal-esquiva`, `dano`, `furia`).
+- **Resultado:** PASS configure; EditMode 44/44 (9 testes novos em `FeelTests`); isolamento PASS; robôs de pauta do
+  kit PASS; APK de desenvolvimento compilado. **Não feito:** nada foi rodado no aparelho (o OPPO não estava no `adb`):
+  robô vencendo, capturas, 60 fps e a instalação ficam como aceite pendente no Painel. Os 40 ms de atraso de tela da
+  T15 vieram da primeira sessão e não foram medidos de novo.
+
 ### L.4 — Playtest e sensação (ponto de decisão)
 
 - **Repositório:** este. **Sessões:** 1.
@@ -227,6 +270,8 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
 - 2026-12-09 — L.3 feita: luta inteira contra o Rebite na faixa 1, aquecimento com calibração, resultado com
   histograma; gate a 60 fps firmes, CPU acima da folga da D4 depois do impulso de abertura (ficha D6); APK deixado no
   OPPO para o usuário jogar.
+- 2026-12-09 — L.4a feita no código: sincronia (T15), esquiva tolerante (T16), golpe legível, dano e fúria (T17);
+  testes, robôs de pauta e isolamento passando; aceite no OPPO pendente (aparelho fora do `adb`).
 - 2026-12-09 — L.2 feita: cena de palco com o Rebite, as mãos enfaixadas, o ringue, a plateia e o HUD; gate 3× no
   OPPO com a folga da D4 (GPU p95 2,4 ms, PSS ≤ 359 MB) depois de tirar o MSAA (T9).
 
@@ -235,11 +280,13 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
 ## Prompt da próxima sessão
 
 Faça a entrega **L.4 — Playtest e sensação** deste repositório (`docs/plano-de-entregas.md`, entrega L.4). Leia antes o
-`CLAUDE.md`, o Painel deste plano e `docs/decisoes.md` (D4, D6, T10–T14: a luta é `FightDirector` sobre classes puras
-em `Runtime/Fight`, o ajuste fica no `OpponentDefinition` do Rebite e na pauta, os robôs de pauta do kit conferem).
-Comece pelo que o usuário respondeu do aceite da L.3 (histograma depois de calibrar, escuta da faixa 1, D6) e pelo gate
-no Mi 9T Pro (D4 item 4; se o Mi não voltou, a decisão volta ao usuário). Escopo: acertar janelas, antecedência do
-preparo, força da vibração e peso do contra-ataque a partir do que o usuário sentir (os números de cada luta saem em
-`lutas.csv` e no logcat `[Fight]`); deixar o APK no OPPO para ele e a esposa jogarem 10 lutas cada. Antes de rodar o
-Unity, confira `git -C ../studiokit status --short`. Aceite: eles dizem se é divertido; se não for, para-se aqui. Não
-escreva no `studiokit`; o que faltar no kit vira pedido `K.x` no Painel.
+`CLAUDE.md`, o Painel deste plano e `docs/decisoes.md` (D7, T10–T17: a luta é `FightDirector` sobre classes puras em
+`Runtime/Fight`, o ajuste fica no `OpponentDefinition` do Rebite e na pauta, os robôs de pauta do kit conferem).
+**Primeiro, o aceite no aparelho que a L.4a deixou** (Painel, "Aceite pendente da L.4a"): com o OPPO no `adb`, refazer
+e instalar o APK, o robô vencendo (`-bpmAutoplay`), as capturas dos momentos `aparada`, `sinal-esquiva`, `cartao`,
+`dano` e `furia` conferidas contra a lista "low-cost", uma medida simples de 60 fps; se o OPPO não estiver no cabo,
+encerre com ACEITE PENDENTE pedindo isso ao usuário. Depois, o playtest: deixar o APK no OPPO para o usuário e a esposa
+jogarem 10 lutas cada; com o que eles disserem e o `lutas.csv` (colunas `answers` e `recentreMs`: se os toques ainda
+saem deslocados, rever os 40 ms de tela da T15), acertar janelas, antecedência do preparo, força da vibração e peso do
+contra-ataque. Antes de rodar o Unity, confira `git -C ../studiokit status --short`. Aceite: eles dizem se é divertido;
+se não for, para-se aqui. Não escreva no `studiokit`; o que faltar no kit vira pedido `K.x` no Painel.

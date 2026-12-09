@@ -9,8 +9,11 @@ namespace JungleDegree.BlowsPerMinute
     /// <summary>
     /// The fight's HUD at play: the hero's hearts (half hearts fill each heart's half), the opponent's life and stamina bars,
     /// the part of the song (ROUND 1, ROUND 2, PAUSA, FINAL), the hero's face in the portrait, the red edge of a strike
-    /// taken and the words that pop on a defence, a counter or a fury blow (the kit's floating labels). Writes only what
-    /// changed; the popups' text comes from fixed character buffers, so nothing allocates per frame.
+    /// taken and the words that pop on a defence, a counter or a fury blow (the kit's floating labels). Since L.4a: the
+    /// strike's sign during its wind-up (a badge that says tap or swipe, with an arrow to the side of the dodge), the card
+    /// that presents a new strike the first time it comes, and the fury's whole-screen look (the edge pulsing on the beat,
+    /// "FÚRIA!", a ring that beats where to tap and the line "toque em toda batida"). Writes only what changed; the popups'
+    /// text comes from fixed character buffers and every other text is a constant, so nothing allocates per frame.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class FightHud : MonoBehaviour
@@ -22,10 +25,39 @@ namespace JungleDegree.BlowsPerMinute
         [SerializeField] private RawImage face;
         [SerializeField] private Image hurtEdge;
         [SerializeField] private TMP_Text[] popups = System.Array.Empty<TMP_Text>();
+        [Header("Strike sign (L.4a)")]
+        [SerializeField] private RectTransform sign;
+        [SerializeField] private Image signBadge;
+        [SerializeField] private Image signTap;
+        [SerializeField] private RectTransform signArrow;
+        [SerializeField] private TMP_Text signWord;
+        [SerializeField] private Color parryColor = new Color32(0x1E, 0x9E, 0x8C, 0xFF);
+        [SerializeField] private Color dodgeColor = new Color32(0xFF, 0x9F, 0x43, 0xFF);
+        [Header("New strike card (L.4a)")]
+        [SerializeField] private GameObject card;
+        [SerializeField] private TMP_Text cardTitle;
+        [SerializeField] private TMP_Text cardLine;
+        [SerializeField] private Image cardBadge;
+        [SerializeField] private Image cardTap;
+        [SerializeField] private RectTransform cardArrow;
+        [Header("Fury (L.4a)")]
+        [SerializeField] private Image furyEdge;
+        [SerializeField] private GameObject furyTitle;
+        [SerializeField] private GameObject furyHint;
+        [SerializeField] private RectTransform furyRing;
         [Tooltip("Hide these while the warm-up or the result shows (the plates).")]
         [SerializeField] private GameObject[] plates = System.Array.Empty<GameObject>();
 
         private static readonly string[] PartNames = { "ROUND 1", "ROUND 2", "PAUSA", "FINAL", "FIM", "SOQUE!" };
+
+        // The new strike cards, by StrikeCards group: title and two lines (GDD 3.4: each new strike presented once).
+        private static readonly string[] CardTitles = { "GOLPE NOVO: DIRETO", "GOLPE NOVO: GANCHO", "GOLPE NOVO: POR CIMA" };
+        private static readonly string[] CardLines =
+        {
+            "TOQUE quando o soco chegar.\nO contra-ataque sai sozinho.",
+            "DESLIZE para o lado da seta\nquando o gancho chegar.",
+            "DESLIZE para baixo\nquando o golpe chegar.",
+        };
         private readonly char[] popupText = new char[24];
         private FloatingLabelPool pool;
         private float lifeWidth;
@@ -36,6 +68,10 @@ namespace JungleDegree.BlowsPerMinute
         private int shownPart = -1;
         private BibopziFace shownFace = (BibopziFace)255;
         private float shownEdge = -1f;
+        private StrikeSign shownSign = (StrikeSign)255;
+        private int shownCard = int.MinValue;
+        private bool shownFury = true;
+        private Vector2 furyRingSize;
         private bool ready;
         private bool held;
 
@@ -45,7 +81,9 @@ namespace JungleDegree.BlowsPerMinute
         private void Awake()
         {
             if (heartFills.Length == 0 || lifeFill == null || staminaFill == null || partText == null || face == null
-                || hurtEdge == null || !FloatingLabelPool.Complete(popups))
+                || hurtEdge == null || !FloatingLabelPool.Complete(popups) || sign == null || signBadge == null || signTap == null
+                || signArrow == null || signWord == null || card == null || cardTitle == null || cardLine == null || cardBadge == null
+                || cardTap == null || cardArrow == null || furyEdge == null || furyTitle == null || furyHint == null || furyRing == null)
             {
                 Debug.LogError("[Fight] HUD: missing pieces", this);
                 enabled = false;
@@ -55,7 +93,11 @@ namespace JungleDegree.BlowsPerMinute
             lifeWidth = lifeFill.sizeDelta.x;
             staminaWidth = staminaFill.sizeDelta.x;
             pool = new FloatingLabelPool(popups, 0.9f, 1.4f);
+            furyRingSize = furyRing.sizeDelta;
             ready = true;
+            ShowSign(StrikeSign.None, 0f);
+            ShowCard(-1);
+            ShowFury(false, 0f);
         }
 
         public void ShowPlates(bool visible)
@@ -72,6 +114,9 @@ namespace JungleDegree.BlowsPerMinute
             {
                 pool.Clear();
                 ShowEdge(0f);
+                ShowSign(StrikeSign.None, 0f);
+                ShowCard(-1);
+                ShowFury(false, 0f);
             }
         }
 
@@ -185,6 +230,112 @@ namespace JungleDegree.BlowsPerMinute
             }
 
             pool.Show(popupText, length, color);
+        }
+
+        /// <summary>
+        /// The strike's sign over the opponent during its wind-up: which answer and, for a swipe, which way;
+        /// <paramref name="amount"/> (0..1, from the wind-up's start to the hit) pops it in and swells it toward the hit.
+        /// </summary>
+        public void ShowSign(StrikeSign next, float amount)
+        {
+            if (!ready)
+            {
+                return;
+            }
+
+            if (next != shownSign)
+            {
+                shownSign = next;
+                bool visible = next != StrikeSign.None;
+                if (sign.gameObject.activeSelf != visible)
+                {
+                    sign.gameObject.SetActive(visible);
+                }
+
+                if (visible)
+                {
+                    bool tap = next == StrikeSign.Tap;
+                    signBadge.color = tap ? parryColor : dodgeColor;
+                    signTap.enabled = tap;
+                    signArrow.gameObject.SetActive(!tap);
+                    signArrow.localEulerAngles = new Vector3(0f, 0f, ArrowAngle(next));
+                    signWord.text = tap ? "TOQUE!" : "DESLIZE!";
+                }
+            }
+
+            if (next != StrikeSign.None)
+            {
+                float t = Mathf.Clamp01(amount);
+                float pop = t < 0.15f ? Mathf.SmoothStep(0.4f, 1.08f, t / 0.15f) : Mathf.Lerp(1f, 1.15f, (t - 0.15f) / 0.85f);
+                sign.localScale = new Vector3(pop, pop, 1f);
+            }
+        }
+
+        /// <summary>The new strike's card (a <see cref="StrikeCards"/> group), or none for a negative value.</summary>
+        public void ShowCard(int group)
+        {
+            if (!ready || group == shownCard)
+            {
+                return;
+            }
+
+            shownCard = group;
+            bool visible = group >= 0 && group < CardTitles.Length;
+            if (card.activeSelf != visible)
+            {
+                card.SetActive(visible);
+            }
+
+            if (!visible)
+            {
+                return;
+            }
+
+            cardTitle.text = CardTitles[group];
+            cardLine.text = CardLines[group];
+            bool tap = group == StrikeCards.Parry;
+            cardBadge.color = tap ? parryColor : dodgeColor;
+            cardTap.enabled = tap;
+            cardArrow.gameObject.SetActive(!tap);
+            cardArrow.localEulerAngles = new Vector3(0f, 0f, group == StrikeCards.Overhead ? -90f : 0f);
+        }
+
+        /// <summary>The fury's look: on during the lethargy, the edge and the ring beating with <paramref name="pulse"/>.</summary>
+        public void ShowFury(bool on, float pulse)
+        {
+            if (!ready)
+            {
+                return;
+            }
+
+            if (on != shownFury)
+            {
+                shownFury = on;
+                furyEdge.enabled = on;
+                furyTitle.SetActive(on);
+                furyHint.SetActive(on);
+                furyRing.gameObject.SetActive(on);
+            }
+
+            if (on)
+            {
+                float beat = Mathf.Clamp01(pulse);
+                furyEdge.canvasRenderer.SetAlpha(0.45f + 0.55f * beat);
+                furyRing.sizeDelta = furyRingSize * (0.8f + 0.35f * beat);
+            }
+        }
+
+        private static float ArrowAngle(StrikeSign next)
+        {
+            switch (next)
+            {
+                case StrikeSign.SwipeLeft:
+                    return 180f;
+                case StrikeSign.SwipeDown:
+                    return -90f;
+                default:
+                    return 0f;
+            }
         }
 
         /// <summary>Stops the popups where they are (a frozen capture shot) or lets them go on.</summary>

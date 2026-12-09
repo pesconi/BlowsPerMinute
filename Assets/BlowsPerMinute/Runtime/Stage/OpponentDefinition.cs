@@ -44,6 +44,20 @@ namespace JungleDegree.BlowsPerMinute
             public Quaternion[] rotations;
         }
 
+        /// <summary>
+        /// A look of damage (L.4a): below this fraction of its life the opponent shows these extra rigid pieces (loose
+        /// plates, open wires, sparks, angry brows), and from an angry stage on its idle eyes burn in the angry colour. It
+        /// changes nothing in the fight: a damaged opponent is not weaker (the model script writes the stages).
+        /// </summary>
+        [Serializable]
+        public struct DamageStage
+        {
+            [Range(0.05f, 0.95f)] public float lifeBelow;
+            [Tooltip("Names of the rig's damage pieces this stage adds (the earlier stages' stay).")]
+            public string[] pieces;
+            public bool angry;
+        }
+
         /// <summary>Timing windows of one answer, half-widths in milliseconds (GDD 2.4).</summary>
         [Serializable]
         public struct Windows
@@ -69,10 +83,14 @@ namespace JungleDegree.BlowsPerMinute
         [SerializeField] private string displayName = "";
         [SerializeField] private Color eyeIdle = new Color32(0x7F, 0xD3, 0xEE, 0xFF);
         [SerializeField] private Color eyeHot = new Color32(0xFF, 0xC8, 0x3A, 0xFF);
+        [Tooltip("The idle eyes from an angry damage stage on.")]
+        [SerializeField] private Color eyeAngry = new Color32(0xFF, 0x5A, 0x2E, 0xFF);
         [Tooltip("Names of the rig's moving pieces, in the order of every pose's rotations.")]
         [SerializeField] private string[] movingPieces = Array.Empty<string>();
         [Tooltip("One pose per OpponentPose, in its order.")]
         [SerializeField] private Pose[] poses = Array.Empty<Pose>();
+        [Tooltip("The damage looks, from the first (most life) to the last.")]
+        [SerializeField] private DamageStage[] damageStages = Array.Empty<DamageStage>();
 
         [Header("Fight")]
         [SerializeField] private SongDefinition song;
@@ -80,6 +98,10 @@ namespace JungleDegree.BlowsPerMinute
         [SerializeField, Range(0.25f, 2f)] private float windUpBeats = 1f;
         [SerializeField] private Windows parry = new Windows(45, 90, 150);
         [SerializeField] private Windows dodge = new Windows(60, 130, 180);
+        [Tooltip("A hook is dodged by a swipe to either side (the first opponents); off: only away from it (GDD 2.3).")]
+        [SerializeField] private bool dodgeEitherSide = true;
+        [Tooltip("A swipe is judged this long after its touch-down (the dodge happens after the finger meets the glass).")]
+        [SerializeField, Range(0, 120)] private int swipeLeadMs = 40;
         [Tooltip("Half hearts a strike that lands takes from the hero.")]
         [SerializeField, Range(1, 8)] private int strikeDamage = 1;
         [SerializeField, Range(1, 1000)] private int life = 160;
@@ -95,23 +117,54 @@ namespace JungleDegree.BlowsPerMinute
         public string DisplayName => displayName;
         public Color EyeIdle => eyeIdle;
         public Color EyeHot => eyeHot;
+        public Color EyeAngry => eyeAngry;
+        public int DamageStageCount => damageStages.Length;
+        public DamageStage DamageStageAt(int index) => damageStages[index];
         public string[] MovingPieces => movingPieces;
         public Pose PoseOf(OpponentPose pose) => poses[(int)pose];
         public SongDefinition Song => song;
         public float WindUpBeats => windUpBeats;
         public Windows Parry => parry;
         public Windows Dodge => dodge;
+        public AnswerRules AnswerRules => new AnswerRules(dodgeEitherSide, swipeLeadMs / 1000d);
+
+        /// <summary>How many damage stages a life fraction has reached (0: undamaged).</summary>
+        public int DamageReached(float lifeFraction)
+        {
+            int reached = 0;
+            while (reached < damageStages.Length && lifeFraction <= damageStages[reached].lifeBelow)
+            {
+                reached++;
+            }
+
+            return reached;
+        }
+
+        /// <summary>True when the stages reached include an angry one.</summary>
+        public bool AngryAt(int reached)
+        {
+            for (int i = 0; i < reached && i < damageStages.Length; i++)
+            {
+                if (damageStages[i].angry)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
 
         /// <summary>The fight's numbers, for the referee (pure logic).</summary>
         public FightTuning Tuning => new FightTuning(strikeDamage, life, stamina, staminaPerDodge, staminaPerParry, counterDamage,
             counterDamagePerfect, furyDamage, furyDamagePerfect);
 
         /// <summary>Fills the look (the Editor's builder; nothing calls it at run time).</summary>
-        public void SetLook(string name, string[] pieces, Pose[] posesInOrder)
+        public void SetLook(string name, string[] pieces, Pose[] posesInOrder, DamageStage[] damage)
         {
             displayName = name;
             movingPieces = pieces;
             poses = posesInOrder;
+            damageStages = damage ?? Array.Empty<DamageStage>();
         }
 
         /// <summary>Sets the song (the Editor's builder).</summary>
@@ -158,6 +211,25 @@ namespace JungleDegree.BlowsPerMinute
                 {
                     return "a pose stands outside the ring";
                 }
+            }
+
+            for (int i = 0; i < damageStages.Length; i++)
+            {
+                DamageStage stage = damageStages[i];
+                if (!(stage.lifeBelow > 0f && stage.lifeBelow < 1f) || (i > 0 && stage.lifeBelow >= damageStages[i - 1].lifeBelow))
+                {
+                    return "the damage stages must come at falling life fractions between 0 and 1";
+                }
+
+                if (stage.pieces == null || stage.pieces.Length == 0 || Array.Exists(stage.pieces, string.IsNullOrWhiteSpace))
+                {
+                    return "a damage stage names no pieces";
+                }
+            }
+
+            if (swipeLeadMs < 0 || swipeLeadMs > AnswerRules.MaxSwipeLeadSeconds * 1000d)
+            {
+                return "the swipe's lead is out of range";
             }
 
             if (!parry.IsValid || !dodge.IsValid)

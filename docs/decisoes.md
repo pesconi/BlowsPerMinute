@@ -255,6 +255,63 @@ ms da D4 no estado depois do impulso é a ficha D6 (do usuário). **Linha de bas
 alarme de regressão: CPU principal p95 4,8–5,3 ms (L.3, OPPO). O jogo não força núcleos grandes nem pede desempenho
 ao sistema para caber no número.
 
+### 2026-12-09 — T15 — Sincronia: a imagem mostra o que se ouve quando o quadro chega ao vidro; os toques da luta recentram a latência — técnica — decidida pelo maestro
+
+**O que se viu** (playtest do usuário no OPPO, 5 lutas, linhas do `lutas.csv`): toques de aparada entre −47 e −76 ms
+(adiantados), com espalhamento de só 7 a 12 ms, e a latência calibrada no aquecimento em 103 ms no alto-falante. Um
+espalhamento tão pequeno diz que o jogador estava no ritmo: o erro era um deslocamento fixo, não falta de habilidade.
+
+**Causa** (lida no código; a parte da mão humana é inferência [I]):
+1. **A latência do aquecimento saiu ~60 ms maior do que a que vale na luta.** O juiz calcula a hora da música do toque
+   como "relógio de áudio menos latência"; latência 60 ms a mais empurra todo toque 60 ms para "cedo". O aquecimento
+   mede o jogador batendo junto de uma batida parada; na luta ele antecipa o golpe pelo som e pela imagem do preparo.
+   [I] São dois jeitos de tocar, com hábitos diferentes; a calibração de um não serve inteira para o outro.
+2. **A imagem andava atrás do som.** Cada quadro desenhava a posição da música ouvida *no começo do quadro*, mas ele só
+   chega ao vidro cerca de 40 ms depois (um quadro de fila mais os 22 ms do fim da GPU até a tela, número deixado no
+   código pela sessão que mediu no OPPO; não refiz a medida). Quem se guia pelo som e pela imagem recebia duas horas
+   diferentes para o mesmo golpe.
+3. A latência não era tirada duas vezes (hipótese descartada por teste: `APlayerCalibratedInTheWarmUpIsOnTimeInTheFight`).
+
+**Decisão:** (a) as regras da luta continuam no relógio do que se ouve agora (`StageBeat.HeardSeconds`); a imagem
+(golpes, torcida, luzes, sinais) usa a posição que será ouvida quando o quadro chegar ao vidro
+(`FightSync.PictureSeconds`, `displayLatencyMs` = 40 no `StageBeat`, dado da cena); (b) no fim de cada luta jogada por
+gente, os toques que encontraram uma aparada ou uma batida da fúria recentram a latência do perfil
+(`FightSync.TryRecentre`): só com 5 toques ou mais, espalhamento até 45 ms, desvio de 15 ms ou mais, no máximo 80 ms
+por luta; o deslocamento aplicado vai para o `lutas.csv` (`recentreMs`); (c) só toques afinam a latência, deslizes não
+(T16). O robô automático nunca mexe na latência. **Nada falta no kit** para isto (`BeatClock.SongSecondsAt` e
+`LatencyProfile.TrySetCalibrated` bastam).
+
+**Risco aceito:** os 40 ms de tela são do OPPO; outro aparelho pode ter outro atraso. É um campo da cena, e o
+recentro pelos toques absorve o que sobrar. Rever se o playtest da L.4 ainda mostrar deslocamento fixo.
+
+### 2026-12-09 — T16 — Esquivas tolerantes e janelas um pouco mais largas, como dado do adversário — técnica — decidida pelo maestro
+
+**Por que as esquivas do playtest não valeram** (lido no código; nenhuma esquiva foi aceita em 5 lutas): o deslize
+era julgado na hora em que o dedo encosta no vidro, que vem antes do movimento (o kit mediu 90–100 ms do toque até a
+distância do deslize, T71 do kit), somado ao deslocamento da T15; e o gancho só aceitava o deslize para o lado certo,
+sem nada na tela dizendo qual. **Decisão**, em dados do `OpponentDefinition` (`AnswerRules`): o Rebite aceita o
+deslize para qualquer lado num gancho (`dodgeEitherSide`; o herói vai para o lado do dedo); o deslize é julgado 40 ms
+depois do toque (`swipeLeadMs`, teto de 120); janelas da aparada 50/100/160 ms (eram 45/90/150) e da esquiva
+70/150/200 ms (eram 60/130/180); a antecedência do preparo fica em 1 batida. O golpe de cima continua pedindo deslize
+para baixo. Adversários mais duros podem desligar a tolerância no próprio asset. O `lutas.csv` passa a trazer toda
+resposta que encontrou um golpe, certa ou não (`answers`), para o próximo playtest dizer o que falhou.
+
+### 2026-12-09 — T17 — A imagem segue o juiz; golpe legível; dano e fúria como dado — técnica — decidida pelo maestro
+
+- **A imagem segue o julgamento:** as mãos só aparam ou esquivam quando o juiz aceitou a defesa. Resposta cedo, tarde
+  ou errada mostra a palavra ("CEDO!", "TARDE!", "ERA TOQUE!", "ERA DESLIZE!") e o golpe entra na batida dele. No
+  playtest o jogador via a esquiva e levava o dano.
+- **Golpe legível:** durante o preparo, um sinal no HUD diz a resposta (`StrikeSign`: toque, ou seta para o lado/para
+  baixo). Cada golpe novo tem um cartão na primeira luta em que aparece (`StrikeCards`: aparada, gancho, golpe de
+  cima), de 6 batidas antes até 1 depois do primeiro golpe do grupo; o que já foi visto fica numa máscara em
+  `PlayerPrefs` (`bpm.cards`, valor fora da faixa conta como nada visto), gravada só por luta jogada por gente. Os
+  ícones (seta e toque) são desenhados por código no `StageHud` (regra 5).
+- **Rebite se quebrando:** estágios de dano pela fração de vida, em dados do `OpponentDefinition` (`damageStages`:
+  abaixo de 80% amassados, de 60% olhos de raiva, de 35% placa rasgada e faíscas); peças rígidas do `rebite.py`,
+  ligadas e desligadas, nada instanciado. O dano é só imagem: ele não fica mais fraco.
+- **Fúria:** quando a stamina dele zera, borda de tela inteira pulsando na batida, "FÚRIA!", "toque em toda batida" e
+  a torcida agitada; tudo pré-alocado na cena. O aviso da letargia virou "ELE CANSOU!".
+
 ### 2026-12-08 — D2 — A cara e o som do jogo (ficha de arte, sem o chefe) — A — usuário
 
 Ficha apresentada pelo maestro no chat em 2026-12-08 (L.1; segunda opinião fable incorporada). Resposta do usuário:

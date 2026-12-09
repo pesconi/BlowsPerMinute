@@ -8,7 +8,7 @@
    "pecas.py",
    "simple_mesh.py"
   ],
-  "sourceSha256": "4642ccb8337974674070539fb649d9f6b5be231517b9061fde1e799c729bef99",
+  "sourceSha256": "0ad503166e364fd61235aa381791eb3c2fe379d9e8909445b57e0a53d08b6397",
   "blender": "5.3.0"
  },
  "pieces": [
@@ -110,6 +110,56 @@
     -0.34,
     0.59,
     0.14
+   ]
+  },
+  {
+   "name": "RebiteDamageDent",
+   "file": "rebite_dano_placa",
+   "parent": "RebiteTorso",
+   "pivot": [
+    -0.0,
+    0.49,
+    -0.0
+   ]
+  },
+  {
+   "name": "RebiteDamageDentHead",
+   "file": "rebite_dano_balde",
+   "parent": "RebiteHead",
+   "pivot": [
+    -0.0,
+    0.89,
+    -0.0
+   ]
+  },
+  {
+   "name": "RebiteDamageAngry",
+   "file": "rebite_dano_raiva",
+   "parent": "RebiteHead",
+   "pivot": [
+    -0.0,
+    0.89,
+    -0.0
+   ]
+  },
+  {
+   "name": "RebiteDamageTorn",
+   "file": "rebite_dano_fios",
+   "parent": "RebiteTorso",
+   "pivot": [
+    -0.0,
+    0.49,
+    -0.0
+   ]
+  },
+  {
+   "name": "RebiteSparks",
+   "file": "rebite_faiscas",
+   "parent": "RebiteTorso",
+   "pivot": [
+    0.185,
+    0.545,
+    0.235
    ]
   }
  ],
@@ -572,6 +622,31 @@
      ]
     }
    ]
+  }
+ ],
+ "damage": [
+  {
+   "lifeBelow": 0.8,
+   "pieces": [
+    "RebiteDamageDent",
+    "RebiteDamageDentHead"
+   ],
+   "angry": false
+  },
+  {
+   "lifeBelow": 0.6,
+   "pieces": [
+    "RebiteDamageAngry"
+   ],
+   "angry": true
+  },
+  {
+   "lifeBelow": 0.35,
+   "pieces": [
+    "RebiteDamageTorn",
+    "RebiteSparks"
+   ],
+   "angry": true
   }
  ]
 }

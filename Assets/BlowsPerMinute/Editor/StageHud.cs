@@ -19,7 +19,8 @@ namespace JungleDegree.BlowsPerMinute.Editor
     /// plate on the left with the cast's face in a round portrait, the name and four hearts; the opponent's on the right
     /// with name, life and stamina bars; the part of the song under them; the popups and the red edge of a strike taken),
     /// the warm-up's words over the bag and the result page (stars, counts, the timing histogram, the buttons), with the
-    /// UI's event system. The fight drives them (<see cref="FightHud"/>, <see cref="WarmUpScreen"/>, <see cref="ResultScreen"/>).
+    /// UI's event system. Since L.4a also the strike's sign (a clay badge with a tap ring or an arrow, and its word on an ink
+    /// pill), the new strike's card and the fury's look (an orange edge, "FÚRIA!", a beating tap ring and its line). The fight drives them (<see cref="FightHud"/>, <see cref="WarmUpScreen"/>, <see cref="ResultScreen"/>).
     /// </summary>
     public static class StageHud
     {
@@ -31,6 +32,8 @@ namespace JungleDegree.BlowsPerMinute.Editor
         public const string CirclePath = "Assets/BlowsPerMinute/UI/Circle.png";
         public const string EdgePath = "Assets/BlowsPerMinute/UI/Edge.png";
         public const string StarPath = "Assets/BlowsPerMinute/UI/Star.png";
+        public const string ArrowPath = "Assets/BlowsPerMinute/UI/Arrow.png";
+        public const string TapPath = "Assets/BlowsPerMinute/UI/Tap.png";
         public const string HeroName = "BIBOPZI";
         public const int HeroHearts = 4;
 
@@ -178,6 +181,15 @@ namespace JungleDegree.BlowsPerMinute.Editor
             edge.raycastTarget = false;
             edge.enabled = false;
 
+            // The fury's edge, orange, under the hurt edge's red.
+            Image furyEdge = UiBuilder.Image("Fury Edge", root, Edge(), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, colors.Primary);
+            furyEdge.rectTransform.anchorMin = Vector2.zero;
+            furyEdge.rectTransform.anchorMax = Vector2.one;
+            furyEdge.rectTransform.sizeDelta = Vector2.zero;
+            furyEdge.raycastTarget = false;
+            furyEdge.enabled = false;
+            furyEdge.transform.SetSiblingIndex(edge.transform.GetSiblingIndex());
+
             RectTransform safe = UiBuilder.Stretch("Safe", root);
             safe.gameObject.AddComponent<SafeAreaFitter>();
 
@@ -235,6 +247,52 @@ namespace JungleDegree.BlowsPerMinute.Editor
                 new Vector2(230f, 56f), 40f, colors.Reward, false);
             round.text = "ROUND 1";
 
+            // The strike's sign over the opponent (L.4a): which answer, and which way for a swipe.
+            var signRoot = (RectTransform)new GameObject("Strike Sign", typeof(RectTransform)).transform;
+            signRoot.SetParent(safe, false);
+            signRoot.anchorMin = signRoot.anchorMax = new Vector2(0.5f, 0.5f);
+            signRoot.anchoredPosition = new Vector2(0f, 60f);
+            signRoot.sizeDelta = new Vector2(320f, 380f);
+            (Image signBadge, Image signTap, RectTransform signArrow) = Badge(skin, signRoot, new Vector2(0f, 50f), 240f, HeroPaint);
+            Image wordPlate = builder.Plate("Word", signRoot, new Vector2(0.5f, 0.5f), new Vector2(0f, -132f), new Vector2(320f, 88f), 0.62f);
+            TextMeshProUGUI signWord = builder.Caption("Text", wordPlate.transform, new Vector2(0.5f, 0.5f), Vector2.zero,
+                new Vector2(300f, 80f), 60f, Color.white, false);
+            signWord.text = "DESLIZE!";
+            signRoot.gameObject.SetActive(false);
+
+            // The new strike's card (L.4a), under the part of the song.
+            Image card = builder.Plate("New Strike", safe, new Vector2(0.5f, 1f), new Vector2(0f, -(top + plateHeight + 46f + 32f + 24f + 125f)),
+                new Vector2(960f, 250f), 0.72f);
+            ClayUi.AddInkLine(card, StageArt.Ink, 3f);
+            (Image cardBadge, Image cardTap, RectTransform cardArrow) = Badge(skin, card.rectTransform, new Vector2(-355f, 0f), 160f, HeroPaint);
+            TextMeshProUGUI cardTitle = builder.Caption("Title", card.transform, new Vector2(0.5f, 0.5f), new Vector2(95f, 62f),
+                new Vector2(700f, 70f), 52f, Color.white, false);
+            cardTitle.text = "GOLPE NOVO: GANCHO";
+            cardTitle.alignment = TextAlignmentOptions.Left;
+            TextMeshProUGUI cardLine = builder.Caption("Line", card.transform, new Vector2(0.5f, 0.5f), new Vector2(95f, -38f),
+                new Vector2(700f, 120f), 40f, Color.white, false);
+            cardLine.text = "DESLIZE para o lado da seta\nquando o gancho chegar.";
+            cardLine.alignment = TextAlignmentOptions.Left;
+            cardLine.textWrappingMode = TextWrappingModes.Normal;
+            card.gameObject.SetActive(false);
+
+            // The fury (L.4a): its title, the ring that beats where to tap and the line under it.
+            TextMeshProUGUI furyTitle = builder.Caption("Fury Title", safe, new Vector2(0.5f, 1f), new Vector2(0f, -(top + plateHeight + 46f + 32f + 24f + 110f)),
+                new Vector2(960f, 200f), 150f, colors.Primary, false);
+            furyTitle.text = "FÚRIA!";
+            furyTitle.gameObject.SetActive(false);
+            Image furyRing = UiBuilder.Image("Fury Ring", safe, Tap(), new Vector2(0.5f, 0f), new Vector2(0f, 560f), new Vector2(230f, 230f),
+                colors.Primary);
+            ClayUi.AddInkLine(furyRing, StageArt.Ink, 5f);
+            furyRing.raycastTarget = false;
+            furyRing.gameObject.SetActive(false);
+            Image furyHint = builder.Plate("Fury Hint", safe, new Vector2(0.5f, 0f), new Vector2(0f, 330f), new Vector2(900f, 110f), 0.72f);
+            ClayUi.AddInkLine(furyHint, StageArt.Ink, 3f);
+            TextMeshProUGUI furyLine = builder.Caption("Text", furyHint.transform, new Vector2(0.5f, 0.5f), Vector2.zero,
+                new Vector2(860f, 96f), 58f, Color.white, false);
+            furyLine.text = "TOQUE EM TODA BATIDA!";
+            furyHint.gameObject.SetActive(false);
+
             // The words that pop on a defence, a counter, a fury blow.
             var popups = new TMP_Text[6];
             for (int i = 0; i < popups.Length; i++)
@@ -255,6 +313,23 @@ namespace JungleDegree.BlowsPerMinute.Editor
             serialized.FindProperty("face").objectReferenceValue = face;
             serialized.FindProperty("hurtEdge").objectReferenceValue = edge;
             Fill(serialized.FindProperty("popups"), popups);
+            serialized.FindProperty("sign").objectReferenceValue = signRoot;
+            serialized.FindProperty("signBadge").objectReferenceValue = signBadge;
+            serialized.FindProperty("signTap").objectReferenceValue = signTap;
+            serialized.FindProperty("signArrow").objectReferenceValue = signArrow;
+            serialized.FindProperty("signWord").objectReferenceValue = signWord;
+            serialized.FindProperty("parryColor").colorValue = HeroPaint;
+            serialized.FindProperty("dodgeColor").colorValue = colors.Primary;
+            serialized.FindProperty("card").objectReferenceValue = card.gameObject;
+            serialized.FindProperty("cardTitle").objectReferenceValue = cardTitle;
+            serialized.FindProperty("cardLine").objectReferenceValue = cardLine;
+            serialized.FindProperty("cardBadge").objectReferenceValue = cardBadge;
+            serialized.FindProperty("cardTap").objectReferenceValue = cardTap;
+            serialized.FindProperty("cardArrow").objectReferenceValue = cardArrow;
+            serialized.FindProperty("furyEdge").objectReferenceValue = furyEdge;
+            serialized.FindProperty("furyTitle").objectReferenceValue = furyTitle.gameObject;
+            serialized.FindProperty("furyHint").objectReferenceValue = furyHint.gameObject;
+            serialized.FindProperty("furyRing").objectReferenceValue = furyRing.rectTransform;
             Fill(serialized.FindProperty("plates"), new UnityEngine.Object[] { heroPlate.gameObject, foePlate.gameObject, roundPlate.gameObject });
             serialized.ApplyModifiedPropertiesWithoutUndo();
 
@@ -424,7 +499,70 @@ namespace JungleDegree.BlowsPerMinute.Editor
             return image;
         }
 
+        /// <summary>
+        /// A clay badge (a disc on its slab, with gloss and ink) holding a tap ring and an arrow (the HUD shows one of them).
+        /// </summary>
+        private static (Image badge, Image tap, RectTransform arrow) Badge(UiBuilder.Skin skin, RectTransform parent, Vector2 position,
+            float size, Color color)
+        {
+            Image badge = UiBuilder.Image("Badge", parent, skin.Pill, new Vector2(0.5f, 0.5f), position, new Vector2(size, size), color);
+            ClayUi.AddSlab(badge, size * 0.05f);
+            ClayUi.AddInkLine(badge, StageArt.Ink, Mathf.Max(3f, size / 48f));
+            ClayUi.AddGloss(badge.rectTransform, skin.Pill, size);
+            badge.raycastTarget = false;
+            Image tap = UiBuilder.Image("Tap", badge.transform, Tap(), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(size, size) * 0.72f,
+                Color.white);
+            ClayUi.AddInkLine(tap, StageArt.Ink, Mathf.Max(3f, size / 60f));
+            tap.raycastTarget = false;
+            Image arrow = UiBuilder.Image("Arrow", badge.transform, Arrow(), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(size, size) * 0.78f,
+                Color.white);
+            ClayUi.AddInkLine(arrow, StageArt.Ink, Mathf.Max(3f, size / 60f));
+            arrow.raycastTarget = false;
+            return (badge, tap, arrow.rectTransform);
+        }
+
         // ---- generated sprites --------------------------------------------------------------------------------------------
+        /// <summary>A thick arrow pointing right: a rounded shaft and a wide head (written once, 4x4 samples a pixel).</summary>
+        private static Sprite Arrow()
+        {
+            return GeneratedSprite(ArrowPath, 256, (u, v) => Supersampled(u, v, 256, (x, y) =>
+            {
+                float dy = Mathf.Abs(y - 0.5f);
+                bool shaft = x >= 0.1f && x <= 0.56f && dy <= 0.12f;
+                bool head = x >= 0.48f && x <= 0.92f && dy <= 0.34f * (0.92f - x) / 0.44f;
+                bool cap = (new Vector2(x, y) - new Vector2(0.1f, 0.5f)).magnitude <= 0.12f;
+                return shaft || head || cap;
+            }));
+        }
+
+        /// <summary>The tap: a dot and the ring it makes on the glass, with a fainter ring around (written once).</summary>
+        private static Sprite Tap()
+        {
+            return GeneratedSprite(TapPath, 256, (u, v) => Supersampled(u, v, 256, (x, y) =>
+            {
+                float r = (new Vector2(x, y) - new Vector2(0.5f, 0.5f)).magnitude;
+                return r <= 0.17f || (r >= 0.27f && r <= 0.36f) || (r >= 0.42f && r <= 0.47f);
+            }));
+        }
+
+        private static float Supersampled(float u, float v, int size, Func<float, float, bool> inside)
+        {
+            float pixel = 1f / size;
+            int hits = 0;
+            for (int j = 0; j < 4; j++)
+            {
+                for (int i = 0; i < 4; i++)
+                {
+                    if (inside(u + (i - 1.5f) * pixel / 4f, v + (j - 1.5f) * pixel / 4f))
+                    {
+                        hits++;
+                    }
+                }
+            }
+
+            return hits / 16f;
+        }
+
         /// <summary>The red edge: clear in the middle, the colour coming in toward the borders (written once).</summary>
         private static Sprite Edge()
         {

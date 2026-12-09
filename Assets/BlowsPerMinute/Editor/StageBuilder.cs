@@ -303,7 +303,19 @@ namespace JungleDegree.BlowsPerMinute.Editor
                 poses[i] = Pose(rig.PoseNamed(OpponentDefinition.PoseNames[i]), pieces);
             }
 
-            definition.SetLook(StageArt.OpponentName, pieces, poses);
+            StageArt.Damage[] damage = rig.damage ?? Array.Empty<StageArt.Damage>();
+            var stages = new OpponentDefinition.DamageStage[damage.Length];
+            for (int i = 0; i < stages.Length; i++)
+            {
+                stages[i] = new OpponentDefinition.DamageStage
+                {
+                    lifeBelow = damage[i].lifeBelow,
+                    pieces = damage[i].pieces,
+                    angry = damage[i].angry,
+                };
+            }
+
+            definition.SetLook(StageArt.OpponentName, pieces, poses, stages);
             definition.SetSong(fightSong);
             string problem = definition.Validate();
             if (problem != null)
@@ -328,6 +340,8 @@ namespace JungleDegree.BlowsPerMinute.Editor
             return new OpponentDefinition.Pose { standAt = pose.standAt, rotations = rotations };
         }
 
+        private const string SparksPiece = "RebiteSparks";
+
         private static OpponentRig OpponentRig(OpponentDefinition definition)
         {
             StageArt.Rig rig = StageArt.ReadRig();
@@ -342,7 +356,7 @@ namespace JungleDegree.BlowsPerMinute.Editor
             var made = new Dictionary<string, Transform>();
             foreach (StageArt.Piece piece in rig.pieces)
             {
-                bool glows = piece.name == "RebiteHalo";
+                bool glows = piece.name == "RebiteHalo" || piece.name == SparksPiece;
                 bool lit = piece.name == "RebiteEyes";
                 Transform parent = string.IsNullOrEmpty(piece.parent) ? root.transform : made[piece.parent];
                 MeshRenderer renderer = Piece(piece.name, parent, piece.file, lit ? eyes : glows ? glow : body,
@@ -360,8 +374,32 @@ namespace JungleDegree.BlowsPerMinute.Editor
                 movers[i] = made[definition.MovingPieces[i]];
             }
 
+            // The damage pieces, hidden until their stage (the rig shows them as the life falls).
+            var damagePieces = new List<UnityEngine.Object>();
+            var damageStageOf = new List<int>();
+            for (int stage = 0; stage < definition.DamageStageCount; stage++)
+            {
+                foreach (string name in definition.DamageStageAt(stage).pieces)
+                {
+                    var renderer = made[name].GetComponent<Renderer>();
+                    renderer.enabled = false;
+                    damagePieces.Add(renderer);
+                    damageStageOf.Add(stage);
+                }
+            }
+
             var opponent = root.GetComponent<OpponentRig>();
             var serialized = new SerializedObject(opponent);
+            Fill(serialized.FindProperty("damagePieces"), damagePieces.ToArray());
+            SerializedProperty stageOf = serialized.FindProperty("damageStageOf");
+            stageOf.arraySize = damageStageOf.Count;
+            for (int i = 0; i < damageStageOf.Count; i++)
+            {
+                stageOf.GetArrayElementAtIndex(i).intValue = damageStageOf[i];
+            }
+
+            serialized.FindProperty("sparks").objectReferenceValue = made.TryGetValue(SparksPiece, out Transform spark)
+                ? spark.GetComponent<Renderer>() : null;
             serialized.FindProperty("definition").objectReferenceValue = definition;
             serialized.FindProperty("root").objectReferenceValue = root.transform;
             Fill(serialized.FindProperty("movingPieces"), movers);

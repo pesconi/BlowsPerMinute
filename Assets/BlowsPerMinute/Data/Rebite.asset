@@ -15,6 +15,7 @@ MonoBehaviour:
   displayName: REBITE
   eyeIdle: {r: 0.49803922, g: 0.827451, b: 0.93333334, a: 1}
   eyeHot: {r: 1, g: 0.78431374, b: 0.22745098, a: 1}
+  eyeAngry: {r: 1, g: 0.3529412, b: 0.18039216, a: 1}
   movingPieces:
   - RebiteTorso
   - RebiteUpperArmRight
@@ -85,16 +86,33 @@ MonoBehaviour:
     - {x: 0.538484, y: 0.193567, z: 0.349099, w: 0.74209}
     - {x: 0.311507, y: -0.048864, z: 0.002181, w: 0.948984}
     - {x: 0.538484, y: -0.193567, z: -0.349099, w: 0.74209}
+  damageStages:
+  - lifeBelow: 0.8
+    pieces:
+    - RebiteDamageDent
+    - RebiteDamageDentHead
+    angry: 0
+  - lifeBelow: 0.6
+    pieces:
+    - RebiteDamageAngry
+    angry: 1
+  - lifeBelow: 0.35
+    pieces:
+    - RebiteDamageTorn
+    - RebiteSparks
+    angry: 1
   song: {fileID: 11400000, guid: 4cbc6a8f8a6e9be4e9b71b751d0a0661, type: 2}
   windUpBeats: 1
   parry:
-    perfectMs: 45
-    goodMs: 90
-    outerMs: 150
+    perfectMs: 50
+    goodMs: 100
+    outerMs: 160
   dodge:
-    perfectMs: 60
-    goodMs: 130
-    outerMs: 180
+    perfectMs: 70
+    goodMs: 150
+    outerMs: 200
+  dodgeEitherSide: 1
+  swipeLeadMs: 40
   strikeDamage: 1
   life: 160
   stamina: 30
