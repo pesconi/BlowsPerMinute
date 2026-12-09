@@ -14,7 +14,6 @@ de ritmo, T71 gesto com hora e calibração, T72 música em partes e robôs de p
 | Id | Assunto | Quando | Bloqueia |
 |---|---|---|---|
 | D1 | Nome na loja (o atual, "jogo lutador" / BlowsPerMinute, é de trabalho; busca de marca e na loja antes) e application ID definitivo | antes da entrega de loja | a publicação (L.9) |
-| D3 | Mercado e idioma do lançamento (Brasil ou global; português e/ou inglês) | antes dos textos finais da fatia jogável | textos finais e loja |
 | D5 | Qual chefe sobe ao ringue: o próprio Rei Sucata ou uma armadura dele (GDD 12.9), com imagens | ficha pronta (L.1, 2026-12-08); pode esperar a L.5 | o modelo do chefe (L.5) |
 | D6 | Como ler o teto de CPU de 2,75 ms da D4 no OPPO depois que o Android tira o impulso de abertura | ficha pronta (L.3, 2026-12-09) | o aceite do gate da L.3 (não o código) |
 
@@ -327,3 +326,12 @@ da P2." **Opções recusadas:** B (esperar o Mi), C (trocar a referência para o
 Fatos da ficha: o Mi é mais fraco que o OPPO (match-3, D9, afirmação registrada, não medida lado a lado); cena de palco
 do match-3 no Mi deu CPU p95 6,2–6,6 ms e GPU p95 8,7–8,8 ms (match-3, plano, M.8b). A razão Mi/OPPO ≈ 3× é inferência
 [I]. A calibração de latência é por aparelho. Destrava o gate da L.2.
+
+### 2026-12-09 — D3 — Mercado e idioma do lançamento — Brasil e Portugal em foco, loja traduzida e aberta ao mundo — usuário
+
+Resposta do usuário no chat (2026-12-09), ao confirmar a suposição do maestro de que o público é Brasil e Portugal:
+"vamos de Brasil e Portugal, mas logicamente deixando na play store traduzido e disponível para o resto do mundo".
+**Texto aprovado:** o jogo é pensado e testado para o público do Brasil e de Portugal (aparelhos, preços e textos em
+português), e é publicado no Google Play para todos os países, com o jogo e a ficha da loja traduzidos. Idiomas: português
+e inglês no mínimo; outros idiomas e a variante do português (Brasil/Portugal) são técnicos, decididos na entrega de
+textos (L.8) e de loja (L.9). Destrava a escolha dos aparelhos de teste (D7) e os textos finais.
