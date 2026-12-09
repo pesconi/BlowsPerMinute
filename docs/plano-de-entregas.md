@@ -10,7 +10,19 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
 
 ## Painel
 
-- **Próxima entrega: L.4 — playtest e sensação** (ponto de decisão), retomada depois da L.4c. Prompt no fim deste arquivo.
+- **Próxima entrega: L.4 — playtest e sensação** (ponto de decisão), retomada depois da L.4d. Prompt no fim deste arquivo.
+- **ACEITE PENDENTE DA L.4d (para o usuário, no celular), 2026-12-09:** o APK para o amigo está em
+  `C:\temp\lutador\BlowsPerMinute-teste-amigo.apk` e o mesmo APK ficou instalado no OPPO, **sem calibração salva** (como
+  numa primeira abertura). Agora o aquecimento no saco é obrigatório (sem "pular") até uma calibração valer; antes dele,
+  uma página explica o que fazer; no saco, contador de toques, aviso de toque fora do tempo e, se for recusado, o motivo
+  e "TENTAR DE NOVO"; depois, a página "COMO LUTAR" com os sinais reais (verde aparar, azul-escuro esquivar, ensaio,
+  anel, contra-ataque, fúria) e os botões "LUTAR!" e "REFAZER AQUECIMENTO". **O que fazer:** abrir "BlowsPerMinute" no
+  OPPO, ler as telas como se nunca tivesse visto o jogo e passar pelo saco; se gostar, enviar o APK ao amigo. **O que
+  responder:** "as telas explicam" ou o que ficou confuso (e em qual tela).
+- **Observação da L.4d:** o Android restaura o save pelo backup automático numa reinstalação (visto no OPPO: depois de
+  desinstalar e instalar, "latency saved True"); para o amigo (instalação nova) não muda nada. [I] Num celular novo
+  restaurado de outro, a calibração do aparelho antigo valeria: rever `allowBackup` ou guardar o modelo com a
+  calibração antes da loja (L.8).
 - **ACEITE PENDENTE DA L.4c (para o usuário, no celular), 2026-12-09:** o APK novo está instalado no OPPO como
   "BlowsPerMinute". Pelo seu pedido ("cada ataque tem que ter sua cor"), o punho do ensaio, o anel e o sinal na tela
   agora têm **uma cor por ação**: **verde = aparar (toque)**, **azul-escuro = esquivar (deslize)**; o lado do golpe é o
@@ -60,14 +72,14 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
   aparelhos da D7, A36 e Pixel 9 aprovados, A06 a ~57 por segundo (ficha D8), luta sem alocação e um rótulo por vez
   (2026-12-09). ~~L.4b~~ ensaio do robô e anel de tempo (D9, T22; EditMode 49/49, robôs de pauta e isolamento PASS,
   60 fps no OPPO; 2026-12-09). ~~L.4c~~ cor do ensaio por ação (verde aparar, azul esquivar; EditMode 50/50;
-  2026-12-09).
+  2026-12-09). ~~L.4d~~ aquecimento obrigatório e explicação na tela (T24; EditMode 55/55; 2026-12-09).
 - **Pedido ao kit (K.x), junto da próxima entrega K:** o `scene-measure-run.sh` amostrar também depois do impulso de
   abertura do Android (espera ≥ 40 s) e dizer em que núcleos o Unity rodou; hoje a espera padrão de 8 s mede só o
   aparelho acelerado (T14).
 - **Pedido ao kit, para a L.5:** mapa de andamento no `BeatMap` (o chefe acelera de parte em parte; hoje o kit tem um
   andamento por música, T69 do kit).
 - **Ordem:** ~~L.0~~ → ~~L.1~~ ficha de arte → ~~L.2~~ cena de palco → ~~L.3~~ fatia jogável (a "primeira versão") → ~~L.4a~~
-  ajuste de sensação → ~~L.4a-f~~ aceite na fazenda → ~~L.4b~~ ensaio e anel → ~~L.4c~~ cor por ação → L.4 playtest
+  ajuste de sensação → ~~L.4a-f~~ aceite na fazenda → ~~L.4b~~ ensaio e anel → ~~L.4c~~ cor por ação → ~~L.4d~~ aquecimento e explicação → L.4 playtest
   (ponto de decisão) → L.5 adversários 2–5 e o chefe → L.6 progressão e economia → L.7 monetização e medição → L.8
   telas e acabamento → L.9 loja.
 - **Pontos de parada barata:** depois da L.4 (cerca de 14 sessões gastas no projeto todo), se não for divertido.
@@ -334,6 +346,31 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
   sinal azul) em `C:/temp/lutador/l4c/`, sem nada da lista "low-cost". O gate de desempenho não foi refeito (só
   cores de material, sem alocação nova).
 
+### L.4d — Aquecimento obrigatório e explicação na tela
+
+- **Repositório:** este. **Sessões:** 1. **Depende de:** L.4c. **Origem:** o usuário (2026-12-09), antes de mandar o APK
+  a um amigo: "deve ser obrigatório passar pelo saco de treino e explique na tela o que é esperado [...] pra uma pessoa
+  aleatória o tutorial/sync tem que ser melhor."
+- **Escopo:** aquecimento no saco obrigatório, sem pular, enquanto a saída de som atual não tiver calibração válida
+  salva; recusado, diz o motivo e repete até valer; calibrado, a página de regras oferece "REFAZER AQUECIMENTO". Página
+  de explicação antes do saco; contador e aviso de toque fora do tempo no saco; página "COMO LUTAR" com os sinais reais
+  do jogo nas cores do adversário. Textos como dado (`GuideWords`), tudo pré-alocado, teste EditMode do fluxo.
+- **Aceite:** configuração, EditMode, isolamento e robôs de pauta passando; no OPPO, desinstalar e instalar o APK
+  (primeira abertura) e deixar instalado; capturas da explicação, do saco e das regras conferidas contra a lista
+  "low-cost"; APK também em `C:\temp\lutador\BlowsPerMinute-teste-amigo.apk`. Fica para o usuário: dizer se as telas
+  explicam.
+- **Feito/Resultado (2026-12-09):** desenho na T24 (`WarmUpFlow` puro, `GuideScreen` com três páginas, `GuideWords`).
+  PASS configure; EditMode 55/55 (novos em `GuideTests`: sem calibração o saco é obrigatório, recusa repete até valer,
+  calibrado vai às regras e à luta, aviso de toque fora, textos completos); isolamento PASS; robôs de pauta (nos testes
+  de luta) passando; PASS android build. No OPPO (`3B161Q017KU00000`): desinstalado e instalado; o backup automático do
+  Android devolveu o save antigo e o jogo abriu nas regras (correto para quem já calibrou); apagados só os
+  `shared_prefs` do nosso app (`run-as`), a abertura seguinte mostrou a explicação; tocando fora do ritmo pelo `adb`, o
+  saco contou os toques e recusou com "FALTARAM TOQUES" e "TENTAR DE NOVO". Capturas `l4d-1-explicacao.png`,
+  `l4d-2-saco.png`, `l4d-3-recusado.png` (e a das regras) em `C:\temp\lutador`, sem nada da lista "low-cost" (contorno
+  escuro, sem degradê, três cores saturadas por tela no máximo). O aviso de toque fora não aparece numa captura (dura
+  1,2 s; coberto pelo teste). APK deixado instalado, sem calibração salva; cópia `BlowsPerMinute-teste-amigo.apk`. O
+  gate de desempenho não foi refeito (telas fora da luta; a luta não mudou).
+
 ### L.4 — Playtest e sensação (ponto de decisão)
 
 - **Repositório:** este. **Sessões:** 1.
@@ -390,6 +427,9 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
 - 2026-12-09 — L.4a-f feita: jogo ligado ao executor da fazenda do kit (0.36.1); três rodadas nos três aparelhos da
   D7: A36 e Pixel 9 aprovados, A06 reprovado a ~57 por segundo (ficha D8); alocação da luta zerada (T20), p95 julgado a
   16,7 (T18), escala adaptativa tentada e desfeita (T19).
+- 2026-12-09 — L.4d feita: aquecimento no saco obrigatório até uma calibração valer, página de explicação, aviso de
+  toque fora, página "COMO LUTAR" com os sinais reais (T24); APK no OPPO e para o amigo; aceite pendente: o usuário
+  dizer se as telas explicam.
 - 2026-12-09 — L.4c feita: cor do ensaio por ação (verde aparar, azul esquivar; uma fonte no `OpponentDefinition`, mesma no
   punho, no anel e no sinal); APK no OPPO; aceite pendente: o usuário jogar e dizer se a cor deixa claro aparar × esquivar.
 - 2026-12-09 — L.4b feita: ensaio do robô e anel de tempo (D9, T22); testes, robôs de pauta e isolamento passando;
@@ -408,7 +448,8 @@ em `Runtime/Fight`, o ajuste fica no `OpponentDefinition` do Rebite e na pauta, 
 corrida da fazenda está ligada pelo `DeviceRunRecorder` e o HUD se prepara na carga, T20). O aceite de aparelho da L.4a
 já foi feito na fazenda (L.4a-f). O usuário já jogou a L.4 uma vez ("jogável e legal", mas se perdia nas sequências):
 daí a L.4b (D9, T22: ensaio do robô e anel de tempo, `RehearsalPlan`/`TimingRings`/`StrikeRings`); comece pela
-resposta dele ao aceite da L.4b (acompanha as sequências ou não) e da L.4c (a cor por ação: verde aparar, azul esquivar). Com o OPPO no `adb` (`3B161Q017KU00000`): refazer o APK, instalar e conferir uma
+resposta dele ao aceite da L.4b (acompanha as sequências ou não), da L.4c (a cor por ação: verde aparar, azul esquivar)
+e da L.4d (as telas de aquecimento e de regras explicam; o que o amigo disse, se ele mandou o APK). Com o OPPO no `adb` (`3B161Q017KU00000`): refazer o APK, instalar e conferir uma
 abertura normal (sem a corrida) e uma luta, e **deixar o APK no OPPO** para o usuário e a esposa jogarem 10 lutas
 cada; se o OPPO não estiver no cabo, encerre com ACEITE PENDENTE pedindo isso ao usuário. Com o que eles disserem e o
 `lutas.csv` (colunas `answers` e `recentreMs`: se os toques ainda saem deslocados, rever os 40 ms de tela da T15),

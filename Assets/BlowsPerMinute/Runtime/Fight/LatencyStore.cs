@@ -4,14 +4,14 @@ using UnityEngine;
 namespace JungleDegree.BlowsPerMinute
 {
     /// <summary>
-    /// The player's saved settings for the fight (save format decision T13): the kit's latency profile as its own text
-    /// (format A1, read back only through <see cref="LatencyProfile.TryRead"/>, which checks it) and whether the warm-up was
-    /// done once. A missing, damaged or too long value leaves the factory profile and the warm-up to do.
+    /// The player's saved latency (save format decision T13): the kit's latency profile as its own text (format A1, read
+    /// back only through <see cref="LatencyProfile.TryRead"/>, which checks it). A missing, damaged or too long value leaves
+    /// the factory profile, and with it the warm-up to do (<see cref="WarmUpFlow.NeedsWarmUp"/>). The old "bpm.warmup" flag
+    /// of L.3 is no longer read (T24): a calibrated output is what lets the player past the warm-up.
     /// </summary>
     public static class LatencyStore
     {
         public const string ProfileKey = "bpm.latency";
-        public const string WarmUpKey = "bpm.warmup";
 
         /// <summary>The saved profile, or a factory one (true when the save was read).</summary>
         public static bool Load(LatencyProfile profile)
@@ -23,14 +23,6 @@ namespace JungleDegree.BlowsPerMinute
         public static void Save(LatencyProfile profile)
         {
             PlayerPrefs.SetString(ProfileKey, profile.Write());
-            PlayerPrefs.Save();
-        }
-
-        public static bool WarmUpDone => PlayerPrefs.GetInt(WarmUpKey, 0) == 1;
-
-        public static void MarkWarmUpDone()
-        {
-            PlayerPrefs.SetInt(WarmUpKey, 1);
             PlayerPrefs.Save();
         }
     }

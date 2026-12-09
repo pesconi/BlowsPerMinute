@@ -30,8 +30,9 @@ namespace JungleDegree.BlowsPerMinute
     }
 
     /// <summary>
-    /// Runs the playable slice (L.3): the warm-up on the bag with the kit's calibration the first time the game opens (and
-    /// from the result screen), then one fight against the opponent on its song, then the result. Every frame it reads the
+    /// Runs the playable slice (L.3): the guide (L.4d, <see cref="WarmUpFlow"/>): the warm-up on the bag with the kit's
+    /// calibration, required while the output has no valid saved calibration and done again until a round is taken, then
+    /// the rules page (also the way to do the warm-up again), then one fight against the opponent on its song, then the result. Every frame it reads the
     /// beat heard now from <see cref="StageBeat"/>, hands the gestures to the <see cref="FightReferee"/> at the song time of
     /// their touch, shows what the referee's notes say (moves, flash, sounds, vibration, HUD) and the opponent's strikes
     /// from the chart (<see cref="StrikeTimeline"/>). Sounds on the beat are scheduled on the song; replies to a touch play
@@ -61,8 +62,7 @@ namespace JungleDegree.BlowsPerMinute
         private enum Phase
         {
             Idle,
-            WarmUp,
-            WarmUpDone,
+            Guide,
             Fight,
             Ending,
             Result,
@@ -82,8 +82,8 @@ namespace JungleDegree.BlowsPerMinute
         [SerializeField] private Camera wideCamera;
         [SerializeField] private FightHud hud;
         [SerializeField] private ResultScreen result;
-        [SerializeField] private WarmUpScreen warmUp;
-        [Tooltip("The UI's event system: on for the warm-up's and the result's buttons, off during the fight.")]
+        [SerializeField] private GuideScreen guide;
+        [Tooltip("The UI's event system: on for the guide's and the result's buttons, off during the fight.")]
         [SerializeField] private GameObject uiInput;
         [SerializeField] private SongDefinition warmUpSong;
         [SerializeField] private FightSounds sounds;
@@ -100,6 +100,7 @@ namespace JungleDegree.BlowsPerMinute
 
         private LatencyProfile profile;
         private LatencyCalibration calibration;
+        private readonly WarmUpFlow flow = new WarmUpFlow();
         private FightReferee referee;
         private StrikeTimeline timeline;
         private RehearsalPlan rehearsal;
@@ -134,7 +135,7 @@ namespace JungleDegree.BlowsPerMinute
         private void Start()
         {
             if (beat == null || gestures == null || opponent == null || hands == null || bag == null || lights == null
-                || crowd == null || rings == null || flash == null || hud == null || result == null || warmUp == null || uiInput == null || warmUpSong == null
+                || crowd == null || rings == null || flash == null || hud == null || result == null || guide == null || uiInput == null || warmUpSong == null
                 || !sounds.IsComplete || opponent.Definition == null)
             {
                 Debug.LogError("[Fight] director: missing pieces", this);
@@ -173,8 +174,12 @@ namespace JungleDegree.BlowsPerMinute
             hudParts = HudParts(song);
             flashScale = flash.transform.localScale;
             result.FightAgain += StartFight;
-            result.WarmUpAgain += StartWarmUp;
-            warmUp.Skipped += SkipWarmUp;
+            result.WarmUpAgain += RedoWarmUp;
+            guide.UseStrikeColors(definition);
+            guide.Started += StartRound;
+            guide.Retried += StartRound;
+            guide.FightChosen += ChooseFight;
+            guide.RedoChosen += RedoWarmUp;
 
             string[] arguments = Environment.GetCommandLineArgs();
             StageMoment asked = StageMoments.FromArguments(arguments, out string error);
@@ -194,9 +199,18 @@ namespace JungleDegree.BlowsPerMinute
             Debug.Log($"[Fight] on: moment {StageMoments.NameOf(moment)}, autoplay {autoplay}, device run {farmRun}, latency saved {saved}, " +
                 $"output {beat.Output} {profile.LatencyMs(beat.Output)} ms");
 
-            if (StageMoments.InWarmUp(moment) || (moment == StageMoment.Live && !autoplay && !LatencyStore.WarmUpDone))
+            if (moment == StageMoment.GuideIntro || moment == StageMoment.GuideRules)
             {
-                StartWarmUp();
+                OpenGuide(moment == StageMoment.GuideIntro);
+            }
+            else if (StageMoments.InWarmUp(moment))
+            {
+                OpenGuide(true);
+                StartRound();
+            }
+            else if (moment == StageMoment.Live && !autoplay)
+            {
+                OpenGuide(WarmUpFlow.NeedsWarmUp(profile, beat.Output, saved));
             }
             else
             {
@@ -209,66 +223,99 @@ namespace JungleDegree.BlowsPerMinute
             if (result != null)
             {
                 result.FightAgain -= StartFight;
-                result.WarmUpAgain -= StartWarmUp;
+                result.WarmUpAgain -= RedoWarmUp;
             }
 
-            if (warmUp != null)
+            if (guide != null)
             {
-                warmUp.Skipped -= SkipWarmUp;
+                guide.Started -= StartRound;
+                guide.Retried -= StartRound;
+                guide.FightChosen -= ChooseFight;
+                guide.RedoChosen -= RedoWarmUp;
             }
         }
 
         // ---- phases ---------------------------------------------------------------------------------------------------
-        private void StartWarmUp()
+        // The guide (L.4d, T24): the warm-up page, the bag until a round is taken, the rules; the fight only from the rules.
+        private void OpenGuide(bool needsWarmUp)
         {
-            phase = Phase.WarmUp;
+            flow.Open(needsWarmUp);
+            EnterGuide();
+        }
+
+        private void RedoWarmUp()
+        {
+            if (flow.Redo())
+            {
+                EnterGuide();
+            }
+        }
+
+        private void EnterGuide()
+        {
+            phase = Phase.Guide;
             phaseSince = Now;
             frozen = false;
             ShowFighters(false);
             uiInput.SetActive(true);
             result.Hide();
             hud.ShowPlates(false);
-            warmUp.Show("AQUECIMENTO\nToque na tela junto com cada batida no saco");
-            warmUpTouches = 0;
-            lastWarmUpBeat = WarmUpFirstBeat - 1;
-            beat.Play(warmUpSong);
-            calibration.Begin(beat.Output, WarmUpFirstBeat);
+            if (flow.Step == GuideStep.Intro)
+            {
+                guide.ShowIntro();
+            }
+            else
+            {
+                guide.ShowRules();
+            }
         }
 
-        private void SkipWarmUp()
+        // From the warm-up page, or again after a refused round: the kit's second round, or a new first one.
+        private void StartRound()
         {
-            if (phase != Phase.WarmUp)
+            if (phase != Phase.Guide || !flow.StartRound())
             {
                 return;
             }
 
-            calibration.Skip();
-            LatencyStore.MarkWarmUpDone();
-            StartFight();
+            guide.ShowBag();
+            warmUpTouches = 0;
+            lastWarmUpBeat = WarmUpFirstBeat - 1;
+            bool second = calibration.State == CalibrationState.RetryOffered;
+            beat.Play(warmUpSong);
+            if (second)
+            {
+                calibration.Retry(WarmUpFirstBeat);
+            }
+            else
+            {
+                calibration.Begin(beat.Output, WarmUpFirstBeat);
+            }
         }
 
-        private void FinishWarmUp()
+        private void FinishRound()
         {
             CalibrationState state = calibration.Finish();
             Debug.Log($"[Fight] warm-up round: {calibration.LastVerdict}, {calibration.LastCountedTouches} touches, " +
                 $"median {calibration.LastMedianMs:0} ms, spread {calibration.LastSpreadMs:0} ms -> {state}, {calibration.ResultMs} ms");
-            if (state == CalibrationState.RetryOffered)
+            flow.RoundFinished(state, calibration.LastVerdict);
+            if (flow.Step == GuideStep.Refused)
             {
-                warmUp.Show("QUASE!\nMais uma vez: toque junto com a batida");
-                warmUpTouches = 0;
-                lastWarmUpBeat = WarmUpFirstBeat - 1;
-                beat.Play(warmUpSong);
-                calibration.Retry(WarmUpFirstBeat);
+                guide.ShowRefused(flow.Refusal);
                 return;
             }
 
             LatencyStore.Save(profile);
-            LatencyStore.MarkWarmUpDone();
-            warmUp.Say(state == CalibrationState.Calibrated
-                ? "PRONTO!\nSom ajustado: " + calibration.ResultMs + " ms"
-                : "PRONTO!\nUsando o ajuste padrão do aparelho");
-            phase = Phase.WarmUpDone;
+            guide.ShowCalibrated(calibration.ResultMs);
             phaseSince = Now;
+        }
+
+        private void ChooseFight()
+        {
+            if (phase == Phase.Guide && flow.StartFight())
+            {
+                StartFight();
+            }
         }
 
         private void StartFight()
@@ -285,7 +332,7 @@ namespace JungleDegree.BlowsPerMinute
             gongScheduled = false;
             ShowFighters(true);
             uiInput.SetActive(false);
-            warmUp.Hide();
+            guide.Hide();
             result.Hide();
             hud.ShowPlates(true);
             beat.Play(song);
@@ -353,9 +400,8 @@ namespace JungleDegree.BlowsPerMinute
             double now = Now;
             switch (phase)
             {
-                case Phase.WarmUp:
-                case Phase.WarmUpDone:
-                    UpdateWarmUp(now);
+                case Phase.Guide:
+                    UpdateGuide(now);
                     break;
                 case Phase.Fight:
                 case Phase.Ending:
@@ -368,12 +414,13 @@ namespace JungleDegree.BlowsPerMinute
             ShowStage(now);
         }
 
-        private void UpdateWarmUp(double now)
+        private void UpdateGuide(double now)
         {
             BeatClock clock = beat.Clock;
+            bool listening = flow.Step == GuideStep.Bag;
             while (gestures.TryTake(out GestureEvent gesture))
             {
-                if (gesture.Kind != GestureKind.Press || phase != Phase.WarmUp)
+                if (gesture.Kind != GestureKind.Press || !listening)
                 {
                     continue;
                 }
@@ -381,24 +428,26 @@ namespace JungleDegree.BlowsPerMinute
                 bag.Hit(now);
                 if (clock != null && calibration.Touch(clock, gesture.Time))
                 {
-                    warmUp.ShowCount(++warmUpTouches);
+                    guide.ShowCount(++warmUpTouches);
+                    long answered = clock.AnsweredBeat(gesture.Time, profile.FactoryMs(calibration.Output) / 1000d);
+                    guide.WarnOffBeat(flow.JudgeTouch(clock.MeasuredLatencySeconds(gesture.Time, answered) * 1000d));
                 }
             }
 
-            if (autoplay && beat.Beat >= lastWarmUpBeat + 1d)
+            if (listening && autoplay && beat.Beat >= lastWarmUpBeat + 1d)
             {
                 lastWarmUpBeat = Math.Floor(beat.Beat);
                 bag.Hit(now);
             }
 
-            if (phase == Phase.WarmUp && clock != null && !frozen
+            if (listening && clock != null && !frozen
                 && (calibration.IsRoundOver(clock, now) || beat.HasEnded) && calibration.State == CalibrationState.Listening)
             {
-                FinishWarmUp();
+                FinishRound();
             }
-            else if (phase == Phase.WarmUpDone && now - phaseSince >= WarmUpOutcomeSeconds)
+            else if (flow.Step == GuideStep.Calibrated && now - phaseSince >= WarmUpOutcomeSeconds && flow.OutcomeShown())
             {
-                StartFight();
+                guide.ShowRules();
             }
         }
 
@@ -659,7 +708,7 @@ namespace JungleDegree.BlowsPerMinute
             bool fury = phase == Phase.Fight && referee.Score.Lethargic;
             lights.Show(pulse);
             crowd.Show(songBeat, beat.BeatsPerBar, fury);
-            if (phase == Phase.WarmUp || phase == Phase.WarmUpDone)
+            if (phase == Phase.Guide)
             {
                 bag.Show(now);
                 hands.Show(default, pulse);

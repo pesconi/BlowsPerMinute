@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using JungleDegree.StudioCast;
 using JungleDegree.StudioCast.Editor;
@@ -20,7 +21,7 @@ namespace JungleDegree.BlowsPerMinute.Editor
     /// with name, life and stamina bars; the part of the song under them; the popups and the red edge of a strike taken),
     /// the warm-up's words over the bag and the result page (stars, counts, the timing histogram, the buttons), with the
     /// UI's event system. Since L.4a also the strike's sign (a clay badge with a tap ring or an arrow, and its word on an ink
-    /// pill), the new strike's card and the fury's look (an orange edge, "FÚRIA!", a beating tap ring and its line). The fight drives them (<see cref="FightHud"/>, <see cref="WarmUpScreen"/>, <see cref="ResultScreen"/>).
+    /// pill), the new strike's card and the fury's look (an orange edge, "FÚRIA!", a beating tap ring and its line). The fight drives them (<see cref="FightHud"/>, <see cref="GuideScreen"/>, <see cref="ResultScreen"/>).
     /// </summary>
     public static class StageHud
     {
@@ -34,6 +35,7 @@ namespace JungleDegree.BlowsPerMinute.Editor
         public const string StarPath = "Assets/BlowsPerMinute/UI/Star.png";
         public const string ArrowPath = "Assets/BlowsPerMinute/UI/Arrow.png";
         public const string TapPath = "Assets/BlowsPerMinute/UI/Tap.png";
+        public const string RingPath = "Assets/BlowsPerMinute/UI/Ring.png";
         public const string HeroName = "BIBOPZI";
         public const int HeroHearts = 4;
 
@@ -153,7 +155,7 @@ namespace JungleDegree.BlowsPerMinute.Editor
         {
             public FightHud Hud;
             public ResultScreen Result;
-            public WarmUpScreen WarmUp;
+            public GuideScreen Guide;
             public GameObject UiInput;
         }
 
@@ -334,45 +336,151 @@ namespace JungleDegree.BlowsPerMinute.Editor
             return new Screens
             {
                 Hud = hud,
-                WarmUp = WarmUpPage(builder, skin, root),
+                Guide = GuidePages(builder, skin, root),
                 Result = ResultPage(builder, skin, root),
                 UiInput = UiInput(),
             };
         }
 
-        // ---- the warm-up --------------------------------------------------------------------------------------------------
-        private static WarmUpScreen WarmUpPage(UiBuilder builder, UiBuilder.Skin skin, RectTransform root)
+        // ---- the guide (L.4d): the warm-up's page, the bag, the rules ------------------------------------------------------
+        // The words are the GuideScreen's data: the pages are built with empty texts it fills on waking.
+        private static GuideScreen GuidePages(UiBuilder builder, UiBuilder.Skin skin, RectTransform root)
         {
             UiRoleColors colors = builder.Colors;
-            RectTransform page = UiBuilder.Stretch("WarmUp", root);
-            RectTransform safe = UiBuilder.Stretch("Safe", page);
+
+            // What the warm-up is for: a tap badge, the lines, the start button.
+            RectTransform introContent = builder.MenuPage("Guide Intro", root, 0.72f, out RectTransform introPage);
+            RectTransform intro = builder.Card("Card", introContent, new Vector2(0.5f, 0.5f), new Vector2(0f, 60f), new Vector2(940f, 1240f)).rectTransform;
+            TextMeshProUGUI introTitle = builder.Caption("Title", intro, new Vector2(0.5f, 0.5f), new Vector2(0f, 520f), new Vector2(860f, 120f),
+                92f, colors.Primary, false);
+            Badge(skin, intro, new Vector2(0f, 290f), 260f, HeroPaint).arrow.gameObject.SetActive(false);
+            TextMeshProUGUI introBody = Body(builder, intro, new Vector2(0f, -10f), new Vector2(840f, 300f), 50f, colors.Ink);
+            TextMeshProUGUI introTip = Body(builder, intro, new Vector2(0f, -250f), new Vector2(840f, 120f), 42f, colors.Ink);
+            (Button start, _) = builder.PillButton("Start", intro, new Vector2(0.5f, 0.5f), new Vector2(0f, -460f),
+                new Vector2(720f, 140f), colors.Primary, "-", 64);
+
+            // On the bag: what to do on top, the count and the off-beat warning under the bag, the retry button.
+            RectTransform bagPage = UiBuilder.Stretch("Guide Bag", root);
+            RectTransform safe = UiBuilder.Stretch("Safe", bagPage);
             safe.gameObject.AddComponent<SafeAreaFitter>();
             Image plate = builder.Plate("Instruction", safe, new Vector2(0.5f, 1f), new Vector2(0f, -170f), new Vector2(960f, 250f), 0.62f);
             ClayUi.AddInkLine(plate, StageArt.Ink, 3f);
             TextMeshProUGUI instruction = builder.Caption("Text", plate.transform, new Vector2(0.5f, 0.5f), Vector2.zero,
                 new Vector2(900f, 220f), 60f, Color.white, false);
-            instruction.text = "AQUECIMENTO";
             Image countPlate = builder.Plate("Count", safe, new Vector2(0.5f, 0f), new Vector2(0f, 470f), new Vector2(560f, 250f), 0.62f);
             ClayUi.AddInkLine(countPlate, StageArt.Ink, 3f);
             TextMeshProUGUI counter = builder.Caption("Number", countPlate.transform, new Vector2(0.5f, 0.5f), new Vector2(0f, 30f),
                 new Vector2(400f, 150f), 130f, colors.Reward, false);
             counter.text = "0";
-            TextMeshProUGUI label = builder.Caption("Label", countPlate.transform, new Vector2(0.5f, 0.5f), new Vector2(0f, -78f),
+            TextMeshProUGUI counterLabel = builder.Caption("Label", countPlate.transform, new Vector2(0.5f, 0.5f), new Vector2(0f, -78f),
                 new Vector2(520f, 60f), 44f, Color.white, false);
-            label.text = "TOQUES NO TEMPO";
-            (Button skip, _) = builder.PillButton("Skip", safe, new Vector2(0.5f, 0f), new Vector2(0f, 230f), new Vector2(460f, 130f),
-                colors.Primary, "PULAR", 56);
+            Image hint = builder.Plate("Off Beat", safe, new Vector2(0.5f, 0f), new Vector2(0f, 230f), new Vector2(960f, 120f), 0.72f);
+            ClayUi.AddInkLine(hint, StageArt.Ink, 3f);
+            TextMeshProUGUI hintText = builder.Caption("Text", hint.transform, new Vector2(0.5f, 0.5f), Vector2.zero,
+                new Vector2(920f, 100f), 52f, colors.Danger, false);
+            (Button retry, _) = builder.PillButton("Retry", safe, new Vector2(0.5f, 0f), new Vector2(0f, 470f), new Vector2(720f, 140f),
+                colors.Primary, "-", 60);
 
-            // On the canvas, not the page: the page is saved hidden and a hidden object's components do not wake.
-            var screen = root.gameObject.AddComponent<WarmUpScreen>();
+            // The rules: one row a rule, each drawn with the fight's own sign.
+            RectTransform rulesContent = builder.MenuPage("Guide Rules", root, 0.72f, out RectTransform rulesPage);
+            RectTransform rules = builder.Card("Card", rulesContent, new Vector2(0.5f, 0.5f), new Vector2(0f, 70f), new Vector2(960f, 1520f)).rectTransform;
+            TextMeshProUGUI rulesTitle = builder.Caption("Title", rules, new Vector2(0.5f, 0.5f), new Vector2(0f, 680f), new Vector2(860f, 110f),
+                84f, colors.Primary, false);
+            TextMeshProUGUI rulesLead = Body(builder, rules, new Vector2(0f, 590f), new Vector2(880f, 70f), 42f, colors.Ink);
+            const float rowTop = 450f;
+            const float rowStep = 172f;
+            const float pictureX = -350f;
+            var ruleTexts = new TMP_Text[6];
+            for (int i = 0; i < ruleTexts.Length; i++)
+            {
+                TextMeshProUGUI line = Body(builder, rules, new Vector2(95f, rowTop - i * rowStep), new Vector2(680f, 150f), 42f, colors.Ink);
+                line.alignment = TextAlignmentOptions.Left;
+                ruleTexts[i] = line;
+            }
+
+            var parryPaint = new List<Graphic>();
+            var dodgePaint = new List<Graphic>();
+            (Image parryBadge, _, RectTransform parryArrow) = Badge(skin, rules, new Vector2(pictureX, rowTop), 140f, HeroPaint);
+            parryArrow.gameObject.SetActive(false);
+            parryPaint.Add(parryBadge);
+            (Image dodgeBadge, Image dodgeTap, _) = Badge(skin, rules, new Vector2(pictureX, rowTop - rowStep), 140f, HeroPaint);
+            dodgeTap.enabled = false;
+            dodgePaint.Add(dodgeBadge);
+
+            // The rehearsal: a combination of three signs, small, one after the other.
+            for (int i = 0; i < 3; i++)
+            {
+                bool dodge = i == 2;
+                (Image mini, Image miniTap, RectTransform miniArrow) = Badge(skin, rules, new Vector2(pictureX - 58f + i * 58f, rowTop - 2f * rowStep), 64f,
+                    HeroPaint);
+                miniTap.enabled = !dodge;
+                miniArrow.gameObject.SetActive(dodge);
+                (dodge ? dodgePaint : parryPaint).Add(mini);
+            }
+
+            // The ring: the parry's sign with the ring around it, a beat before it closes.
+            (Image ringBadge, _, RectTransform ringArrow) = Badge(skin, rules, new Vector2(pictureX, rowTop - 3f * rowStep), 84f, HeroPaint);
+            ringArrow.gameObject.SetActive(false);
+            parryPaint.Add(ringBadge);
+            Image ring = UiBuilder.Image("Ring", rules, Ring(), new Vector2(0.5f, 0.5f), new Vector2(pictureX, rowTop - 3f * rowStep),
+                new Vector2(160f, 160f), HeroPaint);
+            ClayUi.AddInkLine(ring, StageArt.Ink, 4f);
+            ring.raycastTarget = false;
+            parryPaint.Add(ring);
+
+            // The counter: the parry's flash (a white star with ink), as the fight shows it.
+            Image star = UiBuilder.Image("Counter", rules, Star(), new Vector2(0.5f, 0.5f), new Vector2(pictureX, rowTop - 4f * rowStep),
+                new Vector2(140f, 140f), Color.white);
+            ClayUi.AddInkLine(star, StageArt.Ink, 4f);
+            star.raycastTarget = false;
+
+            // The fury: its beating tap ring, orange.
+            Image fury = UiBuilder.Image("Fury", rules, Tap(), new Vector2(0.5f, 0.5f), new Vector2(pictureX, rowTop - 5f * rowStep),
+                new Vector2(140f, 140f), colors.Primary);
+            ClayUi.AddInkLine(fury, StageArt.Ink, 4f);
+            fury.raycastTarget = false;
+
+            (Button fight, _) = builder.PillButton("Fight", rules, new Vector2(0.5f, 0.5f), new Vector2(0f, -620f),
+                new Vector2(720f, 140f), colors.Primary, "-", 70);
+            (Button redo, _) = builder.PillButton("Redo", rulesContent, new Vector2(0.5f, 0f), new Vector2(0f, 90f),
+                new Vector2(720f, 110f), colors.Ink, "-", 44);
+
+            // On the canvas, not the pages: they are saved hidden and a hidden object's components do not wake.
+            var screen = root.gameObject.AddComponent<GuideScreen>();
             var serialized = new SerializedObject(screen);
-            serialized.FindProperty("page").objectReferenceValue = page.gameObject;
+            serialized.FindProperty("introPage").objectReferenceValue = introPage.gameObject;
+            serialized.FindProperty("introTitle").objectReferenceValue = introTitle;
+            serialized.FindProperty("introBody").objectReferenceValue = introBody;
+            serialized.FindProperty("introTip").objectReferenceValue = introTip;
+            serialized.FindProperty("startButton").objectReferenceValue = start;
+            serialized.FindProperty("bagPage").objectReferenceValue = bagPage.gameObject;
             serialized.FindProperty("instruction").objectReferenceValue = instruction;
+            serialized.FindProperty("countPlate").objectReferenceValue = countPlate.gameObject;
             serialized.FindProperty("counter").objectReferenceValue = counter;
-            serialized.FindProperty("skipButton").objectReferenceValue = skip;
+            serialized.FindProperty("counterLabel").objectReferenceValue = counterLabel;
+            serialized.FindProperty("hint").objectReferenceValue = hint.gameObject;
+            serialized.FindProperty("hintText").objectReferenceValue = hintText;
+            serialized.FindProperty("retryButton").objectReferenceValue = retry;
+            serialized.FindProperty("rulesPage").objectReferenceValue = rulesPage.gameObject;
+            serialized.FindProperty("rulesTitle").objectReferenceValue = rulesTitle;
+            serialized.FindProperty("rulesLead").objectReferenceValue = rulesLead;
+            Fill(serialized.FindProperty("ruleTexts"), ruleTexts);
+            Fill(serialized.FindProperty("parryPaint"), parryPaint.ToArray());
+            Fill(serialized.FindProperty("dodgePaint"), dodgePaint.ToArray());
+            serialized.FindProperty("fightButton").objectReferenceValue = fight;
+            serialized.FindProperty("redoButton").objectReferenceValue = redo;
             serialized.ApplyModifiedPropertiesWithoutUndo();
-            page.gameObject.SetActive(false);
+            introPage.gameObject.SetActive(false);
+            bagPage.gameObject.SetActive(false);
+            rulesPage.gameObject.SetActive(false);
             return screen;
+        }
+
+        private static TextMeshProUGUI Body(UiBuilder builder, RectTransform parent, Vector2 position, Vector2 size, float fontSize, Color color)
+        {
+            TextMeshProUGUI text = builder.Caption("Text", parent, new Vector2(0.5f, 0.5f), position, size, fontSize, color, true);
+            text.textWrappingMode = TextWrappingModes.Normal;
+            return text;
         }
 
         // ---- the result ---------------------------------------------------------------------------------------------------
@@ -540,6 +648,20 @@ namespace JungleDegree.BlowsPerMinute.Editor
             {
                 float r = (new Vector2(x, y) - new Vector2(0.5f, 0.5f)).magnitude;
                 return r <= 0.17f || (r >= 0.27f && r <= 0.36f) || (r >= 0.42f && r <= 0.47f);
+            }));
+        }
+
+        /// <summary>The timing ring as the fight draws it: a thick band with four teeth pointing in (written once).</summary>
+        private static Sprite Ring()
+        {
+            return GeneratedSprite(RingPath, 256, (u, v) => Supersampled(u, v, 256, (x, y) =>
+            {
+                float dx = x - 0.5f;
+                float dy = y - 0.5f;
+                float r = Mathf.Sqrt(dx * dx + dy * dy);
+                bool band = r >= 0.38f && r <= 0.47f;
+                bool tooth = r >= 0.3f && r < 0.38f && Mathf.Min(Mathf.Abs(dx), Mathf.Abs(dy)) <= 0.035f;
+                return band || tooth;
             }));
         }
 

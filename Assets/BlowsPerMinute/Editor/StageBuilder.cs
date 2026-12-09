@@ -121,7 +121,7 @@ namespace JungleDegree.BlowsPerMinute.Editor
             var fight = director.GetComponent<FightDirector>();
             Set(fight, ("beat", beat), ("gestures", input.GetComponent<GestureInput>()), ("opponent", opponent), ("hands", hands),
                 ("bag", bag), ("lights", lights), ("crowd", crowd), ("rings", rings), ("flash", flash), ("eyeCamera", eyeCamera),
-                ("wideCamera", wideCamera), ("hud", screens.Hud), ("result", screens.Result), ("warmUp", screens.WarmUp),
+                ("wideCamera", wideCamera), ("hud", screens.Hud), ("result", screens.Result), ("guide", screens.Guide),
                 ("uiInput", screens.UiInput), ("warmUpSong", warmUpSong),
                 ("deviceRun", deviceRun.GetComponent<DeviceRunRecorder>()));
             SetSounds(fight, sounds);

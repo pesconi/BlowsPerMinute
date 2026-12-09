@@ -30,6 +30,8 @@ namespace JungleDegree.BlowsPerMinute
         Rehearsal,
         TimingRing,
         RehearsalDodge,
+        GuideIntro,
+        GuideRules,
     }
 
     public static class StageMoments
@@ -40,7 +42,8 @@ namespace JungleDegree.BlowsPerMinute
         private static readonly string[] Names =
         {
             "ao-vivo", "guarda", "preparo", "aparada", "contra", "esquiva", "golpe", "letargia", "resultado", "aquecimento", "ringue",
-            "cartao", "sinal-esquiva", "dano", "furia", "ensaio", "anel", "ensaio-esquiva",
+            "cartao", "sinal-esquiva", "dano", "furia", "ensaio", "anel", "ensaio-esquiva", "explicacao",
+            "regras",
         };
 
         // The song beat each moment stops on (Faixa1_Rebite since L.4b: bar 2, beats 8 to 11, rehearses the first phrase;
@@ -50,8 +53,9 @@ namespace JungleDegree.BlowsPerMinute
         // of the jab shows from beat 6, the hook's from beat 16 (its wind-up from 21); the perfect fight has brought Rebite
         // under 35% of its life by beat 70 and the fury beats from 72. The rehearsal stops on its first cue (beat 8, the
         // fist lit) and the ring at 11.4 (the rings of the strikes on 12 and 13 closing on the same fist); the dodge's rehearsal (L.4c) on beat 18, the cue of the hook on 22.
+        // The guide's pages (L.4d) are pages, not beats.
         private static readonly double[] Beats =
-            { -1d, 5.5d, 11.5d, 12.05d, 13.2d, 22.05d, 12.45d, 75.5d, -1d, 8.05d, 4d, 6.5d, 21.6d, 70.5d, 78.1d, 8d, 11.4d, 18.2d };
+            { -1d, 5.5d, 11.5d, 12.05d, 13.2d, 22.05d, 12.45d, 75.5d, -1d, 8.05d, 4d, 6.5d, 21.6d, 70.5d, 78.1d, 8d, 11.4d, 18.2d, -1d, -1d };
 
         /// <summary>The name of a moment (as the captures and the argument call it).</summary>
         public static string NameOf(StageMoment moment) => Names[(int)moment];

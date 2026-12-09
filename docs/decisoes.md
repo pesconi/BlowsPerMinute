@@ -597,3 +597,19 @@ Para a L.4c (pedido do usuário depois da L.4b: o punho azul-claro do ensaio nã
 cores bastam: o lado da esquiva já se lê pelo punho que acende e pela seta do sinal. Verde e azul-escuro ficam longe do
 calor do preparo (olhos amarelos e laranja), diferem muito em brilho e no eixo azul×amarelo (daltonismo comum); o teste
 confere as distâncias.
+
+### 2026-12-09 — T24 — Guia antes da luta: aquecimento obrigatório até valer, regras com os sinais reais — técnica — decidida pelo maestro
+
+Para a L.4d (pedido do usuário: o saco obrigatório e a tela explicando para quem nunca viu o jogo). O fluxo é uma
+classe pura, `WarmUpFlow` (explicação → saco → recusado/calibrado → regras → luta), testada sem cena. O saco é exigido
+quando não se leu save válido ou a saída de som atual não está calibrada (`LatencyProfile.IsCalibrated`): cobre a
+primeira abertura, o save estragado e um fone novo. A antiga marca `bpm.warmup` da L.3 deixa de ser lida (a chave fica
+no aparelho, sem uso; o formato do `bpm.latency` não muda). O kit desiste depois de duas rodadas recusadas (volta ao
+valor de fábrica); o jogo não: mostra o motivo (`CalibrationVerdict`) e começa outra rodada, sem saída para a luta. Só o
+botão "TENTAR DE NOVO" começa a rodada seguinte, para o jogador ler o motivo. A luta só começa pela página de regras,
+que também abre a cada abertura do jogo de quem já calibrou, com "REFAZER AQUECIMENTO". O aviso de toque fora compara
+cada toque com a mediana dos toques da rodada (as três primeiras não contam; ±120 ms, o dobro do espalhamento aceito
+pelo kit), em arrays fixos. As palavras ficam em `GuideWords`, serializado no `GuideScreen` e validado ao acordar; as
+ilustrações das regras são as peças do HUD (selo de toque, seta, anel com quatro dentes como o da luta, estrela do
+contra-ataque, anel da fúria) pintadas por `OpponentDefinition.ParryColor`/`DodgeColor`. A corrida da fazenda, o
+`-bpmAutoplay` e os momentos de captura pulam o guia; dois momentos novos mostram as páginas ("explicacao", "regras").
