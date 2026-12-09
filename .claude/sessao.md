@@ -28,7 +28,8 @@ repositório: `CLAUDE.md`.
   novo.
 - Push: `origin/main`, só fast-forward; nunca force-push.
 - Lembretes: remover o app de teste do aparelho antes de encerrar (`adb uninstall com.jungledegree.blowsperminute.dev`);
-  avisar quando a próxima entrega exigir o usuário (D4 antes do gate da L.2; D5 antes da L.5; jogar na L.3; playtest na L.4;
+  avisar quando a próxima entrega exigir o usuário (gate no Mi quando ele voltar, D4, antes da L.4; D6 leitura da CPU depois do
+  impulso; D5 antes da L.5; jogar na L.3; playtest na L.4;
   escuta das faixas na L.5; D1 e D3 antes da loja).
 
 ## Maestro
@@ -80,6 +81,22 @@ repositório: `CLAUDE.md`.
   procurando o Play Asset Delivery, que o projeto não usa; não é falha do jogo.
 - 2026-12-08 (L.0): uma sessão aberta pelo maestro que só compartilha a pasta não pode gravar em `.claude/` (o hook
   recusa); o perfil foi escrito na pasta de notas e gravado pela sessão do maestro.
+- 2026-12-09 (L.2): no Blender, faces novas do bmesh têm normal zero até `bm.normal_update()`; sem isso a fábrica do kit
+  exporta todas as normais (0,1,0) e o vinil fica lavado. Conferir as normais no JSON antes de olhar cor.
+- 2026-12-09 (L.2): `EditorSceneManager.NewScene` descarrega assets não usados: crie a cena primeiro e recarregue os
+  assets por `LoadAssetAtPath`. O import do TMP Essentials é assíncrono no batchmode (esperar `importPackageCompleted`).
+- 2026-12-09 (L.2): no OPPO (Vulkan, Mali-G1-Ultra) o MSAA da URP sai do tile e custa ~6,5 ms de GPU (T9): medir antes
+  de ligar qualquer coisa do pipeline.
+- 2026-12-09 (L.3): o OPPO tira o impulso de abertura ~30–35 s depois de abrir o app e passa o Unity para os núcleos
+  pequenos (CPU ~2–3× mais lenta). O gate amostra as duas janelas: `... 20 8 Fight` (com impulso) e `... 40 10 Fight`
+  (janelas 9–10, depois). Ver T14 e D6.
+- 2026-12-09 (L.2/L.3): argumento de lançamento com espaço: aspas duplas por fora e simples por dentro
+  (`adb shell am start -n $ACT -e unity "'-bpmMoment guarda'"`); `am start` num app já aberto não reaplica o
+  argumento: `am force-stop` antes e confira que `pidof` está vazio.
+- 2026-12-09 (L.3): confira o kit também durante builds longos: uma sessão K começou a escrever no meio de um rebuild e
+  a configuração falhou. O maestro combina com o maestro do IdleRecycling quem usa o kit.
+- 2026-12-09 (L.2): neste Git Bash o `python` real funciona (com PIL); o aviso herdado abaixo vale só para outras
+  máquinas.
 - Herdados dos outros jogos: no Git Bash, o `python` é o atalho da Microsoft Store e fica esperando (não chame); o
   `sed` do Git Bash não casa `…`, então os comandos do painel usam só ASCII; heredoc longo com português pode falhar:
   escreva `.md` com a ferramenta de edição. O OPPO instala por `adb install`, vai à tela inicial por
