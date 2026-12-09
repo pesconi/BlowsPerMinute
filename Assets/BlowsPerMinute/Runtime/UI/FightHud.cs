@@ -48,6 +48,9 @@ namespace JungleDegree.BlowsPerMinute
         [Tooltip("Hide these while the warm-up or the result shows (the plates).")]
         [SerializeField] private GameObject[] plates = System.Array.Empty<GameObject>();
 
+        // More than the longest text the HUD shows (a card line).
+        private const int PrewarmCharacters = 72;
+
         private static readonly string[] PartNames = { "ROUND 1", "ROUND 2", "PAUSA", "FINAL", "FIM", "SOQUE!" };
 
         // The new strike cards, by StrikeCards group: title and two lines (GDD 3.4: each new strike presented once).
@@ -94,10 +97,39 @@ namespace JungleDegree.BlowsPerMinute
             staminaWidth = staminaFill.sizeDelta.x;
             pool = new FloatingLabelPool(popups, 0.9f, 1.4f);
             furyRingSize = furyRing.sizeDelta;
+            Prewarm();
             ready = true;
             ShowSign(StrikeSign.None, 0f);
             ShowCard(-1);
             ShowFury(false, 0f);
+            ShowEdge(0f);
+        }
+
+        // A text grows its buffers the first time it holds more characters than ever before, and the canvas grows its own the
+        // first time a piece is drawn; both allocate. Done here, at load, with every piece on (the Show calls after it hide
+        // what is not shown yet), the fight itself allocates nothing (the device run counts every allocating frame).
+        private void Prewarm()
+        {
+            hurtEdge.enabled = true;
+            furyEdge.enabled = true;
+            furyTitle.SetActive(true);
+            furyHint.SetActive(true);
+            furyRing.gameObject.SetActive(true);
+            card.SetActive(true);
+            sign.gameObject.SetActive(true);
+            signArrow.gameObject.SetActive(true);
+            cardArrow.gameObject.SetActive(true);
+            var longest = new string('M', PrewarmCharacters);
+            foreach (TMP_Text text in GetComponentsInChildren<TMP_Text>(true))
+            {
+                string kept = text.text;
+                text.text = longest;
+                text.ForceMeshUpdate(true, true);
+                text.text = kept;
+                text.ForceMeshUpdate(true, true);
+            }
+
+            Canvas.ForceUpdateCanvases();
         }
 
         public void ShowPlates(bool visible)
@@ -201,7 +233,10 @@ namespace JungleDegree.BlowsPerMinute
             hurtEdge.canvasRenderer.SetAlpha(amount);
         }
 
-        /// <summary>Pops a word, with a number after it when <paramref name="number"/> is positive ("CONTRA! -4").</summary>
+        /// <summary>
+        /// Pops a word, with a number after it when <paramref name="number"/> is positive ("CONTRA! -4"); it replaces the
+        /// word still on screen.
+        /// </summary>
         public void Pop(string word, int number, Color color)
         {
             if (!ready)
@@ -229,6 +264,9 @@ namespace JungleDegree.BlowsPerMinute
                 length += digits;
             }
 
+            // One word at a time: the pool sends every label up from the same spot, so a word a beat after another
+            // ("PERFEITO!" then "CONTRA! -4", or the fury's every beat) would print over the one still fading.
+            pool.Clear();
             pool.Show(popupText, length, color);
         }
 

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using JungleDegree.StudioCast;
 using JungleDegree.StudioCast.Editor;
+using JungleDegree.StudioKit.DeviceRun;
 using JungleDegree.StudioKit.Editor;
 using JungleDegree.StudioKit.RhythmAudio;
 using JungleDegree.StudioKit.RhythmInput;
@@ -113,14 +114,17 @@ namespace JungleDegree.BlowsPerMinute.Editor
             BagRig bag = Bag();
             StageHud.Screens screens = StageHud.Build(skin);
             var input = new GameObject("Gestures", typeof(GestureInput));
+            var deviceRun = new GameObject("Device Run", typeof(DeviceRunRecorder)); // the farm's measure; off on a normal launch
 
             var director = new GameObject("Fight", typeof(FightDirector));
             var fight = director.GetComponent<FightDirector>();
             Set(fight, ("beat", beat), ("gestures", input.GetComponent<GestureInput>()), ("opponent", opponent), ("hands", hands),
                 ("bag", bag), ("lights", lights), ("crowd", crowd), ("flash", flash), ("eyeCamera", eyeCamera),
                 ("wideCamera", wideCamera), ("hud", screens.Hud), ("result", screens.Result), ("warmUp", screens.WarmUp),
-                ("uiInput", screens.UiInput), ("warmUpSong", warmUpSong));
+                ("uiInput", screens.UiInput), ("warmUpSong", warmUpSong),
+                ("deviceRun", deviceRun.GetComponent<DeviceRunRecorder>()));
             SetSounds(fight, sounds);
+            Set(boot.GetComponent<StageBoot>(), ("deviceRun", deviceRun.GetComponent<DeviceRunRecorder>()));
             boot.transform.SetAsFirstSibling();
 
             EditorSceneManager.SaveScene(scene, ProjectSetup.ScenePath);

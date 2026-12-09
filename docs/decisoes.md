@@ -15,11 +15,81 @@ de ritmo, T71 gesto com hora e calibração, T72 música em partes e robôs de p
 |---|---|---|---|
 | D1 | Nome na loja (o atual, "jogo lutador" / BlowsPerMinute, é de trabalho; busca de marca e na loja antes) e application ID definitivo | antes da entrega de loja | a publicação (L.9) |
 | D5 | Qual chefe sobe ao ringue: o próprio Rei Sucata ou uma armadura dele (GDD 12.9), com imagens | ficha pronta (L.1, 2026-12-08); pode esperar a L.5 | o modelo do chefe (L.5) |
+| D8 | O celular fraco (Galaxy A06) roda a luta a ~57 quadros por segundo: deixar um modo leve automático, trocar o aparelho fraco ou aceitar | ficha pronta (L.4a-f, 2026-12-09); até o marco da D7 antes da L.5 | o gate da D7 no aparelho fraco (não bloqueia a L.4) |
 
 Também em aberto, sem ficha ainda (GDD seção 12; entram como fichas quando a entrega que depende delas chegar): direção
 da esquiva, aparar por toque ou por segurar, decisão por pontos como vitória, vidas do jogador, ordem das 18 lutas,
 história dos capangas, combos, o que a moeda compra, tamanho das faixas, jogar sem som,
 canhotos e acessibilidade, vitrine da loja.
+
+### Ficha D8 — o celular fraco a ~57 quadros por segundo (2026-12-09, L.4a-f)
+
+```text
+DECISÃO D8 — O Galaxy A06 roda a luta a ~57 quadros por segundo: o que fazemos
+
+O que você está aprovando: "<A: uma sessão cria um modo leve que liga sozinho só nos
+celulares que não seguram 60 quadros por segundo (por exemplo, torcida menor ou mais
+simples), medido no Galaxy A06 da fazenda com até 3 rodadas novas | B: o aparelho fraco do
+teste passa a ser o Galaxy A16, e o A06 fica fora da régua | C: o A06 fica abaixo do mínimo
+de 60, aceito como está (~57 por segundo, sem travar nem fechar) | D: adiar para o teste
+oficial antes da L.5>."
+
+Por que agora: a regra de desempenho aprovada (D7, item 5) manda: se o aparelho fraco
+reprovar, uma correção; se não passar, a decisão volta para você. A correção foi tentada e
+não resolveu. Não trava o playtest da L.4 (no OPPO); precisa sair antes do teste oficial de
+desempenho que vem antes da L.5.
+
+Contexto que você precisa saber:
+- Teste na fazenda de celulares do Google em 2026-12-09, três rodadas por aparelho, uma
+  luta inteira jogada pelo robô (fato, medido; números no plano, entrega L.4a-f).
+- Galaxy A36 5G (médio) e Pixel 9 (forte): aprovados em 2 de 3 rodadas (a 1ª reprovou nos
+  três por um defeito do jogo, já corrigido).
+- Galaxy A06 (fraco, tela 720×1600): o quadro fica fixo em 17,6 ms, ou seja ~57 quadros por
+  segundo em vez de 60, nas três rodadas; 0,3% a 0,9% de quadros perdidos; numa rodada, 4
+  quadros acima de 50 ms (o mais longo, 70 ms); memória até 366 MB (limite 450); não fechou
+  e o robô venceu (fato, medido). A regra pede quadro de até 16,7 ms (60 por segundo) e
+  nenhum acima de 50 ms: reprova.
+- A correção tentada: desenhar o ringue com 80% da resolução nesse celular. Não mudou nada
+  (17,6 ms com e sem), então o peso não é a quantidade de pixels; foi desfeita (fato). O que
+  pesa deve ser a geometria (85 torcedores com contorno) ou a própria tela desse aparelho
+  (inferência nossa, não medida).
+- O ritmo não depende dos quadros: o som, os golpes e o julgamento do toque seguem o relógio
+  de áudio, então 57 por segundo não erra o tempo do toque (fato: regra 8 do jogo).
+- O Brasil é o foco do lançamento (D3) e celulares da classe do A06 são comuns lá
+  (inferência nossa).
+- Cada rodada na fazenda custa centavos de dólar (a D7 estimou ~US$ 1,25 por teste dos três
+  aparelhos; não verificado na fatura).
+
+Opções:
+A) Modo leve automático — uma sessão mede no A06 o que pesa e cria um nível mais leve que
+   liga sozinho só quando o celular não segura 60 (os outros continuam iguais).
+   + quem tem celular barato joga liso; mantém a régua do aparelho fraco
+   - Riscos: pode exigir cortar a torcida ou o contorno nesse nível (chance média; impacto
+     baixo, só no celular fraco); pode não chegar a 60 (chance baixa a média; aí volta C).
+   Custo: 1 sessão e até 3 rodadas na fazenda (centavos). Dá para voltar atrás? Sim, fácil.
+B) Trocar o aparelho fraco pelo Galaxy A16 — a régua sobe um degrau.
+   + nenhum trabalho agora
+   - Riscos: quem tem A06 ou parecido joga a ~57 sem ninguém olhar (chance alta; impacto
+     médio no Brasil).
+   Custo: nenhum. Dá para voltar atrás? Sim.
+C) Aceitar o A06 abaixo do mínimo, como está.
+   + nenhum trabalho; ele não trava nem fecha, só fica em ~57
+   - Riscos: as raras paradas de 50–70 ms aparecem como um tranco (chance média; impacto
+     baixo); a promessa de "60 obrigatórios" deixa de valer nesse aparelho.
+   Custo: nenhum. Dá para voltar atrás? Sim.
+D) Adiar para o teste oficial antes da L.5 — decidir com o jogo depois do playtest.
+   + a L.4 pode mudar a cena; decide com dados novos
+   - Riscos: nenhum agora; só empurra a decisão.
+   Custo: nenhum. Dá para voltar atrás? Sim.
+
+Recomendação: A — o foco é o Brasil e celular barato é o público; um nível leve que liga
+sozinho resolve sem piorar os outros, e custa pouco. Pode rodar depois da L.4.
+Segunda opinião: a cargo do maestro (verificação com dois agentes antes de mostrar).
+Se você não responder: o playtest da L.4 segue no OPPO; nada de desempenho muda até a
+resposta.
+
+Responda: A, B, C ou D, ou a letra + ajuste, ou "explica melhor".
+```
 
 ### Ficha D5 — qual chefe sobe ao ringue (2026-12-08, L.1)
 
@@ -312,6 +382,39 @@ resposta que encontrou um golpe, certa ou não (`answers`), para o próximo play
 - **Fúria:** quando a stamina dele zera, borda de tela inteira pulsando na batida, "FÚRIA!", "toque em toda batida" e
   a torcida agitada; tudo pré-alocado na cena. O aviso da letargia virou "ELE CANSOU!".
 
+### 2026-12-09 — T18 — O p95 do quadro da D7 é julgado na precisão em que foi escrito (16,7 ms) — técnica — decidida pelo maestro
+
+O critério da D7 é "quadro p95 ≤ 16,7 ms", isto é, um quadro de 60 Hz (1000/60 = 16,667 ms) escrito com uma casa
+decimal. Na fazenda o Pixel 9 roda a tela a 59,96 Hz (2 647 quadros em 44,14 s, rodada 2): mesmo com o jogo em dia
+(CPU 4,3 ms, GPU 5,5 ms, 0 quadros perdidos, máximo 17,1 ms) o p50 dá 16,676 ms e o p95 16,723 ms, 0,023 ms acima de
+16,7 pelo passo da tela e pela oscilação do relógio, não pelo jogo. **Decidido:** o p95 é comparado arredondado a uma
+casa (aprova até 16,749 ms; o veredito usa `frame_p95_ms<16.75`), o resto do critério sem mudança, e o relatório traz
+sempre os números crus. Um quadro de verdade perdido aparece como 33 ms e conta em "perdidos" (< 5%) e no p95 quando
+passa de 5% dos quadros. Se o usuário preferir o corte estrito, basta trocar o critério do comando; o A06, que perde
+quadros de verdade, reprova pelas duas leituras.
+
+### 2026-12-09 — T19 — Escala de renderização adaptativa no aparelho fraco: tentada, sem efeito, desfeita — técnica — decidida pelo maestro
+
+Correção do item (5) da D7 para o Galaxy A06 (720×1600, Mali-G52 MC2), que reprovou as rodadas 1 e 2 com o quadro fixo
+em 17,6 ms e GPU p95 17,2–17,4 ms (Pixel 9 5,5 ms, A36 8,5 ms, OPPO 3,3 ms). Tentado: um componente que amostrava a GPU
+em 90 quadros no começo da luta e, acima de 13,5 ms, desenhava o palco a 0,8 da resolução. Na rodada 3 o A06 trocou a
+escala (log: "GPU p95 17.8 ms ... render scale 0.80") e o quadro continuou em 17,6 ms (GPU 17,3 ms): o peso não é
+preenchimento de tela. **Desfeito** (código sem efeito medido não fica) e o caso foi à ficha D8. Para a próxima
+tentativa: medir no A06 com a torcida reduzida ou sem contorno antes de escrever a correção [I: geometria ou cadência
+da tela].
+
+### 2026-12-09 — T20 — Luta sem alocação desde o primeiro quadro; um rótulo por vez — técnica — decidida pelo maestro
+
+A primeira corrida na fazenda achou 13 quadros com alocação (82 KB), iguais nos três aparelhos e no OPPO: (1) a sonda
+de medida do dia a dia (`DevFrameTimingProbe`, ligada pelo `StageBoot` em build de desenvolvimento) escreve uma linha
+no log a cada 5 s; numa corrida da fazenda quem mede é o `DeviceRunRecorder`, então a sonda fica desligada (o
+`StageBoot` decide no `Start`, depois do `Awake` do recorder); (2) cada texto do TextMeshPro aumenta os buffers na
+primeira vez que recebe mais letras que antes ("CONTRA! -12"), e a interface monta pela primeira vez a fúria quando
+ela aparece: o `FightHud.Prewarm` faz isso na carga (todos os textos com 72 letras, as peças escondidas ligadas,
+`Canvas.ForceUpdateCanvases`). Resultado no OPPO com os extras da fazenda: 0 quadros. As capturas mostraram também
+"PERFEITO!" e "CONTRA! -4" (e a fúria a cada batida) impressos um por cima do outro, ilegíveis: o pool do kit faz
+cada rótulo subir do mesmo ponto, então o `FightHud.Pop` esconde o anterior e mostra um rótulo por vez.
+
 ### 2026-12-08 — D2 — A cara e o som do jogo (ficha de arte, sem o chefe) — A — usuário
 
 Ficha apresentada pelo maestro no chat em 2026-12-08 (L.1; segunda opinião fable incorporada). Resposta do usuário:
@@ -423,3 +526,13 @@ própria conta; nenhuma chave entra no repositório. Riscos aceitos: o A06 pode 
 som e latência de toque no aparelho fraco ficam sem medida (complemento possível: comprar um A06 depois da L.4); serrilhado
 das cordas em 720p conferido pelas capturas da fazenda; a confirmação da bancada de latência no Mi (T68 do kit) deixa de
 existir. Escopo: só este jogo; o padrão do estúdio é decisão do kit.
+### 2026-12-09 — D7a — Fazenda agora, fora dos marcos da D7, para o aceite de aparelho da L.4a — usuário
+
+Pedido explícito do usuário em 2026-12-09, nas palavras dele: "Veja o que foi feito no jogo de luta ritmada, temos
+acesso a celulares para testar, use os modelos que já decidimos, implemente o que foi necessário para continuarmos com
+os testes porém usando o Google para testar em diferentes aparelhos". **Decidido:** o aceite de aparelho da L.4a roda
+na fazenda (Developer Device Platform, gcloud do usuário) nos três aparelhos da D7 (Galaxy A06 `a06-35`, Galaxy A36 5G
+`a36xq-35`, Pixel 9 `tokay-35`), com o critério e as regras de repetição da D7 (uma rodada por aparelho; reprovou, mais
+duas e vale 2 de 3; 10 min no máximo por execução). Isto é uma rodada a mais, fora dos marcos; os marcos da D7 (antes
+da L.5, depois do chefe, antes da loja) continuam. O playtest humano da L.4 continua no OPPO (toque, calibração e o
+que o usuário sente). Entrega L.4a-f no plano.

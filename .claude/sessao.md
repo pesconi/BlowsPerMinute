@@ -98,6 +98,13 @@ repositório: `CLAUDE.md`.
   a configuração falhou. O maestro combina com o maestro do IdleRecycling quem usa o kit.
 - 2026-12-09 (L.2): neste Git Bash o `python` real funciona (com PIL); o aviso herdado abaixo vale só para outras
   máquinas.
+- 2026-12-09 (L.4a-f): na fazenda, a corrida conta todo quadro com alocação, inclusive os de primeira vez: a sonda
+  `DevFrameTimingProbe` (log a cada 5 s) e textos do TextMeshPro crescendo ou aparecendo pela primeira vez. Para achar
+  a origem, rode no OPPO com os mesmos extras (`am start -n <pacote>/com.unity3d.player.UnityPlayerGameActivity --es
+  devicerun 1 --es devicerun.warmup 10 --es devicerun.seconds 150`) e leia `"alloc_frames"` no logcat: é de graça e
+  dá o mesmo número da fazenda.
+- 2026-12-09 (L.4a-f): `devicerun.py run` grava a saída só no fim quando redirecionada; use `python -u`. As capturas
+  saem por segundos desde a abertura: a luta da faixa 1 com o robô dura ~54 s (nocaute; fúria em ~48–53 s).
 - Herdados dos outros jogos: no Git Bash, o `python` é o atalho da Microsoft Store e fica esperando (não chame); o
   `sed` do Git Bash não casa `…`, então os comandos do painel usam só ASCII; heredoc longo com português pode falhar:
   escreva `.md` com a ferramenta de edição. O OPPO instala por `adb install`, vai à tela inicial por

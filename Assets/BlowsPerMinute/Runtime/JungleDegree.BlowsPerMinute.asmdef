@@ -9,6 +9,7 @@
         "JungleDegree.StudioKit.Crowd",
         "JungleDegree.StudioKit.Toon",
         "JungleDegree.StudioKit.UI",
+        "JungleDegree.StudioKit.DeviceRun.Player",
         "JungleDegree.StudioCast",
         "Unity.TextMeshPro",
         "UnityEngine.UI"

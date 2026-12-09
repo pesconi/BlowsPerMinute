@@ -153,6 +153,8 @@ namespace JungleDegree.BlowsPerMinute.Tests
                 FindObjectsSortMode.None).Length);
             Assert.AreEqual(1, Object.FindObjectsByType<UnityEngine.EventSystems.EventSystem>(FindObjectsInactive.Include,
                 FindObjectsSortMode.None).Length);
+            Assert.AreEqual(1, Object.FindObjectsByType<JungleDegree.StudioKit.DeviceRun.DeviceRunRecorder>(FindObjectsInactive.Include,
+                FindObjectsSortMode.None).Length, "the farm's recorder, wired to the director");
             BibopziStage crowd = Single<BibopziStage>();
             Assert.AreEqual(StageBuilder.CrowdRows.Sum(r => r.count), crowd.FigureCount);
             Assert.IsNull(crowd.Validate());

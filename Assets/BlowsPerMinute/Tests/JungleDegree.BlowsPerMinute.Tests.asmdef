@@ -11,7 +11,8 @@
         "JungleDegree.StudioKit.Toon",
         "JungleDegree.StudioCast",
         "JungleDegree.StudioKit.RhythmInput",
-        "UnityEngine.UI"
+        "UnityEngine.UI",
+        "JungleDegree.StudioKit.DeviceRun.Player"
     ],
     "includePlatforms": [
         "Editor"

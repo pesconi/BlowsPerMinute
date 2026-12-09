@@ -10,26 +10,24 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
 
 ## Painel
 
-- **Próxima entrega: L.4 — playtest e sensação** (ponto de decisão). Prompt no fim deste arquivo. Antes dela: o
-  aceite no aparelho da L.4a (abaixo), que precisa do OPPO ligado no cabo.
-- **Kit em uso:** `studiokit` 0.35.0 e `studiocast` 0.5.0 (pasta ao lado; a L.3 foi compilada com o kit em 9623b77). Nada do jogo espera entrega nova do kit.
+- **Próxima entrega: L.4 — playtest e sensação** (ponto de decisão). Prompt no fim deste arquivo.
+- **Kit em uso:** `studiokit` 0.36.1 (K.29, executor da fazenda; L.4a-f compilada com o kit em c75d018) e `studiocast` 0.5.0 (pasta ao lado). Nada do jogo espera entrega nova do kit.
 - **Pedido ao kit, junto da próxima entrega K:** pôr os termos deste jogo na lista de isolamento do `TestProject` do
   kit (T1; a lista do jogo é `Assets/Editor/StudioKitIsolationTerms.txt`). Este repositório não escreve no kit.
-- **Decisões pendentes do usuário:** D5 qual chefe (até a L.5) e D1 nome na loja e application ID definitivo
+- **Decisões pendentes do usuário:** D8 o Galaxy A06 a ~57 quadros por segundo (até o marco da D7 antes da L.5; não
+  bloqueia a L.4), D5 qual chefe (até a L.5) e D1 nome na loja e application ID definitivo
   ([`decisoes.md`](decisoes.md#pendentes)). Já decididas: D2 (direção de arte), D3 (Brasil e Portugal em foco, loja
   traduzida e aberta ao mundo), D4 (gate no OPPO com folga), D7 (gate enxuto na fazenda, só nos marcos); a D6 foi
   encerrada pela D7.
-- **Aceite pendente da L.4a (aparelho):** o OPPO não estava no `adb` quando a entrega fechou (2026-12-09). Com ele no
-  cabo: instalar `C:\temp\lutador\BlowsPerMinuteDev.apk` (refazer o APK se o código mudou), rodar a luta pelo robô
-  (`-bpmAutoplay`) e conferir a vitória no logcat `[Fight]`, capturar os momentos `aparada`, `sinal-esquiva`, `cartao`,
-  `dano` e `furia` e conferir contra a lista "low-cost", uma medida simples de 60 fps, e **deixar o app instalado** para
-  o usuário jogar. A sessão da L.4 faz isto primeiro.
+- **Aceite da L.4a:** na fazenda (L.4a-f, 2026-12-09): Galaxy A36 5G e Pixel 9 aprovados no critério da D7, o robô
+  vence, capturas conferidas; Galaxy A06 reprovado (~57 por segundo), ficha D8. Falta só o que pede mão humana: o
+  playtest da L.4 no OPPO.
 - **Aceite da L.3:** o usuário jogou 5 lutas no OPPO em 2026-12-09 (todas derrota, toques ~60 ms adiantados); o que
   ele sentiu virou a L.4a. A escuta da faixa 1 continua na página privada
   https://claude.ai/artifact/UQom4eLuTNf44TPj5MFrZG. Os números de cada luta saem por
   `adb shell run-as com.jungledegree.blowsperminute.dev cat files/lutas.csv`.
-- **O que vai exigir o usuário:** escolher o chefe (D5, pode esperar a L.5); ligar o OPPO no cabo para o aceite
-  da L.4a; jogar 10 lutas com a esposa e dizer se é divertido (L.4, ponto de parada); o gate da D7 na fazenda antes da
+- **O que vai exigir o usuário:** escolher o chefe (D5, pode esperar a L.5); decidir a D8 (Galaxy A06 a ~57 por segundo, até o
+  marco antes da L.5); jogar 10 lutas com a esposa e dizer se é divertido (L.4, ponto de parada); o gate da D7 na fazenda antes da
   L.5; ouvir cada faixa (L.5); D1 antes da loja; enviar ao Play Console e ao AdMob (L.9, sempre dele).
 - **Aceites pendentes, não bloqueantes, vindos do kit:** confirmação da bancada no Mi 9T Pro (T68 do kit; se reprovar,
   volta como ficha antes da L.3); escuta da música de exemplo (K.r4, T72); olhar a prévia das mãos (C.1, T73).
@@ -42,14 +40,16 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
   (T14). ~~L.3~~ fatia jogável: a luta inteira contra o
   Rebite na faixa 1, aquecimento com calibração, resultado com histograma (2026-12-09). ~~L.4a~~ ajuste de sensação: imagem, som e juiz na mesma hora, esquiva tolerante, sinal de
   "toque" ou "deslize" no preparo, cartão de golpe novo, Rebite se quebrando e a fúria de tela inteira (2026-12-09;
-  EditMode 44/44, robôs de pauta e isolamento PASS; aceite no aparelho pendente).
+  EditMode 44/44, robôs de pauta e isolamento PASS). ~~L.4a-f~~ aceite da L.4a na fazenda: luta pelo robô nos três
+  aparelhos da D7, A36 e Pixel 9 aprovados, A06 a ~57 por segundo (ficha D8), luta sem alocação e um rótulo por vez
+  (2026-12-09).
 - **Pedido ao kit (K.x), junto da próxima entrega K:** o `scene-measure-run.sh` amostrar também depois do impulso de
   abertura do Android (espera ≥ 40 s) e dizer em que núcleos o Unity rodou; hoje a espera padrão de 8 s mede só o
   aparelho acelerado (T14).
 - **Pedido ao kit, para a L.5:** mapa de andamento no `BeatMap` (o chefe acelera de parte em parte; hoje o kit tem um
   andamento por música, T69 do kit).
 - **Ordem:** ~~L.0~~ → ~~L.1~~ ficha de arte → ~~L.2~~ cena de palco → ~~L.3~~ fatia jogável (a "primeira versão") → ~~L.4a~~
-  ajuste de sensação → L.4 playtest
+  ajuste de sensação → ~~L.4a-f~~ aceite na fazenda → L.4 playtest
   (ponto de decisão) → L.5 adversários 2–5 e o chefe → L.6 progressão e economia → L.7 monetização e medição → L.8
   telas e acabamento → L.9 loja.
 - **Pontos de parada barata:** depois da L.4 (cerca de 14 sessões gastas no projeto todo), se não for divertido.
@@ -219,6 +219,53 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
   robô vencendo, capturas, 60 fps e a instalação ficam como aceite pendente no Painel. Os 40 ms de atraso de tela da
   T15 vieram da primeira sessão e não foram medidos de novo.
 
+### L.4a-f — Aceite de aparelho da L.4a na fazenda
+
+- **Repositório:** este. **Sessões:** 1. **Depende de:** L.4a e o kit 0.36.1 (K.29, executor da fazenda). **Origem:**
+  pedido do usuário em 2026-12-09 de testar já na fazenda do Google, fora dos marcos da D7 (decisão D7a).
+- **Escopo:** ligar o jogo ao executor da fazenda do kit (`DeviceRunRecorder`): com os extras da corrida, o APK de
+  desenvolvimento abre direto numa luta jogada pelo robô, mede depois de 10 s de aquecimento e chama `Finish()` quando
+  o resultado aparece; sem os extras, abre normal. Rodar nos três aparelhos da D7 com o critério dela e conferir as
+  capturas dos sinais da L.4a contra a lista "low-cost".
+- **Aceite:** configuração, EditMode, isolamento e APK passando; nos três aparelhos, quadro p95 ≤ 16,7 ms, nenhum
+  > 50 ms, < 5% perdidos, PSS ≤ 450 MB, sem alocação por quadro, app sem fechar, robô vencendo (2 de 3 rodadas);
+  capturas sem nada da lista "low-cost" (serrilhado das cordas em 720p no A06 incluso).
+- **Feito (2026-12-09):** kit em 0.36.1; `DeviceRunRecorder` na cena (objeto "Device Run", montado pelo
+  `StageBuilder`), `FightDirector` com a corrida = robô (cada golpe da pauta respondido no tempo), sem gravar nada do
+  jogador e `Finish()` no resultado; `StageBoot` não liga a sonda do dia a dia (`DevFrameTimingProbe`) durante a
+  corrida; `FightHud.Prewarm` (textos e peças escondidas preparados na carga) e um rótulo por vez no `FightHud.Pop`
+  (T20); veredito do p95 na precisão de 16,7 (T18); escala de renderização adaptativa tentada no A06 e desfeita (T19).
+  Abertura normal conferida no OPPO (sem corrida; app removido).
+- **Resultado:** PASS configure; EditMode 44/44; isolamento PASS; APK PASS. Fazenda, uma luta inteira por rodada
+  (vitória por nocaute em ~54 s; medidos ~44 s depois do aquecimento), aparelhos `a06-35`, `a36xq-35`, `tokay-35`:
+
+  | Rodada | Aparelho | p95 quadro | > 50 ms | perdidos | PSS máx | alocação | CPU p95 | GPU p95 | veredito |
+  |---|---|---|---|---|---|---|---|---|---|
+  | 1 | Galaxy A06 | 17,648 | 1 | 0,28% | 353 MB | 13 quadros | 8,9 | 17,4 | reprova |
+  | 1 | Galaxy A36 5G | 16,668 | 0 | 0% | 341 MB | 13 quadros | 5,7 | 8,6 | reprova |
+  | 1 | Pixel 9 | 16,726 | 0 | 0% | 382 MB | 13 quadros | 7,7 | 3,1 | reprova |
+  | 2 | Galaxy A06 | 17,713 | 0 | 0,32% | 366 MB | 0 | 8,5 | 17,2 | reprova |
+  | 2 | Galaxy A36 5G | 16,668 | 0 | 0% | 340 MB | 0 | 5,6 | 8,5 | **passa** |
+  | 2 | Pixel 9 | 16,723 | 0 | 0% | 385 MB | 0 | 4,3 | 5,5 | **passa** (T18) |
+  | 3 | Galaxy A06 (escala 0,8) | 17,661 | 4 | 0,88% | 355 MB | 0 | 10,6 | 17,3 | reprova |
+  | 3 | Galaxy A36 5G | 16,667 | 0 | 0% | 343 MB | 0 | 5,7 | 8,6 | **passa** |
+  | 3 | Pixel 9 | 16,702 | 0 | 0,08% | 386 MB | 0 | 4,0 | 5,5 | **passa** (T18) |
+
+  Galaxy A36 5G e Pixel 9 **aprovados** (2 de 3; a rodada 1 reprovou nos três pela alocação da sonda e dos textos,
+  corrigida na T20). Galaxy A06 **reprovado** nas três: quadro fixo em 17,6 ms (~57 por segundo) com ou sem a escala
+  0,8; a correção do item 5 da D7 não resolveu e o caso foi à ficha **D8**. Comandos (na pasta do pacote do kit):
+  `python Tools~/devicerun/devicerun.py run --app <APK> --test C:\temp\devicerun\devicerun-test.apk --package
+  com.jungledegree.blowsperminute.dev --devices a06-35,a36xq-35,tokay-35 --warmup 10 --seconds 150 --shots
+  9+18+30+40+50+53 --label l4a-fN --timeout-min 10 --out C:\temp\lutador\farm-rN --criteria
+  "frame_p95_ms<=16.7,frames_over_50==0,missed_pct<5,pss_max_mb<=450,alloc_frames==0,crashed==0"`; o veredito da T18
+  por `devicerun.py verdict --results C:\temp\lutador\farm-rN\files --criteria "frame_p95_ms<16.75,..."`. Resultados
+  e capturas em `C:\temp\lutador\farm-r1..r3`. Diagnóstico da alocação no OPPO com os mesmos extras
+  (`am start ... --es devicerun 1 --es devicerun.warmup 10 --es devicerun.seconds 150`): 13 → 0 quadros.
+  Capturas (A06 e Pixel 9, rodada 3): cartão "GOLPE NOVO: DIRETO", sinais "TOQUE!" e "DESLIZE!" com seta, "PERFEITO!" e
+  "CONTRA! -4" legíveis, Rebite amassado e de olhos de raiva, fúria de tela inteira; cordas em 720p sem serrilhado
+  visível; nada da lista "low-cost". O que o robô não cobre (toque, calibração, som no aparelho) segue no playtest da
+  L.4 no OPPO.
+
 ### L.4 — Playtest e sensação (ponto de decisão)
 
 - **Repositório:** este. **Sessões:** 1.
@@ -272,6 +319,9 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
   OPPO para o usuário jogar.
 - 2026-12-09 — L.4a feita no código: sincronia (T15), esquiva tolerante (T16), golpe legível, dano e fúria (T17);
   testes, robôs de pauta e isolamento passando; aceite no OPPO pendente (aparelho fora do `adb`).
+- 2026-12-09 — L.4a-f feita: jogo ligado ao executor da fazenda do kit (0.36.1); três rodadas nos três aparelhos da
+  D7: A36 e Pixel 9 aprovados, A06 reprovado a ~57 por segundo (ficha D8); alocação da luta zerada (T20), p95 julgado a
+  16,7 (T18), escala adaptativa tentada e desfeita (T19).
 - 2026-12-09 — L.2 feita: cena de palco com o Rebite, as mãos enfaixadas, o ringue, a plateia e o HUD; gate 3× no
   OPPO com a folga da D4 (GPU p95 2,4 ms, PSS ≤ 359 MB) depois de tirar o MSAA (T9).
 
@@ -280,13 +330,13 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
 ## Prompt da próxima sessão
 
 Faça a entrega **L.4 — Playtest e sensação** deste repositório (`docs/plano-de-entregas.md`, entrega L.4). Leia antes o
-`CLAUDE.md`, o Painel deste plano e `docs/decisoes.md` (D7, T10–T17: a luta é `FightDirector` sobre classes puras em
-`Runtime/Fight`, o ajuste fica no `OpponentDefinition` do Rebite e na pauta, os robôs de pauta do kit conferem).
-**Primeiro, o aceite no aparelho que a L.4a deixou** (Painel, "Aceite pendente da L.4a"): com o OPPO no `adb`, refazer
-e instalar o APK, o robô vencendo (`-bpmAutoplay`), as capturas dos momentos `aparada`, `sinal-esquiva`, `cartao`,
-`dano` e `furia` conferidas contra a lista "low-cost", uma medida simples de 60 fps; se o OPPO não estiver no cabo,
-encerre com ACEITE PENDENTE pedindo isso ao usuário. Depois, o playtest: deixar o APK no OPPO para o usuário e a esposa
-jogarem 10 lutas cada; com o que eles disserem e o `lutas.csv` (colunas `answers` e `recentreMs`: se os toques ainda
-saem deslocados, rever os 40 ms de tela da T15), acertar janelas, antecedência do preparo, força da vibração e peso do
-contra-ataque. Antes de rodar o Unity, confira `git -C ../studiokit status --short`. Aceite: eles dizem se é divertido;
-se não for, para-se aqui. Não escreva no `studiokit`; o que faltar no kit vira pedido `K.x` no Painel.
+`CLAUDE.md`, o Painel deste plano e `docs/decisoes.md` (D7, D7a, T10–T20: a luta é `FightDirector` sobre classes puras
+em `Runtime/Fight`, o ajuste fica no `OpponentDefinition` do Rebite e na pauta, os robôs de pauta do kit conferem; a
+corrida da fazenda está ligada pelo `DeviceRunRecorder` e o HUD se prepara na carga, T20). O aceite de aparelho da L.4a
+já foi feito na fazenda (L.4a-f). Com o OPPO no `adb` (`3B161Q017KU00000`): refazer o APK, instalar e conferir uma
+abertura normal (sem a corrida) e uma luta, e **deixar o APK no OPPO** para o usuário e a esposa jogarem 10 lutas
+cada; se o OPPO não estiver no cabo, encerre com ACEITE PENDENTE pedindo isso ao usuário. Com o que eles disserem e o
+`lutas.csv` (colunas `answers` e `recentreMs`: se os toques ainda saem deslocados, rever os 40 ms de tela da T15),
+acertar janelas, antecedência do preparo, força da vibração e peso do contra-ataque. Antes de rodar o Unity, confira
+`git -C ../studiokit status --short`. Aceite: eles dizem se é divertido; se não for, para-se aqui. A D8 (A06) não
+bloqueia esta entrega. Não escreva no `studiokit`; o que faltar no kit vira pedido `K.x` no Painel.

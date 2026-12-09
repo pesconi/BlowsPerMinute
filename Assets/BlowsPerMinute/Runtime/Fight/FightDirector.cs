@@ -1,6 +1,7 @@
 using System;
 using JungleDegree.StudioCast;
 using JungleDegree.StudioKit.Core;
+using JungleDegree.StudioKit.DeviceRun;
 using JungleDegree.StudioKit.Rhythm;
 using JungleDegree.StudioKit.RhythmInput;
 using UnityEngine;
@@ -36,7 +37,9 @@ namespace JungleDegree.BlowsPerMinute
     /// rules run on the song heard now and the picture on the song heard when the frame reaches the glass; the hero shows a
     /// parry or a dodge only when the referee took it; each strike's wind-up carries its sign, a new strike its card; the
     /// opponent shows its damage as its life falls; the lethargy turns the screen to the fury; and after a fight the
-    /// player's taps re-centre the latency. Nothing allocates per frame.
+    /// player's taps re-centre the latency. Opened by the device farm (the kit's <see cref="DeviceRunRecorder"/> with
+    /// its launch extras, development builds only), it plays one fight by itself like the autoplay, leaves the
+    /// player's saves untouched and ends the measure when the result shows. Nothing allocates per frame.
     /// </summary>
     [DefaultExecutionOrder(200)]
     [DisallowMultipleComponent]
@@ -88,6 +91,8 @@ namespace JungleDegree.BlowsPerMinute
         [SerializeField] private Color counterColor = new Color(1f, 0.7f, 0.25f);
         [Tooltip("The moment shown when the launch arguments ask for none (the Editor's captures set it).")]
         [SerializeField] private StageMoment moment = StageMoment.Live;
+        [Tooltip("The kit's device-run recorder: when the farm opens the app with its extras, one fight plays by itself and is measured.")]
+        [SerializeField] private DeviceRunRecorder deviceRun;
 
         private LatencyProfile profile;
         private LatencyCalibration calibration;
@@ -99,6 +104,7 @@ namespace JungleDegree.BlowsPerMinute
         private int[] hudParts;
         private Phase phase;
         private bool autoplay;
+        private bool farmRun;
         private int autoNext;
         private int furyNext;
         private int lastWindEvent = -1;
@@ -167,13 +173,14 @@ namespace JungleDegree.BlowsPerMinute
             }
 
             moment = asked != StageMoment.Live ? asked : moment;
-            autoplay = moment != StageMoment.Live || (Debug.isDebugBuild && StageMoments.HasFlag(arguments, AutoplayArgument));
+            farmRun = deviceRun != null && deviceRun.IsDeviceRun;
+            autoplay = farmRun || moment != StageMoment.Live || (Debug.isDebugBuild && StageMoments.HasFlag(arguments, AutoplayArgument));
             bool wide = moment == StageMoment.Ring;
             eyeCamera.enabled = !wide;
             wideCamera.enabled = wide;
             stageLayers = eyeCamera.cullingMask;
             hands.gameObject.SetActive(!wide);
-            Debug.Log($"[Fight] on: moment {StageMoments.NameOf(moment)}, autoplay {autoplay}, latency saved {saved}, " +
+            Debug.Log($"[Fight] on: moment {StageMoments.NameOf(moment)}, autoplay {autoplay}, device run {farmRun}, latency saved {saved}, " +
                 $"output {beat.Output} {profile.LatencyMs(beat.Output)} ms");
 
             if (StageMoments.InWarmUp(moment) || (moment == StageMoment.Live && !autoplay && !LatencyStore.WarmUpDone))
@@ -307,6 +314,11 @@ namespace JungleDegree.BlowsPerMinute
             DrawStage(false);
             result.Show(referee, stars, profile.LatencyMs(profile.Current));
             beat.PlayNow(score.End == FightEnd.Defeat ? sounds.defeat : sounds.victory);
+            if (farmRun)
+            {
+                farmRun = false; // one fight per run: the result screen stays, the measure ends here
+                deviceRun.Finish();
+            }
         }
 
         // Behind the result card the eye only clears to its background color: the stage under the veil costs the GPU

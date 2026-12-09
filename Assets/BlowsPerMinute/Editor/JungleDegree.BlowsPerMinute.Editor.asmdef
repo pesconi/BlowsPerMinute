@@ -16,7 +16,8 @@
         "UnityEngine.UI",
         "Unity.InputSystem",
         "JungleDegree.StudioKit.RhythmInput",
-        "JungleDegree.StudioKit.Crowd"
+        "JungleDegree.StudioKit.Crowd",
+        "JungleDegree.StudioKit.DeviceRun.Player"
     ],
     "includePlatforms": [
         "Editor"
