@@ -1,0 +1,115 @@
+using System;
+using JungleDegree.StudioKit.Rhythm;
+
+namespace JungleDegree.BlowsPerMinute
+{
+    /// <summary>
+    /// Decision D9: the rehearsal cues of a fight. In each rehearsal bar the opponent shows the phrase that follows, in
+    /// its rhythm: a cue per strike it rehearses (how many is the opponent's <see cref="OpponentDefinition.RehearsalRule"/>),
+    /// <c>(phraseBar − bar) × beatsPerBar</c> beats before that strike's hit, with its kind (the fist lights and its sound
+    /// plays). Built once at the start of a fight into fixed arrays; <see cref="GlowAt"/> walks them with a cursor (a jump
+    /// back finds its place again) and allocates nothing.
+    /// </summary>
+    public sealed class RehearsalPlan
+    {
+        /// <summary>The fist lights this early before its cue, peaks on it and is dark again this long after.</summary>
+        public const double RiseBeats = 0.15d;
+        public const double FadeBeats = 0.6d;
+
+        private readonly double[] beats;
+        private readonly FightKind[] kinds;
+        private readonly int[] events;
+        private int cursor;
+        private double lastBeat = double.NegativeInfinity;
+
+        public RehearsalPlan(BeatMap map, SongDefinition.Rehearsal[] rehearsals, int beatsPerBar,
+            OpponentDefinition.RehearsalRule rule)
+        {
+            if (map == null)
+            {
+                throw new ArgumentNullException(nameof(map));
+            }
+
+            if (beatsPerBar < 1 || !rule.IsValid)
+            {
+                throw new ArgumentOutOfRangeException(nameof(beatsPerBar));
+            }
+
+            rehearsals = rehearsals ?? Array.Empty<SongDefinition.Rehearsal>();
+            beats = new double[map.EventCount];
+            kinds = new FightKind[map.EventCount];
+            events = new int[map.EventCount];
+            for (int p = 0; p < rehearsals.Length; p++)
+            {
+                SongDefinition.Rehearsal r = rehearsals[p];
+                double from = r.phraseBar * beatsPerBar;
+                double to = (r.phraseBar + r.bars) * beatsPerBar;
+                double shift = (r.phraseBar - r.bar) * beatsPerBar;
+                int first = -1;
+                int inPhrase = 0;
+                for (int i = 0; i < map.EventCount; i++)
+                {
+                    double hit = map.Beat(i);
+                    if (hit >= from && hit < to)
+                    {
+                        first = first < 0 ? i : first;
+                        inPhrase++;
+                    }
+                }
+
+                int shown = rule.StrikesFor(p, inPhrase);
+                for (int k = 0; k < shown; k++)
+                {
+                    beats[Count] = map.Beat(first + k) - shift;
+                    kinds[Count] = (FightKind)map.Kind(first + k);
+                    events[Count] = first + k;
+                    Count++;
+                }
+            }
+        }
+
+        /// <summary>Cues in the fight, in order of their beat.</summary>
+        public int Count { get; }
+
+        /// <summary>The song beat of a cue.</summary>
+        public double Beat(int index) => beats[index];
+
+        public FightKind Kind(int index) => kinds[index];
+
+        /// <summary>The chart event a cue shows (the strike that comes a phrase later).</summary>
+        public int Event(int index) => events[index];
+
+        /// <summary>
+        /// How lit the rehearsing fist is at <paramref name="beat"/> (0 dark, 1 on its cue) and for which kind; 0 when no
+        /// cue is near.
+        /// </summary>
+        public float GlowAt(double beat, out FightKind kind)
+        {
+            if (beat < lastBeat)
+            {
+                cursor = 0;
+            }
+
+            lastBeat = beat;
+            while (cursor < Count && beats[cursor] + FadeBeats <= beat)
+            {
+                cursor++;
+            }
+
+            kind = FightKind.Straight;
+            float best = 0f;
+            for (int i = cursor; i < Count && beats[i] - RiseBeats <= beat; i++)
+            {
+                double d = beat - beats[i];
+                float glow = (float)(d < 0d ? 1d + d / RiseBeats : 1d - d / FadeBeats);
+                if (glow > best)
+                {
+                    best = glow;
+                    kind = kinds[i];
+                }
+            }
+
+            return best;
+        }
+    }
+}

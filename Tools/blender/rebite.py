@@ -40,7 +40,7 @@ S = 0.5  # the concept's figure is shrunk by this in the ring (ficha_arte.py OUT
 
 # ---- palette (the art sheet's, sRGB) ---------------------------------------------------------------------------------
 (STEEL_DARK, STEEL, STEEL_LIGHT, RUST, VISOR, GLOVE, GLOVE_DARK, BELT, GRILLE, GLINT, EYE, HALO, SMOKE, WIRE_RED, WIRE_YELLOW,
- SPARK) = range(16)
+ SPARK, FIST_GLOW, FIST_GLOW_RIDGE) = range(18)
 PALETTE = [
     simple_mesh.palette_entry("steel_dark", hexc("343d57"), False),
     simple_mesh.palette_entry("steel", hexc("56617f"), False),
@@ -58,6 +58,8 @@ PALETTE = [
     simple_mesh.palette_entry("wire_red", hexc("c8452f"), False),     # the torn panel's wires (L.4a)
     simple_mesh.palette_entry("wire_yellow", hexc("d9a93a"), False),
     simple_mesh.palette_entry("spark", hexc("ffe9a6"), False),        # shown with the glow material
+    simple_mesh.palette_entry("fist_glow", hexc("ffffff"), True),     # tint: the rehearsal's colour (L.4b, D9)
+    simple_mesh.palette_entry("fist_glow_ridge", hexc("b8c2cc"), True),  # the glow's knuckle ridge, a shade under it
 ]
 COLOR = {c: c for c in range(len(PALETTE))}
 
@@ -175,6 +177,16 @@ def forearm(p, sx):
     p.box(tuple(fist + d * 0.25), (0.3, 0.08, 0.04), GLOVE_DARK, bevel=0.02, rot=rot)  # knuckle ridge
 
 
+def fist_glow(p, sx):
+    """The rehearsal's light on a fist (L.4b, D9): a chamfered shell a little over the glove, with its knuckle ridge;
+    hidden until the opponent shows a phrase, then lit in the rehearsal's colour."""
+    elbow, fist = (Vector(c) for c in ARMS["guard"][sx])
+    d = (fist - elbow).normalized()
+    rot = tuple(d.to_track_quat('Z', 'Y').to_euler())
+    p.box(tuple(fist + d * 0.06), (0.42, 0.42, 0.44), FIST_GLOW, bevel=0.12, rot=rot)
+    p.box(tuple(fist + d * 0.29), (0.32, 0.1, 0.05), FIST_GLOW_RIDGE, bevel=0.02, rot=rot)
+
+
 # ---- the damage looks (L.4a) ------------------------------------------------------------------------------------------
 WIRE_TIP = (-0.37, -0.47, 1.09)  # where the sparks fly from (the red wire's end)
 
@@ -242,6 +254,9 @@ PIECES = [
 ] + [
     (f"RebiteForearm{SIDE_NAME[sx]}", f"rebite_forearm_{SIDE_NAME[sx].lower()}", lambda p, sx=sx: forearm(p, sx),
      ARMS["guard"][sx][0], f"RebiteUpperArm{SIDE_NAME[sx]}") for sx in (-1, 1)
+] + [
+    (f"RebiteFistGlow{SIDE_NAME[sx]}", f"rebite_punho_brilho_{SIDE_NAME[sx].lower()}", lambda p, sx=sx: fist_glow(p, sx),
+     ARMS["guard"][sx][1], f"RebiteForearm{SIDE_NAME[sx]}") for sx in (-1, 1)
 ] + [
     ("RebiteDamageDent", "rebite_dano_placa", dented, WAIST, "RebiteTorso"),
     ("RebiteDamageDentHead", "rebite_dano_balde", dented_head, NECK, "RebiteHead"),

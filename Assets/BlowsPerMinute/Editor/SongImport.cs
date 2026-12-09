@@ -16,7 +16,7 @@ namespace JungleDegree.BlowsPerMinute.Editor
     /// </summary>
     public static class SongImport
     {
-        public const string Format = "blowsperminute.song/1";
+        public const string Format = "blowsperminute.song/2";
         public const string DataFolder = "Assets/BlowsPerMinute/Data";
         public const string HowToMake = "py -3 Tools/audio/faixa_rebite.py";
         public const string FightSong = "Faixa1_Rebite";
@@ -32,6 +32,7 @@ namespace JungleDegree.BlowsPerMinute.Editor
             public int beatsPerBar;
             public string chart;
             public PartJson[] parts;
+            public RehearsalJson[] rehearsals;
             public string[] layers;
             public string[] sha256;
         }
@@ -42,6 +43,14 @@ namespace JungleDegree.BlowsPerMinute.Editor
             public string name;
             public string role;
             public int firstBar;
+            public int bars;
+        }
+
+        [Serializable]
+        private sealed class RehearsalJson
+        {
+            public int bar;
+            public int phraseBar;
             public int bars;
         }
 
@@ -58,7 +67,8 @@ namespace JungleDegree.BlowsPerMinute.Editor
 
             SongJson json = JsonUtility.FromJson<SongJson>(File.ReadAllText(jsonPath));
             if (json == null || json.format != Format || json.name != name || json.layers == null || json.sha256 == null
-                || json.layers.Length != json.sha256.Length || json.parts == null || json.parts.Length > SongDefinition.MaxParts)
+                || json.layers.Length != json.sha256.Length || json.parts == null || json.parts.Length > SongDefinition.MaxParts
+                || json.rehearsals == null || json.rehearsals.Length > SongDefinition.MaxRehearsals)
             {
                 throw new InvalidOperationException(jsonPath + " is not a " + Format + " song named " + name);
             }
@@ -89,6 +99,13 @@ namespace JungleDegree.BlowsPerMinute.Editor
                 parts[i] = new SongDefinition.Part { name = part.name, role = Role(part.role, jsonPath), firstBar = part.firstBar, bars = part.bars };
             }
 
+            var rehearsals = new SongDefinition.Rehearsal[json.rehearsals.Length];
+            for (int i = 0; i < rehearsals.Length; i++)
+            {
+                RehearsalJson r = json.rehearsals[i];
+                rehearsals[i] = new SongDefinition.Rehearsal { bar = r.bar, phraseBar = r.phraseBar, bars = r.bars };
+            }
+
             ProjectSetup.EnsureFolder(DataFolder);
             string assetPath = AssetPath(name);
             var song = AssetDatabase.LoadAssetAtPath<SongDefinition>(assetPath);
@@ -98,7 +115,7 @@ namespace JungleDegree.BlowsPerMinute.Editor
                 AssetDatabase.CreateAsset(song, assetPath);
             }
 
-            song.Set(name, clips, json.milliBpm, json.beatsPerBar, json.chart, parts);
+            song.Set(name, clips, json.milliBpm, json.beatsPerBar, json.chart, parts, rehearsals);
             string problem = song.Validate();
             if (problem != null)
             {

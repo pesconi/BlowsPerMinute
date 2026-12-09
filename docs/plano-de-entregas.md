@@ -10,14 +10,22 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
 
 ## Painel
 
-- **Próxima entrega: L.4 — playtest e sensação** (ponto de decisão). Prompt no fim deste arquivo.
+- **Próxima entrega: L.4 — playtest e sensação** (ponto de decisão), retomada depois da L.4b. Prompt no fim deste arquivo.
+- **ACEITE PENDENTE DA L.4b (para o usuário, no celular), 2026-12-09:** o APK com o ensaio e o anel (D9) está
+  instalado no OPPO como "BlowsPerMinute". **O que fazer:** jogar algumas lutas. **O que observar:** antes de cada
+  sequência o Rebite mostra a combinação num compasso (punho aceso em azul-claro, um som curto por golpe) e ataca no
+  compasso seguinte na mesma ordem; um anel dourado (aparar) ou azul (esquivar) fecha sobre o punho na batida. **O que
+  responder:** "agora acompanho" ou "ainda me perco" (e onde). Os sons novos estão no começo dos efeitos na página de
+  escuta (https://claude.ai/artifact/UQom4eLuTNf44TPj5MFrZG).
+- **Antes do gate da D7 (antes da L.5):** zerar o quadro com 24 bytes alocados visto na L.4b no OPPO ([I] texto do
+  cartão aparecendo pela primeira vez).
 - **Kit em uso:** `studiokit` 0.36.1 (K.29, executor da fazenda; L.4a-f compilada com o kit em c75d018) e `studiocast` 0.5.0 (pasta ao lado). Nada do jogo espera entrega nova do kit.
 - **Pedido ao kit, junto da próxima entrega K:** pôr os termos deste jogo na lista de isolamento do `TestProject` do
   kit (T1; a lista do jogo é `Assets/Editor/StudioKitIsolationTerms.txt`). Este repositório não escreve no kit.
 - **Decisões pendentes do usuário:** D8 o Galaxy A06 a ~57 quadros por segundo (até o marco da D7 antes da L.5; não
   bloqueia a L.4), D5 qual chefe (até a L.5) e D1 nome na loja e application ID definitivo
   ([`decisoes.md`](decisoes.md#pendentes)). Já decididas: D2 (direção de arte), D3 (Brasil e Portugal em foco, loja
-  traduzida e aberta ao mundo), D4 (gate no OPPO com folga), D7 (gate enxuto na fazenda, só nos marcos); a D6 foi
+  traduzida e aberta ao mundo), D4 (gate no OPPO com folga), D7 (gate enxuto na fazenda, só nos marcos), D9 (ensaio do robô e anel de tempo); a D6 foi
   encerrada pela D7.
 - **ACEITE PENDENTE DA L.4 (para o usuário, no celular), preparado em 2026-12-09:** o APK novo (L.4a) está instalado no
   OPPO como "BlowsPerMinute" (validado: configuração, EditMode 44/44, isolamento e build PASS; abriu direto na luta,
@@ -51,14 +59,15 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
   "toque" ou "deslize" no preparo, cartão de golpe novo, Rebite se quebrando e a fúria de tela inteira (2026-12-09;
   EditMode 44/44, robôs de pauta e isolamento PASS). ~~L.4a-f~~ aceite da L.4a na fazenda: luta pelo robô nos três
   aparelhos da D7, A36 e Pixel 9 aprovados, A06 a ~57 por segundo (ficha D8), luta sem alocação e um rótulo por vez
-  (2026-12-09).
+  (2026-12-09). ~~L.4b~~ ensaio do robô e anel de tempo (D9, T22; EditMode 49/49, robôs de pauta e isolamento PASS,
+  60 fps no OPPO; 2026-12-09).
 - **Pedido ao kit (K.x), junto da próxima entrega K:** o `scene-measure-run.sh` amostrar também depois do impulso de
   abertura do Android (espera ≥ 40 s) e dizer em que núcleos o Unity rodou; hoje a espera padrão de 8 s mede só o
   aparelho acelerado (T14).
 - **Pedido ao kit, para a L.5:** mapa de andamento no `BeatMap` (o chefe acelera de parte em parte; hoje o kit tem um
   andamento por música, T69 do kit).
 - **Ordem:** ~~L.0~~ → ~~L.1~~ ficha de arte → ~~L.2~~ cena de palco → ~~L.3~~ fatia jogável (a "primeira versão") → ~~L.4a~~
-  ajuste de sensação → ~~L.4a-f~~ aceite na fazenda → L.4 playtest
+  ajuste de sensação → ~~L.4a-f~~ aceite na fazenda → ~~L.4b~~ ensaio e anel → L.4 playtest
   (ponto de decisão) → L.5 adversários 2–5 e o chefe → L.6 progressão e economia → L.7 monetização e medição → L.8
   telas e acabamento → L.9 loja.
 - **Pontos de parada barata:** depois da L.4 (cerca de 14 sessões gastas no projeto todo), se não for divertido.
@@ -275,6 +284,35 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
   visível; nada da lista "low-cost". O que o robô não cobre (toque, calibração, som no aparelho) segue no playtest da
   L.4 no OPPO.
 
+### L.4b — Ensaio do robô e anel de tempo
+
+- **Repositório:** este. **Sessões:** 2. **Depende de:** L.4a. **Origem:** playtest da L.4 no OPPO (2026-12-09): o
+  usuário achou "jogável e legal", mas se perde depois do 3º ou 4º golpe das sequências; escolheu a D9 (ensaio e anel).
+- **Escopo:** antes de cada frase, um compasso de ensaio (o punho acende no ritmo, um som por tipo) e a frase no
+  compasso seguinte; um anel sobre o punho que vai bater, fechando na batida; capangas ensaiam tudo, o chefe cada vez
+  menos (campo pronto para a L.5). Desenho na T22.
+- **Aceite:** configuração, EditMode, isolamento e robôs de pauta passando; no OPPO, APK novo instalado e deixado
+  instalado, uma luta conferida, capturas do ensaio e do anel conferidas contra a lista "low-cost", 60 fps numa medida
+  simples; sons novos na página privada de escuta. Fica para o usuário: jogar de novo e dizer se agora acompanha as
+  sequências.
+- **Feito (2026-12-09):** pauta com 12 compassos de ensaio (`blowsperminute.song/2`), `SongDefinition.Rehearsal` e
+  validação, `RehearsalRule`/`ringBeats`/cor do ensaio no `OpponentDefinition`, `RehearsalPlan` e `TimingRings`
+  (puras), `StrikeRings` (pool de 6 anéis), brilho dos punhos no `OpponentRig`, quatro sons `Efeito_Ensaio*`, modelos
+  `anel_tempo` e `rebite_punho_brilho_*`, Rebite com vida 110 e stamina 20, momentos "ensaio" e "anel",
+  `RehearsalTests` (5 testes).
+- **Resultado:** PASS configure; EditMode 49/49; isolamento PASS; robôs de pauta PASS (2 pautas, 20 sementes, 0
+  falhas); PASS android build. No OPPO (`3B161Q017KU00000`), APK instalado e **deixado instalado**; capturas
+  `-bpmMoment ensaio` (punho direito aceso em ciano com contorno de tinta, braço esboçando o preparo, olhos frios) e
+  `-bpmMoment anel` (anel dourado com aro de tinta e dentes sobre o punho do direto) em `C:\temp\lutador\l4b_*.png`,
+  sem nada da lista "low-cost". Luta inteira pelo robô com os extras da corrida (`am start -n
+  com.jungledegree.blowsperminute.dev/com.unity3d.player.UnityPlayerGameActivity --es devicerun 1 --es
+  devicerun.warmup 10 --es devicerun.seconds 60`): nocaute em 52 s, 42 s medidos, quadro p50/p95/máx 16,54/16,54/16,56
+  ms, 0 perdidos, CPU principal p95 4,7 ms, GPU p95 3,0 ms, **1 quadro com 24 bytes alocados** (na L.4a-f eram 0). [I]
+  Provável primeira aparição de um texto do cartão depois da janela de aquecimento (a pauta mudou de lugar os cartões:
+  direto da batida 6, gancho da 16); conferir e zerar antes do gate da D7 que antecede a L.5. Página de escuta
+  atualizada (https://claude.ai/artifact/UQom4eLuTNf44TPj5MFrZG): faixa 1 com os compassos de ensaio e os quatro sons
+  de ensaio no começo dos efeitos.
+
 ### L.4 — Playtest e sensação (ponto de decisão)
 
 - **Repositório:** este. **Sessões:** 1.
@@ -331,6 +369,9 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
 - 2026-12-09 — L.4a-f feita: jogo ligado ao executor da fazenda do kit (0.36.1); três rodadas nos três aparelhos da
   D7: A36 e Pixel 9 aprovados, A06 reprovado a ~57 por segundo (ficha D8); alocação da luta zerada (T20), p95 julgado a
   16,7 (T18), escala adaptativa tentada e desfeita (T19).
+- 2026-12-09 — L.4b feita: ensaio do robô e anel de tempo (D9, T22); testes, robôs de pauta e isolamento passando;
+  APK deixado no OPPO, 60 fps na medida simples; aceite pendente: o usuário jogar de novo e dizer se acompanha as
+  sequências.
 - 2026-12-09 — L.2 feita: cena de palco com o Rebite, as mãos enfaixadas, o ringue, a plateia e o HUD; gate 3× no
   OPPO com a folga da D4 (GPU p95 2,4 ms, PSS ≤ 359 MB) depois de tirar o MSAA (T9).
 
@@ -342,7 +383,9 @@ Faça a entrega **L.4 — Playtest e sensação** deste repositório (`docs/plan
 `CLAUDE.md`, o Painel deste plano e `docs/decisoes.md` (D7, D7a, T10–T20: a luta é `FightDirector` sobre classes puras
 em `Runtime/Fight`, o ajuste fica no `OpponentDefinition` do Rebite e na pauta, os robôs de pauta do kit conferem; a
 corrida da fazenda está ligada pelo `DeviceRunRecorder` e o HUD se prepara na carga, T20). O aceite de aparelho da L.4a
-já foi feito na fazenda (L.4a-f). Com o OPPO no `adb` (`3B161Q017KU00000`): refazer o APK, instalar e conferir uma
+já foi feito na fazenda (L.4a-f). O usuário já jogou a L.4 uma vez ("jogável e legal", mas se perdia nas sequências):
+daí a L.4b (D9, T22: ensaio do robô e anel de tempo, `RehearsalPlan`/`TimingRings`/`StrikeRings`); comece pela
+resposta dele ao aceite da L.4b (acompanha as sequências ou não). Com o OPPO no `adb` (`3B161Q017KU00000`): refazer o APK, instalar e conferir uma
 abertura normal (sem a corrida) e uma luta, e **deixar o APK no OPPO** para o usuário e a esposa jogarem 10 lutas
 cada; se o OPPO não estiver no cabo, encerre com ACEITE PENDENTE pedindo isso ao usuário. Com o que eles disserem e o
 `lutas.csv` (colunas `answers` e `recentreMs`: se os toques ainda saem deslocados, rever os 40 ms de tela da T15),

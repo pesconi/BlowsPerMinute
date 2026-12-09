@@ -33,28 +33,36 @@ import sound_metrics  # noqa: E402
 from synth import phrase  # noqa: E402
 
 AUDIO = os.path.normpath(os.path.join(HERE, "..", "..", "Assets", "BlowsPerMinute", "Audio"))
-FORMAT = "blowsperminute.song/1"
+FORMAT = "blowsperminute.song/2"
 FOUR = trechos_ficha.FOUR
 OFF_HATS = trechos_ficha.OFF_HATS
 COUNT = trechos_ficha.COUNT
 EFFECT_PEAK_DB = -4.0
 
-# The approved excerpt: its sounds and its eight bars of strikes (Round 1) are the fight's part A.
+# The approved excerpt: its sounds (Round 1) are the fight's part A.
 ROOKIE = trechos_ficha.ROOKIE
 ROUND = ROOKIE["parts"][1]
+REST = "................"
+
+
+def rehearsed(*phrases):
+    """Decision D9: every phrase is shown first. Each pair of bars is a rehearsal bar (no strike: the robot lights its
+    fists in the phrase's rhythm, one sound per kind) and the attack bar (the same phrase, for real)."""
+    return [line for phrase in phrases for line in (REST, phrase)]
+
 
 TRACK_PARTS = [
     dict(ROOKIE["parts"][0], role="count"),
     dict(name="Entrada", role="intro", bars=1, kick=[FOUR], hat=[OFF_HATS], bass=["0-..0-.07-..5-.."], pad_gain=0.2),
-    dict(ROUND, name="A", role="fight"),
+    dict(ROUND, name="A", role="fight", strike=rehearsed("0...0...0.......", "0...0...2.......", "0.......3...0...",
+                                                         "2...0...0...3...")),
     dict(name="B", role="fight", bars=8, kick=[FOUR], clap=["....x.......x..."], clank=["....X.......X..."],
          hat=["..x...x...x.x.x.", "..x.x.x...x.x.x."], bass=["0-..0-.07-..5-..", "0-..0-..3-..2-.."],
          arp=["0...1...2...1...", "0.1.2.1.0.1.2.1."],
          lead=phrase([[(0, 7, 1), (1, 10, 1), (2, 7, 2)], [(0, 5, 2), (2, 3, 2)], [(0, 7, 1.5), (1.5, 5, 0.5), (2, 3, 2)],
                       [(0, 2, 3), (3, 3, 1)], [(0, 12, 2), (2, 10, 1), (3, 7, 1)], [(0, 7, 4)],
                       [(0, 7, 1), (1, 10, 1), (2, 12, 2)], [(0, 14, 2), (2, 12, 2)]]),
-         strike=["0...2...0.......", "3.......0...0...", "0...0...2...3...", "0.......0...0...",
-                 "2...0...3...0...", "0...0...0.......", "3...2...0...0...", "0...3...0...2..."]),
+         strike=rehearsed("0...0...2...0...", "3...0...0...2...", "0...2...0...3...", "0...0...0...0...")),
     dict(name="Pausa", role="pause", bars=4, kick=["x.......x......."], hat=[OFF_HATS], bass=["0-------3-------"],
          pad_gain=0.3, clank=["............X..."]),
     dict(name="Final", role="fight", bars=8, kick=[FOUR, FOUR, FOUR, "x...x...x...x.x."], clap=["....x.......x..."],
@@ -62,8 +70,7 @@ TRACK_PARTS = [
          bass=["0-.00-.07-.05-.3", "0-.00-..3-.02-.."], stab=["x.....x.....x..."], arp=["0.1.2.1.0.1.2.1."],
          lead=phrase([[(0, 12, 1.5), (1.5, 10, 0.5), (2, 7, 2)], [(0, 10, 1), (1, 7, 1), (2, 5, 2)],
                       [(0, 7, 1), (1, 10, 1), (2, 12, 1), (3, 14, 1)], [(0, 12, 4)]] * 2),
-         strike=["0...0...2...0...", "3...0...0...0...", "2...3...2...0...", "0...0...0...0...",
-                 "0...2...0...3...", "2...0...3...0...", "0...0...2...3...", "0...0...0...0..."]),
+         strike=rehearsed("2...0...3...0...", "0...0...2...3...", "3...2...0...0...", "0...3...0...2...")),
     dict(name="Fim", role="end", bars=1, pad_gain=0.28, hat=[OFF_HATS]),
 ]
 
@@ -123,9 +130,23 @@ def notes(sound, semitones, step, tonic=40):
     return out
 
 
+REHEARSAL_SOUNDS = (("EnsaioReto", 0), ("EnsaioCima", 1), ("EnsaioEsquerda", 2), ("EnsaioDireita", 3))
+
+
+def rehearsal_cue(kind, tonic):
+    """The rehearsal of a strike: the warning's ping note (so the ear ties the rehearsal to the attack), drier and
+    softer, over a short dull knock of metal. No bell, no xylophone."""
+    note = synth.midi(tonic + 48 + (0, 3, 7, 10)[kind])
+    seconds = 0.09
+    ping = synth.lowpass(synth.square(synth.TAU * note * synth.t_axis(seconds), 3), 3200.0) * synth.env_ad(seconds, 0.001, 55.0)
+    knock = synth.lowpass(synth.clank(synth.midi(tonic + 24 + 2 * kind), 0.08, 930 + kind, 60.0), 2400.0)
+    return synth.mix(ping * 0.55, knock * 0.45)
+
+
 def effects():
     tonic = ROOKIE["tonic"]
-    return {
+    cues = {name: rehearsal_cue(kind, tonic) for name, kind in REHEARSAL_SOUNDS}
+    return cues | {
         "Aparada": synth.mix(synth.clank(synth.midi(tonic + 43), 0.22, 901, 26.0) * 0.8, synth.tick(902) * 0.6,
                              synth.zap(2400.0, 900.0, 0.08) * 0.25),
         "Esquiva": synth.bandpass(synth.noise(0.22, 903), 900.0, 5200.0)
@@ -161,6 +182,8 @@ def write_song(name, spec, folder):
     data = {
         "format": FORMAT, "name": name, "milliBpm": made["milli"], "beatsPerBar": 4, "chart": chart,
         "parts": [{"name": n, "role": roles[n], "firstBar": first, "bars": bars} for n, first, bars in made["parts"]],
+        "rehearsals": [{"bar": first + i, "phraseBar": first + i + 1, "bars": 1}
+                       for n, first, bars in made["parts"] if roles[n] == "fight" for i in range(0, bars, 2)],
         "layers": layers, "sha256": [sha256(os.path.join(folder, f)) for f in layers],
     }
     with open(os.path.join(folder, f"{name}_Song.json"), "w", encoding="utf-8", newline="\n") as f:
@@ -203,8 +226,8 @@ def main(listen_folder):
             for layer in synth.SONG_LAYERS:
                 shutil.copyfile(os.path.join(AUDIO, f"{name}_{layer}.wav"), os.path.join(listen_folder, f"{name}_{layer}.wav"))
         synth.write_wav(os.path.join(listen_folder, "Efeitos.wav"), np.concatenate(reel))
-        page.append(dict(id="ef", name="Efeitos da luta", seconds=at, about="Aparada, esquiva, golpe levado, contra-ataque, "
-                         "fúria, gongo, nocaute, vitória e derrota, um depois do outro (toque no nome para pular).",
+        page.append(dict(id="ef", name="Efeitos da luta", seconds=at, about="Ensaio do reto, de cima, da esquerda e da direita; "
+                         "aparada, esquiva, golpe levado, contra-ataque, fúria, gongo, nocaute, vitória e derrota, um depois do outro (toque no nome para pular).",
                          parts=parts, strikes=[], layers=[("Efeitos", "Efeitos", "Efeitos.wav")],
                          check="Cada efeito sai do mesmo código toda vez; nada de amostra nem de biblioteca."))
         sound_metrics.write_song_page(
@@ -212,7 +235,10 @@ def main(listen_folder):
             ["Ouça no celular, de preferência com fone. É a luta inteira contra o Rebite, feita com os sons e o andamento "
              "do primeiro trecho que você aprovou (o trecho virou a parte A). As camadas tocam juntas; desmarque uma "
              "para ouvir sem ela. Os traços no mapa são os golpes: aviso meia batida antes e a batida metálica no tempo.",
-             "O que decidir de ouvido: a luta inteira tem o mesmo tom do trecho? A pausa soa calma o bastante? O "
+             "Novo: antes de cada frase de golpes vem um compasso de ensaio, sem golpe: o robô mostra a combinação "
+             "com um som curto por tipo de golpe (na mesma nota do aviso), e no compasso seguinte ataca na mesma ordem. "
+             "Os quatro sons de ensaio abrem a lista de efeitos.",
+             "O que decidir de ouvido: dá para acompanhar a combinação pelo ensaio? a luta inteira tem o mesmo tom do trecho? A pausa soa calma o bastante? O "
              "aquecimento deixa claro onde tocar? Algum efeito soa infantil ou de biblioteca?"],
             page,
             "Feito por síntese própria (só matemática, sem amostras, sem IA): a mesma entrada dá os mesmos bytes.",

@@ -21,9 +21,12 @@ namespace JungleDegree.BlowsPerMinute
         public AudioClip knockOut;
         public AudioClip victory;
         public AudioClip defeat;
+        [Tooltip("The rehearsal's sound of each kind (D9), in the order of FightKind.")]
+        public AudioClip[] rehearsal;
 
         public bool IsComplete => parry != null && dodge != null && hit != null && counter != null && fury != null && gong != null
-            && knockOut != null && victory != null && defeat != null;
+            && knockOut != null && victory != null && defeat != null && rehearsal != null && rehearsal.Length == FightKinds.Count
+            && Array.IndexOf(rehearsal, null) < 0;
     }
 
     /// <summary>
@@ -72,6 +75,7 @@ namespace JungleDegree.BlowsPerMinute
         [SerializeField] private BagRig bag;
         [SerializeField] private RingLights lights;
         [SerializeField] private CrowdBeat crowd;
+        [SerializeField] private StrikeRings rings;
         [Tooltip("The parry's flash (a star with ink), scaled from nothing to full.")]
         [SerializeField] private Renderer flash;
         [SerializeField] private Camera eyeCamera;
@@ -98,6 +102,10 @@ namespace JungleDegree.BlowsPerMinute
         private LatencyCalibration calibration;
         private FightReferee referee;
         private StrikeTimeline timeline;
+        private RehearsalPlan rehearsal;
+        private TimingRings timingRings;
+        private readonly RingState[] ringStates = new RingState[TimingRings.Capacity];
+        private int cueNext;
         private readonly FightMotion motion = new FightMotion();
         private SongDefinition song;
         private BeatMap map;
@@ -126,7 +134,7 @@ namespace JungleDegree.BlowsPerMinute
         private void Start()
         {
             if (beat == null || gestures == null || opponent == null || hands == null || bag == null || lights == null
-                || crowd == null || flash == null || hud == null || result == null || warmUp == null || uiInput == null || warmUpSong == null
+                || crowd == null || rings == null || flash == null || hud == null || result == null || warmUp == null || uiInput == null || warmUpSong == null
                 || !sounds.IsComplete || opponent.Definition == null)
             {
                 Debug.LogError("[Fight] director: missing pieces", this);
@@ -156,6 +164,8 @@ namespace JungleDegree.BlowsPerMinute
             song.TryGetPart(SongRole.End, out int endBeat, out _);
             referee = new FightReferee(map, rules, definition.Tuning, pauseFirst, pauseEnd, endBeat, definition.AnswerRules);
             timeline = new StrikeTimeline(map, definition.WindUpBeats);
+            rehearsal = new RehearsalPlan(map, Rehearsals(song), song.BeatsPerBar, definition.Rehearsal);
+            timingRings = new TimingRings(map, definition.RingBeats);
             tapErrors = new double[map.EventCount + (pauseEnd - pauseFirst)];
             StrikeCards.FirstBeats(map, firstCardBeats);
             seenCards = StrikeCards.LoadSeen();
@@ -270,6 +280,7 @@ namespace JungleDegree.BlowsPerMinute
             autoNext = 0;
             furyNext = referee.PauseFirstBeat;
             lastWindEvent = -1;
+            cueNext = 0;
             gongScheduled = false;
             ShowFighters(true);
             uiInput.SetActive(false);
@@ -426,6 +437,7 @@ namespace JungleDegree.BlowsPerMinute
                     Noted(note, songBeat);
                 }
 
+                ScheduleRehearsal(songBeat);
                 if (!gongScheduled && songBeat >= referee.EndBeat - 2d && !referee.Score.IsOver)
                 {
                     gongScheduled = beat.PlayAt(sounds.gong, referee.EndBeat);
@@ -651,6 +663,7 @@ namespace JungleDegree.BlowsPerMinute
                 bag.Show(now);
                 hands.Show(default, pulse);
                 ShowFlash(0f);
+                rings.Show(ringStates, 0);
                 return;
             }
 
@@ -662,6 +675,10 @@ namespace JungleDegree.BlowsPerMinute
             }
 
             ShowSignAndCard(strike, songBeat, fury);
+            bool guiding = phase == Phase.Fight && !fury && songBeat >= 0d;
+            FightKind cueKind = FightKind.Straight;
+            opponent.ShowRehearsal(guiding ? rehearsal.GlowAt(songBeat, out cueKind) : 0f, cueKind);
+            rings.Show(ringStates, guiding ? timingRings.Collect(songBeat, ringStates) : 0);
             opponent.ShowDamage(opponent.Definition.DamageReached(referee.Score.LifeFraction));
             opponent.Show(strike, motion.HurtAt(songBeat), motion.DazedAt(songBeat), pulse, songBeat);
             hud.ShowFury(fury, pulse);
@@ -689,6 +706,32 @@ namespace JungleDegree.BlowsPerMinute
                 : score.End == FightEnd.KnockOut || score.Lethargic ? BibopziFace.Happy
                 : score.End == FightEnd.Defeat ? BibopziFace.Defeat
                 : BibopziFace.Effort);
+        }
+
+        // The rehearsal's sounds (D9), scheduled on the song a beat ahead; a cue already past is skipped.
+        private void ScheduleRehearsal(double songBeat)
+        {
+            while (cueNext < rehearsal.Count && rehearsal.Beat(cueNext) <= songBeat + 1d && !referee.Score.IsOver)
+            {
+                double cue = rehearsal.Beat(cueNext);
+                if (cue >= songBeat)
+                {
+                    beat.PlayAt(sounds.rehearsal[(int)rehearsal.Kind(cueNext)], cue);
+                }
+
+                cueNext++;
+            }
+        }
+
+        private static SongDefinition.Rehearsal[] Rehearsals(SongDefinition fightSong)
+        {
+            var all = new SongDefinition.Rehearsal[fightSong.RehearsalCount];
+            for (int i = 0; i < all.Length; i++)
+            {
+                all[i] = fightSong.RehearsalAt(i);
+            }
+
+            return all;
         }
 
         // The wind-up's sign (which answer, which way) and a new strike's card, on the picture's beat.

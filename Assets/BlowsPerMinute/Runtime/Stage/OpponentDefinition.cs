@@ -79,12 +79,52 @@ namespace JungleDegree.BlowsPerMinute
             public HitWindows ToHitWindows() => HitWindows.FromMilliseconds(perfectMs, goodMs, outerMs);
         }
 
+        /// <summary>
+        /// Decision D9: how much of each phrase the opponent rehearses in the rehearsal bars before it. The first
+        /// <see cref="wholePhrases"/> phrases are rehearsed whole (999: all of them, the henchmen); after them each phrase
+        /// shows its first <see cref="strikesAfter"/> strikes, <see cref="fewerEachPhrase"/> fewer every phrase (never
+        /// under none): the boss rehearses less and less.
+        /// </summary>
+        [Serializable]
+        public struct RehearsalRule
+        {
+            public const int All = 999;
+
+            [Range(0, All)] public int wholePhrases;
+            [Range(0, 16)] public int strikesAfter;
+            [Range(0, 16)] public int fewerEachPhrase;
+
+            public RehearsalRule(int whole, int after, int fewer)
+            {
+                wholePhrases = whole;
+                strikesAfter = after;
+                fewerEachPhrase = fewer;
+            }
+
+            public bool IsValid => wholePhrases >= 0 && wholePhrases <= All && strikesAfter >= 0 && strikesAfter <= 16
+                                   && fewerEachPhrase >= 0 && fewerEachPhrase <= 16;
+
+            /// <summary>How many of its <paramref name="inPhrase"/> strikes the phrase number <paramref name="phrase"/> rehearses.</summary>
+            public int StrikesFor(int phrase, int inPhrase)
+            {
+                if (phrase < wholePhrases)
+                {
+                    return inPhrase;
+                }
+
+                int shown = strikesAfter - (phrase - wholePhrases) * fewerEachPhrase;
+                return Math.Max(0, Math.Min(inPhrase, shown));
+            }
+        }
+
         [Header("Look")]
         [SerializeField] private string displayName = "";
         [SerializeField] private Color eyeIdle = new Color32(0x7F, 0xD3, 0xEE, 0xFF);
         [SerializeField] private Color eyeHot = new Color32(0xFF, 0xC8, 0x3A, 0xFF);
         [Tooltip("The idle eyes from an angry damage stage on.")]
         [SerializeField] private Color eyeAngry = new Color32(0xFF, 0x5A, 0x2E, 0xFF);
+        [Tooltip("The fists in the rehearsal (D9): a cold colour, not the wind-up's heat.")]
+        [SerializeField] private Color rehearsalGlow = new Color32(0x6F, 0xE6, 0xF2, 0xFF);
         [Tooltip("Names of the rig's moving pieces, in the order of every pose's rotations.")]
         [SerializeField] private string[] movingPieces = Array.Empty<string>();
         [Tooltip("One pose per OpponentPose, in its order.")]
@@ -96,6 +136,10 @@ namespace JungleDegree.BlowsPerMinute
         [SerializeField] private SongDefinition song;
         [Tooltip("Beats between the start of the wind-up and the hit (GDD 3.3: never under 300 ms at the song's tempo).")]
         [SerializeField, Range(0.25f, 2f)] private float windUpBeats = 1f;
+        [Tooltip("D9: how much of each phrase it rehearses (henchmen everything; the boss less and less).")]
+        [SerializeField] private RehearsalRule rehearsal = new RehearsalRule(RehearsalRule.All, 0, 0);
+        [Tooltip("Beats before the hit when the timing ring appears over the fist (it closes on the beat).")]
+        [SerializeField, Range(1f, 4f)] private float ringBeats = 2f;
         [SerializeField] private Windows parry = new Windows(45, 90, 150);
         [SerializeField] private Windows dodge = new Windows(60, 130, 180);
         [Tooltip("A hook is dodged by a swipe to either side (the first opponents); off: only away from it (GDD 2.3).")]
@@ -118,6 +162,9 @@ namespace JungleDegree.BlowsPerMinute
         public Color EyeIdle => eyeIdle;
         public Color EyeHot => eyeHot;
         public Color EyeAngry => eyeAngry;
+        public Color RehearsalGlow => rehearsalGlow;
+        public RehearsalRule Rehearsal => rehearsal;
+        public float RingBeats => ringBeats;
         public int DamageStageCount => damageStages.Length;
         public DamageStage DamageStageAt(int index) => damageStages[index];
         public string[] MovingPieces => movingPieces;
@@ -230,6 +277,11 @@ namespace JungleDegree.BlowsPerMinute
             if (swipeLeadMs < 0 || swipeLeadMs > AnswerRules.MaxSwipeLeadSeconds * 1000d)
             {
                 return "the swipe's lead is out of range";
+            }
+
+            if (!rehearsal.IsValid || float.IsNaN(ringBeats) || ringBeats < 1f || ringBeats > 4f)
+            {
+                return "the rehearsal rule or the ring's lead is out of range";
             }
 
             if (!parry.IsValid || !dodge.IsValid)

@@ -103,6 +103,7 @@ namespace JungleDegree.BlowsPerMinute.Editor
             RingLights lights = Ring(key);
             OpponentRig opponent = OpponentRig(definition);
             (HeroHands hands, Camera eyeCamera) = Hero(cast);
+            StrikeRings rings = Rings(opponent, eyeCamera);
             Camera wideCamera = Camera("Ring Camera", WideFieldOfView);
             wideCamera.transform.position = WidePosition;
             wideCamera.transform.LookAt(WideTarget);
@@ -119,7 +120,7 @@ namespace JungleDegree.BlowsPerMinute.Editor
             var director = new GameObject("Fight", typeof(FightDirector));
             var fight = director.GetComponent<FightDirector>();
             Set(fight, ("beat", beat), ("gestures", input.GetComponent<GestureInput>()), ("opponent", opponent), ("hands", hands),
-                ("bag", bag), ("lights", lights), ("crowd", crowd), ("flash", flash), ("eyeCamera", eyeCamera),
+                ("bag", bag), ("lights", lights), ("crowd", crowd), ("rings", rings), ("flash", flash), ("eyeCamera", eyeCamera),
                 ("wideCamera", wideCamera), ("hud", screens.Hud), ("result", screens.Result), ("warmUp", screens.WarmUp),
                 ("uiInput", screens.UiInput), ("warmUpSong", warmUpSong),
                 ("deviceRun", deviceRun.GetComponent<DeviceRunRecorder>()));
@@ -145,8 +146,12 @@ namespace JungleDegree.BlowsPerMinute.Editor
                 knockOut = SongImport.Effect("Nocaute"),
                 victory = SongImport.Effect("Vitoria"),
                 defeat = SongImport.Effect("Derrota"),
+                rehearsal = Array.ConvertAll(RehearsalSounds, SongImport.Effect),
             };
         }
+
+        /// <summary>The rehearsal's effect of each kind, in the order of <see cref="FightKind"/> (D9).</summary>
+        private static readonly string[] RehearsalSounds = { "EnsaioReto", "EnsaioCima", "EnsaioEsquerda", "EnsaioDireita" };
 
         private static void SetSounds(FightDirector director, FightSounds sounds)
         {
@@ -161,6 +166,7 @@ namespace JungleDegree.BlowsPerMinute.Editor
             property.FindPropertyRelative("knockOut").objectReferenceValue = sounds.knockOut;
             property.FindPropertyRelative("victory").objectReferenceValue = sounds.victory;
             property.FindPropertyRelative("defeat").objectReferenceValue = sounds.defeat;
+            Fill(property.FindPropertyRelative("rehearsal"), sounds.rehearsal);
             serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 
@@ -356,15 +362,18 @@ namespace JungleDegree.BlowsPerMinute.Editor
             Material body = StageArt.Vinyl("Rebite", Color.white, false, 0.15f);
             Material glow = StageArt.Vinyl("RebiteGlow", Color.white, true);
             Material eyes = StageArt.Vinyl("RebiteEyes", definition.EyeIdle, true);
+            Material fistGlow = StageArt.Vinyl("RebiteFistGlow", definition.RehearsalGlow, true);
             Material ink = StageArt.Outline("RebiteInk", OpponentOutline);
             var made = new Dictionary<string, Transform>();
             foreach (StageArt.Piece piece in rig.pieces)
             {
                 bool glows = piece.name == "RebiteHalo" || piece.name == SparksPiece;
                 bool lit = piece.name == "RebiteEyes";
+                bool rehearses = Array.IndexOf(FistGlows, piece.name) >= 0;
                 Transform parent = string.IsNullOrEmpty(piece.parent) ? root.transform : made[piece.parent];
-                MeshRenderer renderer = Piece(piece.name, parent, piece.file, lit ? eyes : glows ? glow : body,
-                    lit || glows ? null : ink);
+                MeshRenderer renderer = Piece(piece.name, parent, piece.file,
+                    lit ? eyes : rehearses ? fistGlow : glows ? glow : body, lit || glows ? null : ink);
+                renderer.enabled = !rehearses;
                 Vector3 parentPivot = string.IsNullOrEmpty(piece.parent) ? Vector3.zero : rig.PieceNamed(piece.parent).Pivot;
                 renderer.transform.localPosition = piece.Pivot - parentPivot;
                 made[piece.name] = renderer.transform;
@@ -411,8 +420,33 @@ namespace JungleDegree.BlowsPerMinute.Editor
             serialized.FindProperty("eyes").objectReferenceValue = made["RebiteEyes"].GetComponent<Renderer>();
             serialized.FindProperty("halo").objectReferenceValue = made["RebiteHalo"].GetComponent<Renderer>();
             serialized.FindProperty("steam").objectReferenceValue = made["RebiteSteam"].GetComponent<Renderer>();
+            Fill(serialized.FindProperty("fistGlows"), Array.ConvertAll(FistGlows, name => (UnityEngine.Object)made[name].GetComponent<Renderer>()));
             serialized.ApplyModifiedPropertiesWithoutUndo();
             return opponent;
+        }
+
+        /// <summary>The rehearsal's fist glows, by <see cref="TimingRings.SideOf"/> (0 the figure's right, 1 its left).</summary>
+        private static readonly string[] FistGlows = { "RebiteFistGlowRight", "RebiteFistGlowLeft" };
+
+        // The timing rings (D9): a pool of TimingRings.Capacity ring pieces, hidden until the fight shows them.
+        private static StrikeRings Rings(OpponentRig opponent, Camera eyeCamera)
+        {
+            var go = new GameObject("Timing Rings", typeof(StrikeRings));
+            Material band = StageArt.Vinyl("TimingRing", Color.white, true);
+            var pool = new UnityEngine.Object[TimingRings.Capacity];
+            for (int i = 0; i < pool.Length; i++)
+            {
+                MeshRenderer ring = Piece("Ring " + (i + 1), go.transform, "anel_tempo", band, null);
+                ring.enabled = false;
+                pool[i] = ring;
+            }
+
+            var rings = go.GetComponent<StrikeRings>();
+            Set(rings, ("opponent", opponent), ("eyeCamera", eyeCamera));
+            var serialized = new SerializedObject(rings);
+            Fill(serialized.FindProperty("rings"), pool);
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            return rings;
         }
 
         // ---- the hero -----------------------------------------------------------------------------------------------------

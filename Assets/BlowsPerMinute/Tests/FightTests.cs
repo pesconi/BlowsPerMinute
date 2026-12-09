@@ -289,7 +289,7 @@ namespace JungleDegree.BlowsPerMinute.Tests
         {
             var opponent = AssetDatabase.LoadAssetAtPath<OpponentDefinition>(StageArt.OpponentPath);
             BeatMap map = opponent.Song.ReadChart();
-            Assert.AreEqual(8d, map.Beat(0), 1e-9, "the first strike, a jab, on beat 8");
+            Assert.AreEqual(12d, map.Beat(0), 1e-9, "the first strike, a jab, on beat 12 (after its rehearsal)");
             Assert.AreEqual((int)FightKind.Straight, map.Kind(0));
             int firstHook = -1;
             for (int i = 0; i < map.EventCount && firstHook < 0; i++)
@@ -297,7 +297,7 @@ namespace JungleDegree.BlowsPerMinute.Tests
                 firstHook = map.Kind(i) == (int)FightKind.FromLeft ? i : -1;
             }
 
-            Assert.AreEqual(16d, map.Beat(firstHook), 1e-9, "the first hook, from the left, on beat 16");
+            Assert.AreEqual(22d, map.Beat(firstHook), 1e-9, "the first hook, from the left, on beat 22");
             Assert.AreEqual(StageMoments.BeatOf(StageMoment.Dodge), map.Beat(firstHook) + 0.05d, 1e-9);
             Assert.AreEqual(StageMoments.BeatOf(StageMoment.Parry), map.Beat(0) + 0.05d, 1e-9);
         }

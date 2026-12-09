@@ -37,10 +37,14 @@ usuário na página de escuta da L.3 antes de serem dados como aprovados. Licen�
 | `Assets/BlowsPerMinute/Audio/Efeito_Nocaute.wav` | idem | idem |
 | `Assets/BlowsPerMinute/Audio/Efeito_Vitoria.wav` | idem | idem |
 | `Assets/BlowsPerMinute/Audio/Efeito_Derrota.wav` | idem | idem |
+| `Assets/BlowsPerMinute/Audio/Efeito_EnsaioReto.wav` | idem | L.4b, 2026-12-09: feito pelo script (o ensaio da decisão D9); aguarda a escuta do usuário. |
+| `Assets/BlowsPerMinute/Audio/Efeito_EnsaioCima.wav` | idem | idem |
+| `Assets/BlowsPerMinute/Audio/Efeito_EnsaioEsquerda.wav` | idem | idem |
+| `Assets/BlowsPerMinute/Audio/Efeito_EnsaioDireita.wav` | idem | idem |
 
 ## Modelos e imagens
 
-Feitos pelo estúdio em código: os modelos do palco e do adversário (`Tools/blender/palco.py`, `Tools/blender/rebite.py`, `Tools/blender/saco.py`,
+Feitos pelo estúdio em código: os modelos do palco e do adversário (`Tools/blender/palco.py`, `Tools/blender/rebite.py`, `Tools/blender/saco.py`, `Tools/blender/anel.py`,
 dados em `Tools/blender/out`) pela fábrica de modelos do kit; o personagem, as mãos e o atlas de rostos vêm do pacote
 `com.jungledegree.studiocast`; o círculo, a estrela e a borda vermelha da interface (`Assets/BlowsPerMinute/UI/Circle.png`, `Star.png`, `Edge.png`)
 são desenhados pela configuração. Licença: do estúdio.

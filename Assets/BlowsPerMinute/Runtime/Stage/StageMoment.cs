@@ -27,6 +27,8 @@ namespace JungleDegree.BlowsPerMinute
         SignDodge,
         Damage,
         Fury,
+        Rehearsal,
+        TimingRing,
     }
 
     public static class StageMoments
@@ -37,16 +39,18 @@ namespace JungleDegree.BlowsPerMinute
         private static readonly string[] Names =
         {
             "ao-vivo", "guarda", "preparo", "aparada", "contra", "esquiva", "golpe", "letargia", "resultado", "aquecimento", "ringue",
-            "cartao", "sinal-esquiva", "dano", "furia",
+            "cartao", "sinal-esquiva", "dano", "furia", "ensaio", "anel",
         };
 
-        // The song beat each moment stops on (Faixa1_Rebite: the first strike, a jab, on beat 8; the first hook, from the
-        // left, on beat 16; the pause on beats 72 to 87; the warm-up's taps from beat 4). The counter and the hit stop when
-        // their words have popped; the hit's strike lands when its window closes (a quarter beat late). The result has no
-        // beat: it waits for the end of the fight. The card of the jab shows from beat 2, the hook's from beat 10 (its
-        // wind-up from 15); the perfect fight has brought Rebite under 35% of its life by beat 70 and the fury beats from 72.
+        // The song beat each moment stops on (Faixa1_Rebite since L.4b: bar 2, beats 8 to 11, rehearses the first phrase;
+        // its first strike, a jab, on beat 12; the first hook, from the left, on beat 22; the pause on beats 72 to 87; the
+        // warm-up's taps from beat 4). The counter and the hit stop when their words have popped; the hit's strike lands
+        // when its window closes (a quarter beat late). The result has no beat: it waits for the end of the fight. The card
+        // of the jab shows from beat 6, the hook's from beat 16 (its wind-up from 21); the perfect fight has brought Rebite
+        // under 35% of its life by beat 70 and the fury beats from 72. The rehearsal stops on its first cue (beat 8, the
+        // fist lit) and the ring at 11.4 (the rings of the strikes on 12 and 13 closing on the same fist).
         private static readonly double[] Beats =
-            { -1d, 6.5d, 7.5d, 8.05d, 9.2d, 16.05d, 8.45d, 75.5d, -1d, 8.05d, 4d, 4.5d, 15.6d, 70.5d, 78.1d };
+            { -1d, 5.5d, 11.5d, 12.05d, 13.2d, 22.05d, 12.45d, 75.5d, -1d, 8.05d, 4d, 6.5d, 21.6d, 70.5d, 78.1d, 8d, 11.4d };
 
         /// <summary>The name of a moment (as the captures and the argument call it).</summary>
         public static string NameOf(StageMoment moment) => Names[(int)moment];

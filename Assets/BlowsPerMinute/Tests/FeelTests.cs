@@ -199,18 +199,18 @@ namespace JungleDegree.BlowsPerMinute.Tests
             BeatMap map = opponent.Song.ReadChart();
             var first = new double[StrikeCards.Count];
             StrikeCards.FirstBeats(map, first);
-            Assert.AreEqual(8d, first[StrikeCards.Parry]);
-            Assert.AreEqual(16d, first[StrikeCards.Hook]);
+            Assert.AreEqual(12d, first[StrikeCards.Parry]);
+            Assert.AreEqual(22d, first[StrikeCards.Hook]);
             Assert.IsNaN(first[StrikeCards.Overhead], "Rebite throws nothing from above");
 
             Assert.AreEqual(-1, StrikeCards.CardAt(1d, first, 0));
             Assert.AreEqual(StrikeCards.Parry, StrikeCards.CardAt(StageMoments.BeatOf(StageMoment.Card), first, 0));
             Assert.AreEqual(StrikeCards.Hook, StrikeCards.CardAt(StageMoments.BeatOf(StageMoment.SignDodge), first, 0));
-            Assert.AreEqual(-1, StrikeCards.CardAt(17.5d, first, 0));
+            Assert.AreEqual(-1, StrikeCards.CardAt(14.5d, first, 0));
 
-            int seen = StrikeCards.SeenBy(12d, first, 0);
+            int seen = StrikeCards.SeenBy(14d, first, 0);
             Assert.AreEqual(1 << StrikeCards.Parry, seen);
-            Assert.AreEqual(-1, StrikeCards.CardAt(5d, first, seen), "a card seen once does not come back");
+            Assert.AreEqual(-1, StrikeCards.CardAt(8d, first, seen), "a card seen once does not come back");
 
             Assert.AreEqual(StrikeSign.Tap, StrikeCards.SignOf(FightKind.Straight));
             Assert.AreEqual(StrikeSign.SwipeRight, StrikeCards.SignOf(FightKind.FromLeft), "away from the hook");

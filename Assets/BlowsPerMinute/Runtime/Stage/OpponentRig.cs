@@ -8,8 +8,10 @@ namespace JungleDegree.BlowsPerMinute
     /// recoil of a counter or a fury blow, the dazed slump of the lethargy), lights the eyes from cold to hot with the halo
     /// behind them (dim when dazed), puffs the steam and squashes the figure a little on every beat (volume kept). Since
     /// L.4a it also shows the definition's damage stages for the life left (<see cref="ShowDamage"/>: extra rigid pieces,
-    /// sparks crackling on the beats, angry eyes and a steady smoke). Allocates nothing per call; the eyes get their own
-    /// material once.
+    /// sparks crackling on the beats, angry eyes and a steady smoke). Since L.4b (D9) it rehearses
+    /// (<see cref="ShowRehearsal"/>): the fist that will throw a kind lights in the rehearsal's colour and swells a little,
+    /// and the arm sketches a third of its wind-up, with the eyes left cold. Allocates nothing per call; the eyes and each
+    /// fist's glow get their own material once.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class OpponentRig : MonoBehaviour
@@ -29,6 +31,12 @@ namespace JungleDegree.BlowsPerMinute
         [SerializeField] private int[] damageStageOf = System.Array.Empty<int>();
         [Tooltip("Among the damage pieces, the sparks: they crackle on the beats instead of staying on.")]
         [SerializeField] private Renderer sparks;
+        [Tooltip("The rehearsal's glow over each fist, by TimingRings.SideOf (0 the figure's right, 1 its left); hidden until lit.")]
+        [SerializeField] private Renderer[] fistGlows = System.Array.Empty<Renderer>();
+        [Tooltip("How far the rehearsal sketches the wind-up (0..1 of it).")]
+        [SerializeField, Range(0f, 1f)] private float rehearsalSketch = 0.3f;
+        [Tooltip("How much a lit fist's glow swells (scale at full light).")]
+        [SerializeField, Range(1f, 1.5f)] private float rehearsalSwell = 1.12f;
         [Tooltip("How much the figure squashes on a beat (fraction of its height).")]
         [SerializeField, Range(0f, 0.1f)] private float beatSquash = 0.025f;
         [Tooltip("How far the head nods on a beat (degrees).")]
@@ -38,6 +46,10 @@ namespace JungleDegree.BlowsPerMinute
 
         private static readonly int TintColor = Shader.PropertyToID("_TintColor");
         private Material eyeMaterial;
+        private readonly Material[] fistMaterials = new Material[2];
+        private Vector3 fistScale;
+        private float rehearsal;
+        private FightKind rehearsalKind;
         private Vector3 haloScale;
         private Vector3 steamScale;
         private Vector3 sparksScale;
@@ -80,7 +92,8 @@ namespace JungleDegree.BlowsPerMinute
             string problem = definition == null ? "no definition" : definition.Validate();
             if (problem == null && (root == null || head == null || eyes == null || halo == null || steam == null
                 || movingPieces.Length != definition.MovingPieces.Length || damagePieces.Length != damageStageOf.Length
-                || System.Array.IndexOf(damagePieces, null) >= 0))
+                || System.Array.IndexOf(damagePieces, null) >= 0 || fistGlows.Length != 2
+                || System.Array.IndexOf(fistGlows, null) >= 0))
             {
                 problem = "the rig's pieces do not match the definition";
             }
@@ -93,6 +106,14 @@ namespace JungleDegree.BlowsPerMinute
             }
 
             eyeMaterial = eyes.material;
+            for (int i = 0; i < fistGlows.Length; i++)
+            {
+                fistMaterials[i] = fistGlows[i].material;
+                fistMaterials[i].SetColor(TintColor, definition.RehearsalGlow);
+                fistGlows[i].enabled = false;
+            }
+
+            fistScale = fistGlows[0].transform.localScale;
             haloScale = halo.transform.localScale;
             steamScale = steam.transform.localScale;
             sparksScale = sparks != null ? sparks.transform.localScale : Vector3.one;
@@ -107,6 +128,47 @@ namespace JungleDegree.BlowsPerMinute
             if (eyeMaterial != null)
             {
                 Destroy(eyeMaterial);
+            }
+
+            for (int i = 0; i < fistMaterials.Length; i++)
+            {
+                if (fistMaterials[i] != null)
+                {
+                    Destroy(fistMaterials[i]);
+                }
+            }
+        }
+
+        /// <summary>Where a fist is now (by <see cref="TimingRings.SideOf"/>): the timing ring's anchor.</summary>
+        public Vector3 FistPosition(int side) => fistGlows[side].transform.position;
+
+        /// <summary>
+        /// The rehearsal for the next <see cref="Show"/> (D9): how lit (0..1) the fist that throws <paramref name="kind"/>
+        /// is; 0 is no rehearsal.
+        /// </summary>
+        public void ShowRehearsal(float glow, FightKind kind)
+        {
+            rehearsal = Mathf.Clamp01(glow);
+            rehearsalKind = kind;
+            if (!ready)
+            {
+                return;
+            }
+
+            int lit = TimingRings.SideOf(kind);
+            for (int i = 0; i < fistGlows.Length; i++)
+            {
+                float amount = i == lit ? rehearsal : 0f;
+                bool visible = amount > 0.01f;
+                if (fistGlows[i].enabled != visible)
+                {
+                    fistGlows[i].enabled = visible;
+                }
+
+                if (visible)
+                {
+                    fistGlows[i].transform.localScale = fistScale * Mathf.Lerp(1f, rehearsalSwell, amount);
+                }
             }
         }
 
@@ -150,15 +212,19 @@ namespace JungleDegree.BlowsPerMinute
             OpponentDefinition.Pose hit = definition.PoseOf(StrikeOf(motion.StrikeKind));
             OpponentDefinition.Pose recoil = definition.PoseOf(OpponentPose.Hurt);
             OpponentDefinition.Pose slump = definition.PoseOf(OpponentPose.Dazed);
+            OpponentDefinition.Pose sketch = definition.PoseOf(WindUpOf(rehearsalKind));
+            float sketched = rehearsalSketch * rehearsal * (1f - windUp) * (1f - strike);
             for (int i = 0; i < movingPieces.Length; i++)
             {
                 Quaternion q = Quaternion.Slerp(guard.rotations[i], slump.rotations[i], dazed);
+                q = Quaternion.Slerp(q, sketch.rotations[i], sketched);
                 q = Quaternion.Slerp(q, wind.rotations[i], windUp);
                 q = Quaternion.Slerp(q, hit.rotations[i], strike);
                 movingPieces[i].localRotation = Quaternion.Slerp(q, recoil.rotations[i], hurt);
             }
 
             float standAt = Mathf.Lerp(guard.standAt, slump.standAt, dazed);
+            standAt = Mathf.Lerp(standAt, sketch.standAt, sketched);
             standAt = Mathf.Lerp(standAt, wind.standAt, windUp);
             standAt = Mathf.Lerp(standAt, hit.standAt, strike);
             standAt = Mathf.Lerp(standAt, recoil.standAt, hurt);

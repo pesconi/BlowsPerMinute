@@ -557,3 +557,33 @@ crus no relatório; se der bem menos, a D8 volta ao usuário refeita com esses f
 ~35 ms a cada ~5 s no A06 são investigados como trabalho técnico na mesma entrega; (4) pedido ao kit, junto da próxima
 entrega K: o `result.json` do executor da fazenda (K.29) passa a registrar a taxa da tela e o período de vsync do
 aparelho (o instrumentador já usa `dumpsys`). Os 60 fps obrigatórios e o critério da D7 não mudam.
+
+### 2026-12-09 — D9 — Sequências legíveis: ensaio do robô e anel de tempo — D (ensaio e anel) — usuário
+
+O usuário jogou a L.4 no OPPO e achou "jogável e legal", mas se perde depois do 3º ou 4º golpe nas sequências, e
+escolheu a opção D, "ensaio e anel". **Decidido:** (1) antes de uma sequência, o robô mostra a combinação num compasso
+sem golpe (o punho que vai bater acende no ritmo, com um som curto por tipo de golpe) e no compasso seguinte ataca de
+verdade, na mesma ordem; (2) um anel encolhe sobre o punho que vai bater e fecha na batida; (3) os capangas ensaiam
+tudo; o chefe ensaia cada vez menos (o campo fica pronto para a L.5). Entrega L.4b no plano; o desenho técnico é a T22.
+
+### 2026-12-09 — T22 — Ensaio e anel como dados da pauta e do adversário, em classes puras — técnica — decidida pelo maestro
+
+Para a D9 (L.4b). (1) **Pauta:** `Tools/audio/faixa_rebite.py` faz as partes de luta (A, B, Final) em pares de
+compassos, um de ensaio (linha de golpe vazia) e um de ataque; o JSON passa a `blowsperminute.song/2` com
+`rehearsals` (compasso do ensaio, compasso da frase, compassos), e o `SongDefinition` recusa ensaio com golpe, frase
+vazia, fora de ordem ou fora da música. O kit não precisa saber do ensaio (o jogo marca no seu JSON; nenhum pedido
+K.x). A faixa 1 tem agora 45 golpes (29 antes da pausa, 12 frases ensaiadas); o primeiro golpe cai na batida 12. (2)
+**Dados do adversário:** `RehearsalRule` (frases inteiras, golpes depois, um a menos por frase; 999 = todas, o
+capanga), antecedência do anel (`ringBeats`, Rebite 2 batidas) e a cor do ensaio no visual. (3) **Classes puras:**
+`RehearsalPlan` (as pistas: batida = golpe − compassos × batidas por compasso, tipo, evento; `GlowAt` com cursor) e
+`TimingRings` (anéis de `hit − ringBeats` até `hit`, lado do punho, profundidade no mesmo punho, capacidade 6), ambas
+em arrays fixos, sem alocação por quadro. (4) **Som:** quatro efeitos `Efeito_Ensaio*` na mesma nota do aviso do kit
+(o ouvido liga ensaio e ataque), mais secos e baixos, agendados no relógio de áudio uma batida antes
+(`StageBeat.PlayAt`). (5) **Vista:** casca de brilho chanfrada com friso sobre cada luva (`rebite.py`, peças
+`RebiteFistGlow*`, material próprio por punho criado uma vez; o braço esboça 30% do preparo, os olhos ficam frios) e
+o anel (`Tools/blender/anel.py`: aro de tinta, faixa tingível, aro interno e quatro dentes), num pool de 6 anéis
+montado pelo Editor (`StrikeRings`); dourado para aparar, ciano para esquivar, o seguinte do mesmo punho a 45%,
+desligados fora da luta e na fúria. (6) **Ajuste:** com menos golpes, Rebite passa a vida 110 e stamina 20 (≈ 70% dos
+29 golpes antes da pausa): a luta perfeita ainda deixa o Rebite abaixo de 35% antes da batida 70.5 e nocauteia na
+pausa (testes de nocaute e das fotos de dano e fúria). Os momentos de captura foram refeitos para a nova pauta e
+ganharam "ensaio" (batida 8) e "anel" (11.4).

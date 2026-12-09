@@ -26,6 +26,7 @@ namespace JungleDegree.BlowsPerMinute
     public sealed class SongDefinition : ScriptableObject
     {
         public const int MaxParts = 32;
+        public const int MaxRehearsals = 64;
 
         [Serializable]
         public struct Part
@@ -36,12 +37,26 @@ namespace JungleDegree.BlowsPerMinute
             public int bars;
         }
 
+        /// <summary>
+        /// Decision D9: <see cref="bars"/> bars from <see cref="bar"/> carry no strike; in them the opponent shows the
+        /// phrase that starts at <see cref="phraseBar"/> (the same strikes, shifted back by
+        /// <c>(phraseBar − bar) × beatsPerBar</c> beats). Absolute bars of the song.
+        /// </summary>
+        [Serializable]
+        public struct Rehearsal
+        {
+            public int bar;
+            public int phraseBar;
+            public int bars;
+        }
+
         [SerializeField] private string songName = "";
         [SerializeField] private AudioClip[] layers = Array.Empty<AudioClip>();
         [SerializeField] private int milliBeatsPerMinute = 96000;
         [SerializeField] private int beatsPerBar = 4;
         [SerializeField, TextArea] private string chart = "";
         [SerializeField] private Part[] parts = Array.Empty<Part>();
+        [SerializeField] private Rehearsal[] rehearsals = Array.Empty<Rehearsal>();
 
         public string SongName => songName;
         public AudioClip[] Layers => layers;
@@ -50,12 +65,15 @@ namespace JungleDegree.BlowsPerMinute
         public string Chart => chart;
         public int PartCount => parts.Length;
         public Part PartAt(int index) => parts[index];
+        public int RehearsalCount => rehearsals.Length;
+        public Rehearsal RehearsalAt(int index) => rehearsals[index];
 
         /// <summary>Bars from the first part's start to the last part's end.</summary>
         public int Bars => parts.Length == 0 ? 0 : parts[parts.Length - 1].firstBar + parts[parts.Length - 1].bars;
 
         /// <summary>Fills the asset (the Editor's importer; nothing calls it at run time).</summary>
-        public void Set(string name, AudioClip[] clips, int milliBpm, int barBeats, string chartText, Part[] songParts)
+        public void Set(string name, AudioClip[] clips, int milliBpm, int barBeats, string chartText, Part[] songParts,
+            Rehearsal[] songRehearsals)
         {
             songName = name;
             layers = clips;
@@ -63,6 +81,7 @@ namespace JungleDegree.BlowsPerMinute
             beatsPerBar = barBeats;
             chart = chartText;
             parts = songParts;
+            rehearsals = songRehearsals;
         }
 
         /// <summary>The chart, read and checked by the kit (null when it does not read).</summary>
@@ -160,7 +179,59 @@ namespace JungleDegree.BlowsPerMinute
                 return "the chart goes past the song";
             }
 
+            return ValidateRehearsals(map, nextBar);
+        }
+
+        /// <summary>
+        /// Rehearsals in order, inside the song, not overlapping, each ending before its phrase; the rehearsal bars carry
+        /// no strike and the phrase (as long as the rehearsal) at least one.
+        /// </summary>
+        private string ValidateRehearsals(BeatMap map, int songBars)
+        {
+            if (rehearsals == null || rehearsals.Length > MaxRehearsals)
+            {
+                return "too many rehearsals";
+            }
+
+            int free = 0;
+            foreach (Rehearsal r in rehearsals)
+            {
+                if (r.bars < 1 || r.bar < free || r.bar + r.bars > r.phraseBar || r.phraseBar + r.bars > songBars)
+                {
+                    return "a rehearsal is out of order or out of the song";
+                }
+
+                if (CountEvents(map, r.bar, r.bars) != 0)
+                {
+                    return "a rehearsal bar carries a strike";
+                }
+
+                if (CountEvents(map, r.phraseBar, r.bars) == 0)
+                {
+                    return "a rehearsal shows an empty phrase";
+                }
+
+                free = r.phraseBar + r.bars;
+            }
+
             return null;
+        }
+
+        private int CountEvents(BeatMap map, int firstBar, int bars)
+        {
+            double from = firstBar * beatsPerBar;
+            double to = (firstBar + bars) * beatsPerBar;
+            int count = 0;
+            for (int i = 0; i < map.EventCount; i++)
+            {
+                double beat = map.Beat(i);
+                if (beat >= from && beat < to)
+                {
+                    count++;
+                }
+            }
+
+            return count;
         }
     }
 }
