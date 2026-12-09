@@ -19,6 +19,15 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
   ([`decisoes.md`](decisoes.md#pendentes)). Já decididas: D2 (direção de arte), D3 (Brasil e Portugal em foco, loja
   traduzida e aberta ao mundo), D4 (gate no OPPO com folga), D7 (gate enxuto na fazenda, só nos marcos); a D6 foi
   encerrada pela D7.
+- **ACEITE PENDENTE DA L.4 (para o usuário, no celular), preparado em 2026-12-09:** o APK novo (L.4a) está instalado no
+  OPPO como "BlowsPerMinute" (validado: configuração, EditMode 44/44, isolamento e build PASS; abriu direto na luta,
+  sem queda, sem erro no logcat). **O que fazer:** abrir "BlowsPerMinute"; fazer o aquecimento no saco (calibração);
+  você e a esposa jogam 10 lutas cada. **O que observar:** (1) é divertido, dá vontade de jogar de novo? (2) ficou
+  claro quando aparar (toque) e quando esquivar (deslize)? (3) os toques parecem no tempo da música (antes ficavam
+  ~60 ms adiantados)? **O que responder:** "divertido" ou "não divertido" (cada um), mais uma frase em cada ponto
+  (claro/confuso; no tempo/adiantado/atrasado). Se não for divertido, o projeto para aqui. Os números das lutas ficam
+  em `lutas.csv` (`adb shell run-as com.jungledegree.blowsperminute.dev cat files/lutas.csv`). O ajuste de janelas,
+  preparo, vibração e contra-ataque só vem depois das respostas.
 - **Aceite da L.4a:** na fazenda (L.4a-f, 2026-12-09): Galaxy A36 5G e Pixel 9 aprovados no critério da D7, o robô
   vence, capturas conferidas; Galaxy A06 reprovado (~57 por segundo), ficha D8. Falta só o que pede mão humana: o
   playtest da L.4 no OPPO.
