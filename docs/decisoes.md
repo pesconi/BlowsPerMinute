@@ -15,7 +15,7 @@ de ritmo, T71 gesto com hora e calibração, T72 música em partes e robôs de p
 |---|---|---|---|
 | D1 | Nome na loja (o atual, "jogo lutador" / BlowsPerMinute, é de trabalho; busca de marca e na loja antes) e application ID definitivo | antes da entrega de loja | a publicação (L.9) |
 | D5 | Qual chefe sobe ao ringue: o próprio Rei Sucata ou uma armadura dele (GDD 12.9), com imagens | ficha pronta (L.1, 2026-12-08); pode esperar a L.5 | o modelo do chefe (L.5) |
-| D8 | O celular fraco (Galaxy A06) roda a luta a ~57 quadros por segundo: deixar um modo leve automático, trocar o aparelho fraco ou aceitar | ficha pronta (L.4a-f, 2026-12-09); até o marco da D7 antes da L.5 | o gate da D7 no aparelho fraco (não bloqueia a L.4) |
+| D8 | O celular fraco (Galaxy A06) roda a luta a ~57 quadros por segundo | **suspensa pela T21** (2026-12-09): os registros apontam a cadência da tela do A06 (~56,9 Hz), não o jogo; volta como ficha refeita só se a cena vazia no A06, na rodada do marco antes da L.5, der quadro bem abaixo de 17,6 ms | nada agora |
 
 Também em aberto, sem ficha ainda (GDD seção 12; entram como fichas quando a entrega que depende delas chegar): direção
 da esquiva, aparar por toque ou por segurar, decisão por pontos como vitória, vidas do jogador, ordem das 18 lutas,
@@ -23,6 +23,8 @@ história dos capangas, combos, o que a moeda compra, tamanho das faixas, jogar 
 canhotos e acessibilidade, vitrine da loja.
 
 ### Ficha D8 — o celular fraco a ~57 quadros por segundo (2026-12-09, L.4a-f)
+
+**Suspensa pela T21 (não foi ao usuário):** o diagnóstico abaixo foi contestado pela verificação com dois agentes; fica como registro.
 
 ```text
 DECISÃO D8 — O Galaxy A06 roda a luta a ~57 quadros por segundo: o que fazemos
@@ -536,3 +538,22 @@ na fazenda (Developer Device Platform, gcloud do usuário) nos três aparelhos d
 duas e vale 2 de 3; 10 min no máximo por execução). Isto é uma rodada a mais, fora dos marcos; os marcos da D7 (antes
 da L.5, depois do chefe, antes da loja) continuam. O playtest humano da L.4 continua no OPPO (toque, calibração e o
 que o usuário sente). Entrega L.4a-f no plano.
+
+### 2026-12-09 — T21 — O A06 a ~57 quadros por segundo é a cadência da tela, não carga do jogo; a D8 fica suspensa — técnica — maestro, verificada por 2 agentes
+
+A ficha D8 (L.4a-f) foi conferida por dois revisores independentes antes de ir ao usuário (um deles `fable`); os dois
+concluíram que ela não deve ir como está. Fatos (logcats e `result.json` das três rodadas em
+`C:	emp\lutadorarm-r{1,2,3}iles\job-000\execution-000\`): o sistema declara o painel do A06 em 60 Hz, mas o
+`hwcomposer updateFps` nunca passa de 56,98 fps nas três rodadas, inclusive antes da luta, e a fila do jogo marca
+56,8–56,9 fps já no aquecimento; o quadro é travado demais para ser carga (p50 17,57–17,58 ms, p95 17,65–17,71 ms) com a
+CPU principal em 8,5–10,6 ms e a de render em ~2 ms; a "GPU" de 17,2–17,4 ms acompanha o período e não mudou com a
+escala de 80% (T19) — leitura: espera pelo vsync, não trabalho [I forte]. A ficha também errava ao culpar a torcida e o
+contorno (a bisseção da T9 no OPPO mostrou que não pesam) e ao contar os quadros > 50 ms (foram duas rodadas: r1 com
+1 de 52,7 ms; r3, a da escala 0,8, com 4, o maior 70,3 ms). **Decidido:** (1) a D8 fica suspensa e não vai ao usuário;
+a opção "modo leve" não roda (cortaria a cena sem efeito provável); (2) a confirmação vai de carona na rodada do marco
+antes da L.5 (D7, sem rodada extra fora dos marcos): alguns segundos de cena vazia no `a06-35`; se der os mesmos
+~17,6 ms, o p95 do A06 passa a ser julgado contra o período real da tela (como a T18 fez com o Pixel 9), com os números
+crus no relatório; se der bem menos, a D8 volta ao usuário refeita com esses fatos; (3) os quadros > 50 ms e os de
+~35 ms a cada ~5 s no A06 são investigados como trabalho técnico na mesma entrega; (4) pedido ao kit, junto da próxima
+entrega K: o `result.json` do executor da fazenda (K.29) passa a registrar a taxa da tela e o período de vsync do
+aparelho (o instrumentador já usa `dumpsys`). Os 60 fps obrigatórios e o critério da D7 não mudam.
