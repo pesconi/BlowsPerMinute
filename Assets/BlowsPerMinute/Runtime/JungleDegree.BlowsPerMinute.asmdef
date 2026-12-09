@@ -1,7 +1,13 @@
 {
     "name": "JungleDegree.BlowsPerMinute",
     "rootNamespace": "JungleDegree.BlowsPerMinute",
-    "references": [],
+    "references": [
+        "JungleDegree.StudioKit.Rhythm",
+        "JungleDegree.StudioKit.RhythmAudio",
+        "JungleDegree.StudioKit.Crowd",
+        "JungleDegree.StudioKit.Toon",
+        "JungleDegree.StudioCast"
+    ],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

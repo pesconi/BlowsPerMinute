@@ -5,7 +5,11 @@
         "JungleDegree.BlowsPerMinute",
         "JungleDegree.BlowsPerMinute.Editor",
         "UnityEngine.TestRunner",
-        "UnityEditor.TestRunner"
+        "UnityEditor.TestRunner",
+        "JungleDegree.StudioKit.Editor",
+        "JungleDegree.StudioKit.Rhythm",
+        "JungleDegree.StudioKit.Toon",
+        "JungleDegree.StudioCast"
     ],
     "includePlatforms": [
         "Editor"

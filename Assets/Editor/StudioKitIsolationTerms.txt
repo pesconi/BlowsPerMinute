@@ -17,6 +17,9 @@ term jogo ?lutador
 term com\.jungledegree\.blowsperminute
 term Assets/BlowsPerMinute
 
+# The game's own opponents (working names, decision D2; "rebite" is also Portuguese for rivet, singular kept).
+term \brebite\b
+
 # Theme content, English.
 term muay ?thai
 term kick ?box

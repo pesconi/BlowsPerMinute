@@ -1,0 +1,271 @@
+{
+ "format": "blowsperminute.rig/1",
+ "name": "Rebite",
+ "scale": 0.5,
+ "generator": {
+  "scripts": [
+   "rebite.py",
+   "pecas.py",
+   "simple_mesh.py"
+  ],
+  "sourceSha256": "6c63aabbdd7037c8fb24ec987af21ba9f33e740f335d188364288ff61636afba",
+  "blender": "5.3.0"
+ },
+ "pieces": [
+  {
+   "name": "RebiteBody",
+   "file": "rebite_body",
+   "parent": "",
+   "pivot": [
+    -0.0,
+    0.0,
+    -0.0
+   ]
+  },
+  {
+   "name": "RebiteTorso",
+   "file": "rebite_torso",
+   "parent": "RebiteBody",
+   "pivot": [
+    -0.0,
+    0.49,
+    -0.0
+   ]
+  },
+  {
+   "name": "RebiteHead",
+   "file": "rebite_head",
+   "parent": "RebiteTorso",
+   "pivot": [
+    -0.0,
+    0.89,
+    -0.0
+   ]
+  },
+  {
+   "name": "RebiteEyes",
+   "file": "rebite_eyes",
+   "parent": "RebiteHead",
+   "pivot": [
+    -0.0,
+    0.89,
+    -0.0
+   ]
+  },
+  {
+   "name": "RebiteHalo",
+   "file": "rebite_halo",
+   "parent": "RebiteHead",
+   "pivot": [
+    -0.0,
+    1.0,
+    0.15
+   ]
+  },
+  {
+   "name": "RebiteSteam",
+   "file": "rebite_steam",
+   "parent": "RebiteTorso",
+   "pivot": [
+    0.12,
+    0.955,
+    -0.15
+   ]
+  },
+  {
+   "name": "RebiteUpperArmRight",
+   "file": "rebite_upper_arm_right",
+   "parent": "RebiteTorso",
+   "pivot": [
+    0.31,
+    0.775,
+    -0.0
+   ]
+  },
+  {
+   "name": "RebiteUpperArmLeft",
+   "file": "rebite_upper_arm_left",
+   "parent": "RebiteTorso",
+   "pivot": [
+    -0.31,
+    0.775,
+    -0.0
+   ]
+  },
+  {
+   "name": "RebiteForearmRight",
+   "file": "rebite_forearm_right",
+   "parent": "RebiteUpperArmRight",
+   "pivot": [
+    0.34,
+    0.59,
+    0.14
+   ]
+  },
+  {
+   "name": "RebiteForearmLeft",
+   "file": "rebite_forearm_left",
+   "parent": "RebiteUpperArmLeft",
+   "pivot": [
+    -0.34,
+    0.59,
+    0.14
+   ]
+  }
+ ],
+ "poses": [
+  {
+   "name": "guard",
+   "standAt": 1.2,
+   "rotations": [
+    {
+     "piece": "RebiteTorso",
+     "rotation": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "piece": "RebiteUpperArmRight",
+     "rotation": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "piece": "RebiteForearmRight",
+     "rotation": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "piece": "RebiteUpperArmLeft",
+     "rotation": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "piece": "RebiteForearmLeft",
+     "rotation": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "wind",
+   "standAt": 1.2,
+   "rotations": [
+    {
+     "piece": "RebiteTorso",
+     "rotation": [
+      0.024448,
+      -0.208395,
+      0.005211,
+      0.977725
+     ]
+    },
+    {
+     "piece": "RebiteUpperArmRight",
+     "rotation": [
+      0.48642,
+      0.319264,
+      0.317651,
+      0.748708
+     ]
+    },
+    {
+     "piece": "RebiteForearmRight",
+     "rotation": [
+      -0.613738,
+      -0.04332,
+      -0.663833,
+      0.425177
+     ]
+    },
+    {
+     "piece": "RebiteUpperArmLeft",
+     "rotation": [
+      -0.07492,
+      0.022135,
+      0.013196,
+      0.996857
+     ]
+    },
+    {
+     "piece": "RebiteForearmLeft",
+     "rotation": [
+      0.032407,
+      -0.004098,
+      -0.032336,
+      0.998943
+     ]
+    }
+   ]
+  },
+  {
+   "name": "punch",
+   "standAt": 0.55,
+   "rotations": [
+    {
+     "piece": "RebiteTorso",
+     "rotation": [
+      -0.029659,
+      0.149371,
+      0.004482,
+      0.988326
+     ]
+    },
+    {
+     "piece": "RebiteUpperArmRight",
+     "rotation": [
+      -0.27183,
+      -0.153543,
+      -0.144646,
+      0.938941
+     ]
+    },
+    {
+     "piece": "RebiteForearmRight",
+     "rotation": [
+      0.651411,
+      0.262264,
+      0.380155,
+      0.601966
+     ]
+    },
+    {
+     "piece": "RebiteUpperArmLeft",
+     "rotation": [
+      -0.030045,
+      0.015716,
+      0.014329,
+      0.999322
+     ]
+    },
+    {
+     "piece": "RebiteForearmLeft",
+     "rotation": [
+      0.02332,
+      -0.004967,
+      -0.020242,
+      0.999511
+     ]
+    }
+   ]
+  }
+ ]
+}

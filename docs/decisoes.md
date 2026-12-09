@@ -150,6 +150,61 @@ fica na ficha. É um desvio consciente do padrão de arte, seção 3 ("o que é 
 faixas do jogo são versionadas. A fonte aparece na página pela folha de estilos do Google Fonts; o arquivo dela entra
 no jogo na L.2, baixado do repositório oficial com a licença ao lado.
 
+### 2026-12-08 — T5 — Modelos do palco e do adversário: scripts do jogo na fábrica de modelos do kit — técnica — decidida pelo maestro
+
+O Rebite e o palco saem de `Tools/blender/rebite.py` e `Tools/blender/palco.py` (Blender 5.3 por script), sobre um
+módulo de peças do jogo (`Tools/blender/pecas.py`: caixa chanfrada, esfera, cilindro de aros chanfrados, cápsula, disco,
+marca e estrela) e o exportador do kit (`simple_mesh.py`, dados `jungledegree.simple-mesh/1`). O `pecas.py` não importa o
+`bibopzi.py` do elenco: assim o hash dos dados do Rebite não muda quando o personagem do estúdio muda. Duas rodadas dão
+os mesmos bytes (`run.sh` do kit confere). O Editor lê os JSON com `SimpleMeshData` e recusa dados que os scripts atuais
+não escreveriam (hash dos scripts). O Rebite é feito de **peças rígidas** (corpo, tronco, cabeça, olhos, halo, vapor,
+braço e antebraço de cada lado), com o pivô de cada uma no arquivo `rebite_rig.json` que o mesmo script escreve, junto
+com as três poses da ficha (guarda, preparo, golpe) como rotações por peça. Os dados da pose viram o
+`OpponentDefinition` (regra 11); o código só interpola entre as poses na batida. Nada de esqueleto nem animação gravada.
+
+### 2026-12-08 — T6 — Faixas das mãos num shader do jogo sobre o UV0 do elenco — técnica — decidida pelo maestro
+
+As mãos vêm do `studiocast` (C.1) e a receita das faixas da ficha (voltas inclinadas, costura, listra creme, braço) é
+pintada pelo shader `BlowsPerMinute/WrappedHands` sobre o UV0 das peças, só nos vértices de cor do dono (o punho de aço
+e os rebites mantêm a cor). A luz é a mesma do vinil do kit (lê os globais do `ToonVinylLookApplier`): o código de luz
+repete o do `StudioKit/ToonVinyl` em poucas linhas. Duplicação aceita para não escrever no kit; se outro jogo quiser
+pintura procedural sobre o vinil, vira pedido `K.x` (um gancho de albedo por UV no `ToonVinyl`).
+
+### 2026-12-08 — T7 — Cena de palco montada pelo Editor a partir de dados — técnica — decidida pelo maestro
+
+A configuração (`ProjectSetup.Configure`) remonta `Main.unity` inteira a cada rodada (`StageBuilder`): malhas e
+materiais gravados no lugar (GUID mantido), o elenco do kit (`BibopziCast.Build`, adesivo da plateia e mãos), a fonte
+SDF da Lilita One, o HUD pelo `UiBuilder` do kit e a cena. Os recursos essenciais do TextMesh Pro vêm do pacote `ugui`
+na primeira configuração. A plateia é um `BibopziStage` do elenco (85 adesivos, um desenho instanciado) que o
+`CrowdBeat` faz pular na batida; os holofotes, a poça de luz e os halos mudam a cor do material (`_TintColor`) com o
+pulso do relógio de áudio (`StageBeat` sobre o `ScheduledAudio`/`BeatClock` do kit, com a latência do perfil). Nada é
+criado nem destruído em runtime além do material dos olhos e dos três materiais das luzes, uma vez no início. URP sem
+MSAA (T9), sem HDR e sem sombras (o vinil desenha a sua).
+
+### 2026-12-08 — T8 — Ensaio no palco e momentos fixos para as capturas — técnica — decidida pelo maestro
+
+Sem jogo na L.2, a cena roda um ensaio na música: em cada compasso o Rebite prepara e golpeia no último tempo, o herói
+esquiva nos compassos pares e apara nos ímpares (clarão e tremor). É aritmética pura sobre o tempo dentro do compasso
+(`RehearsalTimeline`), testada no EditMode. As capturas param o relógio num instante fixo pelo argumento de lançamento
+`-bpmMoment guarda|preparo|esquiva|aparada|ringue` (lido do extra `unity` do Android, validado contra a lista; outro
+valor é ignorado com aviso). A música do palco são as três camadas do primeiro trecho aprovado na D2 (sem a camada de
+golpes, que volta na L.3 com a pauta).
+
+### 2026-12-09 — T9 — Palco sem MSAA, espaço de cor linear e câmera de largura fixa — técnica — decidida pelo maestro
+
+- **Sem MSAA.** Na primeira rodada do gate (OPPO CPH2791, Vulkan, Mali-G1-Ultra) a GPU deu p95 8,9 ms, acima do teto de
+  2,75 ms da D4. Bisseção com uma sonda temporária que desligava partes por argumento de lançamento (8 s por variante,
+  `scene-measure-run.sh` do kit; a sonda saiu do código): sem MSAA 2,4 ms e PSS 348–389 MB; MSAA 2× 6,3/8,4 ms (p50/p95);
+  sem plateia, contorno, HUD, ringue, Rebite ou mãos: 8,6–8,9 ms (nada disso pesa). O MSAA neste caminho sai do tile
+  (~6,5 ms e ~95 MB a mais) e o contorno grosso em tinta esconde os degraus na resolução nativa (≈400 ppi; comparação
+  da aparada, MSAA 4× à esquerda e sem MSAA à direita, ampliada 1,5×: `docs/palco/msaa_com_sem.webp`). Se o Mi mostrar serrilhado incômodo nas
+  cordas, a saída é antisserrilhado no próprio contorno, não MSAA.
+- **Espaço de cor linear.** O projeto nasceu em Gamma; o vinil do kit conta a luz em linear e em Gamma as cores
+  saíam lavadas. A configuração grava `PlayerSettings.colorSpace = Linear`.
+- **Câmera de largura fixa (`ConstantWidthCamera`).** A ficha de arte é 9:16 e o OPPO é 19,5:9; a câmera guarda o
+  campo de visão horizontal do conceito (≈37,3° no olho) e abre o vertical conforme a tela, para o Rebite e as mãos
+  ficarem do mesmo tamanho em qualquer aparelho em retrato.
+
 ### 2026-12-08 — D2 — A cara e o som do jogo (ficha de arte, sem o chefe) — A — usuário
 
 Ficha apresentada pelo maestro no chat em 2026-12-08 (L.1; segunda opinião fable incorporada). Resposta do usuário:

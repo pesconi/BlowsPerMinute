@@ -4,7 +4,16 @@
     "references": [
         "JungleDegree.BlowsPerMinute",
         "Unity.RenderPipelines.Universal.Runtime",
-        "Unity.RenderPipelines.Core.Runtime"
+        "Unity.RenderPipelines.Core.Runtime",
+        "JungleDegree.StudioKit.Editor",
+        "JungleDegree.StudioKit.Rhythm",
+        "JungleDegree.StudioKit.RhythmAudio",
+        "JungleDegree.StudioKit.Toon",
+        "JungleDegree.StudioKit.UI",
+        "JungleDegree.StudioCast",
+        "JungleDegree.StudioCast.Editor",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI"
     ],
     "includePlatforms": [
         "Editor"

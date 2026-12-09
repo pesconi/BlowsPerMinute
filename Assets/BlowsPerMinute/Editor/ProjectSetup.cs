@@ -13,7 +13,8 @@ namespace JungleDegree.BlowsPerMinute.Editor
     /// Project settings and the empty entry scene, the same platform setup as the studio's other games on the kit:
     /// URP with one renderer, Android ARM64 with IL2CPP, portrait, Input System only, frame timing stats on (the gate
     /// reads them) and the provisional development identity; then the Android pieces the ads SDK of the kit needs to
-    /// build (<see cref="AndroidSetup.Configure"/>).
+    /// build (<see cref="AndroidSetup.Configure"/>). The entry scene is the stage (<see cref="StageBuilder"/>, L.2), rebuilt
+    /// from the game's data on every run.
     /// Batchmode (Editor closed), from the repository root:
     ///   -buildTarget Android -executeMethod JungleDegree.BlowsPerMinute.Editor.ProjectSetup.ConfigureAndQuit
     /// Exit code 0 on PASS, 1 on FAIL. Running it again changes nothing.
@@ -30,11 +31,19 @@ namespace JungleDegree.BlowsPerMinute.Editor
         internal const string LogPrefix = "[BlowsPerMinute] ";
 
         [MenuItem("Tools/BlowsPerMinute/Configure Project")]
+        public static void ConfigureMenu()
+        {
+            StageHud.WithTextMeshPro(Configure, problem => Debug.LogError(LogPrefix + problem));
+        }
+
+        /// <summary>Everything; TextMesh Pro's essential resources must already be in the project.</summary>
         public static void Configure()
         {
             ConfigurePipeline();
             ConfigurePlayer();
             EnsureEntryScene();
+            AssetDatabase.SaveAssets();
+            StageBuilder.Build();
             AssetDatabase.SaveAssets();
             AndroidSetup.Configure();
             AssetDatabase.SaveAssets();
@@ -42,7 +51,12 @@ namespace JungleDegree.BlowsPerMinute.Editor
 
         public static void ConfigureAndQuit()
         {
-            BatchRun("configure", Configure);
+            StageHud.WithTextMeshPro(() => BatchRun("configure", Configure), problem =>
+            {
+                Debug.LogError(LogPrefix + problem);
+                Debug.LogError(LogPrefix + "FAIL configure");
+                EditorApplication.Exit(1);
+            });
         }
 
         /// <summary>Runs one batchmode step: PASS and exit code 0, or the exception, FAIL and exit code 1.</summary>
@@ -75,6 +89,13 @@ namespace JungleDegree.BlowsPerMinute.Editor
                 AssetDatabase.CreateAsset(pipeline, PipelinePath);
             }
 
+            // The stage (L.2): no MSAA (on the gate phone it cost ~6.5 ms of GPU and ~95 MB; the thick ink outlines hide
+            // the steps at native resolution), no HDR, no shadows (the vinyl look draws its own). Decision T9.
+            pipeline.msaaSampleCount = 1;
+            pipeline.supportsHDR = false;
+            pipeline.renderScale = 1f;
+            pipeline.shadowDistance = 0f;
+            EditorUtility.SetDirty(pipeline);
             GraphicsSettings.defaultRenderPipeline = pipeline;
             int currentQuality = QualitySettings.GetQualityLevel();
             for (int i = 0; i < QualitySettings.names.Length; i++)
@@ -96,10 +117,13 @@ namespace JungleDegree.BlowsPerMinute.Editor
             PlayerSettings.Android.minSdkVersion = (AndroidSdkVersions)MinAndroidSdk;
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
             PlayerSettings.enableFrameTimingStats = true;
+            // Linear: the kit's vinyl turns its sRGB vertex colours to linear and URP encodes the result once (in Gamma the
+            // colours came out washed, decision T7).
+            PlayerSettings.colorSpace = ColorSpace.Linear;
             SetPlayerSetting("activeInputHandler", InputSystemOnly);
         }
 
-        // The entry scene: the default camera and light only. The stage scene (L.2) builds on it.
+        // The entry scene's file and the build list; StageBuilder (L.2) fills it.
         private static void EnsureEntryScene()
         {
             if (!File.Exists(ScenePath))

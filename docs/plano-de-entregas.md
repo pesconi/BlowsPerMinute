@@ -10,27 +10,28 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
 
 ## Painel
 
-- **Próxima entrega: L.2 — cena de palco**, que **depende da aprovação da D2** (ficha de arte, esperando o usuário) e,
-  para o aceite de desempenho (gate 3×), da **D4** (aparelho do gate). Prompt no fim deste arquivo.
+- **Próxima entrega: L.3 — fatia jogável** (a "primeira versão": uma luta do começo ao fim). Prompt no fim deste
+  arquivo.
 - **Kit em uso:** `studiokit` 0.35.0 e `studiocast` 0.4.0 (pasta ao lado). Nada do jogo espera entrega nova do kit.
 - **Pedido ao kit, junto da próxima entrega K:** pôr os termos deste jogo na lista de isolamento do `TestProject` do
   kit (T1; a lista do jogo é `Assets/Editor/StudioKitIsolationTerms.txt`). Este repositório não escreve no kit.
-- **Decisões pendentes do usuário:** **D2 ficha de arte (bloqueia a L.2; ficha pronta, página de prévia
-  https://claude.ai/artifact/PGAwbaGW1qyJ1kJiX2zEkz)**, D4 aparelho do gate enquanto o Mi 9T Pro não volta (antes do
-  gate da L.2), D5 qual chefe (até a L.5), D1 nome na loja e application ID definitivo, D3 mercado e idioma
-  ([`decisoes.md`](decisoes.md#pendentes)).
-- **O que vai exigir o usuário:** aprovar a ficha de arte (D2) pelas imagens e ouvir os 2 trechos de som, e escolher o
-  chefe (D5, pode esperar a L.5); D4 antes do gate da L.2; jogar no aparelho (L.3); jogar 10 lutas com a esposa e dizer se é divertido (L.4, ponto de parada);
+- **Decisões pendentes do usuário:** D5 qual chefe (até a L.5), D1 nome na loja e application ID definitivo, D3
+  mercado e idioma ([`decisoes.md`](decisoes.md#pendentes)). D2 (direção de arte) e D4 (gate no OPPO com folga) foram
+  decididas em 2026-12-08.
+- **O que vai exigir o usuário:** escolher o chefe (D5, pode esperar a L.5); jogar no aparelho (L.3); o gate no Mi 9T
+  Pro quando ele voltar (D4, no máximo antes do playtest da L.4); jogar 10 lutas com a esposa e dizer se é divertido (L.4, ponto de parada);
   ouvir cada faixa (L.5); D1 e D3 antes da loja; enviar ao Play Console e ao AdMob (L.9, sempre dele).
 - **Aceites pendentes, não bloqueantes, vindos do kit:** confirmação da bancada no Mi 9T Pro (T68 do kit; se reprovar,
   volta como ficha antes da L.3); escuta da música de exemplo (K.r4, T72); olhar a prévia das mãos (C.1, T73).
 - **Feitas:** ~~L.0~~ projeto Unity sobre o kit e o elenco (compila em lote; EditMode 4/4; isolamento PASS; cena vazia
   abre no OPPO), regras, este plano e o registro de decisões (2026-12-08). ~~L.1~~ ficha de arte: 14 imagens por script
   (Rebite, dois chefes, mãos enfaixadas, ringue), 3 fontes, 2 trechos de som na página de escuta; fichas D2 e D5 com
-  segunda opinião (2026-12-08).
+  segunda opinião (2026-12-08); D2 aprovada. ~~L.2~~ cena de palco: Rebite, mãos enfaixadas, ringue, plateia de 85
+  Bibopzis e luzes pulsando com o relógio de áudio, HUD em Lilita One; gate 3× aprovado no OPPO com a folga da D4
+  (2026-12-09).
 - **Pedido ao kit, para a L.5:** mapa de andamento no `BeatMap` (o chefe acelera de parte em parte; hoje o kit tem um
   andamento por música, T69 do kit).
-- **Ordem:** ~~L.0~~ → ~~L.1~~ ficha de arte (aceite: D2 do usuário) → L.2 cena de palco → L.3 fatia jogável (a "primeira versão") → L.4 playtest
+- **Ordem:** ~~L.0~~ → ~~L.1~~ ficha de arte → ~~L.2~~ cena de palco → L.3 fatia jogável (a "primeira versão") → L.4 playtest
   (ponto de decisão) → L.5 adversários 2–5 e o chefe → L.6 progressão e economia → L.7 monetização e medição → L.8
   telas e acabamento → L.9 loja.
 - **Pontos de parada barata:** depois da L.4 (cerca de 14 sessões gastas no projeto todo), se não for divertido.
@@ -58,7 +59,7 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
   desenvolvimento (46 MB) instalado no OPPO CPH2791, aberto pelo ícone (atividade em primeiro plano, céu padrão em
   retrato, sem exceção do jogo no logcat) e removido. A cena vazia não é versão do jogo e não foi mostrada ao usuário.
 
-### L.1 — Ficha de arte (D2) (feita em 2026-12-08; aceite pendente do usuário: D2)
+### L.1 — Ficha de arte (D2) (feita em 2026-12-08; D2 aprovada pelo usuário em 2026-12-08)
 
 - **Repositório:** este (documento e prévias); nada no kit. **Sessões:** 1.
 - **Escopo:** uma página (`docs/ficha-de-arte.md`) com imagens feitas por código do estúdio (sem IA externa), no
@@ -90,11 +91,35 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
   sombra das faixas em lascas, faixa sem a pintura). Segunda opinião (fable): separar o chefe numa ficha própria e
   vê-lo na vista do jogo, feito. Ninguém na sessão ouviu os trechos; o aceite (D2) é do usuário.
 
-### L.2 — Cena de palco
+### L.2 — Cena de palco (feita em 2026-12-09)
 
 - **Repositório:** este. **Sessões:** 2. **Depende de:** L.1 aprovada; D4 decidida antes do gate.
 - **Escopo:** mãos, adversário 1 a pulsar na batida, ringue, plateia, luz, HUD parado. Sem jogo.
 - **Aceite:** capturas nos enquadramentos fixos; lista "o que é low-cost" sem nenhuma falta; gate 3× a 60 fps.
+- **Feito:** modelos por script na fábrica do kit ([`Tools/blender/rebite.py`](../Tools/blender/rebite.py),
+  [`palco.py`](../Tools/blender/palco.py), [`pecas.py`](../Tools/blender/pecas.py); dados em `Tools/blender/out`, com
+  o rig do Rebite em JSON e as poses guarda, preparo e golpe), `OpponentDefinition` do Rebite, shader das faixas
+  (`BlowsPerMinute/WrappedHands`), scripts do palco (`Runtime/Stage`: batida pelo `BeatClock`, rig rígido, mãos, luzes,
+  plateia, ensaio e momentos fixos por `-bpmMoment`), a cena montada pelo Editor na configuração (`StageBuilder`,
+  `StageArt`, `StageHud`), capturas do Editor (`StageCapture`), música das três camadas do primeiro trecho da D2
+  ([`Tools/audio/musica_palco.py`](../Tools/audio/musica_palco.py)), Lilita One com o `OFL.txt` e o registro
+  [`licencas.md`](licencas.md), "rebite" na lista de isolamento. Decisões T5–T9.
+- **Resultado:** EditMode 20/20; isolamento PASS; capturas no OPPO dos cinco enquadramentos em
+  [`palco/`](palco/) conferidas contra a lista "low-cost" (o que falhou foi corrigido antes: normais exportadas todas
+  para cima, cores lavadas em Gamma, enquadramento cortado no 19,5:9). Gate 3× no OPPO CPH2791 (Vulkan), cena ao vivo
+  com a música, 20 s por rodada (`Tools~/scene-measure-run.sh L2-palco-runN com.jungledegree.blowsperminute.dev 20 8
+  Stage` do kit):
+
+  | Rodada | fps médio | quadro p95 | perdidos | CPU principal p95 | GPU p95 | PSS | alocação |
+  |---|---|---|---|---|---|---|---|
+  | 1 | 62,5 | 16 ms | 0 | 1,8–1,9 ms | 2,4 ms | 352 MB | 4 KB em 1 quadro por janela de 303, gc+=0 |
+  | 2 | 62,5 | 16 ms | 0 | 1,6–1,7 ms | 2,4 ms | 357 MB | idem |
+  | 3 | 62,5 | 16 ms | 0 | 1,6 ms | 2,4 ms | 359 MB | idem |
+
+  Dentro da folga da D4 (≤ 2,75 ms), 60 fps firmes, sem queda para 30. A primeira medida, com MSAA 4×, deu GPU p95 8,9
+  ms e PSS 447–450 MB; a bisseção achou o MSAA e ele saiu (T9). A alocação é a linha do medidor, uma vez por janela,
+  não por quadro. O app foi removido do OPPO no fim. **Fica para o Mi 9T Pro** (D4): o mesmo gate, e olhar se as
+  cordas serrilham sem MSAA.
 
 ### L.3 — Fatia jogável (a "primeira versão")
 
@@ -154,27 +179,23 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
   abre no OPPO.
 - 2026-12-08 — L.1 feita: ficha de arte (14 imagens por script, 3 fontes, 2 trechos de som), fichas D2 e D5 ao
   usuário, página privada de prévia; a L.2 espera a D2.
+- 2026-12-09 — L.2 feita: cena de palco com o Rebite, as mãos enfaixadas, o ringue, a plateia e o HUD; gate 3× no
+  OPPO com a folga da D4 (GPU p95 2,4 ms, PSS ≤ 359 MB) depois de tirar o MSAA (T9).
 
 ---
 
 ## Prompt da próxima sessão
 
-**Só comece com a D2 aprovada pelo usuário** (registrada em `docs/decisoes.md`, seção Decididas). Sem ela, pare e diga
-que a L.2 espera a ficha de arte. O gate 3× do aceite pede também a D4 (aparelho do gate); sem a D4, faça tudo menos o
-aceite de desempenho e deixe-o pendente.
-
-Faça a entrega **L.2 — Cena de palco** deste repositório (`docs/plano-de-entregas.md`, entrega L.2). Leia antes o
-`CLAUDE.md`, o Painel deste plano, `docs/decisoes.md` (D2 com a resposta do usuário e os ajustes dele, D4, T1–T4),
-`docs/ficha-de-arte.md` (o que foi aprovado: Rebite, mãos com as faixas na cor da pintura, ringue, paleta, luz que
-pulsa na batida, plateia, fonte), no kit `docs/jogo-novo.md`, `docs/padrao-de-arte.md`,
-`docs/guia-de-estilo-figurinha.md`, o README do kit (fábrica de modelos `Tools~/blender`, figurinhas, `ToonOutline`,
-`StickerInstanced`, fonte `SdfFontFactory`, `BeatClock`) e o do `com.jungledegree.studiocast` (mãos `HandsFolder`,
-`BibopziStage` para a plateia, atlas de rostos). Escopo: o Rebite como dados simples pela fábrica de modelos do kit (script
-em `Tools/` deste repositório, a partir do `Tools/arte/ficha_arte.py`), a pulsar na batida (olhos e preparo por código,
-peças rígidas); as mãos do elenco com a receita das faixas num material do jogo sobre o UV0; ringue, lona, cordas,
-holofotes e poça de luz que pulsam com o relógio de áudio; plateia de Bibopzis em figurinhas com rosto, saltando no
-ritmo; o HUD parado com a fonte aprovada (baixada do repositório oficial `github.com/google/fonts`, com o `OFL.txt` e a
-linha no registro de licenças); tudo pré-alocado, sem `Instantiate`/`Destroy` em runtime. Ponha os termos novos do jogo
-(nome do adversário) na lista de isolamento. Aceite: capturas nos enquadramentos fixos (os da ficha: guarda, preparo,
-esquiva, aparada e o ringue), lista "low-cost" sem nenhuma falta, gate 3× a 60 fps no aparelho da D4 e nenhum app
-nosso deixado no aparelho. Não escreva no `studiokit`.
+Faça a entrega **L.3 — Fatia jogável** deste repositório (`docs/plano-de-entregas.md`, entrega L.3): uma luta do
+começo ao fim sobre a cena de palco da L.2. Leia antes o `CLAUDE.md`, o Painel deste plano, `docs/decisoes.md` (D2, D4,
+T5–T9: a cena é montada pelo Editor em `StageBuilder`, o ritmo vem do `BeatClock`/`ScheduledAudio` do kit, o palco não
+usa MSAA), o GDD do kit (`docs/jogos/lutador/gdd.md`: preparo e aviso, esquiva, aparada, contra-ataque, letargia,
+vida) e o README do kit para o assembly `Rhythm` (pauta `synth.song`, juiz, `GestureInput`, latência e calibração,
+robôs de pauta `RhythmChartValidation`). Escopo: a faixa 1 com a camada de golpes e a pauta tirada do mesmo
+`synth.song`; o Rebite preparando e golpeando nas batidas da pauta (antecedência e janelas como dados no
+`OpponentDefinition`); deslizar para esquivar e tocar no tempo para aparar, julgados pela hora do evento; contra-ataque,
+letargia, vida e a tela de resultado; aquecimento e calibração na primeira abertura com o perfil de latência do kit;
+tudo pré-alocado. Antes de rodar o Unity, confira `git -C ../studiokit status --short`. Aceite: o usuário joga no OPPO
+(D4) e, depois de calibrar, a média dos erros dele fica dentro de ±15 ms e o espalhamento ≤ 40 ms (histograma); gate
+3× a 60 fps com a folga da D4 e sem alocação por quadro; nenhuma falta de low-cost; nenhum app nosso deixado no
+aparelho. Não escreva no `studiokit`; o que faltar no kit vira pedido `K.x` no Painel.

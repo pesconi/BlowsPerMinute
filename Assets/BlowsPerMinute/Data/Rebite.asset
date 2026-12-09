@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 533af92262c4a65448168e58a551bc17, type: 3}
+  m_Name: Rebite
+  m_EditorClassIdentifier: JungleDegree.BlowsPerMinute::JungleDegree.BlowsPerMinute.OpponentDefinition
+  displayName: REBITE
+  eyeIdle: {r: 0.49803922, g: 0.827451, b: 0.93333334, a: 1}
+  eyeHot: {r: 1, g: 0.78431374, b: 0.22745098, a: 1}
+  windUpBeats: 1
+  movingPieces:
+  - RebiteTorso
+  - RebiteUpperArmRight
+  - RebiteForearmRight
+  - RebiteUpperArmLeft
+  - RebiteForearmLeft
+  guard:
+    standAt: 1.2
+    rotations:
+    - {x: 0, y: 0, z: 0, w: 1}
+    - {x: 0, y: 0, z: 0, w: 1}
+    - {x: 0, y: 0, z: 0, w: 1}
+    - {x: 0, y: 0, z: 0, w: 1}
+    - {x: 0, y: 0, z: 0, w: 1}
+  windUp:
+    standAt: 1.2
+    rotations:
+    - {x: 0.024448, y: -0.208395, z: 0.005211, w: 0.977725}
+    - {x: 0.48642, y: 0.319264, z: 0.317651, w: 0.748708}
+    - {x: -0.613738, y: -0.04332, z: -0.663833, w: 0.425177}
+    - {x: -0.07492, y: 0.022135, z: 0.013196, w: 0.996857}
+    - {x: 0.032407, y: -0.004098, z: -0.032336, w: 0.998943}
+  strike:
+    standAt: 0.55
+    rotations:
+    - {x: -0.029659, y: 0.149371, z: 0.004482, w: 0.988326}
+    - {x: -0.27183, y: -0.153543, z: -0.144646, w: 0.938941}
+    - {x: 0.651411, y: 0.262264, z: 0.380155, w: 0.601966}
+    - {x: -0.030045, y: 0.015716, z: 0.014329, w: 0.999322}
+    - {x: 0.02332, y: -0.004967, z: -0.020242, w: 0.999511}
