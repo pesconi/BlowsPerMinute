@@ -38,7 +38,9 @@ repositório: `CLAUDE.md`.
 - Entrega: `sed -n '/^### L\.X /,/^### /p' docs/plano-de-entregas.md` (troque X, ex.: `L\.1`)
 - Validação: a do campo **Aceite** da entrega e, com o Editor fechado e o `studiokit` sem trabalho pela metade (Unity
   6000.6.7f1, sempre `-buildTarget Android`; `$u='C:\Program Files\Unity\Hub\Editor\6000.6.7f1\Editor\Unity.exe'`,
-  rodar com `Start-Process $u -ArgumentList ... -Wait -PassThru` e ler o código de saída):
+  rodar com `Start-Process $u -ArgumentList ... -WindowStyle Hidden -Wait -PassThru` e ler o código de saída; sem
+  `-WindowStyle Hidden` o Unity rouba o foco da tela do usuário; o Unity Hub precisa estar aberto, senão sai com
+  código 198, "No valid Unity Editor license"):
   configuração `-batchmode -projectPath C:\projects\games\BlowsPerMinute -buildTarget Android -executeMethod
   JungleDegree.BlowsPerMinute.Editor.ProjectSetup.ConfigureAndQuit -logFile C:\temp\lutador\configure.log`
   (`PASS configure`); EditMode com `-runTests -testPlatform EditMode -assemblyNames JungleDegree.BlowsPerMinute.Tests
