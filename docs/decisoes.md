@@ -15,7 +15,7 @@ de ritmo, T71 gesto com hora e calibração, T72 música em partes e robôs de p
 |---|---|---|---|
 | D1 | Nome na loja (o atual, "jogo lutador" / BlowsPerMinute, é de trabalho; busca de marca e na loja antes) e application ID definitivo | antes da entrega de loja | a publicação (L.9) |
 | D5 | Qual chefe sobe ao ringue | **decidida pelo usuário em 2026-12-14: C** (os dois, em duas fases) | nada |
-| D8 | O celular fraco (Galaxy A06) roda a luta a ~57 quadros por segundo | **suspensa pela T21** (2026-12-09): os registros apontam a cadência da tela do A06 (~56,9 Hz), não o jogo; volta como ficha refeita só se a cena vazia no A06, na rodada do marco antes da L.5, der quadro bem abaixo de 17,6 ms | nada agora |
+| D8 | O celular fraco (Galaxy A06) roda a luta a ~57 quadros por segundo | **encerrada pela T26** (2026-12-14): a cena vazia no A06 deu os mesmos 17,6 ms, é a tela do aparelho | nada |
 
 Também em aberto, sem ficha ainda (GDD seção 12; entram como fichas quando a entrega que depende delas chegar): direção
 da esquiva, aparar por toque ou por segurar, decisão por pontos como vitória, vidas do jogador, ordem das 18 lutas,
@@ -24,7 +24,7 @@ canhotos e acessibilidade, vitrine da loja.
 
 ### Ficha D8 — o celular fraco a ~57 quadros por segundo (2026-12-09, L.4a-f)
 
-**Suspensa pela T21 (não foi ao usuário):** o diagnóstico abaixo foi contestado pela verificação com dois agentes; fica como registro.
+**Encerrada pela T26; antes, suspensa pela T21 (não foi ao usuário):** o diagnóstico abaixo foi contestado pela verificação com dois agentes; fica como registro.
 
 ```text
 DECISÃO D8 — O Galaxy A06 roda a luta a ~57 quadros por segundo: o que fazemos
@@ -654,3 +654,15 @@ seguimos com o projeto."). O ponto de parada barata da L.4 fica vencido; a próx
 "Opção C". **Texto aprovado:** "Os dois: a armadura na primeira metade da luta e, quando ela quebra, o Rei sai e termina a
 luta" (ficha D5, acima). Custa dois modelos e cerca de 1 sessão a mais na L.5. O maestro recomendava a A. Para o modelo
 do Rei continua valendo a ressalva da ficha: ombros, tronco e coroa maior, para não ler como um bloco.
+
+### 2026-12-14 — T26 — A06 aprovado pelo período real da tela; D8 encerrada — técnica — decidida pelo maestro
+
+Aplicação da T21, item 2, na rodada do marco antes da L.5 (L.4f). **Fatos:** uma cena vazia (câmera, o gravador da
+fazenda e 60 fps) no `a06-35` deu quadro p50/p95 17,580/17,650 ms; a luta inteira no mesmo aparelho deu 17,582/17,647
+ms, sem quadro acima de 50 ms, 2 de 2 410 perdidos (a cena vazia: 1 de 1 705, também de 35 ms), PSS 362 MB, sem
+alocação. **Decidido:** (1) o p95 do A06 é julgado contra o período da tela medido, 17,6 ms na precisão da T18 (aprova
+até 17,649 ms); passa, sem repetição; (2) a D8 não volta ao usuário; (3) os quadros de ~35 ms (um vsync pulado) aparecem
+também com a cena vazia: são do aparelho, sem correção no jogo. **Ressalva:** a "GPU" do A06 foi 7,6 ms na cena vazia e
+17,6 ms na luta; [I] parte disso é espera pelo vsync (T19, T21), mas a folga de GPU do A06 não está medida. Quadros
+perdidos ou p95 acima do período em uma fase mais pesada (L.5, chefe) voltam à investigação. Os 60 fps obrigatórios e o
+critério da D7 nos outros aparelhos não mudam.

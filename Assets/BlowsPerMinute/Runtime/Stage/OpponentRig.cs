@@ -48,6 +48,9 @@ namespace JungleDegree.BlowsPerMinute
         private Material eyeMaterial;
         private readonly Material[] fistMaterials = new Material[2];
         private readonly FightKind[] litKind = new FightKind[2];
+        // Kept from load: the first read of a component's transform creates its managed wrapper (24 bytes), which would
+        // otherwise happen mid-fight, at the first rehearsal of the fist not yet touched.
+        private readonly Transform[] fistTransforms = new Transform[2];
         private Vector3 fistScale;
         private float rehearsal;
         private FightKind rehearsalKind;
@@ -113,9 +116,10 @@ namespace JungleDegree.BlowsPerMinute
                 fistMaterials[i].SetColor(TintColor, definition.ParryColor);
                 litKind[i] = FightKind.Straight;
                 fistGlows[i].enabled = false;
+                fistTransforms[i] = fistGlows[i].transform;
             }
 
-            fistScale = fistGlows[0].transform.localScale;
+            fistScale = fistTransforms[0].localScale;
             haloScale = halo.transform.localScale;
             steamScale = steam.transform.localScale;
             sparksScale = sparks != null ? sparks.transform.localScale : Vector3.one;
@@ -142,7 +146,7 @@ namespace JungleDegree.BlowsPerMinute
         }
 
         /// <summary>Where a fist is now (by <see cref="TimingRings.SideOf"/>): the timing ring's anchor.</summary>
-        public Vector3 FistPosition(int side) => fistGlows[side].transform.position;
+        public Vector3 FistPosition(int side) => fistTransforms[side].position;
 
         /// <summary>
         /// The rehearsal for the next <see cref="Show"/> (D9): how lit (0..1) the fist that throws <paramref name="kind"/>
@@ -175,7 +179,7 @@ namespace JungleDegree.BlowsPerMinute
                         fistMaterials[i].SetColor(TintColor, definition.ColorOf(kind));
                     }
 
-                    fistGlows[i].transform.localScale = fistScale * Mathf.Lerp(1f, rehearsalSwell, amount);
+                    fistTransforms[i].localScale = fistScale * Mathf.Lerp(1f, rehearsalSwell, amount);
                 }
             }
         }

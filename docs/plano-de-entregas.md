@@ -11,7 +11,8 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
 ## Painel
 
 - **Próxima entrega: L.5 — adversários 2 a 5 e o chefe** (o usuário decidiu em 2026-12-14 que o projeto segue, aceite
-  da L.4). Antes dela: gate da D7 na fazenda, chefe (D5) e mapa de andamento no kit. Prompt no fim deste arquivo.
+  da L.4). O gate da D7 antes dela foi feito (L.4f: os três aparelhos aprovados) e o chefe está escolhido (D5: C);
+  falta o mapa de andamento no kit, que só bloqueia o chefe. Prompt no fim deste arquivo.
 - **ACEITE PENDENTE DA L.4e (para o usuário, no celular), 2026-12-14:** o APK novo está instalado no OPPO como
   "BlowsPerMinute" (instalação nova: o aquecimento pode aparecer de novo). **O que fazer:** jogar algumas lutas. **O que
   responder:** "agora todo toque responde" ou em que momento um toque ainda sumiu sem aviso.
@@ -33,16 +34,17 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
   agora têm **uma cor por ação**: **verde = aparar (toque)**, **azul-escuro = esquivar (deslize)**; o lado do golpe é o
   punho que acende e a seta do sinal. **O que fazer:** jogar algumas lutas. **O que responder:** "a cor deixa claro
   aparar × esquivar" ou "ainda confunde" (e onde). A resposta da L.4b ("agora acompanho"/"ainda me perco") vale junto.
-- **Antes do gate da D7 (antes da L.5):** zerar o quadro com 24 bytes alocados visto na L.4b no OPPO ([I] texto do
-  cartão aparecendo pela primeira vez).
+- **Observação da L.4f (crash no primeiro lançamento):** no OPPO, o primeiro lançamento logo depois de um
+  `adb install -r` fechou uma vez com `UnityFoldingFeaturesWrapper.init() should be called only once` (código do
+  Unity, na criação da atividade). Os lançamentos seguintes e a fazenda não fecharam. [I] Atividade recriada no mesmo
+  processo; conferir antes da loja (L.8). Log em `C:\temp\lutador\l4f-crash-launch.txt`.
 - **Kit em uso:** `studiokit` 0.36.1 (K.29, executor da fazenda; L.4a-f compilada com o kit em c75d018) e `studiocast` 0.5.0 (pasta ao lado). Nada do jogo espera entrega nova do kit.
 - **Pedido ao kit, junto da próxima entrega K:** pôr os termos deste jogo na lista de isolamento do `TestProject` do
   kit (T1; a lista do jogo é `Assets/Editor/StudioKitIsolationTerms.txt`). Este repositório não escreve no kit.
-- **Decisões pendentes do usuário:** D8 o Galaxy A06 a ~57 quadros por segundo (até o marco da D7 antes da L.5; não
-  bloqueia a L.4), D5 qual chefe (até a L.5) e D1 nome na loja e application ID definitivo
+- **Decisões pendentes do usuário:** D1 nome na loja e application ID definitivo
   ([`decisoes.md`](decisoes.md#pendentes)). Já decididas: D2 (direção de arte), D3 (Brasil e Portugal em foco, loja
-  traduzida e aberta ao mundo), D4 (gate no OPPO com folga), D7 (gate enxuto na fazenda, só nos marcos), D9 (ensaio do robô e anel de tempo); a D6 foi
-  encerrada pela D7.
+  traduzida e aberta ao mundo), D4 (gate no OPPO com folga), D5 (chefe em duas fases), D7 (gate enxuto na fazenda, só
+  nos marcos), D9 (ensaio do robô e anel de tempo); a D6 foi encerrada pela D7 e a D8 pela T26.
 - **ACEITE PENDENTE DA L.4 (para o usuário, no celular), preparado em 2026-12-09:** o APK novo (L.4a) está instalado no
   OPPO como "BlowsPerMinute" (validado: configuração, EditMode 44/44, isolamento e build PASS; abriu direto na luta,
   sem queda, sem erro no logcat). **O que fazer:** abrir "BlowsPerMinute"; fazer o aquecimento no saco (calibração);
@@ -59,9 +61,8 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
   ele sentiu virou a L.4a. A escuta da faixa 1 continua na página privada
   https://claude.ai/artifact/UQom4eLuTNf44TPj5MFrZG. Os números de cada luta saem por
   `adb shell run-as com.jungledegree.blowsperminute.dev cat files/lutas.csv`.
-- **O que vai exigir o usuário:** escolher o chefe (D5, pode esperar a L.5); decidir a D8 (Galaxy A06 a ~57 por segundo, até o
-  marco antes da L.5); jogar 10 lutas com a esposa e dizer se é divertido (L.4, ponto de parada); o gate da D7 na fazenda antes da
-  L.5; ouvir cada faixa (L.5); D1 antes da loja; enviar ao Play Console e ao AdMob (L.9, sempre dele).
+- **O que vai exigir o usuário:** ouvir cada faixa (L.5); D1 antes da loja; enviar ao Play Console e ao AdMob (L.9,
+  sempre dele).
 - **Aceites pendentes, não bloqueantes, vindos do kit:** confirmação da bancada no Mi 9T Pro (T68 do kit; se reprovar,
   volta como ficha antes da L.3); escuta da música de exemplo (K.r4, T72); olhar a prévia das mãos (C.1, T73).
 - **Feitas:** ~~L.0~~ projeto Unity sobre o kit e o elenco (compila em lote; EditMode 4/4; isolamento PASS; cena vazia
@@ -77,15 +78,18 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
   aparelhos da D7, A36 e Pixel 9 aprovados, A06 a ~57 por segundo (ficha D8), luta sem alocação e um rótulo por vez
   (2026-12-09). ~~L.4b~~ ensaio do robô e anel de tempo (D9, T22; EditMode 49/49, robôs de pauta e isolamento PASS,
   60 fps no OPPO; 2026-12-09). ~~L.4c~~ cor do ensaio por ação (verde aparar, azul esquivar; EditMode 50/50;
-  2026-12-09). ~~L.4d~~ aquecimento obrigatório e explicação na tela (T24; EditMode 55/55; 2026-12-09). ~~L.4~~ playtest: o usuário decidiu seguir com o projeto (2026-12-14). ~~L.4e~~ toques que não contam (T25; EditMode 72/72; 2026-12-14).
+  2026-12-09). ~~L.4d~~ aquecimento obrigatório e explicação na tela (T24; EditMode 55/55; 2026-12-09). ~~L.4~~ playtest: o usuário decidiu seguir com o projeto (2026-12-14). ~~L.4e~~ toques que não contam (T25; EditMode 72/72; 2026-12-14). ~~L.4f~~ gate da D7 antes da L.5: alocação zerada e os três
+  aparelhos aprovados na fazenda (T26; 2026-12-14).
 - **Pedido ao kit (K.x), junto da próxima entrega K:** o `scene-measure-run.sh` amostrar também depois do impulso de
   abertura do Android (espera ≥ 40 s) e dizer em que núcleos o Unity rodou; hoje a espera padrão de 8 s mede só o
   aparelho acelerado (T14).
+- **Pedido ao kit (K.x), da T21:** o `result.json` do executor da fazenda registrar a taxa da tela e o período de
+  vsync do aparelho.
 - **Pedido ao kit, para a L.5:** mapa de andamento no `BeatMap` (o chefe acelera de parte em parte; hoje o kit tem um
   andamento por música, T69 do kit).
 - **Ordem:** ~~L.0~~ → ~~L.1~~ ficha de arte → ~~L.2~~ cena de palco → ~~L.3~~ fatia jogável (a "primeira versão") → ~~L.4a~~
   ajuste de sensação → ~~L.4a-f~~ aceite na fazenda → ~~L.4b~~ ensaio e anel → ~~L.4c~~ cor por ação → ~~L.4d~~ aquecimento e explicação → L.4 playtest
-  (ponto de decisão) e ~~L.4e~~ toques que não contam → L.5 adversários 2–5 e o chefe → L.6 progressão e economia → L.7 monetização e medição → L.8
+  (ponto de decisão), ~~L.4e~~ toques que não contam e ~~L.4f~~ gate na fazenda → L.5 adversários 2–5 e o chefe → L.6 progressão e economia → L.7 monetização e medição → L.8
   telas e acabamento → L.9 loja.
 - **Pontos de parada barata:** depois da L.4 (cerca de 14 sessões gastas no projeto todo), se não for divertido.
 
@@ -404,6 +408,41 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
   eu clicava e não contabilizava" (L.4e); vontade de jogar de novo: "fiquei curioso pra ver como seria o restante do
   jogo". **Aceite decidido pelo usuário em 2026-12-14: o projeto segue** ("Com certeza seguimos com o projeto.").
 
+### L.4f — Gate da D7 na fazenda antes da L.5 (feita em 2026-12-14)
+
+- **Repositório:** este. **Sessões:** 1. **Depende de:** L.4e e o executor da fazenda do kit (K.29). **Origem:** D7,
+  item 4 (marco antes da L.5).
+- **Escopo:** zerar o quadro com 24 bytes alocados visto na L.4b; rodar uma luta inteira pelo robô nos três aparelhos da
+  D7; no A06, comparar com a cena vazia se o quadro ficar em ~17,6 ms (T21).
+- **Aceite:** configuração, EditMode, isolamento e APK passando; alocação zero no OPPO; nos três aparelhos, o critério da
+  D7 (p95 ≤ 16,7 ms na precisão da T18, nenhum quadro > 50 ms, < 5% perdidos, PSS ≤ 450 MB, sem alocação por quadro, o
+  app não fecha); no A06, o p95 julgado pelo período real da tela se a cena vazia der os mesmos ~17,6 ms (T21).
+- **Feito:** a alocação era a primeira leitura de `.transform` do brilho do punho esquerdo, no primeiro ensaio dele (o
+  Unity cria o objeto gerenciado de 24 bytes nessa hora; batida 25,85 da faixa 1). O `OpponentRig` guarda os dois
+  transforms na carga. No OPPO (`3B161Q017KU00000`), com os extras da corrida: antes 1 quadro e 24 bytes, depois 0
+  (2 554 quadros, p95 16,539 ms, máximo 16,558 ms, 0 perdidos).
+- **Resultado:** PASS configure; EditMode 72/72; isolamento PASS; PASS android build. Fazenda, **uma rodada por
+  aparelho, os três aprovados** (luta inteira, vitória por nocaute, ~42 s medidos depois de 10 s de aquecimento):
+
+  | Aparelho | p50 / p95 / máx quadro (ms) | > 50 ms | perdidos | PSS máx | alocação | CPU p95 | GPU p95 | veredito |
+  |---|---|---|---|---|---|---|---|---|
+  | Galaxy A06 | 17,582 / 17,647 / 35,16 | 0 | 0,08% | 362 MB | 0 | 7,2 | 17,6 | **passa** (T21, T26) |
+  | Galaxy A36 5G | 16,662 / 16,666 / 16,74 | 0 | 0% | 342 MB | 0 | 5,8 | 8,6 | **passa** |
+  | Pixel 9 | 16,675 / 16,718 / 17,00 | 0 | 0% | 386 MB | 0 | 4,0 | 5,5 | **passa** (T18) |
+  | A06, cena vazia | 17,580 / 17,650 / 35,14 | 0 | 0,06% | não julgado | 0 | 4,1 | 7,6 | período da tela |
+
+  Comandos (na pasta `Tools~/devicerun` do kit, com a pasta `bin` do gcloud no PATH):
+  `python -u -B devicerun.py run --app C:\temp\lutador\BlowsPerMinute-l4f.apk --test C:\temp\devicerun\devicerun-test.apk
+  --package com.jungledegree.blowsperminute.dev --devices a06-35,a36xq-35,tokay-35 --warmup 10 --seconds 150 --shots
+  9+18+30+40+50+53 --label l4f-r1 --timeout-min 10 --out C:\temp\lutador\farm-l4f-r1 --criteria
+  "frame_p95_ms<16.75,frames_over_50==0,missed_pct<5,pss_max_mb<=450,alloc_frames==0,crashed==0"` (o APK de teste sai
+  de `build_test_apk.py`); cena vazia: o mesmo comando com `--app C:\temp\lutador\l4f-empty.apk --devices a06-35
+  --seconds 40 --label l4f-vazia --out C:\temp\lutador\farm-l4f-empty` (APK de uma cena só com câmera, o
+  `DeviceRunRecorder` e 60 fps, gerado por um script temporário que não fica no repositório); veredito do A06:
+  `python -B devicerun.py verdict --results C:\temp\lutador\farm-l4f-r1\files --criteria "frame_p95_ms<17.65,..."`.
+  Capturas (18, seis por aparelho) sem nada da lista "low-cost". OPPO: APK de desenvolvimento instalado para o
+  playtest; `lutas.csv` copiado antes para `C:\temp\lutador\lutas-antes-L4f.csv`.
+
 ### L.5 — Adversários 2 a 5 e o chefe
 
 - **Repositório:** este. **Sessões:** 4 a 5 (uma por adversário: modelo, rostos, faixa, frases).
@@ -441,6 +480,8 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
 
 ## Histórico
 
+- 2026-12-14 — L.4f feita: alocação de 24 bytes zerada (`OpponentRig`) e gate da D7 antes da L.5 aprovado nos três
+  aparelhos; no A06 a cena vazia deu os mesmos 17,6 ms da luta (T26, D8 encerrada).
 - 2026-12-14 — L.4 jogada (respostas na entrega; o usuário decidiu seguir com o projeto) e L.4e feita: o dedo na tela
   segura o golpe, aparada 135 ms, aviso em todo toque que não conta (T25); APK no OPPO.
 - 2026-12-08 — L.0 feita: projeto Unity sobre o kit 0.35.0 e o elenco 0.4.0, regras, plano e decisões; cena vazia
@@ -471,7 +512,8 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
 ## Prompt da próxima sessão
 
 Faça a entrega **L.5 — Adversários 2 a 5 e o chefe** deste repositório (`docs/plano-de-entregas.md`, entrega
-L.5). Leia antes o `CLAUDE.md`, o Painel e `docs/decisoes.md` (D5, D7, D8, T10–T25). Antes dela vêm o gate da D7 na
-fazenda, a escolha do chefe (D5) e o pedido ao kit do mapa de andamento; se faltar algum, pare e diga qual. Pergunte pela
+L.5). Leia antes o `CLAUDE.md`, o Painel e `docs/decisoes.md` (D5, D7, T10–T26). O gate da D7 na fazenda (L.4f) e a
+escolha do chefe (D5: C) estão feitos; o mapa de andamento no kit só bloqueia o chefe (se faltar quando chegar nele,
+pare e diga). Pergunte pela
 resposta ao aceite da L.4e (todo toque responde?) e olhe no `lutas.csv` as colunas `answers` (letra `N` = toque que não
 contou) e `recentreMs`. Antes de rodar o Unity, confira `git -C ../studiokit status --short`. Não escreva no `studiokit`.
