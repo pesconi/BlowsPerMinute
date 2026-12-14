@@ -6,10 +6,11 @@
   "scripts": [
    "rebite.py",
    "pecas.py",
+   "lutador.py",
    "simple_mesh.py"
   ],
-  "sourceSha256": "a5ec324a984b4eb7a61b50f48f90f13849c62a3ff4acd3f57619584ad94a2317",
-  "blender": "5.3.0"
+  "sourceSha256": "9cf2aec4f32799bb57f04d61cef46c9b799768dd575eb9893f98baca39508d3a",
+  "blender": "5.3.1"
  },
  "pieces": [
   {
@@ -639,6 +640,108 @@
       -0.193567,
       -0.349099,
       0.74209
+     ]
+    }
+   ]
+  },
+  {
+   "name": "over_wind",
+   "standAt": 1.2,
+   "rotations": [
+    {
+     "piece": "RebiteTorso",
+     "rotation": [
+      -0.06966,
+      -0.089658,
+      -0.006286,
+      0.993514
+     ]
+    },
+    {
+     "piece": "RebiteUpperArmRight",
+     "rotation": [
+      -0.41907,
+      0.408324,
+      0.629372,
+      0.511412
+     ]
+    },
+    {
+     "piece": "RebiteForearmRight",
+     "rotation": [
+      0.383324,
+      0.474413,
+      -0.256423,
+      0.749828
+     ]
+    },
+    {
+     "piece": "RebiteUpperArmLeft",
+     "rotation": [
+      -0.060812,
+      0.020125,
+      0.013562,
+      0.997854
+     ]
+    },
+    {
+     "piece": "RebiteForearmLeft",
+     "rotation": [
+      0.03273,
+      -0.012732,
+      -0.019768,
+      0.999188
+     ]
+    }
+   ]
+  },
+  {
+   "name": "over",
+   "standAt": 0.6,
+   "rotations": [
+    {
+     "piece": "RebiteTorso",
+     "rotation": [
+      0.099589,
+      0.069593,
+      -0.006983,
+      0.992567
+     ]
+    },
+    {
+     "piece": "RebiteUpperArmRight",
+     "rotation": [
+      -0.805771,
+      -0.099989,
+      0.040536,
+      0.582317
+     ]
+    },
+    {
+     "piece": "RebiteForearmRight",
+     "rotation": [
+      -0.074729,
+      -0.503492,
+      0.666498,
+      0.544694
+     ]
+    },
+    {
+     "piece": "RebiteUpperArmLeft",
+     "rotation": [
+      -0.030045,
+      0.015716,
+      0.014329,
+      0.999322
+     ]
+    },
+    {
+     "piece": "RebiteForearmLeft",
+     "rotation": [
+      0.02332,
+      -0.004967,
+      -0.020242,
+      0.999511
      ]
     }
    ]

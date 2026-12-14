@@ -48,6 +48,7 @@ namespace JungleDegree.BlowsPerMinute
         [SerializeField] private Graphic[] dodgePaint = Array.Empty<Graphic>();
         [SerializeField] private Button fightButton;
         [SerializeField] private Button redoButton;
+        [SerializeField] private Button opponentButton;
 
         private readonly NumberCache numbers = new NumberCache(string.Empty, 64);
         private int shownCount = -1;
@@ -62,6 +63,8 @@ namespace JungleDegree.BlowsPerMinute
 
         public event Action RedoChosen;
 
+        public event Action OpponentChange;
+
         public GuideWords Words => words;
 
         private void Awake()
@@ -70,7 +73,7 @@ namespace JungleDegree.BlowsPerMinute
             ready = introPage != null && introTitle != null && introBody != null && introTip != null && startButton != null
                 && bagPage != null && instruction != null && countPlate != null && counter != null && counterLabel != null
                 && hint != null && hintText != null && retryButton != null && rulesPage != null && rulesTitle != null
-                && rulesLead != null && ruleTexts.Length == rules.Length && fightButton != null && redoButton != null;
+                && rulesLead != null && ruleTexts.Length == rules.Length && fightButton != null && redoButton != null && opponentButton != null;
             string problem = ready ? words.Validate() : "missing pieces";
             if (problem != null)
             {
@@ -95,6 +98,7 @@ namespace JungleDegree.BlowsPerMinute
 
             SetCaption(fightButton, words.fight);
             SetCaption(redoButton, words.redo);
+            opponentButton.onClick.AddListener(() => OpponentChange?.Invoke());
             startButton.onClick.AddListener(() => Started?.Invoke());
             retryButton.onClick.AddListener(() => Retried?.Invoke());
             fightButton.onClick.AddListener(() => FightChosen?.Invoke());
@@ -194,6 +198,14 @@ namespace JungleDegree.BlowsPerMinute
         public void ShowRules()
         {
             Open(rulesPage);
+        }
+
+        public void ShowOpponent(string opponentName)
+        {
+            if (opponentButton != null)
+            {
+                SetCaption(opponentButton, GuideWords.OpponentCaption(opponentName));
+            }
         }
 
         public void Hide()

@@ -666,3 +666,21 @@ também com a cena vazia: são do aparelho, sem correção no jogo. **Ressalva:*
 17,6 ms na luta; [I] parte disso é espera pelo vsync (T19, T21), mas a folga de GPU do A06 não está medida. Quadros
 perdidos ou p95 acima do período em uma fase mais pesada (L.5, chefe) voltam à investigação. Os 60 fps obrigatórios e o
 critério da D7 nos outros aparelhos não mudam.
+
+### 2026-12-14 — T27 — O segundo adversário (Pistão, nome de trabalho), um elenco como dado e o abaixar — técnica — decidida pelo maestro
+
+- **Adversário 2, "o insistente"** (GDD 4.3): 110 BPM em fá sustenido menor, golpes por cima (deslize para baixo) e pares
+  a meia batida (273 ms). Silhueta própria: cabeça de cilindro com tampa larga, tronco de barril facetado com manômetro,
+  dois pistões altos nas costas e marretas como luvas; mesmo esqueleto e golpes do Rebite, com guarda própria. **Nome,
+  desenho e faixa esperam o usuário** (regra 5; página privada https://claude.ai/artifact/JDVnEjGMCAd2DPk8bWqD3F).
+- **Números** (`Editor/Opponents.cs`): vida 115, stamina 21 (~70% dos 30 golpes antes da pausa); aparada 50/120/136 ms,
+  esquiva 70/130/136 ms. As janelas externas ficam na metade de um par, para a resposta de um golpe não cair no outro.
+  [I] Não testado por mão humana; se os pares parecerem duros, a primeira coisa a mexer é a aparada boa (no Rebite, 135).
+- **Um adversário é dado:** um script de modelo sobre `Tools/blender/lutador.py`, um script de faixa e uma linha em
+  `Opponents.cs`. O `FightDirector` tem o elenco (`roster`) e prepara tudo fora da luta; a escolha fica em
+  `PlayerPrefs` `bpm.opponent` (padrão: o primeiro), trocada pelo botão "ADVERSÁRIO" em "COMO LUTAR" e no resultado.
+  A escada de lutas é da L.6.
+- **Golpe por cima:** duas poses novas no rig (11 no total; o Rebite as tem e não usa) e a cabeça do herói abaixa em vez
+  de inclinar.
+- **Capturas** (só build de desenvolvimento): `-bpmOpponent <id>` e `-bpmFreeze <batida>`, por
+  `adb shell am start -n com.jungledegree.blowsperminute.dev/com.unity3d.player.UnityPlayerGameActivity -e unity '...'`.

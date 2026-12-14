@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 
 namespace JungleDegree.BlowsPerMinute
 {
@@ -112,6 +113,20 @@ namespace JungleDegree.BlowsPerMinute
             }
 
             return StageMoment.Live;
+        }
+
+        /// <summary>The launch argument that freezes the fight on any song beat (captures of an opponent's own strikes).</summary>
+        public const string FreezeArgument = "-bpmFreeze";
+
+        public const double MaxFreezeBeat = 512d;
+
+        /// <summary>The beat after <see cref="FreezeArgument"/>, or −1 when it is missing or not a beat of a song.</summary>
+        public static double FreezeBeatFrom(string[] arguments)
+        {
+            int at = arguments == null ? -1 : Array.IndexOf(arguments, FreezeArgument);
+            return at >= 0 && at + 1 < arguments.Length
+                && double.TryParse(arguments[at + 1], NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out double beat)
+                && beat <= MaxFreezeBeat ? beat : -1d;
         }
 
         /// <summary>True when the launch arguments hold <paramref name="flag"/> (a word alone, as <c>-bpmAutoplay</c>).</summary>

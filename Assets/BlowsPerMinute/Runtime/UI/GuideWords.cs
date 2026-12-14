@@ -18,6 +18,9 @@ namespace JungleDegree.BlowsPerMinute
         public string introTip = "Use fone com fio ou o som bem alto.";
         public string start = "COMEÇAR";
 
+        /// <summary>The caption of the button that changes the opponent (rules page and result).</summary>
+        public static string OpponentCaption(string opponentName) => "ADVERSÁRIO: " + opponentName;
+
         [Header("On the bag")]
         public string bagLine = "TOQUE JUNTO COM\nCADA BATIDA";
         public string counterLabel = "TOQUES DE 16";

@@ -22,17 +22,14 @@ namespace JungleDegree.BlowsPerMinute.Editor
         public const string MeshFolder = Folder + "/Meshes";
         public const string MaterialFolder = Folder + "/Materials";
         public const string LookPath = Folder + "/StageLook.asset";
-        public const string OpponentPath = "Assets/BlowsPerMinute/Data/Rebite.asset";
-        public const string RigFile = "rebite_rig.json";
         public const string RigFormat = "blowsperminute.rig/1";
-        public const string OpponentName = "REBITE";
 
         public static readonly Color Ink = new Color32(0x26, 0x1F, 0x33, 0xFF);
         public static readonly Color Lamp = new Color32(0xFF, 0xF0, 0xC8, 0xFF);
         public static readonly Color Canvas = new Color32(0xC9, 0xC0, 0xD6, 0xFF);
         public static readonly Color LampBody = new Color32(0x3B, 0x37, 0x57, 0xFF);
 
-        // ---- the rig file (rebite.py) ---------------------------------------------------------------------------------
+        // ---- the rig files (lutador.py) ---------------------------------------------------------------------------------
         [Serializable]
         public sealed class Rig
         {
@@ -94,15 +91,15 @@ namespace JungleDegree.BlowsPerMinute.Editor
 
         public static string[] ScriptFolders => new[] { ModelScripts, SimpleMeshData.KitScriptsFolder };
 
-        /// <summary>The rig of <see cref="RigFile"/>, checked: its format, its pieces' files and the scripts' hash.</summary>
-        public static Rig ReadRig()
+        /// <summary>The rig of an opponent, checked: its format, its pieces' files and the scripts' hash.</summary>
+        public static Rig ReadRig(OpponentSpec spec)
         {
-            string path = Path.Combine(SimpleMeshData.ProjectRoot, ModelData, RigFile);
+            string path = Path.Combine(SimpleMeshData.ProjectRoot, ModelData, spec.RigFile);
             Rig rig = JsonUtility.FromJson<Rig>(File.ReadAllText(path));
             List<string> problems = RigProblems(rig);
             if (problems.Count > 0)
             {
-                throw new InvalidOperationException(RigFile + ": " + string.Join("; ", problems));
+                throw new InvalidOperationException(spec.RigFile + ": " + string.Join("; ", problems));
             }
 
             return rig;
@@ -137,7 +134,7 @@ namespace JungleDegree.BlowsPerMinute.Editor
             string hash = SimpleMeshData.SourceHash(rig.generator.scripts, ScriptFolders);
             if (hash != rig.generator.sourceSha256)
             {
-                problems.Add("written by other scripts than Tools/blender's (run rebite.py again)");
+                problems.Add("written by other scripts than Tools/blender's (run its model script again)");
             }
 
             foreach (Piece piece in rig.pieces)

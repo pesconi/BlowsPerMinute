@@ -191,23 +191,28 @@ def write_song(name, spec, folder):
     return made, check
 
 
+def page_entry(entry_id, name, about, made, check):
+    """A song of `write_song` as an entry of the kit's listening page (its WAV layers beside the page)."""
+    bar = 4 * 60.0 / made["bpm"]
+    _, ticks_per_beat, events = sound_metrics.read_chart(made["chart"])
+    tick = 60.0 / made["bpm"] / ticks_per_beat
+    return dict(
+        id=entry_id, name=name, seconds=check["seconds"], about=f"{about} {len(events)} golpes na pauta.",
+        parts=[(n, first * bar, (first + bars) * bar) for n, first, bars in made["parts"]],
+        strikes=[t * tick for t, _, _ in events],
+        layers=[(layer, trechos_ficha.LAYER_LABELS[layer], f"{name}_{layer}.wav") for layer in synth.SONG_LAYERS],
+        check=(f"Medido nos bytes: {check['seconds']:.3f} s = {check['bars']} compassos exatos; {check['attacks']} ataques "
+               f"da camada de golpes, o pior a {check['worst_grid_ms']:.3f} ms da grade; {check['events']} golpes da "
+               f"pauta, o pior a {check['worst_event_ms']:.3f} ms do seu ataque."))
+
+
 def main(listen_folder):
     ok = True
     page = []
     for k, (name, spec, about) in enumerate(SONGS):
         made, check = write_song(name, spec, AUDIO)
         ok = ok and check["ok"]
-        bar = 4 * 60.0 / made["bpm"]
-        _, ticks_per_beat, events = sound_metrics.read_chart(made["chart"])
-        tick = 60.0 / made["bpm"] / ticks_per_beat
-        page.append(dict(
-            id=f"s{k + 1}", name=name, seconds=check["seconds"], about=f"{about} {len(events)} golpes na pauta.",
-            parts=[(n, first * bar, (first + bars) * bar) for n, first, bars in made["parts"]],
-            strikes=[t * tick for t, _, _ in events],
-            layers=[(layer, trechos_ficha.LAYER_LABELS[layer], f"{name}_{layer}.wav") for layer in synth.SONG_LAYERS],
-            check=(f"Medido nos bytes: {check['seconds']:.3f} s = {check['bars']} compassos exatos; {check['attacks']} ataques "
-                   f"da camada de golpes, o pior a {check['worst_grid_ms']:.3f} ms da grade; {check['events']} golpes da "
-                   f"pauta, o pior a {check['worst_event_ms']:.3f} ms do seu ataque.")))
+        page.append(page_entry(f"s{k + 1}", name, about, made, check))
 
     made_effects = effects()
     gap = 0.5

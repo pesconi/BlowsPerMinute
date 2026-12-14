@@ -26,6 +26,12 @@ namespace JungleDegree.BlowsPerMinute
         private Vector3[] scales;
         private bool ready;
 
+        /// <summary>The figure the rings ride on: set between fights.</summary>
+        public void UseOpponent(OpponentRig figure)
+        {
+            opponent = figure;
+        }
+
         private void Awake()
         {
             if (opponent == null || eyeCamera == null || rings.Length != TimingRings.Capacity || System.Array.IndexOf(rings, null) >= 0)

@@ -15,13 +15,21 @@ namespace JungleDegree.BlowsPerMinute.Editor
     {
         public override IEnumerable<RhythmChartCase> Cases()
         {
-            var opponent = AssetDatabase.LoadAssetAtPath<OpponentDefinition>(StageArt.OpponentPath)
-                ?? throw new InvalidOperationException("no opponent at " + StageArt.OpponentPath + " (run Configure Project)");
             var warmUp = AssetDatabase.LoadAssetAtPath<SongDefinition>(SongImport.AssetPath(SongImport.WarmUpSong))
                 ?? throw new InvalidOperationException("no warm-up song (run Configure Project)");
-            ChartRules rules = RulesOf(opponent);
-            yield return new RhythmChartCase(opponent.Song.SongName, opponent.Song.Chart, rules);
-            yield return new RhythmChartCase(warmUp.SongName, warmUp.Chart, rules);
+            foreach (OpponentSpec spec in Opponents.All)
+            {
+                OpponentDefinition opponent = Load(spec);
+                yield return new RhythmChartCase(opponent.Song.SongName, opponent.Song.Chart, RulesOf(opponent));
+            }
+
+            yield return new RhythmChartCase(warmUp.SongName, warmUp.Chart, RulesOf(Load(Opponents.All[0])));
+        }
+
+        public static OpponentDefinition Load(OpponentSpec spec)
+        {
+            return AssetDatabase.LoadAssetAtPath<OpponentDefinition>(spec.AssetPath)
+                ?? throw new InvalidOperationException("no opponent at " + spec.AssetPath + " (run Configure Project)");
         }
 
         public static ChartRules RulesOf(OpponentDefinition opponent)

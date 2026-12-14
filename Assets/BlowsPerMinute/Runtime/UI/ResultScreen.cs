@@ -23,6 +23,7 @@ namespace JungleDegree.BlowsPerMinute
         [SerializeField] private TMP_Text timing;
         [SerializeField] private Button fightButton;
         [SerializeField] private Button warmUpButton;
+        [SerializeField] private Button opponentButton;
         [SerializeField] private Color starOn = Color.yellow;
         [SerializeField] private Color starOff = Color.gray;
         [Tooltip("The tallest bar (canvas units).")]
@@ -34,12 +35,14 @@ namespace JungleDegree.BlowsPerMinute
 
         public event Action WarmUpAgain;
 
+        public event Action OpponentChange;
+
         public bool IsShowing => page != null && page.activeSelf;
 
         private void Awake()
         {
             ready = page != null && title != null && stars.Length == 3 && counts != null && bars.Length > 0 && timing != null
-                && fightButton != null && warmUpButton != null;
+                && fightButton != null && warmUpButton != null && opponentButton != null;
             if (!ready)
             {
                 Debug.LogError("[Fight] result screen: missing pieces", this);
@@ -49,7 +52,17 @@ namespace JungleDegree.BlowsPerMinute
 
             fightButton.onClick.AddListener(() => FightAgain?.Invoke());
             warmUpButton.onClick.AddListener(() => WarmUpAgain?.Invoke());
+            opponentButton.onClick.AddListener(() => OpponentChange?.Invoke());
             page.SetActive(false);
+        }
+
+        public void ShowOpponent(string opponentName)
+        {
+            TMP_Text label = opponentButton != null ? opponentButton.GetComponentInChildren<TMP_Text>(true) : null;
+            if (label != null)
+            {
+                label.text = GuideWords.OpponentCaption(opponentName);
+            }
         }
 
         public void Hide()

@@ -235,7 +235,6 @@ namespace JungleDegree.BlowsPerMinute.Editor
             ClayUi.AddInkLine(foePlate, StageArt.Ink, 3f);
             TextMeshProUGUI foeName = builder.Caption("Name", foePlate.transform, new Vector2(1f, 0.5f), new Vector2(-150f, 36f),
                 new Vector2(260f, 56f), 48f, Color.white, false);
-            foeName.text = StageArt.OpponentName;
             foeName.alignment = TextAlignmentOptions.Right;
             RectTransform life = Bar(builder, skin, foePlate.transform, "Life", new Vector2(-206f, -16f), new Vector2(370f, 30f), colors.Danger);
             RectTransform stamina = Bar(builder, skin, foePlate.transform, "Stamina", new Vector2(-206f, -54f), new Vector2(370f, 20f),
@@ -313,6 +312,7 @@ namespace JungleDegree.BlowsPerMinute.Editor
             serialized.FindProperty("staminaFill").objectReferenceValue = stamina;
             serialized.FindProperty("partText").objectReferenceValue = round;
             serialized.FindProperty("face").objectReferenceValue = face;
+            serialized.FindProperty("foeName").objectReferenceValue = foeName;
             serialized.FindProperty("hurtEdge").objectReferenceValue = edge;
             Fill(serialized.FindProperty("popups"), popups);
             serialized.FindProperty("sign").objectReferenceValue = signRoot;
@@ -444,6 +444,8 @@ namespace JungleDegree.BlowsPerMinute.Editor
                 new Vector2(720f, 140f), colors.Primary, "-", 70);
             (Button redo, _) = builder.PillButton("Redo", rulesContent, new Vector2(0.5f, 0f), new Vector2(0f, 90f),
                 new Vector2(720f, 110f), colors.Ink, "-", 44);
+            (Button foe, _) = builder.PillButton("Opponent", rulesContent, new Vector2(0.5f, 0f), new Vector2(0f, 232f),
+                new Vector2(720f, 95f), HeroPaint, "-", 44);
 
             // On the canvas, not the pages: they are saved hidden and a hidden object's components do not wake.
             var screen = root.gameObject.AddComponent<GuideScreen>();
@@ -469,6 +471,7 @@ namespace JungleDegree.BlowsPerMinute.Editor
             Fill(serialized.FindProperty("dodgePaint"), dodgePaint.ToArray());
             serialized.FindProperty("fightButton").objectReferenceValue = fight;
             serialized.FindProperty("redoButton").objectReferenceValue = redo;
+            serialized.FindProperty("opponentButton").objectReferenceValue = foe;
             serialized.ApplyModifiedPropertiesWithoutUndo();
             introPage.gameObject.SetActive(false);
             bagPage.gameObject.SetActive(false);
@@ -541,6 +544,8 @@ namespace JungleDegree.BlowsPerMinute.Editor
                 new Vector2(720f, 140f), colors.Primary, "LUTAR DE NOVO", 64);
             (Button warmUp, _) = builder.PillButton("WarmUp", content, new Vector2(0.5f, 0f), new Vector2(0f, 120f),
                 new Vector2(720f, 120f), HeroPaint, "AQUECER E CALIBRAR", 48);
+            (Button foe, _) = builder.PillButton("Opponent", content, new Vector2(0.5f, 0f), new Vector2(0f, 275f),
+                new Vector2(720f, 110f), colors.Ink, "-", 44);
 
             var screen = root.gameObject.AddComponent<ResultScreen>();
             var serialized = new SerializedObject(screen);
@@ -552,6 +557,7 @@ namespace JungleDegree.BlowsPerMinute.Editor
             serialized.FindProperty("timing").objectReferenceValue = timing;
             serialized.FindProperty("fightButton").objectReferenceValue = fight;
             serialized.FindProperty("warmUpButton").objectReferenceValue = warmUp;
+            serialized.FindProperty("opponentButton").objectReferenceValue = foe;
             serialized.FindProperty("starOn").colorValue = colors.Reward;
             serialized.FindProperty("starOff").colorValue = colors.Unavailable;
             serialized.ApplyModifiedPropertiesWithoutUndo();

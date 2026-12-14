@@ -24,6 +24,10 @@ usuário na página de escuta da L.3 antes de serem dados como aprovados. Licen�
 | `Assets/BlowsPerMinute/Audio/Faixa1_Rebite_Harmony.wav` | idem | idem |
 | `Assets/BlowsPerMinute/Audio/Faixa1_Rebite_Lead.wav` | idem | idem |
 | `Assets/BlowsPerMinute/Audio/Faixa1_Rebite_Strike.wav` | idem | idem |
+| `Assets/BlowsPerMinute/Audio/Faixa2_Pistao_Drums.wav` | `py -3 -X utf8 Tools/audio/faixa_pistao.py` (determinístico, como a faixa 1) | L.5a, 2026-12-14: feito pelo script; aguarda a escuta do usuário (regra 5). |
+| `Assets/BlowsPerMinute/Audio/Faixa2_Pistao_Harmony.wav` | idem | idem |
+| `Assets/BlowsPerMinute/Audio/Faixa2_Pistao_Lead.wav` | idem | idem |
+| `Assets/BlowsPerMinute/Audio/Faixa2_Pistao_Strike.wav` | idem | idem |
 | `Assets/BlowsPerMinute/Audio/Aquecimento_Drums.wav` | idem | idem |
 | `Assets/BlowsPerMinute/Audio/Aquecimento_Harmony.wav` | idem | idem |
 | `Assets/BlowsPerMinute/Audio/Aquecimento_Lead.wav` | idem | idem |

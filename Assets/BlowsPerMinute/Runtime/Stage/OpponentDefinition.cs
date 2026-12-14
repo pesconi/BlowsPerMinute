@@ -16,6 +16,8 @@ namespace JungleDegree.BlowsPerMinute
         HookMirror = 6,
         Hurt = 7,
         Dazed = 8,
+        OverheadWindUp = 9,
+        Overhead = 10,
     }
 
     /// <summary>
@@ -29,11 +31,13 @@ namespace JungleDegree.BlowsPerMinute
     [CreateAssetMenu(menuName = "BlowsPerMinute/Opponent", fileName = "Opponent")]
     public sealed class OpponentDefinition : ScriptableObject
     {
-        public const int PoseCount = 9;
+        public const int PoseCount = 11;
 
         /// <summary>The model script's pose names, in the order of <see cref="OpponentPose"/>.</summary>
         public static readonly string[] PoseNames =
-            { "guard", "wind", "punch", "hook_wind", "hook", "hook_wind_mirror", "hook_mirror", "hurt", "dazed" };
+            {
+            "guard", "wind", "punch", "hook_wind", "hook", "hook_wind_mirror", "hook_mirror", "hurt", "dazed", "over_wind", "over",
+        };
 
         [Serializable]
         public struct Pose
@@ -218,6 +222,15 @@ namespace JungleDegree.BlowsPerMinute
             movingPieces = pieces;
             poses = posesInOrder;
             damageStages = damage ?? Array.Empty<DamageStage>();
+        }
+
+        /// <summary>Sets the fight's numbers that differ between opponents (the Editor's builder).</summary>
+        public void SetFight(Windows parryWindows, Windows dodgeWindows, int lifePoints, int staminaPoints)
+        {
+            parry = parryWindows;
+            dodge = dodgeWindows;
+            life = lifePoints;
+            stamina = staminaPoints;
         }
 
         /// <summary>Sets the song (the Editor's builder).</summary>

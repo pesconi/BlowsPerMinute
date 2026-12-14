@@ -1,0 +1,57 @@
+using System;
+
+namespace JungleDegree.BlowsPerMinute.Editor
+{
+    /// <summary>
+    /// One opponent of the roster as the Editor builds it (rule 11): its id (the rig's name, the asset's and, in lower
+    /// case, its model files'), the name on the HUD, its song and its fight's numbers. The rest of its fight keeps
+    /// <see cref="OpponentDefinition"/>'s defaults.
+    /// </summary>
+    public sealed class OpponentSpec
+    {
+        public OpponentSpec(string id, string displayName, string song, OpponentDefinition.Windows parry,
+            OpponentDefinition.Windows dodge, int life, int stamina)
+        {
+            Id = id;
+            DisplayName = displayName;
+            Song = song;
+            Parry = parry;
+            Dodge = dodge;
+            Life = life;
+            Stamina = stamina;
+        }
+
+        public string Id { get; }
+
+        public string DisplayName { get; }
+
+        public string Song { get; }
+
+        public OpponentDefinition.Windows Parry { get; }
+
+        public OpponentDefinition.Windows Dodge { get; }
+
+        public int Life { get; }
+
+        public int Stamina { get; }
+
+        public string AssetPath => "Assets/BlowsPerMinute/Data/" + Id + ".asset";
+
+        public string RigFile => Id.ToLowerInvariant() + "_rig.json";
+    }
+
+    /// <summary>The roster, in the order the player meets them (the first is the default).</summary>
+    public static class Opponents
+    {
+        public static readonly OpponentSpec Rebite = new OpponentSpec("Rebite", "REBITE", "Faixa1_Rebite",
+            new OpponentDefinition.Windows(50, 135, 160), new OpponentDefinition.Windows(70, 150, 200), 110, 20);
+
+        /// <summary>L.5a (T27). Its pairs are half a beat apart (273 ms): the outer windows stay under half of two of them.</summary>
+        public static readonly OpponentSpec Pistao = new OpponentSpec("Pistao", "PISTÃO", "Faixa2_Pistao",
+            new OpponentDefinition.Windows(50, 120, 136), new OpponentDefinition.Windows(70, 130, 136), 115, 21);
+
+        public static readonly OpponentSpec[] All = { Rebite, Pistao };
+
+        public static OpponentSpec Named(string id) => Array.Find(All, spec => spec.Id == id);
+    }
+}

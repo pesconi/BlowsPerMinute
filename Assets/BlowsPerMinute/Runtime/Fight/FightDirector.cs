@@ -71,7 +71,8 @@ namespace JungleDegree.BlowsPerMinute
 
         [SerializeField] private StageBeat beat;
         [SerializeField] private GestureInput gestures;
-        [SerializeField] private OpponentRig opponent;
+        [Tooltip("The opponents the player picks from, in order (the first is the default).")]
+        [SerializeField] private OpponentRig[] roster = Array.Empty<OpponentRig>();
         [SerializeField] private HeroHands hands;
         [SerializeField] private BagRig bag;
         [SerializeField] private RingLights lights;
@@ -99,6 +100,8 @@ namespace JungleDegree.BlowsPerMinute
         [Tooltip("The kit's device-run recorder: when the farm opens the app with its extras, one fight plays by itself and is measured.")]
         [SerializeField] private DeviceRunRecorder deviceRun;
 
+        private OpponentRig opponent;
+        private int chosen;
         private LatencyProfile profile;
         private LatencyCalibration calibration;
         private readonly WarmUpFlow flow = new WarmUpFlow();
@@ -123,6 +126,7 @@ namespace JungleDegree.BlowsPerMinute
         private double phaseSince;
         private bool gongScheduled;
         private bool frozen;
+        private double freezeBeat = -1d;
         private Vector3 flashScale;
         private double[] tapErrors;
         private readonly double[] firstCardBeats = new double[StrikeCards.Count];
@@ -137,17 +141,21 @@ namespace JungleDegree.BlowsPerMinute
 
         private void Start()
         {
-            if (beat == null || gestures == null || opponent == null || hands == null || bag == null || lights == null
+            if (beat == null || gestures == null || !RosterProblemFree() || hands == null || bag == null || lights == null
                 || crowd == null || rings == null || flash == null || hud == null || result == null || guide == null || uiInput == null || warmUpSong == null
-                || !sounds.IsComplete || opponent.Definition == null)
+                || !sounds.IsComplete)
             {
                 Debug.LogError("[Fight] director: missing pieces", this);
                 enabled = false;
                 return;
             }
 
-            OpponentDefinition definition = opponent.Definition;
-            string problem = definition.Validate() ?? warmUpSong.Validate();
+            string problem = warmUpSong.Validate();
+            for (int i = 0; problem == null && i < roster.Length; i++)
+            {
+                problem = roster[i].Definition.Validate();
+            }
+
             if (problem != null)
             {
                 Debug.LogError("[Fight] " + problem, this);
@@ -159,32 +167,20 @@ namespace JungleDegree.BlowsPerMinute
             bool saved = LatencyStore.Load(profile);
             beat.UseLatency(profile);
             calibration = new LatencyCalibration(profile);
-
-            song = definition.Song;
-            map = song.ReadChart();
-            GestureSettings settings = gestures.Recognizer != null ? gestures.Recognizer.Settings : GestureSettings.Default;
-            ChartRules rules = FightKinds.Rules(definition.Parry.ToHitWindows(), definition.Dodge.ToHitWindows(), settings);
-            song.TryGetPart(SongRole.Pause, out int pauseFirst, out int pauseEnd);
-            song.TryGetPart(SongRole.End, out int endBeat, out _);
-            referee = new FightReferee(map, rules, definition.Tuning, pauseFirst, pauseEnd, endBeat, definition.AnswerRules);
-            timeline = new StrikeTimeline(map, definition.WindUpBeats);
-            rehearsal = new RehearsalPlan(map, Rehearsals(song), song.BeatsPerBar, definition.Rehearsal);
-            timingRings = new TimingRings(map, definition.RingBeats);
-            hud.UseStrikeColors(definition);
-            tapErrors = new double[map.EventCount + (pauseEnd - pauseFirst)];
-            StrikeCards.FirstBeats(map, firstCardBeats);
             seenCards = StrikeCards.LoadSeen();
-            hudParts = HudParts(song);
             flashScale = flash.transform.localScale;
             result.FightAgain += StartFight;
             result.WarmUpAgain += RedoWarmUp;
-            guide.UseStrikeColors(definition);
+            result.OpponentChange += NextOpponent;
             guide.Started += StartRound;
             guide.Retried += StartRound;
             guide.FightChosen += ChooseFight;
             guide.RedoChosen += RedoWarmUp;
+            guide.OpponentChange += NextOpponent;
 
             string[] arguments = Environment.GetCommandLineArgs();
+            int askedId = Debug.isDebugBuild ? OpponentChoice.FromArguments(arguments, Array.ConvertAll(roster, rig => rig.Definition.name)) : -1;
+            Prepare(askedId >= 0 ? askedId : OpponentChoice.Load(roster.Length));
             StageMoment asked = StageMoments.FromArguments(arguments, out string error);
             if (error != null)
             {
@@ -192,8 +188,9 @@ namespace JungleDegree.BlowsPerMinute
             }
 
             moment = asked != StageMoment.Live ? asked : moment;
+            freezeBeat = Debug.isDebugBuild ? StageMoments.FreezeBeatFrom(arguments) : -1d;
             farmRun = deviceRun != null && deviceRun.IsDeviceRun;
-            autoplay = farmRun || moment != StageMoment.Live || (Debug.isDebugBuild && StageMoments.HasFlag(arguments, AutoplayArgument));
+            autoplay = farmRun || moment != StageMoment.Live || freezeBeat >= 0d || (Debug.isDebugBuild && StageMoments.HasFlag(arguments, AutoplayArgument));
             bool wide = moment == StageMoment.Ring;
             eyeCamera.enabled = !wide;
             wideCamera.enabled = wide;
@@ -221,12 +218,66 @@ namespace JungleDegree.BlowsPerMinute
             }
         }
 
+        private bool RosterProblemFree()
+        {
+            return roster.Length > 0 && Array.TrueForAll(roster, rig => rig != null && rig.Definition != null);
+        }
+
+        // Everything a fight against one opponent reads, made outside the fight (no allocation while it runs).
+        private void Prepare(int index)
+        {
+            chosen = index;
+            opponent = roster[index];
+            for (int i = 0; i < roster.Length; i++)
+            {
+                if (i != index)
+                {
+                    roster[i].gameObject.SetActive(false);
+                }
+            }
+
+            OpponentDefinition definition = opponent.Definition;
+            song = definition.Song;
+            map = song.ReadChart();
+            GestureSettings settings = gestures.Recognizer != null ? gestures.Recognizer.Settings : GestureSettings.Default;
+            ChartRules rules = FightKinds.Rules(definition.Parry.ToHitWindows(), definition.Dodge.ToHitWindows(), settings);
+            song.TryGetPart(SongRole.Pause, out int pauseFirst, out int pauseEnd);
+            song.TryGetPart(SongRole.End, out int endBeat, out _);
+            referee = new FightReferee(map, rules, definition.Tuning, pauseFirst, pauseEnd, endBeat, definition.AnswerRules);
+            timeline = new StrikeTimeline(map, definition.WindUpBeats);
+            rehearsal = new RehearsalPlan(map, Rehearsals(song), song.BeatsPerBar, definition.Rehearsal);
+            timingRings = new TimingRings(map, definition.RingBeats);
+            tapErrors = new double[map.EventCount + (pauseEnd - pauseFirst)];
+            StrikeCards.FirstBeats(map, firstCardBeats);
+            hudParts = HudParts(song);
+            rings.UseOpponent(opponent);
+            hud.UseStrikeColors(definition);
+            hud.ShowFoeName(definition.DisplayName);
+            guide.UseStrikeColors(definition);
+            guide.ShowOpponent(definition.DisplayName);
+            result.ShowOpponent(definition.DisplayName);
+        }
+
+        // The button of the rules page and of the result: the next one of the roster, never during a fight.
+        private void NextOpponent()
+        {
+            if (phase != Phase.Guide && phase != Phase.Result)
+            {
+                return;
+            }
+
+            int next = OpponentChoice.Next(chosen, roster.Length);
+            OpponentChoice.Save(next);
+            Prepare(next);
+        }
+
         private void OnDestroy()
         {
             if (result != null)
             {
                 result.FightAgain -= StartFight;
                 result.WarmUpAgain -= RedoWarmUp;
+                result.OpponentChange -= NextOpponent;
             }
 
             if (guide != null)
@@ -235,6 +286,7 @@ namespace JungleDegree.BlowsPerMinute
                 guide.Retried -= StartRound;
                 guide.FightChosen -= ChooseFight;
                 guide.RedoChosen -= RedoWarmUp;
+                guide.OpponentChange -= NextOpponent;
             }
         }
 
@@ -553,6 +605,7 @@ namespace JungleDegree.BlowsPerMinute
             Parry,
             DodgeLeft,
             DodgeRight,
+            Duck,
         }
 
         private static Move MoveOf(GestureEvent gesture)
@@ -572,8 +625,9 @@ namespace JungleDegree.BlowsPerMinute
                 case SwipeDirection.Right:
                     return Move.DodgeRight;
                 case SwipeDirection.Left:
+                    return Move.DodgeLeft;
                 case SwipeDirection.Down:
-                    return Move.DodgeLeft; // ducking shows as a small lean to the left
+                    return Move.Duck;
                 default:
                     return Move.None;
             }
@@ -586,7 +640,8 @@ namespace JungleDegree.BlowsPerMinute
                 return Move.Parry;
             }
 
-            return FightKinds.DodgeSide(kind) > 0 ? Move.DodgeRight : Move.DodgeLeft;
+            int side = FightKinds.DodgeSide(kind);
+            return side > 0 ? Move.DodgeRight : side < 0 ? Move.DodgeLeft : Move.Duck;
         }
 
         /// <summary>
@@ -625,6 +680,9 @@ namespace JungleDegree.BlowsPerMinute
                             break;
                         case Move.DodgeRight:
                             motion.Dodge(touchBeat, 1, hitBeat);
+                            break;
+                        case Move.Duck:
+                            motion.Dodge(touchBeat, 0, hitBeat);
                             break;
                     }
 
@@ -732,7 +790,7 @@ namespace JungleDegree.BlowsPerMinute
 
         private void FreezeAtMoment()
         {
-            double at = StageMoments.BeatOf(moment);
+            double at = freezeBeat >= 0d ? freezeBeat : StageMoments.BeatOf(moment);
             if (!frozen && at >= 0d && beat.Beat >= at)
             {
                 frozen = true;

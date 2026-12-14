@@ -46,12 +46,14 @@ namespace JungleDegree.BlowsPerMinute
             public Pose guard;
             [Tooltip("The dodge to the left (mirrored for the right).")]
             public Pose dodge;
+            [Tooltip("The duck under a strike from above.")]
+            public Pose duck;
             public Pose parry;
             public Pose jab;
             public Pose recoil;
         }
 
-        /// <summary>How far each move is (0..1); the dodge's side is −1 (left) or +1 (right).</summary>
+        /// <summary>How far each move is (0..1); the dodge's side is −1 (left), +1 (right) or 0 (the duck).</summary>
         public struct Weights
         {
             public float Dodge;
@@ -85,6 +87,7 @@ namespace JungleDegree.BlowsPerMinute
         private Solved solvedGuard;
         private Solved solvedDodgeLeft;
         private Solved solvedDodgeRight;
+        private Solved solvedDuck;
         private Solved solvedParry;
         private Solved solvedJab;
         private Solved solvedRecoil;
@@ -127,6 +130,7 @@ namespace JungleDegree.BlowsPerMinute
             solvedGuard = Solve(poses.guard);
             solvedDodgeLeft = Solve(poses.dodge);
             solvedDodgeRight = Solve(MirroredPose(poses.dodge));
+            solvedDuck = Solve(poses.duck);
             solvedParry = Solve(poses.parry);
             solvedJab = Solve(poses.jab);
             solvedRecoil = Solve(poses.recoil);
@@ -146,7 +150,8 @@ namespace JungleDegree.BlowsPerMinute
             float parry = Mathf.Clamp01(weights.Parry);
             float jab = Mathf.Clamp01(weights.Jab);
             float recoil = Mathf.Clamp01(weights.Recoil);
-            Solved pose = Mix(solvedGuard, weights.DodgeSide > 0 ? solvedDodgeRight : solvedDodgeLeft, dodge);
+            int side = weights.DodgeSide;
+            Solved pose = Mix(solvedGuard, side > 0 ? solvedDodgeRight : side < 0 ? solvedDodgeLeft : solvedDuck, dodge);
             pose = Mix(pose, solvedParry, parry);
             pose = Mix(pose, solvedJab, jab);
             pose = Mix(pose, solvedRecoil, recoil);

@@ -74,8 +74,8 @@ namespace JungleDegree.BlowsPerMinute
         }
 
         /// <summary>
-        /// Which way the hero's head goes for a kind: −1 to the left, +1 to the right, 0 for a parry. A dodge leaves toward
-        /// the swipe (away from the strike); ducking goes straight down (shown as a small lean to the left).
+        /// Which side the hero's head goes to for a kind: −1 left, +1 right, 0 for neither (a parry stays, a duck goes straight
+        /// down). A dodge leaves toward the swipe, away from the strike.
         /// </summary>
         public static int DodgeSide(FightKind kind)
         {
@@ -84,7 +84,6 @@ namespace JungleDegree.BlowsPerMinute
                 case FightKind.FromLeft:
                     return 1;
                 case FightKind.FromRight:
-                case FightKind.Overhead:
                     return -1;
                 default:
                     return 0;

@@ -236,7 +236,7 @@ namespace JungleDegree.BlowsPerMinute.Tests
         [Test]
         public void TheSongsAreTheScriptsAndValid()
         {
-            foreach (string name in new[] { SongImport.FightSong, SongImport.WarmUpSong })
+            foreach (string name in new[] { Opponents.Rebite.Song, Opponents.Pistao.Song, SongImport.WarmUpSong })
             {
                 var song = AssetDatabase.LoadAssetAtPath<SongDefinition>(SongImport.AssetPath(name));
                 Assert.IsNotNull(song, name);
@@ -245,10 +245,11 @@ namespace JungleDegree.BlowsPerMinute.Tests
             }
         }
 
-        [Test]
-        public void ThePerfectFightKnocksRebiteOutInThePauseAfterTheLethargyShot()
+        [TestCase("Rebite")]
+        [TestCase("Pistao")]
+        public void ThePerfectFightKnocksTheOpponentOutInThePause(string id)
         {
-            var opponent = AssetDatabase.LoadAssetAtPath<OpponentDefinition>(StageArt.OpponentPath);
+            var opponent = FightCharts.Load(Opponents.Named(id));
             Assert.IsNull(opponent.Validate());
             SongDefinition song = opponent.Song;
             Assert.IsTrue(song.TryGetPart(SongRole.Pause, out int pauseFirst, out int pauseEnd));
@@ -279,15 +280,19 @@ namespace JungleDegree.BlowsPerMinute.Tests
             }
 
             Assert.AreEqual(FightEnd.KnockOut, referee.Score.End);
-            Assert.Greater(koBeat, StageMoments.BeatOf(StageMoment.Lethargy) + 0.5d, "the lethargy shot comes before the knockout");
             Assert.Less(koBeat, pauseEnd, "a perfect fight ends in the pause");
-            Assert.GreaterOrEqual(StageMoments.BeatOf(StageMoment.Lethargy), pauseFirst);
+            Assert.Greater(koBeat, pauseFirst);
+            if (id == Opponents.Rebite.Id) // the captures' moments are beats of its song
+            {
+                Assert.Greater(koBeat, StageMoments.BeatOf(StageMoment.Lethargy) + 0.5d, "the lethargy shot comes before the knockout");
+                Assert.GreaterOrEqual(StageMoments.BeatOf(StageMoment.Lethargy), pauseFirst);
+            }
         }
 
         [Test]
         public void TheMomentsFallOnTheirStrikes()
         {
-            var opponent = AssetDatabase.LoadAssetAtPath<OpponentDefinition>(StageArt.OpponentPath);
+            var opponent = FightCharts.Load(Opponents.Rebite);
             BeatMap map = opponent.Song.ReadChart();
             Assert.AreEqual(12d, map.Beat(0), 1e-9, "the first strike, a jab, on beat 12 (after its rehearsal)");
             Assert.AreEqual((int)FightKind.Straight, map.Kind(0));
@@ -305,7 +310,7 @@ namespace JungleDegree.BlowsPerMinute.Tests
         [Test]
         public void TheHudNamesTheSongsParts()
         {
-            var opponent = AssetDatabase.LoadAssetAtPath<OpponentDefinition>(StageArt.OpponentPath);
+            var opponent = FightCharts.Load(Opponents.Rebite);
             int[] parts = FightDirector.HudParts(opponent.Song);
             CollectionAssert.AreEqual(new[] { 0, 0, 0, 1, 2, 3, 4 }, parts);
         }

@@ -43,7 +43,7 @@ namespace JungleDegree.BlowsPerMinute
         private Envelope flash;
         private Envelope dazed;
 
-        /// <summary>Side of the last dodge: −1 left, +1 right.</summary>
+        /// <summary>Side of the last dodge: −1 left, +1 right, 0 a duck.</summary>
         public int DodgeSide { get; private set; } = -1;
 
         /// <summary>Everything back to the guard.</summary>
@@ -53,10 +53,10 @@ namespace JungleDegree.BlowsPerMinute
             DodgeSide = -1;
         }
 
-        /// <summary>A dodge to a side, from <paramref name="beat"/> until just after the strike it answers (or briefly).</summary>
+        /// <summary>A dodge to a side (or a duck, side 0), from <paramref name="beat"/> until just after the strike it answers (or briefly).</summary>
         public void Dodge(double beat, int side, double hitBeat)
         {
-            DodgeSide = side > 0 ? 1 : -1;
+            DodgeSide = System.Math.Sign(side);
             parry = default;
             dodge = Make(beat, HoldUntil(beat, hitBeat));
         }

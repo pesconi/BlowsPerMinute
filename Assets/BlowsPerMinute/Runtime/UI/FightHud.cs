@@ -20,6 +20,7 @@ namespace JungleDegree.BlowsPerMinute
     {
         [SerializeField] private Image[] heartFills = System.Array.Empty<Image>();
         [SerializeField] private RectTransform lifeFill;
+        [SerializeField] private TMP_Text foeName;
         [SerializeField] private RectTransform staminaFill;
         [SerializeField] private TMP_Text partText;
         [SerializeField] private RawImage face;
@@ -137,6 +138,14 @@ namespace JungleDegree.BlowsPerMinute
         {
             parryColor = definition.ParryColor;
             dodgeColor = definition.DodgeColor;
+        }
+
+        public void ShowFoeName(string opponentName)
+        {
+            if (foeName != null)
+            {
+                foeName.text = opponentName;
+            }
         }
 
         public void ShowPlates(bool visible)

@@ -72,6 +72,8 @@ namespace JungleDegree.BlowsPerMinute
                     return OpponentPose.HookWindUp;
                 case FightKind.FromRight:
                     return OpponentPose.HookWindUpMirror;
+                case FightKind.Overhead:
+                    return OpponentPose.OverheadWindUp;
                 default:
                     return OpponentPose.WindUp;
             }
@@ -86,6 +88,8 @@ namespace JungleDegree.BlowsPerMinute
                     return OpponentPose.Hook;
                 case FightKind.FromRight:
                     return OpponentPose.HookMirror;
+                case FightKind.Overhead:
+                    return OpponentPose.Overhead;
                 default:
                     return OpponentPose.Strike;
             }

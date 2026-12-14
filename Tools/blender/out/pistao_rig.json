@@ -1,0 +1,775 @@
+{
+ "format": "blowsperminute.rig/1",
+ "name": "Pistao",
+ "scale": 0.5,
+ "generator": {
+  "scripts": [
+   "pistao.py",
+   "pecas.py",
+   "lutador.py",
+   "simple_mesh.py"
+  ],
+  "sourceSha256": "21ad693cb92380880740e7aeeae27d772b508861a2092996d5b61821403439c6",
+  "blender": "5.3.1"
+ },
+ "pieces": [
+  {
+   "name": "PistaoBody",
+   "file": "pistao_body",
+   "parent": "",
+   "pivot": [
+    -0.0,
+    0.0,
+    -0.0
+   ]
+  },
+  {
+   "name": "PistaoTorso",
+   "file": "pistao_torso",
+   "parent": "PistaoBody",
+   "pivot": [
+    -0.0,
+    0.49,
+    -0.0
+   ]
+  },
+  {
+   "name": "PistaoHead",
+   "file": "pistao_head",
+   "parent": "PistaoTorso",
+   "pivot": [
+    -0.0,
+    0.89,
+    -0.0
+   ]
+  },
+  {
+   "name": "PistaoEyes",
+   "file": "pistao_eyes",
+   "parent": "PistaoHead",
+   "pivot": [
+    -0.0,
+    0.89,
+    -0.0
+   ]
+  },
+  {
+   "name": "PistaoHalo",
+   "file": "pistao_halo",
+   "parent": "PistaoHead",
+   "pivot": [
+    -0.0,
+    1.0,
+    0.15
+   ]
+  },
+  {
+   "name": "PistaoSteam",
+   "file": "pistao_steam",
+   "parent": "PistaoTorso",
+   "pivot": [
+    -0.0,
+    1.275,
+    -0.14
+   ]
+  },
+  {
+   "name": "PistaoUpperArmRight",
+   "file": "pistao_upper_arm_right",
+   "parent": "PistaoTorso",
+   "pivot": [
+    0.31,
+    0.775,
+    -0.0
+   ]
+  },
+  {
+   "name": "PistaoUpperArmLeft",
+   "file": "pistao_upper_arm_left",
+   "parent": "PistaoTorso",
+   "pivot": [
+    -0.31,
+    0.775,
+    -0.0
+   ]
+  },
+  {
+   "name": "PistaoForearmRight",
+   "file": "pistao_forearm_right",
+   "parent": "PistaoUpperArmRight",
+   "pivot": [
+    0.41,
+    0.6,
+    0.11
+   ]
+  },
+  {
+   "name": "PistaoForearmLeft",
+   "file": "pistao_forearm_left",
+   "parent": "PistaoUpperArmLeft",
+   "pivot": [
+    -0.41,
+    0.6,
+    0.11
+   ]
+  },
+  {
+   "name": "PistaoFistGlowRight",
+   "file": "pistao_punho_brilho_right",
+   "parent": "PistaoForearmRight",
+   "pivot": [
+    0.21,
+    0.86,
+    0.33
+   ]
+  },
+  {
+   "name": "PistaoFistGlowLeft",
+   "file": "pistao_punho_brilho_left",
+   "parent": "PistaoForearmLeft",
+   "pivot": [
+    -0.21,
+    0.86,
+    0.33
+   ]
+  },
+  {
+   "name": "PistaoDamageDent",
+   "file": "pistao_dano_manometro",
+   "parent": "PistaoTorso",
+   "pivot": [
+    -0.0,
+    0.49,
+    -0.0
+   ]
+  },
+  {
+   "name": "PistaoDamageDentHead",
+   "file": "pistao_dano_tampa",
+   "parent": "PistaoHead",
+   "pivot": [
+    -0.0,
+    0.89,
+    -0.0
+   ]
+  },
+  {
+   "name": "PistaoDamageAngry",
+   "file": "pistao_dano_raiva",
+   "parent": "PistaoHead",
+   "pivot": [
+    -0.0,
+    0.89,
+    -0.0
+   ]
+  },
+  {
+   "name": "PistaoDamageTorn",
+   "file": "pistao_dano_fios",
+   "parent": "PistaoTorso",
+   "pivot": [
+    -0.0,
+    0.49,
+    -0.0
+   ]
+  },
+  {
+   "name": "PistaoSparks",
+   "file": "pistao_faiscas",
+   "parent": "PistaoTorso",
+   "pivot": [
+    0.225,
+    0.52,
+    0.3
+   ]
+  }
+ ],
+ "poses": [
+  {
+   "name": "guard",
+   "standAt": 1.2,
+   "rotations": [
+    {
+     "piece": "PistaoTorso",
+     "rotation": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "piece": "PistaoUpperArmRight",
+     "rotation": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "piece": "PistaoForearmRight",
+     "rotation": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "piece": "PistaoUpperArmLeft",
+     "rotation": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "piece": "PistaoForearmLeft",
+     "rotation": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "wind",
+   "standAt": 1.2,
+   "rotations": [
+    {
+     "piece": "PistaoTorso",
+     "rotation": [
+      0.024448,
+      -0.208395,
+      0.005211,
+      0.977725
+     ]
+    },
+    {
+     "piece": "PistaoUpperArmRight",
+     "rotation": [
+      0.394369,
+      0.343101,
+      0.187325,
+      0.831664
+     ]
+    },
+    {
+     "piece": "PistaoForearmRight",
+     "rotation": [
+      -0.639762,
+      -0.03124,
+      -0.544682,
+      0.541342
+     ]
+    },
+    {
+     "piece": "PistaoUpperArmLeft",
+     "rotation": [
+      -0.108482,
+      0.139919,
+      0.123979,
+      0.976362
+     ]
+    },
+    {
+     "piece": "PistaoForearmLeft",
+     "rotation": [
+      0.10186,
+      -0.009568,
+      -0.081293,
+      0.991426
+     ]
+    }
+   ]
+  },
+  {
+   "name": "punch",
+   "standAt": 0.55,
+   "rotations": [
+    {
+     "piece": "PistaoTorso",
+     "rotation": [
+      -0.029659,
+      0.149371,
+      0.004482,
+      0.988326
+     ]
+    },
+    {
+     "piece": "PistaoUpperArmRight",
+     "rotation": [
+      -0.297154,
+      -0.300011,
+      -0.207151,
+      0.882486
+     ]
+    },
+    {
+     "piece": "PistaoForearmRight",
+     "rotation": [
+      0.715982,
+      0.385485,
+      0.19532,
+      0.54829
+     ]
+    },
+    {
+     "piece": "PistaoUpperArmLeft",
+     "rotation": [
+      -0.06716,
+      0.122807,
+      0.13432,
+      0.981003
+     ]
+    },
+    {
+     "piece": "PistaoForearmLeft",
+     "rotation": [
+      0.091531,
+      -0.004911,
+      -0.077406,
+      0.992777
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hook_wind",
+   "standAt": 1.2,
+   "rotations": [
+    {
+     "piece": "PistaoTorso",
+     "rotation": [
+      0.019377,
+      -0.247354,
+      0.004948,
+      0.968719
+     ]
+    },
+    {
+     "piece": "PistaoUpperArmRight",
+     "rotation": [
+      0.087714,
+      0.310289,
+      0.413901,
+      0.851301
+     ]
+    },
+    {
+     "piece": "PistaoForearmRight",
+     "rotation": [
+      0.062485,
+      0.095236,
+      -0.055747,
+      0.991926
+     ]
+    },
+    {
+     "piece": "PistaoUpperArmLeft",
+     "rotation": [
+      -0.095498,
+      0.134606,
+      0.12733,
+      0.978033
+     ]
+    },
+    {
+     "piece": "PistaoForearmLeft",
+     "rotation": [
+      0.098815,
+      -0.016307,
+      -0.07056,
+      0.992467
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hook",
+   "standAt": 0.62,
+   "rotations": [
+    {
+     "piece": "PistaoTorso",
+     "rotation": [
+      -0.019495,
+      0.223062,
+      0.004462,
+      0.974599
+     ]
+    },
+    {
+     "piece": "PistaoUpperArmRight",
+     "rotation": [
+      -0.415203,
+      -0.276534,
+      -0.062482,
+      0.864425
+     ]
+    },
+    {
+     "piece": "PistaoForearmRight",
+     "rotation": [
+      0.454016,
+      0.02259,
+      0.386045,
+      0.802701
+     ]
+    },
+    {
+     "piece": "PistaoUpperArmLeft",
+     "rotation": [
+      0.004257,
+      0.071892,
+      0.118243,
+      0.99037
+     ]
+    },
+    {
+     "piece": "PistaoForearmLeft",
+     "rotation": [
+      0.037698,
+      0.028287,
+      -0.067701,
+      0.996592
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hook_wind_mirror",
+   "standAt": 1.2,
+   "rotations": [
+    {
+     "piece": "PistaoTorso",
+     "rotation": [
+      0.019377,
+      0.247354,
+      -0.004948,
+      0.968719
+     ]
+    },
+    {
+     "piece": "PistaoUpperArmRight",
+     "rotation": [
+      -0.095498,
+      -0.134606,
+      -0.12733,
+      0.978033
+     ]
+    },
+    {
+     "piece": "PistaoForearmRight",
+     "rotation": [
+      0.098815,
+      0.016307,
+      0.07056,
+      0.992467
+     ]
+    },
+    {
+     "piece": "PistaoUpperArmLeft",
+     "rotation": [
+      0.087714,
+      -0.310289,
+      -0.413901,
+      0.851301
+     ]
+    },
+    {
+     "piece": "PistaoForearmLeft",
+     "rotation": [
+      0.062485,
+      -0.095236,
+      0.055747,
+      0.991926
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hook_mirror",
+   "standAt": 0.62,
+   "rotations": [
+    {
+     "piece": "PistaoTorso",
+     "rotation": [
+      -0.019495,
+      -0.223062,
+      -0.004462,
+      0.974599
+     ]
+    },
+    {
+     "piece": "PistaoUpperArmRight",
+     "rotation": [
+      0.004257,
+      -0.071892,
+      -0.118243,
+      0.99037
+     ]
+    },
+    {
+     "piece": "PistaoForearmRight",
+     "rotation": [
+      0.037698,
+      -0.028287,
+      0.067701,
+      0.996592
+     ]
+    },
+    {
+     "piece": "PistaoUpperArmLeft",
+     "rotation": [
+      -0.415203,
+      0.276534,
+      0.062482,
+      0.864425
+     ]
+    },
+    {
+     "piece": "PistaoForearmLeft",
+     "rotation": [
+      0.454016,
+      -0.02259,
+      -0.386045,
+      0.802701
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hurt",
+   "standAt": 1.45,
+   "rotations": [
+    {
+     "piece": "PistaoTorso",
+     "rotation": [
+      -0.119497,
+      -0.059533,
+      -0.007178,
+      0.991022
+     ]
+    },
+    {
+     "piece": "PistaoUpperArmRight",
+     "rotation": [
+      0.127476,
+      0.025048,
+      -0.076038,
+      0.988605
+     ]
+    },
+    {
+     "piece": "PistaoForearmRight",
+     "rotation": [
+      0.01574,
+      -0.0109,
+      0.027191,
+      0.999447
+     ]
+    },
+    {
+     "piece": "PistaoUpperArmLeft",
+     "rotation": [
+      0.127476,
+      -0.025048,
+      0.076038,
+      0.988605
+     ]
+    },
+    {
+     "piece": "PistaoForearmLeft",
+     "rotation": [
+      0.01574,
+      0.0109,
+      -0.027191,
+      0.999447
+     ]
+    }
+   ]
+  },
+  {
+   "name": "dazed",
+   "standAt": 1.3,
+   "rotations": [
+    {
+     "piece": "PistaoTorso",
+     "rotation": [
+      0.089807,
+      -0.039827,
+      0.003594,
+      0.995156
+     ]
+    },
+    {
+     "piece": "PistaoUpperArmRight",
+     "rotation": [
+      0.248031,
+      0.038907,
+      -0.163586,
+      0.954048
+     ]
+    },
+    {
+     "piece": "PistaoForearmRight",
+     "rotation": [
+      0.632217,
+      0.26638,
+      0.259931,
+      0.679543
+     ]
+    },
+    {
+     "piece": "PistaoUpperArmLeft",
+     "rotation": [
+      0.248031,
+      -0.038907,
+      0.163586,
+      0.954048
+     ]
+    },
+    {
+     "piece": "PistaoForearmLeft",
+     "rotation": [
+      0.632217,
+      -0.26638,
+      -0.259931,
+      0.679543
+     ]
+    }
+   ]
+  },
+  {
+   "name": "over_wind",
+   "standAt": 1.2,
+   "rotations": [
+    {
+     "piece": "PistaoTorso",
+     "rotation": [
+      -0.06966,
+      -0.089658,
+      -0.006286,
+      0.993514
+     ]
+    },
+    {
+     "piece": "PistaoUpperArmRight",
+     "rotation": [
+      -0.278657,
+      0.271512,
+      0.685275,
+      0.615655
+     ]
+    },
+    {
+     "piece": "PistaoForearmRight",
+     "rotation": [
+      0.218599,
+      0.540821,
+      -0.440426,
+      0.68246
+     ]
+    },
+    {
+     "piece": "PistaoUpperArmLeft",
+     "rotation": [
+      -0.095498,
+      0.134606,
+      0.12733,
+      0.978033
+     ]
+    },
+    {
+     "piece": "PistaoForearmLeft",
+     "rotation": [
+      0.098815,
+      -0.016307,
+      -0.07056,
+      0.992467
+     ]
+    }
+   ]
+  },
+  {
+   "name": "over",
+   "standAt": 0.6,
+   "rotations": [
+    {
+     "piece": "PistaoTorso",
+     "rotation": [
+      0.099589,
+      0.069593,
+      -0.006983,
+      0.992567
+     ]
+    },
+    {
+     "piece": "PistaoUpperArmRight",
+     "rotation": [
+      -0.745001,
+      -0.254131,
+      0.272974,
+      0.55306
+     ]
+    },
+    {
+     "piece": "PistaoForearmRight",
+     "rotation": [
+      0.211525,
+      -0.36385,
+      0.6223,
+      0.66001
+     ]
+    },
+    {
+     "piece": "PistaoUpperArmLeft",
+     "rotation": [
+      -0.06716,
+      0.122807,
+      0.13432,
+      0.981003
+     ]
+    },
+    {
+     "piece": "PistaoForearmLeft",
+     "rotation": [
+      0.091531,
+      -0.004911,
+      -0.077406,
+      0.992777
+     ]
+    }
+   ]
+  }
+ ],
+ "damage": [
+  {
+   "lifeBelow": 0.8,
+   "pieces": [
+    "PistaoDamageDent",
+    "PistaoDamageDentHead"
+   ],
+   "angry": false
+  },
+  {
+   "lifeBelow": 0.6,
+   "pieces": [
+    "PistaoDamageAngry"
+   ],
+   "angry": true
+  },
+  {
+   "lifeBelow": 0.35,
+   "pieces": [
+    "PistaoDamageTorn",
+    "PistaoSparks"
+   ],
+   "angry": true
+  }
+ ]
+}

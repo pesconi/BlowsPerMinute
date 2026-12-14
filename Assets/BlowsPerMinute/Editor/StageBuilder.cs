@@ -17,7 +17,7 @@ namespace JungleDegree.BlowsPerMinute.Editor
 {
     /// <summary>
     /// The stage scene (L.2, the fight of L.3), rebuilt from data every time: the ring and its lights
-    /// (Tools/blender/palco.py), the first opponent and its rig (Tools/blender/rebite.py), the warm-up's bag
+    /// (Tools/blender/palco.py), the opponents and their rigs (Tools/blender/rebite.py, pistao.py), the warm-up's bag
     /// (Tools/blender/saco.py), the hero's hands (the studio cast, C.1) in the wraps, the crowd of the cast's stickers on the
     /// bleachers, the HUD and the result and warm-up pages, the songs and effects (Tools/audio/faixa_rebite.py) and the
     /// fight's director that runs it all on the audio clock. Layout and colours are the approved art sheet's
@@ -72,7 +72,7 @@ namespace JungleDegree.BlowsPerMinute.Editor
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             // Then the font: baking its atlas refreshes the asset database, which would leave assets made before it stale.
             UiBuilder.Skin skin = StageHud.Skin();
-            SongDefinition fightSong = SongImport.Import(SongImport.FightSong);
+            SongDefinition[] fightSongs = Array.ConvertAll(Opponents.All, spec => SongImport.Import(spec.Song));
             SongDefinition warmUpSong = SongImport.Import(SongImport.WarmUpSong);
             FightSounds sounds = Sounds();
             Cast cast = BibopziCast.Build(Order);
@@ -83,9 +83,12 @@ namespace JungleDegree.BlowsPerMinute.Editor
             }
 
             ToonVinylLook look = StageArt.Look();
-            Opponent(StageArt.ReadRig(), fightSong);
+            for (int i = 0; i < Opponents.All.Length; i++)
+            {
+                Opponent(Opponents.All[i], fightSongs[i]);
+            }
+
             AssetDatabase.SaveAssets();
-            OpponentDefinition definition = AssetDatabase.LoadAssetAtPath<OpponentDefinition>(StageArt.OpponentPath);
             look = AssetDatabase.LoadAssetAtPath<ToonVinylLook>(StageArt.LookPath);
 
             RenderSettings.fog = false;
@@ -99,11 +102,22 @@ namespace JungleDegree.BlowsPerMinute.Editor
             Set(lookObject.GetComponent<ToonVinylLookApplier>(), ("look", look), ("keyLight", key));
             ToonVinylLookApplier.ApplyGlobally(look, key);
 
-            StageBeat beat = Beat(Math.Max(fightSong.Layers.Length, warmUpSong.Layers.Length));
+            int layers = warmUpSong.Layers.Length;
+            foreach (SongDefinition song in fightSongs)
+            {
+                layers = Math.Max(layers, song.Layers.Length);
+            }
+
+            StageBeat beat = Beat(layers);
             RingLights lights = Ring(key);
-            OpponentRig opponent = OpponentRig(definition);
+            var roster = new OpponentRig[Opponents.All.Length];
+            for (int i = 0; i < roster.Length; i++)
+            {
+                roster[i] = OpponentRig(Opponents.All[i]);
+                roster[i].gameObject.SetActive(i == 0);
+            }
             (HeroHands hands, Camera eyeCamera) = Hero(cast);
-            StrikeRings rings = Rings(opponent, eyeCamera);
+            StrikeRings rings = Rings(roster[0], eyeCamera);
             Camera wideCamera = Camera("Ring Camera", WideFieldOfView);
             wideCamera.transform.position = WidePosition;
             wideCamera.transform.LookAt(WideTarget);
@@ -119,12 +133,15 @@ namespace JungleDegree.BlowsPerMinute.Editor
 
             var director = new GameObject("Fight", typeof(FightDirector));
             var fight = director.GetComponent<FightDirector>();
-            Set(fight, ("beat", beat), ("gestures", input.GetComponent<GestureInput>()), ("opponent", opponent), ("hands", hands),
+            Set(fight, ("beat", beat), ("gestures", input.GetComponent<GestureInput>()), ("hands", hands),
                 ("bag", bag), ("lights", lights), ("crowd", crowd), ("rings", rings), ("flash", flash), ("eyeCamera", eyeCamera),
                 ("wideCamera", wideCamera), ("hud", screens.Hud), ("result", screens.Result), ("guide", screens.Guide),
                 ("uiInput", screens.UiInput), ("warmUpSong", warmUpSong),
                 ("deviceRun", deviceRun.GetComponent<DeviceRunRecorder>()));
             SetSounds(fight, sounds);
+            var fighters = new SerializedObject(fight);
+            Fill(fighters.FindProperty("roster"), roster);
+            fighters.ApplyModifiedPropertiesWithoutUndo();
             Set(boot.GetComponent<StageBoot>(), ("deviceRun", deviceRun.GetComponent<DeviceRunRecorder>()));
             boot.transform.SetAsFirstSibling();
 
@@ -295,14 +312,15 @@ namespace JungleDegree.BlowsPerMinute.Editor
         }
 
         // ---- the opponent -------------------------------------------------------------------------------------------------
-        private static OpponentDefinition Opponent(StageArt.Rig rig, SongDefinition fightSong)
+        private static void Opponent(OpponentSpec spec, SongDefinition fightSong)
         {
+            StageArt.Rig rig = StageArt.ReadRig(spec);
             ProjectSetup.EnsureFolder("Assets/BlowsPerMinute/Data");
-            var definition = AssetDatabase.LoadAssetAtPath<OpponentDefinition>(StageArt.OpponentPath);
+            var definition = AssetDatabase.LoadAssetAtPath<OpponentDefinition>(spec.AssetPath);
             if (definition == null)
             {
                 definition = ScriptableObject.CreateInstance<OpponentDefinition>();
-                AssetDatabase.CreateAsset(definition, StageArt.OpponentPath);
+                AssetDatabase.CreateAsset(definition, spec.AssetPath);
             }
 
             StageArt.Pose guard = rig.PoseNamed("guard");
@@ -325,7 +343,8 @@ namespace JungleDegree.BlowsPerMinute.Editor
                 };
             }
 
-            definition.SetLook(StageArt.OpponentName, pieces, poses, stages);
+            definition.SetLook(spec.DisplayName, pieces, poses, stages);
+            definition.SetFight(spec.Parry, spec.Dodge, spec.Life, spec.Stamina);
             definition.SetSong(fightSong);
             string problem = definition.Validate();
             if (problem != null)
@@ -334,7 +353,6 @@ namespace JungleDegree.BlowsPerMinute.Editor
             }
 
             EditorUtility.SetDirty(definition);
-            return definition;
         }
 
         private static OpponentDefinition.Pose Pose(StageArt.Pose pose, string[] pieces)
@@ -350,26 +368,27 @@ namespace JungleDegree.BlowsPerMinute.Editor
             return new OpponentDefinition.Pose { standAt = pose.standAt, rotations = rotations };
         }
 
-        private const string SparksPiece = "RebiteSparks";
-
-        private static OpponentRig OpponentRig(OpponentDefinition definition)
+        private static OpponentRig OpponentRig(OpponentSpec spec)
         {
-            StageArt.Rig rig = StageArt.ReadRig();
-            var root = new GameObject("Rebite", typeof(OpponentRig));
+            StageArt.Rig rig = StageArt.ReadRig(spec);
+            OpponentDefinition definition = FightCharts.Load(spec);
+            string id = spec.Id;
+            string[] fistGlows = { id + "FistGlowRight", id + "FistGlowLeft" }; // by TimingRings.SideOf
+            var root = new GameObject(id, typeof(OpponentRig));
             root.transform.position = new Vector3(0f, 0f, definition.PoseOf(OpponentPose.Guard).standAt);
             root.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
 
-            Material body = StageArt.Vinyl("Rebite", Color.white, false, 0.15f);
-            Material glow = StageArt.Vinyl("RebiteGlow", Color.white, true);
-            Material eyes = StageArt.Vinyl("RebiteEyes", definition.EyeIdle, true);
-            Material fistGlow = StageArt.Vinyl("RebiteFistGlow", definition.ParryColor, true);
-            Material ink = StageArt.Outline("RebiteInk", OpponentOutline);
+            Material body = StageArt.Vinyl(id, Color.white, false, 0.15f);
+            Material glow = StageArt.Vinyl(id + "Glow", Color.white, true);
+            Material eyes = StageArt.Vinyl(id + "Eyes", definition.EyeIdle, true);
+            Material fistGlow = StageArt.Vinyl(id + "FistGlow", definition.ParryColor, true);
+            Material ink = StageArt.Outline(id + "Ink", OpponentOutline);
             var made = new Dictionary<string, Transform>();
             foreach (StageArt.Piece piece in rig.pieces)
             {
-                bool glows = piece.name == "RebiteHalo" || piece.name == SparksPiece;
-                bool lit = piece.name == "RebiteEyes";
-                bool rehearses = Array.IndexOf(FistGlows, piece.name) >= 0;
+                bool glows = piece.name == id + "Halo" || piece.name == id + "Sparks";
+                bool lit = piece.name == id + "Eyes";
+                bool rehearses = Array.IndexOf(fistGlows, piece.name) >= 0;
                 Transform parent = string.IsNullOrEmpty(piece.parent) ? root.transform : made[piece.parent];
                 MeshRenderer renderer = Piece(piece.name, parent, piece.file,
                     lit ? eyes : rehearses ? fistGlow : glows ? glow : body, lit || glows ? null : ink);
@@ -411,22 +430,19 @@ namespace JungleDegree.BlowsPerMinute.Editor
                 stageOf.GetArrayElementAtIndex(i).intValue = damageStageOf[i];
             }
 
-            serialized.FindProperty("sparks").objectReferenceValue = made.TryGetValue(SparksPiece, out Transform spark)
+            serialized.FindProperty("sparks").objectReferenceValue = made.TryGetValue(id + "Sparks", out Transform spark)
                 ? spark.GetComponent<Renderer>() : null;
             serialized.FindProperty("definition").objectReferenceValue = definition;
             serialized.FindProperty("root").objectReferenceValue = root.transform;
             Fill(serialized.FindProperty("movingPieces"), movers);
-            serialized.FindProperty("head").objectReferenceValue = made["RebiteHead"];
-            serialized.FindProperty("eyes").objectReferenceValue = made["RebiteEyes"].GetComponent<Renderer>();
-            serialized.FindProperty("halo").objectReferenceValue = made["RebiteHalo"].GetComponent<Renderer>();
-            serialized.FindProperty("steam").objectReferenceValue = made["RebiteSteam"].GetComponent<Renderer>();
-            Fill(serialized.FindProperty("fistGlows"), Array.ConvertAll(FistGlows, name => (UnityEngine.Object)made[name].GetComponent<Renderer>()));
+            serialized.FindProperty("head").objectReferenceValue = made[id + "Head"];
+            serialized.FindProperty("eyes").objectReferenceValue = made[id + "Eyes"].GetComponent<Renderer>();
+            serialized.FindProperty("halo").objectReferenceValue = made[id + "Halo"].GetComponent<Renderer>();
+            serialized.FindProperty("steam").objectReferenceValue = made[id + "Steam"].GetComponent<Renderer>();
+            Fill(serialized.FindProperty("fistGlows"), Array.ConvertAll(fistGlows, name => (UnityEngine.Object)made[name].GetComponent<Renderer>()));
             serialized.ApplyModifiedPropertiesWithoutUndo();
             return opponent;
         }
-
-        /// <summary>The rehearsal's fist glows, by <see cref="TimingRings.SideOf"/> (0 the figure's right, 1 its left).</summary>
-        private static readonly string[] FistGlows = { "RebiteFistGlowRight", "RebiteFistGlowLeft" };
 
         // The timing rings (D9): a pool of TimingRings.Capacity ring pieces, hidden until the fight shows them.
         private static StrikeRings Rings(OpponentRig opponent, Camera eyeCamera)
@@ -507,6 +523,13 @@ namespace JungleDegree.BlowsPerMinute.Editor
                 right = Shifted(Guard, new Vector3(0.025f, 0f, 0f)),
                 left = Shifted(Guard, new Vector3(0.02f, -0.012f, 0f)),
             };
+            // The duck: the head drops under the strike and the guard comes up a little to cover it.
+            var duck = new HeroHands.Pose
+            {
+                headOffset = new Vector3(0f, -0.15f, 0.02f),
+                right = Shifted(Guard, new Vector3(-0.01f, 0.025f, 0f)),
+                left = Shifted(Guard, new Vector3(-0.01f, 0.022f, 0f)),
+            };
             var parry = new HeroHands.Pose { right = ParryRight, left = Shifted(Guard, new Vector3(0f, -0.02f, -0.03f)) };
             // The jab: the right fist shoots out at the opponent's chin, the left one stays up.
             var jab = new HeroHands.Pose
@@ -523,7 +546,7 @@ namespace JungleDegree.BlowsPerMinute.Editor
                 right = Shifted(Guard, new Vector3(-0.015f, 0.03f, -0.07f)),
                 left = Shifted(Guard, new Vector3(-0.01f, 0.035f, -0.07f)),
             };
-            hands.SetPoses(new HeroHands.PoseSet { guard = guard, dodge = dodge, parry = parry, jab = jab, recoil = recoil });
+            hands.SetPoses(new HeroHands.PoseSet { guard = guard, dodge = dodge, duck = duck, parry = parry, jab = jab, recoil = recoil });
             if (!hands.Prepare())
             {
                 throw new InvalidOperationException("hero hands: missing pieces");

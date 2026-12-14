@@ -22,18 +22,18 @@ crackles them on the beat). A damaged Rebite is not weaker: the stages are looks
 Unity frame of every piece: metres, +Y up, the figure looking +Z, its right hand on +X; each piece's origin is its pivot.
 """
 
-import json
 import math
 import os
 import sys
 
-import bpy
-from mathutils import Euler, Matrix, Vector
+from mathutils import Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import pecas  # noqa: E402
-from pecas import Piece, hexc, simple_mesh  # noqa: E402
+from lutador import (NECK, SHEET_ARMS, SHEET_STAND_AT, SHEET_TORSO_TURN, SHOULDER, WAIST,  # noqa: E402
+                     Figure)
+from pecas import hexc, simple_mesh  # noqa: E402
 
 TAG = "rebite"
 S = 0.5  # the concept's figure is shrunk by this in the ring (ficha_arte.py OUTLINE_SCALE)
@@ -61,45 +61,11 @@ PALETTE = [
     simple_mesh.palette_entry("fist_glow", hexc("ffffff"), True),     # tint: the rehearsal's colour (L.4b, D9)
     simple_mesh.palette_entry("fist_glow_ridge", hexc("b8c2cc"), True),  # the glow's knuckle ridge, a shade under it
 ]
-COLOR = {c: c for c in range(len(PALETTE))}
 
-# ---- the sheet's poses (concept frame: Blender, the figure looking -Y; arms in the torso's frame) ----------------------
-WAIST = (0.0, 0.0, 0.98)
-NECK = (0.0, 0.0, 1.78)
+FIGURE = Figure("Rebite", S, SHOULDER, SHEET_ARMS, SHEET_TORSO_TURN, SHEET_STAND_AT)
+
 EYES_CENTRE = (0.0, -0.3, 2.0)  # the halo grows from between the eyes
 PIPE_TOP = (-0.24, 0.3, 1.91)
-SHOULDER = {1: (0.62, 0.0, 1.55), -1: (-0.62, 0.0, 1.55)}
-ARMS = {  # side: (elbow, fist); side -1 (Blender -X) is the figure's right arm, the one that winds up and punches
-    "guard": {1: ((0.68, -0.28, 1.18), (0.3, -0.6, 1.66)), -1: ((-0.68, -0.28, 1.18), (-0.3, -0.6, 1.66))},
-    "wind": {1: ((0.66, -0.36, 1.2), (0.26, -0.62, 1.68)), -1: ((-0.98, 0.3, 1.3), (-0.92, 0.42, 1.78))},
-    "punch": {1: ((0.66, -0.3, 1.2), (0.3, -0.58, 1.64)), -1: ((-0.42, -0.62, 1.32), (-0.1, -1.25, 1.08))},
-    # The hook (L.3, GDD 3.4 "the shoulder opens to one side"): the right elbow goes out at shoulder height with the
-    # forearm ahead, then the fist sweeps across in front of the hero's face. Seen from the hero, it comes from the left.
-    "hook_wind": {1: ((0.66, -0.34, 1.2), (0.28, -0.62, 1.68)), -1: ((-1.08, 0.06, 1.5), (-1.02, -0.42, 1.62))},
-    "hook": {1: ((0.7, -0.24, 1.16), (0.34, -0.56, 1.6)), -1: ((-0.56, -0.62, 1.5), (0.06, -0.9, 1.56))},
-    # Hit by the counter: the guard opens and the figure rocks back. Lethargic (the pause, GDD 3.5): arms hanging.
-    "hurt": {1: ((0.78, -0.12, 1.1), (0.58, -0.46, 1.34)), -1: ((-0.78, -0.12, 1.1), (-0.58, -0.46, 1.34))},
-    "dazed": {1: ((0.7, 0.0, 1.04), (0.62, -0.1, 0.72)), -1: ((-0.7, 0.0, 1.04), (-0.62, -0.1, 0.72))},
-}
-TORSO_TURN = {"guard": (0.0, 0.0, 0.0), "wind": (0.05, 0.0, 0.42), "punch": (-0.06, 0.0, -0.3),
-              "hook_wind": (0.04, 0.0, 0.5), "hook": (-0.04, 0.0, -0.45), "hurt": (-0.24, 0.0, 0.12),
-              "dazed": (0.18, 0.0, 0.08)}
-STAND_AT = {"guard": 1.2, "wind": 1.2, "punch": 0.55, "hook_wind": 1.2, "hook": 0.62, "hurt": 1.45, "dazed": 1.3}
-MIRRORED = {"hook_wind_mirror": "hook_wind", "hook_mirror": "hook"}  # the left arm's hook: the right one mirrored
-POSES = ("guard", "wind", "punch", "hook_wind", "hook", "hook_wind_mirror", "hook_mirror", "hurt", "dazed")
-SIDE_NAME = {-1: "Right", 1: "Left"}  # the figure's own right and left
-
-
-def mirror_point(p):
-    return (-p[0], p[1], p[2])
-
-
-for _name, _source in MIRRORED.items():
-    # Across the figure's middle (x -> -x): each arm takes the other's place, and the waist turns the other way.
-    ARMS[_name] = {sx: tuple(mirror_point(p) for p in ARMS[_source][-sx]) for sx in (-1, 1)}
-    _x, _y, _z = TORSO_TURN[_source]
-    TORSO_TURN[_name] = (_x, -_y, -_z)
-    STAND_AT[_name] = STAND_AT[_source]
 
 BUDGET = (60, 6000)
 
@@ -162,12 +128,12 @@ def steam(p):
 
 
 def upper_arm(p, sx):
-    elbow, _ = ARMS["guard"][sx]
+    elbow, _ = FIGURE.guard(sx)
     p.capsule(SHOULDER[sx], elbow, 0.085, STEEL, segments=14)
 
 
 def forearm(p, sx):
-    elbow, fist = (Vector(c) for c in ARMS["guard"][sx])
+    elbow, fist = (Vector(c) for c in FIGURE.guard(sx))
     p.capsule(tuple(elbow), tuple(fist), 0.11, STEEL_DARK, radius_end=0.12, segments=16)
     p.sphere(tuple(elbow), 0.1, STEEL_DARK, segments=16, rings=10)
     d = (fist - elbow).normalized()
@@ -180,7 +146,7 @@ def forearm(p, sx):
 def fist_glow(p, sx):
     """The rehearsal's light on a fist (L.4b, D9): a chamfered shell a little over the glove, with its knuckle ridge;
     hidden until the opponent shows a phrase, then lit in the rehearsal's colour."""
-    elbow, fist = (Vector(c) for c in ARMS["guard"][sx])
+    elbow, fist = (Vector(c) for c in FIGURE.guard(sx))
     d = (fist - elbow).normalized()
     rot = tuple(d.to_track_quat('Z', 'Y').to_euler())
     p.box(tuple(fist + d * 0.06), (0.42, 0.42, 0.44), FIST_GLOW, bevel=0.12, rot=rot)
@@ -248,16 +214,7 @@ PIECES = [
     ("RebiteEyes", "rebite_eyes", eyes, NECK, "RebiteHead"),
     ("RebiteHalo", "rebite_halo", halo, EYES_CENTRE, "RebiteHead"),
     ("RebiteSteam", "rebite_steam", steam, PIPE_TOP, "RebiteTorso"),
-] + [
-    (f"RebiteUpperArm{SIDE_NAME[sx]}", f"rebite_upper_arm_{SIDE_NAME[sx].lower()}", lambda p, sx=sx: upper_arm(p, sx),
-     SHOULDER[sx], "RebiteTorso") for sx in (-1, 1)
-] + [
-    (f"RebiteForearm{SIDE_NAME[sx]}", f"rebite_forearm_{SIDE_NAME[sx].lower()}", lambda p, sx=sx: forearm(p, sx),
-     ARMS["guard"][sx][0], f"RebiteUpperArm{SIDE_NAME[sx]}") for sx in (-1, 1)
-] + [
-    (f"RebiteFistGlow{SIDE_NAME[sx]}", f"rebite_punho_brilho_{SIDE_NAME[sx].lower()}", lambda p, sx=sx: fist_glow(p, sx),
-     ARMS["guard"][sx][1], f"RebiteForearm{SIDE_NAME[sx]}") for sx in (-1, 1)
-] + [
+] + FIGURE.arm_pieces(upper_arm, forearm, fist_glow) + [
     ("RebiteDamageDent", "rebite_dano_placa", dented, WAIST, "RebiteTorso"),
     ("RebiteDamageDentHead", "rebite_dano_balde", dented_head, NECK, "RebiteHead"),
     ("RebiteDamageAngry", "rebite_dano_raiva", angry, NECK, "RebiteHead"),
@@ -265,52 +222,9 @@ PIECES = [
     ("RebiteSparks", "rebite_faiscas", sparks, WIRE_TIP, "RebiteTorso"),
 ]
 
-C = Matrix(((-1, 0, 0), (0, 0, 1), (0, -1, 0)))  # Blender -> Unity, as simple_mesh.to_unity
-
-
-def unity_point(concept):
-    return [round(c, 5) for c in simple_mesh.to_unity(tuple(Vector(concept) * S))]
-
-
-def unity_rotation(rotation):
-    """A Blender rotation matrix as the same rotation in Unity's frame, quaternion (x, y, z, w)."""
-    q = (C @ rotation @ C.inverted()).to_quaternion()
-    return [round(q.x, 6), round(q.y, 6), round(q.z, 6), round(q.w, 6)]
-
-
-def pose_rotations(pose):
-    """Local rotations of the moving pieces in `pose`, relative to the guard the meshes were built in."""
-    out = [{"piece": "RebiteTorso", "rotation": unity_rotation(Euler(TORSO_TURN[pose]).to_matrix())}]
-    for sx in (-1, 1):
-        shoulder = Vector(SHOULDER[sx])
-        (e0, f0), (e1, f1) = ((Vector(a), Vector(b)) for a, b in (ARMS["guard"][sx], ARMS[pose][sx]))
-        upper = (e0 - shoulder).rotation_difference(e1 - shoulder).to_matrix()
-        fore_world = (upper @ (f0 - e0)).rotation_difference(f1 - e1).to_matrix() @ upper
-        fore_local = upper.inverted() @ fore_world
-        out.append({"piece": f"RebiteUpperArm{SIDE_NAME[sx]}", "rotation": unity_rotation(upper)})
-        out.append({"piece": f"RebiteForearm{SIDE_NAME[sx]}", "rotation": unity_rotation(fore_local)})
-    return out
-
 
 def main():
-    pecas.check_blender()
-    scripts = [os.path.join(HERE, "rebite.py"), os.path.join(HERE, "pecas.py"), os.path.join(pecas.KIT, "simple_mesh.py")]
-    total = 0
-    rig = []
-    for name, file_name, build, pivot, parent in PIECES:
-        piece = Piece(scale=S, pivot=pivot)
-        build(piece)
-        total += pecas.export(piece, name, file_name, PALETTE, COLOR, BUDGET, {}, scripts, TAG)
-        rig.append({"name": name, "file": file_name, "parent": parent or "", "pivot": unity_point(pivot)})
-    poses = [{"name": pose, "standAt": round(STAND_AT[pose], 5), "rotations": pose_rotations(pose)}
-             for pose in POSES]
-    data = {"format": "blowsperminute.rig/1", "name": "Rebite", "scale": S,
-            "generator": {"scripts": [os.path.basename(s) for s in scripts], "sourceSha256": simple_mesh.source_hash(scripts),
-                          "blender": bpy.app.version_string},
-            "pieces": rig, "poses": poses, "damage": DAMAGE}
-    with open(os.path.join(pecas.OUT, "rebite_rig.json"), "w", encoding="utf-8", newline="\n") as f:
-        f.write(json.dumps(data, indent=1, sort_keys=False) + "\n")
-    print(f"[{TAG}] {len(PIECES)} pieces, {total} triangles in all; rig with {len(poses)} poses")
+    FIGURE.export(os.path.join(HERE, "rebite.py"), PIECES, PALETTE, BUDGET, DAMAGE)
 
 
 if __name__ == "__main__":

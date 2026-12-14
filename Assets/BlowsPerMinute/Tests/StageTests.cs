@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using JungleDegree.BlowsPerMinute.Editor;
@@ -82,9 +83,9 @@ namespace JungleDegree.BlowsPerMinute.Tests
         public void EveryModelFileIsTheScriptsOwn()
         {
             string[] files = Directory.GetFiles(ProjectFile(StageArt.ModelData), "*.json")
-                .Where(f => Path.GetFileName(f) != StageArt.RigFile).ToArray();
-            Assert.That(files.Length, Is.EqualTo(26),
-                "7 stage pieces, 10 opponent pieces, its 5 damage pieces, its 2 fist glows, the bag and the timing ring");
+                .Where(f => !Opponents.All.Any(spec => spec.RigFile == Path.GetFileName(f))).ToArray();
+            Assert.That(files.Length, Is.EqualTo(9 + 17 * Opponents.All.Length),
+                "7 stage pieces, the bag, the timing ring and per opponent 10 pieces, 5 damage pieces and 2 fist glows");
             foreach (string file in files)
             {
                 SimpleMeshData data = SimpleMeshData.Read(StageArt.ModelData + "/" + Path.GetFileName(file));
@@ -92,26 +93,30 @@ namespace JungleDegree.BlowsPerMinute.Tests
             }
         }
 
-        [Test]
-        public void TheRigIsTheScriptsOwnAndComplete()
+        private static IEnumerable<string> Ids() => Opponents.All.Select(spec => spec.Id);
+
+        [TestCaseSource(nameof(Ids))]
+        public void TheRigIsTheScriptsOwnAndComplete(string id)
         {
-            StageArt.Rig rig = StageArt.ReadRig();
+            StageArt.Rig rig = StageArt.ReadRig(Opponents.Named(id));
             CollectionAssert.IsEmpty(StageArt.RigProblems(rig));
+            Assert.AreEqual(id, rig.name);
             foreach (StageArt.Piece piece in rig.pieces)
             {
                 Assert.IsTrue(File.Exists(ProjectFile(StageArt.ModelData + "/" + piece.file + ".json")), piece.file);
             }
         }
 
-        [Test]
-        public void TheOpponentIsValidData()
+        [TestCaseSource(nameof(Ids))]
+        public void TheOpponentIsValidData(string id)
         {
-            var definition = AssetDatabase.LoadAssetAtPath<OpponentDefinition>(StageArt.OpponentPath);
-            Assert.IsNotNull(definition);
+            OpponentSpec spec = Opponents.Named(id);
+            OpponentDefinition definition = FightCharts.Load(spec);
             Assert.IsNull(definition.Validate());
-            Assert.AreEqual(StageArt.OpponentName, definition.DisplayName);
+            Assert.AreEqual(spec.DisplayName, definition.DisplayName);
+            Assert.AreEqual(spec.Song, definition.Song.SongName);
             float guard = definition.PoseOf(OpponentPose.Guard).standAt;
-            foreach (OpponentPose strike in new[] { OpponentPose.Strike, OpponentPose.Hook, OpponentPose.HookMirror })
+            foreach (OpponentPose strike in new[] { OpponentPose.Strike, OpponentPose.Hook, OpponentPose.HookMirror, OpponentPose.Overhead })
             {
                 Assert.Greater(definition.PoseOf(strike).standAt, 0f, strike.ToString());
                 Assert.Less(definition.PoseOf(strike).standAt, guard, strike + " lunges toward the hero");
@@ -120,6 +125,8 @@ namespace JungleDegree.BlowsPerMinute.Tests
             Assert.Greater(definition.PoseOf(OpponentPose.Hurt).standAt, guard, "the hurt recoil steps back");
             Assert.AreEqual(OpponentPose.Hook, OpponentRig.StrikeOf(FightKind.FromLeft));
             Assert.AreEqual(OpponentPose.HookWindUpMirror, OpponentRig.WindUpOf(FightKind.FromRight));
+            Assert.AreEqual(OpponentPose.Overhead, OpponentRig.StrikeOf(FightKind.Overhead));
+            Assert.AreEqual(OpponentPose.OverheadWindUp, OpponentRig.WindUpOf(FightKind.Overhead));
         }
 
         // ---- the scene --------------------------------------------------------------------------------------------------
@@ -129,7 +136,7 @@ namespace JungleDegree.BlowsPerMinute.Tests
             EditorSceneManager.OpenScene(ProjectSetup.ScenePath, OpenSceneMode.Single);
             MonoBehaviour[] ours =
             {
-                Single<StageBoot>(), Single<StageBeat>(), Single<OpponentRig>(), Single<HeroHands>(), Single<RingLights>(),
+                Single<StageBoot>(), Single<StageBeat>(), Single<HeroHands>(), Single<RingLights>(),
                 Single<CrowdBeat>(), Single<BagRig>(), Single<FightDirector>(), Single<FightHud>(), Single<ResultScreen>(),
                 Single<GuideScreen>(),
             };
@@ -156,6 +163,12 @@ namespace JungleDegree.BlowsPerMinute.Tests
                 FindObjectsSortMode.None).Length);
             Assert.AreEqual(1, Object.FindObjectsByType<JungleDegree.StudioKit.DeviceRun.DeviceRunRecorder>(FindObjectsInactive.Include,
                 FindObjectsSortMode.None).Length, "the farm's recorder, wired to the director");
+            OpponentRig[] roster = Object.FindObjectsByType<OpponentRig>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            Assert.AreEqual(Opponents.All.Length, roster.Length);
+            Assert.AreEqual(1, roster.Count(rig => rig.gameObject.activeSelf), "the first of the roster stands in the ring");
+            var chosen = new SerializedObject(Single<FightDirector>()).FindProperty("roster");
+            CollectionAssert.AreEqual(Opponents.All.Select(spec => spec.Id),
+                Enumerable.Range(0, chosen.arraySize).Select(i => ((OpponentRig)chosen.GetArrayElementAtIndex(i).objectReferenceValue).Definition.name));
             BibopziStage crowd = Single<BibopziStage>();
             Assert.AreEqual(StageBuilder.CrowdRows.Sum(r => r.count), crowd.FigureCount);
             Assert.IsNull(crowd.Validate());
@@ -183,7 +196,7 @@ namespace JungleDegree.BlowsPerMinute.Tests
         public void TheSoundsAndTheFontAreRegistered()
         {
             string register = File.ReadAllText(ProjectFile("docs/licencas.md"));
-            foreach (string name in new[] { SongImport.FightSong, SongImport.WarmUpSong })
+            foreach (string name in Opponents.All.Select(spec => spec.Song).Append(SongImport.WarmUpSong))
             {
                 var song = AssetDatabase.LoadAssetAtPath<SongDefinition>(SongImport.AssetPath(name));
                 foreach (AudioClip layer in song.Layers)

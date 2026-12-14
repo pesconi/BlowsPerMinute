@@ -28,7 +28,7 @@ namespace JungleDegree.BlowsPerMinute.Tests
         [Test]
         public void EachActionHasItsOwnColourApartFromTheWindUpHeat()
         {
-            var opponent = AssetDatabase.LoadAssetAtPath<OpponentDefinition>(StageArt.OpponentPath);
+            var opponent = FightCharts.Load(Opponents.Rebite);
             Assert.AreEqual(opponent.ParryColor, opponent.ColorOf(FightKind.Straight));
             foreach (FightKind dodged in new[] { FightKind.Overhead, FightKind.FromLeft, FightKind.FromRight })
             {
@@ -47,7 +47,7 @@ namespace JungleDegree.BlowsPerMinute.Tests
         [Test]
         public void EveryPhraseOfTheFightIsRehearsedInAnEmptyBarBeforeIt()
         {
-            var opponent = AssetDatabase.LoadAssetAtPath<OpponentDefinition>(StageArt.OpponentPath);
+            var opponent = FightCharts.Load(Opponents.Rebite);
             SongDefinition song = opponent.Song;
             Assert.IsNull(song.Validate());
             Assert.AreEqual(OpponentDefinition.RehearsalRule.All, opponent.Rehearsal.wholePhrases, "a henchman rehearses everything");

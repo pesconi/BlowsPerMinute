@@ -172,7 +172,7 @@ namespace JungleDegree.BlowsPerMinute.Tests
         [Test]
         public void TheDamageStagesFollowTheLifeAndAreOnTheRig()
         {
-            var opponent = AssetDatabase.LoadAssetAtPath<OpponentDefinition>(StageArt.OpponentPath);
+            var opponent = FightCharts.Load(Opponents.Rebite);
             Assert.IsNull(opponent.Validate());
             Assert.AreEqual(3, opponent.DamageStageCount);
             Assert.AreEqual(0, opponent.DamageReached(1f));
@@ -182,7 +182,7 @@ namespace JungleDegree.BlowsPerMinute.Tests
             Assert.IsFalse(opponent.AngryAt(1));
             Assert.IsTrue(opponent.AngryAt(2));
 
-            StageArt.Rig rig = StageArt.ReadRig();
+            StageArt.Rig rig = StageArt.ReadRig(Opponents.Rebite);
             for (int i = 0; i < opponent.DamageStageCount; i++)
             {
                 foreach (string piece in opponent.DamageStageAt(i).pieces)
@@ -193,9 +193,26 @@ namespace JungleDegree.BlowsPerMinute.Tests
         }
 
         [Test]
+        public void TheSecondOpponentStrikesFromAboveAndInHalfBeatPairs()
+        {
+            BeatMap map = FightCharts.Load(Opponents.Pistao).Song.ReadChart();
+            var first = new double[StrikeCards.Count];
+            StrikeCards.FirstBeats(map, first);
+            Assert.AreEqual(12d, first[StrikeCards.Parry]);
+            Assert.IsFalse(double.IsNaN(first[StrikeCards.Overhead]), "it throws from above");
+            int pairs = 0;
+            for (int i = 1; i < map.EventCount; i++)
+            {
+                pairs += map.Beat(i) - map.Beat(i - 1) < 0.75d ? 1 : 0;
+            }
+
+            Assert.Greater(pairs, 4, "the insistent one");
+        }
+
+        [Test]
         public void EachNewStrikeHasItsCardOnceAndItsSign()
         {
-            var opponent = AssetDatabase.LoadAssetAtPath<OpponentDefinition>(StageArt.OpponentPath);
+            var opponent = FightCharts.Load(Opponents.Rebite);
             BeatMap map = opponent.Song.ReadChart();
             var first = new double[StrikeCards.Count];
             StrikeCards.FirstBeats(map, first);
@@ -221,7 +238,7 @@ namespace JungleDegree.BlowsPerMinute.Tests
         [Test]
         public void TheDamageAndFuryShotsShowWhatTheyAreFor()
         {
-            var opponent = AssetDatabase.LoadAssetAtPath<OpponentDefinition>(StageArt.OpponentPath);
+            var opponent = FightCharts.Load(Opponents.Rebite);
             SongDefinition song = opponent.Song;
             Assert.IsTrue(song.TryGetPart(SongRole.Pause, out int pauseFirst, out int pauseEnd));
             Assert.IsTrue(song.TryGetPart(SongRole.End, out int end, out _));
