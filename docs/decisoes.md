@@ -9,12 +9,12 @@ de ritmo, T71 gesto com hora e calibração, T72 música em partes e robôs de p
 
 ## Pendentes
 
-**A D2, a D3 e a D7 foram decididas pelo usuário** (a D7 substitui a D4 e encerra a D6 sem resposta) e estão em Decididas. A D5 (ficha abaixo) já foi ao usuário e só bloqueia a L.5. As outras vão ao usuário cada uma na sua hora:
+**A D2, a D3 e a D7 foram decididas pelo usuário** (a D7 substitui a D4 e encerra a D6 sem resposta) e estão em Decididas. A D5 foi decidida em 2026-12-14 (C); a ficha fica abaixo como registro. As outras vão ao usuário cada uma na sua hora:
 
 | Id | Assunto | Quando | Bloqueia |
 |---|---|---|---|
 | D1 | Nome na loja (o atual, "jogo lutador" / BlowsPerMinute, é de trabalho; busca de marca e na loja antes) e application ID definitivo | antes da entrega de loja | a publicação (L.9) |
-| D5 | Qual chefe sobe ao ringue: o próprio Rei Sucata ou uma armadura dele (GDD 12.9), com imagens | ficha pronta (L.1, 2026-12-08); pode esperar a L.5 | o modelo do chefe (L.5) |
+| D5 | Qual chefe sobe ao ringue | **decidida pelo usuário em 2026-12-14: C** (os dois, em duas fases) | nada |
 | D8 | O celular fraco (Galaxy A06) roda a luta a ~57 quadros por segundo | **suspensa pela T21** (2026-12-09): os registros apontam a cadência da tela do A06 (~56,9 Hz), não o jogo; volta como ficha refeita só se a cena vazia no A06, na rodada do marco antes da L.5, der quadro bem abaixo de 17,6 ms | nada agora |
 
 Também em aberto, sem ficha ainda (GDD seção 12; entram como fichas quando a entrega que depende delas chegar): direção
@@ -648,3 +648,9 @@ ignorado. Vira pedido `K.x`.
 
 Depois de jogar a L.4, o usuário decidiu seguir (palavras dele ao maestro, relatadas à sessão da L.4e: "Com certeza
 seguimos com o projeto."). O ponto de parada barata da L.4 fica vencido; a próxima entrega é a L.5.
+
+### 2026-12-14 — D5 — Qual chefe sobe ao ringue — C (armadura e depois o Rei) — usuário
+
+"Opção C". **Texto aprovado:** "Os dois: a armadura na primeira metade da luta e, quando ela quebra, o Rei sai e termina a
+luta" (ficha D5, acima). Custa dois modelos e cerca de 1 sessão a mais na L.5. O maestro recomendava a A. Para o modelo
+do Rei continua valendo a ressalva da ficha: ombros, tronco e coroa maior, para não ler como um bloco.
