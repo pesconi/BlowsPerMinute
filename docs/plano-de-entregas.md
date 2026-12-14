@@ -10,7 +10,12 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
 
 ## Painel
 
-- **Próxima entrega: L.4 — playtest e sensação** (ponto de decisão), retomada depois da L.4d. Prompt no fim deste arquivo.
+- **Próxima entrega: L.5 — adversários 2 a 5 e o chefe** (o usuário decidiu em 2026-12-14 que o projeto segue, aceite
+  da L.4). Antes dela: gate da D7 na fazenda, chefe (D5) e mapa de andamento no kit. Prompt no fim deste arquivo.
+- **ACEITE PENDENTE DA L.4e (para o usuário, no celular), 2026-12-14:** o APK novo está instalado no OPPO como
+  "BlowsPerMinute" (instalação nova: o aquecimento pode aparecer de novo). **O que fazer:** jogar algumas lutas. **O que
+  responder:** "agora todo toque responde" ou em que momento um toque ainda sumiu sem aviso.
+- **Pedido ao kit (K.x), da L.4e:** o `GestureInput` ler mais de um dedo (hoje o segundo toque simultâneo é ignorado).
 - **ACEITE PENDENTE DA L.4d (para o usuário, no celular), 2026-12-09:** o APK para o amigo está em
   `C:\temp\lutador\BlowsPerMinute-teste-amigo.apk` e o mesmo APK ficou instalado no OPPO, **sem calibração salva** (como
   numa primeira abertura). Agora o aquecimento no saco é obrigatório (sem "pular") até uma calibração valer; antes dele,
@@ -80,7 +85,7 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
   andamento por música, T69 do kit).
 - **Ordem:** ~~L.0~~ → ~~L.1~~ ficha de arte → ~~L.2~~ cena de palco → ~~L.3~~ fatia jogável (a "primeira versão") → ~~L.4a~~
   ajuste de sensação → ~~L.4a-f~~ aceite na fazenda → ~~L.4b~~ ensaio e anel → ~~L.4c~~ cor por ação → ~~L.4d~~ aquecimento e explicação → L.4 playtest
-  (ponto de decisão) → L.5 adversários 2–5 e o chefe → L.6 progressão e economia → L.7 monetização e medição → L.8
+  (ponto de decisão) e ~~L.4e~~ toques que não contam → L.5 adversários 2–5 e o chefe → L.6 progressão e economia → L.7 monetização e medição → L.8
   telas e acabamento → L.9 loja.
 - **Pontos de parada barata:** depois da L.4 (cerca de 14 sessões gastas no projeto todo), se não for divertido.
 
@@ -371,12 +376,33 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
   1,2 s; coberto pelo teste). APK deixado instalado, sem calibração salva; cópia `BlowsPerMinute-teste-amigo.apk`. O
   gate de desempenho não foi refeito (telas fora da luta; a luta não mudou).
 
+### L.4e — Ajuste do playtest: toques que não contam
+
+- **Repositório:** este. **Sessões:** 1. **Depende de:** L.4d. **Origem:** o playtest da L.4 (respostas na L.4, abaixo):
+  "tinha momentos onde eu clicava e não contabilizava".
+- **Escopo:** achar por que um toque não conta, corrigir o que for defeito e, para o que for toque fora da janela,
+  ajustar como dado e dar retorno na tela (T25).
+- **Aceite:** configuração, EditMode, isolamento, robôs de pauta e APK passando; APK novo no OPPO e em
+  `BlowsPerMinute-teste-amigo.apk`. Fica para o usuário: jogar e dizer se ainda há toque que some sem aviso.
+- **Feito/Resultado (2026-12-14):** Achados (T25): o golpe era dado como perdido com o dedo ainda no vidro; na fúria, 32 de 46 toques
+  caíram fora da batida sem aviso; toque cedo demais, tarde demais, repetido ou no ensaio não mostrava nada; 10 respostas
+  falharam por serem um pouco cedo (aparadas de −101 a −133 ms). Feito: `OpenTouch` segura o golpe, aparada boa de 100
+  para 135 ms, avisos "CEDO!", "TARDE!", "JÁ FOI!", "É ENSAIO!" e "NA BATIDA!", toques sem efeito no `answers` (`N`).
+  PASS configure; EditMode 72/72 (17 casos novos em `TouchTests`, com o defeito reproduzido); isolamento PASS; PASS
+  android build. No OPPO: desinstalado (assinatura nova; registro salvo em `C:\temp\lutador`), instalado e deixado
+  instalado, sem calibração; uma luta do robô com toques extras mostrou "É ENSAIO!" e "NA BATIDA!"
+  (`l4e-avisos.png`). "CEDO!", "TARDE!" e "JÁ FOI!" só conferidos em teste; o gate de desempenho não foi refeito.
+
 ### L.4 — Playtest e sensação (ponto de decisão)
 
 - **Repositório:** este. **Sessões:** 1.
 - **Escopo:** acertar janelas, antecedência do preparo, força da vibração, peso do contra-ataque.
 - **Aceite:** o usuário e a esposa jogam 10 lutas cada e dizem se é divertido. **Se não for, para-se aqui**, com 1
   luta feita, antes de produzir os outros adversários.
+- **Respostas do playtest (2026-12-14, resumidas):** dá para entender sozinho (penou no início, depois ficou suave); dá
+  para ler os golpes; o tempo da música estava certo; dá para acompanhar a sequência, "só senti que tinha momentos onde
+  eu clicava e não contabilizava" (L.4e); vontade de jogar de novo: "fiquei curioso pra ver como seria o restante do
+  jogo". **Aceite decidido pelo usuário em 2026-12-14: o projeto segue** ("Com certeza seguimos com o projeto.").
 
 ### L.5 — Adversários 2 a 5 e o chefe
 
@@ -415,6 +441,8 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
 
 ## Histórico
 
+- 2026-12-14 — L.4 jogada (respostas na entrega; o usuário decidiu seguir com o projeto) e L.4e feita: o dedo na tela
+  segura o golpe, aparada 135 ms, aviso em todo toque que não conta (T25); APK no OPPO.
 - 2026-12-08 — L.0 feita: projeto Unity sobre o kit 0.35.0 e o elenco 0.4.0, regras, plano e decisões; cena vazia
   abre no OPPO.
 - 2026-12-08 — L.1 feita: ficha de arte (14 imagens por script, 3 fontes, 2 trechos de som), fichas D2 e D5 ao
@@ -442,17 +470,8 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
 
 ## Prompt da próxima sessão
 
-Faça a entrega **L.4 — Playtest e sensação** deste repositório (`docs/plano-de-entregas.md`, entrega L.4). Leia antes o
-`CLAUDE.md`, o Painel deste plano e `docs/decisoes.md` (D7, D7a, T10–T20: a luta é `FightDirector` sobre classes puras
-em `Runtime/Fight`, o ajuste fica no `OpponentDefinition` do Rebite e na pauta, os robôs de pauta do kit conferem; a
-corrida da fazenda está ligada pelo `DeviceRunRecorder` e o HUD se prepara na carga, T20). O aceite de aparelho da L.4a
-já foi feito na fazenda (L.4a-f). O usuário já jogou a L.4 uma vez ("jogável e legal", mas se perdia nas sequências):
-daí a L.4b (D9, T22: ensaio do robô e anel de tempo, `RehearsalPlan`/`TimingRings`/`StrikeRings`); comece pela
-resposta dele ao aceite da L.4b (acompanha as sequências ou não), da L.4c (a cor por ação: verde aparar, azul esquivar)
-e da L.4d (as telas de aquecimento e de regras explicam; o que o amigo disse, se ele mandou o APK). Com o OPPO no `adb` (`3B161Q017KU00000`): refazer o APK, instalar e conferir uma
-abertura normal (sem a corrida) e uma luta, e **deixar o APK no OPPO** para o usuário e a esposa jogarem 10 lutas
-cada; se o OPPO não estiver no cabo, encerre com ACEITE PENDENTE pedindo isso ao usuário. Com o que eles disserem e o
-`lutas.csv` (colunas `answers` e `recentreMs`: se os toques ainda saem deslocados, rever os 40 ms de tela da T15),
-acertar janelas, antecedência do preparo, força da vibração e peso do contra-ataque. Antes de rodar o Unity, confira
-`git -C ../studiokit status --short`. Aceite: eles dizem se é divertido; se não for, para-se aqui. A D8 (A06) não
-bloqueia esta entrega. Não escreva no `studiokit`; o que faltar no kit vira pedido `K.x` no Painel.
+Faça a entrega **L.5 — Adversários 2 a 5 e o chefe** deste repositório (`docs/plano-de-entregas.md`, entrega
+L.5). Leia antes o `CLAUDE.md`, o Painel e `docs/decisoes.md` (D5, D7, D8, T10–T25). Antes dela vêm o gate da D7 na
+fazenda, a escolha do chefe (D5) e o pedido ao kit do mapa de andamento; se faltar algum, pare e diga qual. Pergunte pela
+resposta ao aceite da L.4e (todo toque responde?) e olhe no `lutas.csv` as colunas `answers` (letra `N` = toque que não
+contou) e `recentreMs`. Antes de rodar o Unity, confira `git -C ../studiokit status --short`. Não escreva no `studiokit`.

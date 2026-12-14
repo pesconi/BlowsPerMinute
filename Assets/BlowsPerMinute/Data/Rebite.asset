@@ -112,7 +112,7 @@ MonoBehaviour:
   ringBeats: 2
   parry:
     perfectMs: 50
-    goodMs: 100
+    goodMs: 135
     outerMs: 160
   dodge:
     perfectMs: 70

@@ -23,6 +23,12 @@ namespace JungleDegree.BlowsPerMinute
 
         /// <summary>A tap in the lethargy too far from a free beat.</summary>
         FuryMiss = 5,
+
+        /// <summary>
+        /// A tap or a swipe close to a strike that it could not count for (T25): <see cref="FightReply.Verdict"/> early or
+        /// late, or none when the strike was already spent by an earlier attempt. Nothing changes in the fight.
+        /// </summary>
+        Uncounted = 6,
     }
 
     public readonly struct FightReply
@@ -368,6 +374,9 @@ namespace JungleDegree.BlowsPerMinute
             pauseBegun = pauseEnded = endNoted = false;
         }
 
+        /// <summary>How far from a strike a touch that counted for nothing is still told why, beats.</summary>
+        public const double UncountedReachBeats = 1d;
+
         /// <summary>A recognized gesture (tap, swipe or hold start), at the song time of its touch.</summary>
         public FightReply Answer(GestureEvent gesture, double songSeconds)
         {
@@ -394,6 +403,11 @@ namespace JungleDegree.BlowsPerMinute
             }
 
             FightReply reply = kind < 0 ? Wrong(songSeconds) : Judge(kind, songSeconds);
+            if (reply.Kind == ReplyKind.Stray && (tap || gesture.Kind == GestureKind.Swipe))
+            {
+                reply = Uncounted(songSeconds);
+            }
+
             return Logged(reply, reply.EventIndex >= 0 ? KindOf(reply.EventIndex) : FightKind.Straight, tap);
         }
 
@@ -441,6 +455,34 @@ namespace JungleDegree.BlowsPerMinute
             return new FightReply(ReplyKind.Off, result.Verdict, index, result.ErrorSeconds, 0);
         }
 
+        // Why a touch counted for nothing, told by the nearest strike: still to come (early), already landed (late) or spent
+        // by an earlier attempt while the touch was inside its windows. A defended one needs no word.
+        private FightReply Uncounted(double songSeconds)
+        {
+            int best = -1;
+            double bestDistance = UncountedReachBeats * secondsPerBeat;
+            for (int i = 0; i < outcomes.Length; i++)
+            {
+                double distance = Math.Abs(songSeconds - map.Seconds(i));
+                if (distance <= bestDistance)
+                {
+                    best = i;
+                    bestDistance = distance;
+                }
+            }
+
+            if (best < 0 || outcomes[best] == Outcome.Defended)
+            {
+                return new FightReply(ReplyKind.Stray, HitVerdict.None, -1, 0d, 0);
+            }
+
+            double error = songSeconds - map.Seconds(best);
+            HitVerdict verdict = outcomes[best] == Outcome.Taken && bestDistance <= rules.Rule(map.Kind(best)).Windows.Outer
+                ? HitVerdict.None
+                : error < 0d ? HitVerdict.Early : HitVerdict.Late;
+            return new FightReply(ReplyKind.Uncounted, verdict, best, error, 0);
+        }
+
         /// <summary>The hook nearest to a swipe among the open ones in reach (either side dodges it); the swipe's own kind when none.</summary>
         private int NearestOpenHook(int kind, double songSeconds)
         {
@@ -483,14 +525,20 @@ namespace JungleDegree.BlowsPerMinute
         /// Once per frame with the song time heard now: strikes past their window land, outcomes take effect on their beats,
         /// counters land, the pause begins and ends, the song ends. What happened waits in <see cref="TryTakeNote"/>.
         /// </summary>
-        public void Update(double songSeconds)
+        /// <param name="songSeconds">The song time heard now.</param>
+        /// <param name="openTouchSeconds">
+        /// The song time of a touch still on the glass (<see cref="OpenTouch"/>): no strike whose window was open then is
+        /// called a miss before the gesture is known (T25). NaN for none.
+        /// </param>
+        public void Update(double songSeconds, double openTouchSeconds = double.NaN)
         {
             if (double.IsNaN(songSeconds) || double.IsInfinity(songSeconds))
             {
                 return;
             }
 
-            while (judge.TryNextMiss(songSeconds, out HitResult miss))
+            double missUntil = openTouchSeconds < songSeconds ? openTouchSeconds : songSeconds;
+            while (judge.TryNextMiss(missUntil, out HitResult miss))
             {
                 if (outcomes[miss.EventIndex] == Outcome.Pending)
                 {

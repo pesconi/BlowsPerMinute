@@ -19,6 +19,8 @@ namespace JungleDegree.BlowsPerMinute
         private readonly double[] beats;
         private readonly FightKind[] kinds;
         private readonly int[] events;
+        private readonly double[] barFrom;
+        private readonly double[] barTo;
         private int cursor;
         private double lastBeat = double.NegativeInfinity;
 
@@ -39,12 +41,16 @@ namespace JungleDegree.BlowsPerMinute
             beats = new double[map.EventCount];
             kinds = new FightKind[map.EventCount];
             events = new int[map.EventCount];
+            barFrom = new double[rehearsals.Length];
+            barTo = new double[rehearsals.Length];
             for (int p = 0; p < rehearsals.Length; p++)
             {
                 SongDefinition.Rehearsal r = rehearsals[p];
                 double from = r.phraseBar * beatsPerBar;
                 double to = (r.phraseBar + r.bars) * beatsPerBar;
                 double shift = (r.phraseBar - r.bar) * beatsPerBar;
+                barFrom[p] = r.bar * beatsPerBar;
+                barTo[p] = (r.bar + r.bars) * beatsPerBar;
                 int first = -1;
                 int inPhrase = 0;
                 for (int i = 0; i < map.EventCount; i++)
@@ -78,6 +84,20 @@ namespace JungleDegree.BlowsPerMinute
 
         /// <summary>The chart event a cue shows (the strike that comes a phrase later).</summary>
         public int Event(int index) => events[index];
+
+        /// <summary>True in a bar where the opponent only shows the next phrase: there is nothing to answer.</summary>
+        public bool IsRehearsing(double beat)
+        {
+            for (int i = 0; i < barFrom.Length; i++)
+            {
+                if (beat >= barFrom[i] && beat < barTo[i])
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
 
         /// <summary>
         /// How lit the rehearsing fist is at <paramref name="beat"/> (0 dark, 1 on its cue) and for which kind; 0 when no

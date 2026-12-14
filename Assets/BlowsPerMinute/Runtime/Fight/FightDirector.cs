@@ -57,6 +57,7 @@ namespace JungleDegree.BlowsPerMinute
         private const double WarmUpOutcomeSeconds = 2.2d;
         private const double ResultDelaySeconds = 2.5d;
         private const int LethargyPart = 5;
+        private const double FuryMissQuietBeats = 0.5d; // a blow's "FÚRIA!" is left to be read before "NA BATIDA!"
         private int stageLayers = ~0;
 
         private enum Phase
@@ -127,6 +128,8 @@ namespace JungleDegree.BlowsPerMinute
         private readonly double[] firstCardBeats = new double[StrikeCards.Count];
         private int seenCards;
         private int lastRecentreMs;
+        private OpenTouch openTouch;
+        private double lastFuryBeat;
 
         public StageMoment Moment => moment;
 
@@ -330,6 +333,8 @@ namespace JungleDegree.BlowsPerMinute
             lastWindEvent = -1;
             cueNext = 0;
             gongScheduled = false;
+            openTouch.Clear();
+            lastFuryBeat = double.NegativeInfinity;
             ShowFighters(true);
             uiInput.SetActive(false);
             guide.Hide();
@@ -460,6 +465,7 @@ namespace JungleDegree.BlowsPerMinute
             {
                 while (gestures.TryTake(out GestureEvent gesture))
                 {
+                    openTouch.Take(gesture);
                     if (gesture.Kind == GestureKind.Press || gesture.Kind == GestureKind.HoldEnd)
                     {
                         continue;
@@ -477,9 +483,14 @@ namespace JungleDegree.BlowsPerMinute
                     Autoplay(songSeconds, songBeat);
                 }
 
+                if (gestures.Recognizer == null || !gestures.Recognizer.IsDown)
+                {
+                    openTouch.Clear(); // lost without a gesture (the app paused)
+                }
+
                 if (songSeconds >= 0d)
                 {
-                    referee.Update(songSeconds);
+                    referee.Update(songSeconds, openTouch.IsOpen ? beat.SongSecondsAt(openTouch.DownTime) : double.NaN);
                 }
 
                 while (referee.TryTakeNote(out FightNote note))
@@ -592,6 +603,7 @@ namespace JungleDegree.BlowsPerMinute
 
             if (reply.Kind == ReplyKind.Fury)
             {
+                lastFuryBeat = touchBeat;
                 motion.Jab(touchBeat);
                 beat.PlayNow(sounds.fury);
                 GameHaptics.Pulse(25, 200);
@@ -633,6 +645,36 @@ namespace JungleDegree.BlowsPerMinute
                     // Say what the strike wanted, so the next one is read right.
                     hud.Pop(FightKinds.IsParry(referee.KindOf(reply.EventIndex)) ? "ERA TOQUE!" : "ERA DESLIZE!", 0, missColor);
                     break;
+                case ReplyKind.FuryMiss:
+                    if (touchBeat - lastFuryBeat >= FuryMissQuietBeats)
+                    {
+                        hud.Pop("NA BATIDA!", 0, missColor);
+                    }
+
+                    break;
+                case ReplyKind.Stray:
+                case ReplyKind.Uncounted:
+                    SayUncounted(reply, touchBeat);
+                    break;
+            }
+        }
+
+        // No touch goes without a word near a strike or in a rehearsal (T25): too late or already spent by the nearest
+        // strike; else, in the rehearsal's bar, that there is nothing to answer yet; else too early.
+        private void SayUncounted(FightReply reply, double touchBeat)
+        {
+            bool uncounted = reply.Kind == ReplyKind.Uncounted;
+            if (uncounted && reply.Verdict != HitVerdict.Early)
+            {
+                hud.Pop(reply.Verdict == HitVerdict.Late ? "TARDE!" : "JÁ FOI!", 0, missColor);
+            }
+            else if (rehearsal.IsRehearsing(touchBeat))
+            {
+                hud.Pop("É ENSAIO!", 0, goodColor);
+            }
+            else if (uncounted)
+            {
+                hud.Pop("CEDO!", 0, missColor);
             }
         }
 

@@ -613,3 +613,38 @@ pelo kit), em arrays fixos. As palavras ficam em `GuideWords`, serializado no `G
 ilustrações das regras são as peças do HUD (selo de toque, seta, anel com quatro dentes como o da luta, estrela do
 contra-ataque, anel da fúria) pintadas por `OpponentDefinition.ParryColor`/`DodgeColor`. A corrida da fazenda, o
 `-bpmAutoplay` e os momentos de captura pulam o guia; dois momentos novos mostram as páginas ("explicacao", "regras").
+
+### 2026-12-14 — T25 — Toques que não contavam: dedo na tela segura o golpe, aparada mais larga, todo toque perto de um golpe diz por quê — técnica — decidida pelo maestro
+
+**O que se viu** (playtest da L.4, `lutas.csv`, as 2 lutas com toques detalhados): 10 respostas a golpe falharam, todas
+por serem cedo (aparadas entre −101 e −133 ms, com o limite em 100; três esquivas entre −161 e −186 ms, só na primeira
+das duas); na fúria, **32 de 46 toques** caíram fora da batida (o jogador batia cerca de três vezes por batida) **sem
+nenhum aviso**.
+
+**Causas** (lidas no código e, a primeira, reproduzida em teste):
+1. O toque só é entregue ao juiz quando o dedo levanta (o deslize, quando andou o bastante), mas vale a hora em que
+   encostou; o juiz declarava o golpe perdido pelo relógio com o dedo ainda no vidro, e a resposta sumia sem aviso
+   (`WithoutTheOpenTouchThatSameTapWasLost`). Atingia toques no tempo ou um pouco atrasados.
+2. Toque de fúria fora da batida, toque mais de 160 ms antes do golpe, toque depois do golpe, segundo toque num golpe já
+   gasto e toque durante o ensaio não mostravam nada. [I] É o grosso do "cliquei e não contabilizava"; o registro antigo
+   não guardava os toques sem golpe.
+
+**Decisão:** (a) `OpenTouch` + `FightReferee.Update(agora, toqueAberto)`: nenhum golpe que o dedo na tela ainda possa
+responder é dado como perdido (limitado ao tempo de "segurar" do reconhecedor, 0,35 s); (b) janela boa da aparada de
+100 para **135 ms** (dado do Rebite; a externa fica em 160, a perfeita em 50; a fúria usa a mesma janela); a esquiva não
+muda (as três falhas foram da primeira luta; na segunda, 11 de 11 valeram); (c) resposta nova `Uncounted` (letra `N` no
+`answers`) e avisos: "CEDO!", "TARDE!", "JÁ FOI!" (golpe já gasto), "É ENSAIO!" e, na fúria, "NA BATIDA!" (calado por
+meia batida depois de um golpe que entrou). Nada disso muda o dano.
+
+**Não mudado, com o motivo:** o recentro da T15 não rodou nas duas lutas porque os toques da fúria entram na conta e o
+espalhamento passou de 45 ms. Tirar a fúria dele levaria a latência de 69 para cerca de 0 ms, implausível, e tiraria da
+janela os toques da fúria (mediana −2 ms, batidos no ritmo). [I] O adiantamento de ~70 ms nos golpes é o jogador se
+antecipando à imagem, não latência; se o próximo registro mostrar `recentreMs` diferente de zero, rever o recentro.
+
+**Limite do kit:** o `GestureInput` lê só o toque principal; um segundo dedo que encosta com o primeiro ainda na tela é
+ignorado. Vira pedido `K.x`.
+
+### 2026-12-14 — L.4 — Aceite do playtest: o projeto segue — usuário
+
+Depois de jogar a L.4, o usuário decidiu seguir (palavras dele ao maestro, relatadas à sessão da L.4e: "Com certeza
+seguimos com o projeto."). O ponto de parada barata da L.4 fica vencido; a próxima entrega é a L.5.
