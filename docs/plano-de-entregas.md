@@ -77,7 +77,7 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
   aparelhos da D7, A36 e Pixel 9 aprovados, A06 a ~57 por segundo (ficha D8), luta sem alocação e um rótulo por vez
   (2026-12-09). ~~L.4b~~ ensaio do robô e anel de tempo (D9, T22; EditMode 49/49, robôs de pauta e isolamento PASS,
   60 fps no OPPO; 2026-12-09). ~~L.4c~~ cor do ensaio por ação (verde aparar, azul esquivar; EditMode 50/50;
-  2026-12-09). ~~L.4d~~ aquecimento obrigatório e explicação na tela (T24; EditMode 55/55; 2026-12-09).
+  2026-12-09). ~~L.4d~~ aquecimento obrigatório e explicação na tela (T24; EditMode 55/55; 2026-12-09). ~~L.4~~ playtest: o usuário decidiu seguir com o projeto (2026-12-14). ~~L.4e~~ toques que não contam (T25; EditMode 72/72; 2026-12-14).
 - **Pedido ao kit (K.x), junto da próxima entrega K:** o `scene-measure-run.sh` amostrar também depois do impulso de
   abertura do Android (espera ≥ 40 s) e dizer em que núcleos o Unity rodou; hoje a espera padrão de 8 s mede só o
   aparelho acelerado (T14).
