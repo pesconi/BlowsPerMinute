@@ -236,7 +236,7 @@ namespace JungleDegree.BlowsPerMinute.Tests
         [Test]
         public void TheSongsAreTheScriptsAndValid()
         {
-            foreach (string name in new[] { Opponents.Rebite.Song, Opponents.Pistao.Song, SongImport.WarmUpSong })
+            foreach (string name in new[] { Opponents.Rebite.Song, Opponents.Pistao.Song, Opponents.Piao.Song, SongImport.WarmUpSong })
             {
                 var song = AssetDatabase.LoadAssetAtPath<SongDefinition>(SongImport.AssetPath(name));
                 Assert.IsNotNull(song, name);
@@ -247,6 +247,7 @@ namespace JungleDegree.BlowsPerMinute.Tests
 
         [TestCase("Rebite")]
         [TestCase("Pistao")]
+        [TestCase("Piao")]
         public void ThePerfectFightKnocksTheOpponentOutInThePause(string id)
         {
             var opponent = FightCharts.Load(Opponents.Named(id));

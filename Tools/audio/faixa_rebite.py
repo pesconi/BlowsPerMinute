@@ -130,13 +130,14 @@ def notes(sound, semitones, step, tonic=40):
     return out
 
 
-REHEARSAL_SOUNDS = (("EnsaioReto", 0), ("EnsaioCima", 1), ("EnsaioEsquerda", 2), ("EnsaioDireita", 3))
+REHEARSAL_SOUNDS = (("EnsaioReto", 0), ("EnsaioCima", 1), ("EnsaioEsquerda", 2), ("EnsaioDireita", 3),
+                    ("EnsaioBaixo", 4))
 
 
 def rehearsal_cue(kind, tonic):
     """The rehearsal of a strike: the warning's ping note (so the ear ties the rehearsal to the attack), drier and
     softer, over a short dull knock of metal. No bell, no xylophone."""
-    note = synth.midi(tonic + 48 + (0, 3, 7, 10)[kind])
+    note = synth.midi(tonic + 48 + (0, 3, 7, 10, 5)[kind])
     seconds = 0.09
     ping = synth.lowpass(synth.square(synth.TAU * note * synth.t_axis(seconds), 3), 3200.0) * synth.env_ad(seconds, 0.001, 55.0)
     knock = synth.lowpass(synth.clank(synth.midi(tonic + 24 + 2 * kind), 0.08, 930 + kind, 60.0), 2400.0)

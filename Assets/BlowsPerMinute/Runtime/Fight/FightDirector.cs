@@ -606,6 +606,7 @@ namespace JungleDegree.BlowsPerMinute
             DodgeLeft,
             DodgeRight,
             Duck,
+            Hop,
         }
 
         private static Move MoveOf(GestureEvent gesture)
@@ -628,6 +629,8 @@ namespace JungleDegree.BlowsPerMinute
                     return Move.DodgeLeft;
                 case SwipeDirection.Down:
                     return Move.Duck;
+                case SwipeDirection.Up:
+                    return Move.Hop;
                 default:
                     return Move.None;
             }
@@ -641,7 +644,12 @@ namespace JungleDegree.BlowsPerMinute
             }
 
             int side = FightKinds.DodgeSide(kind);
-            return side > 0 ? Move.DodgeRight : side < 0 ? Move.DodgeLeft : Move.Duck;
+            if (side != 0)
+            {
+                return side > 0 ? Move.DodgeRight : Move.DodgeLeft;
+            }
+
+            return kind == FightKind.Low ? Move.Hop : Move.Duck;
         }
 
         /// <summary>
@@ -683,6 +691,9 @@ namespace JungleDegree.BlowsPerMinute
                             break;
                         case Move.Duck:
                             motion.Dodge(touchBeat, 0, hitBeat);
+                            break;
+                        case Move.Hop:
+                            motion.Hop(touchBeat, hitBeat);
                             break;
                     }
 
@@ -836,6 +847,7 @@ namespace JungleDegree.BlowsPerMinute
             {
                 Dodge = motion.DodgeAt(songBeat),
                 DodgeSide = motion.DodgeSide,
+                Hop = motion.Hopping,
                 Parry = motion.ParryAt(songBeat),
                 Jab = motion.JabAt(songBeat),
                 Recoil = motion.RecoilAt(songBeat),

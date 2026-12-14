@@ -12,6 +12,7 @@ namespace JungleDegree.BlowsPerMinute
         SwipeLeft = 2,
         SwipeRight = 3,
         SwipeDown = 4,
+        SwipeUp = 5,
     }
 
     /// <summary>
@@ -26,7 +27,8 @@ namespace JungleDegree.BlowsPerMinute
         public const int Parry = 0;
         public const int Hook = 1;
         public const int Overhead = 2;
-        public const int Count = 3;
+        public const int Low = 3;
+        public const int Count = 4;
 
         public const double LeadBeats = 6d;
         public const double StayBeats = 1d;
@@ -36,10 +38,11 @@ namespace JungleDegree.BlowsPerMinute
 
         public static int GroupOf(FightKind kind)
         {
-            return FightKinds.IsParry(kind) ? Parry : FightKinds.IsHook(kind) ? Hook : Overhead;
+            return FightKinds.IsParry(kind) ? Parry : FightKinds.IsHook(kind) ? Hook
+                : kind == FightKind.Low ? Low : Overhead;
         }
 
-        /// <summary>The sign of a kind: tap for the straight, the swipe away from a hook, down for the overhead.</summary>
+        /// <summary>The sign of a kind: tap for the straight, the swipe away from a hook, down for the overhead, up for the low sweep.</summary>
         public static StrikeSign SignOf(FightKind kind)
         {
             if (FightKinds.IsParry(kind))
@@ -48,7 +51,12 @@ namespace JungleDegree.BlowsPerMinute
             }
 
             int side = FightKinds.SwipeSide(kind);
-            return side > 0 ? StrikeSign.SwipeRight : side < 0 ? StrikeSign.SwipeLeft : StrikeSign.SwipeDown;
+            if (side != 0)
+            {
+                return side > 0 ? StrikeSign.SwipeRight : StrikeSign.SwipeLeft;
+            }
+
+            return kind == FightKind.Low ? StrikeSign.SwipeUp : StrikeSign.SwipeDown;
         }
 
         /// <summary>Fills <paramref name="firstBeats"/> (one per group) with the beat of each group's first strike; NaN for none.</summary>

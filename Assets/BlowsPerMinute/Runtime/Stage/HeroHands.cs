@@ -48,16 +48,19 @@ namespace JungleDegree.BlowsPerMinute
             public Pose dodge;
             [Tooltip("The duck under a strike from above.")]
             public Pose duck;
+            [Tooltip("The hop over a low sweep.")]
+            public Pose hop;
             public Pose parry;
             public Pose jab;
             public Pose recoil;
         }
 
-        /// <summary>How far each move is (0..1); the dodge's side is −1 (left), +1 (right) or 0 (the duck).</summary>
+        /// <summary>How far each move is (0..1); the dodge's side is −1 (left), +1 (right) or 0 (the duck or the hop).</summary>
         public struct Weights
         {
             public float Dodge;
             public int DodgeSide;
+            public bool Hop;
             public float Parry;
             public float Jab;
             public float Recoil;
@@ -88,6 +91,7 @@ namespace JungleDegree.BlowsPerMinute
         private Solved solvedDodgeLeft;
         private Solved solvedDodgeRight;
         private Solved solvedDuck;
+        private Solved solvedHop;
         private Solved solvedParry;
         private Solved solvedJab;
         private Solved solvedRecoil;
@@ -131,6 +135,7 @@ namespace JungleDegree.BlowsPerMinute
             solvedDodgeLeft = Solve(poses.dodge);
             solvedDodgeRight = Solve(MirroredPose(poses.dodge));
             solvedDuck = Solve(poses.duck);
+            solvedHop = Solve(poses.hop);
             solvedParry = Solve(poses.parry);
             solvedJab = Solve(poses.jab);
             solvedRecoil = Solve(poses.recoil);
@@ -151,7 +156,8 @@ namespace JungleDegree.BlowsPerMinute
             float jab = Mathf.Clamp01(weights.Jab);
             float recoil = Mathf.Clamp01(weights.Recoil);
             int side = weights.DodgeSide;
-            Solved pose = Mix(solvedGuard, side > 0 ? solvedDodgeRight : side < 0 ? solvedDodgeLeft : solvedDuck, dodge);
+            Solved vertical = weights.Hop ? solvedHop : solvedDuck;
+            Solved pose = Mix(solvedGuard, side > 0 ? solvedDodgeRight : side < 0 ? solvedDodgeLeft : vertical, dodge);
             pose = Mix(pose, solvedParry, parry);
             pose = Mix(pose, solvedJab, jab);
             pose = Mix(pose, solvedRecoil, recoil);

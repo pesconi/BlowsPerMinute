@@ -43,22 +43,34 @@ namespace JungleDegree.BlowsPerMinute
         private Envelope flash;
         private Envelope dazed;
 
-        /// <summary>Side of the last dodge: −1 left, +1 right, 0 a duck.</summary>
+        /// <summary>Side of the last dodge: −1 left, +1 right, 0 a duck or a hop.</summary>
         public int DodgeSide { get; private set; } = -1;
+
+        /// <summary>True when the last dodge was a hop over a low sweep.</summary>
+        public bool Hopping { get; private set; }
 
         /// <summary>Everything back to the guard.</summary>
         public void Clear()
         {
             dodge = parry = jab = recoil = hurt = flash = dazed = default;
             DodgeSide = -1;
+            Hopping = false;
         }
 
         /// <summary>A dodge to a side (or a duck, side 0), from <paramref name="beat"/> until just after the strike it answers (or briefly).</summary>
         public void Dodge(double beat, int side, double hitBeat)
         {
             DodgeSide = System.Math.Sign(side);
+            Hopping = false;
             parry = default;
             dodge = Make(beat, HoldUntil(beat, hitBeat));
+        }
+
+        /// <summary>A hop over a low sweep, timed as a dodge.</summary>
+        public void Hop(double beat, double hitBeat)
+        {
+            Dodge(beat, 0, hitBeat);
+            Hopping = true;
         }
 
         /// <summary>A parry from <paramref name="beat"/> until just after the strike it answers (or briefly).</summary>

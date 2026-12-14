@@ -10,8 +10,13 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
 
 ## Painel
 
-- **Próxima entrega: L.5b — o adversário 3** (depois dele, 4, 5 e o chefe). A L.5a (o Pistão) foi feita em 2026-12-14.
-  O chefe está escolhido (D5: C); o mapa de andamento no kit só o bloqueia. Prompt no fim deste arquivo.
+- **Próxima entrega: L.5c — o adversário 4** (o malandro: fintas e preparo curto; depois, 5 e o chefe). A L.5b (o
+  Pião) foi feita em 2026-12-14. O chefe está escolhido (D5: C); o mapa de andamento no kit só o bloqueia. Prompt no
+  fim deste arquivo.
+- **ACEITE PENDENTE DA L.5b (para o usuário, no celular), 2026-12-14:** (1) na página privada https://claude.ai/artifact/VuHTx1E7fwdZU2YbBFuLhZ, ouvir a faixa 3
+  e aprovar ou trocar o **nome** (provisório: Pião) e o **desenho**; (2) no OPPO, em "BlowsPerMinute", tocar no botão
+  "ADVERSÁRIO" até o PIÃO e jogar. **O que responder:** "aprovado" ou o que mudar; e se as sequências de ganchos e o
+  golpe rasteiro (deslize para cima) são claros e justos.
 - **ACEITE PENDENTE DA L.5a (para o usuário, no celular), 2026-12-14:** (1) na página privada
   https://claude.ai/artifact/JDVnEjGMCAd2DPk8bWqD3F, ouvir a faixa 2 e aprovar ou trocar o **nome** (provisório:
   Pistão) e o **desenho**; (2) no OPPO, em "BlowsPerMinute", tocar no botão "ADVERSÁRIO" em "COMO LUTAR" (ou no
@@ -83,7 +88,7 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
   (2026-12-09). ~~L.4b~~ ensaio do robô e anel de tempo (D9, T22; EditMode 49/49, robôs de pauta e isolamento PASS,
   60 fps no OPPO; 2026-12-09). ~~L.4c~~ cor do ensaio por ação (verde aparar, azul esquivar; EditMode 50/50;
   2026-12-09). ~~L.4d~~ aquecimento obrigatório e explicação na tela (T24; EditMode 55/55; 2026-12-09). ~~L.4~~ playtest: o usuário decidiu seguir com o projeto (2026-12-14). ~~L.4e~~ toques que não contam (T25; EditMode 72/72; 2026-12-14). ~~L.4f~~ gate da D7 antes da L.5: alocação zerada e os três
-  aparelhos aprovados na fazenda (T26; 2026-12-14). ~~L.5a~~ o adversário 2, Pistão: modelo, faixa 2, golpe por cima e escolha do adversário (T27; EditMode 76/76, robôs de pauta e isolamento PASS; 2026-12-14).
+  aparelhos aprovados na fazenda (T26; 2026-12-14). ~~L.5a~~ o adversário 2, Pistão: modelo, faixa 2, golpe por cima e escolha do adversário (T27; EditMode 76/76, robôs de pauta e isolamento PASS; 2026-12-14). ~~L.5b~~ o adversário 3, Pião: modelo, faixa 3 e golpe rasteiro (T28; EditMode 79/79 e isolamento PASS; 2026-12-14).
 - **Pedido ao kit (K.x), junto da próxima entrega K:** o `scene-measure-run.sh` amostrar também depois do impulso de
   abertura do Android (espera ≥ 40 s) e dizer em que núcleos o Unity rodou; hoje a espera padrão de 8 s mede só o
   aparelho acelerado (T14).
@@ -93,7 +98,7 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
   andamento por música, T69 do kit).
 - **Ordem:** ~~L.0~~ → ~~L.1~~ ficha de arte → ~~L.2~~ cena de palco → ~~L.3~~ fatia jogável (a "primeira versão") → ~~L.4a~~
   ajuste de sensação → ~~L.4a-f~~ aceite na fazenda → ~~L.4b~~ ensaio e anel → ~~L.4c~~ cor por ação → ~~L.4d~~ aquecimento e explicação → L.4 playtest
-  (ponto de decisão), ~~L.4e~~ toques que não contam e ~~L.4f~~ gate na fazenda → L.5 adversários 2–5 e o chefe (~~L.5a~~ Pistão) → L.6 progressão e economia → L.7 monetização e medição → L.8
+  (ponto de decisão), ~~L.4e~~ toques que não contam e ~~L.4f~~ gate na fazenda → L.5 adversários 2–5 e o chefe (~~L.5a~~ Pistão, ~~L.5b~~ Pião) → L.6 progressão e economia → L.7 monetização e medição → L.8
   telas e acabamento → L.9 loja.
 - **Pontos de parada barata:** depois da L.4 (cerca de 14 sessões gastas no projeto todo), se não for divertido.
 
@@ -452,6 +457,10 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
 - **Repositório:** este. **Sessões:** 4 a 5 (uma por adversário: modelo, rostos, faixa, frases).
 - **Aceite de cada:** silhueta reconhecível a 1 cm; faixa aprovada na escuta; robôs de pauta dentro da faixa de
   vitória; gate.
+- **L.5b — o adversário 3, Pião (feita em 2026-12-14, T28).** **Resultado:** modelo e faixa por script, golpe rasteiro
+  com o herói pulando; configuração, EditMode 79/79 (robôs de pauta incluídos), isolamento e build PASS; capturas no
+  OPPO em [`luta/piao-capturas.jpg`](luta/piao-capturas.jpg) e silhueta em
+  [`luta/piao-silhueta.png`](luta/piao-silhueta.png). APK de ~178 MB. Pendente: o usuário (nome, desenho, escuta e jogo).
 - **L.5a — o adversário 2, Pistão (feita em 2026-12-14, T27).** **Resultado:** modelo e faixa por script, golpe por cima
   com o herói abaixando, elenco como dado e botão de troca; configuração, EditMode 76/76, robôs de pauta, isolamento e
   build PASS; capturas no OPPO em [`luta/pistao-capturas.jpg`](luta/pistao-capturas.jpg) e silhueta em
@@ -489,6 +498,8 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
 
 ## Histórico
 
+- 2026-12-14 — L.5b feita: o Pião (adversário 3) com modelo, faixa 3 e golpe rasteiro (T28); APK no OPPO; aceite
+  pendente: nome, desenho, escuta e jogo.
 - 2026-12-14 — L.5a feita: o Pistão (adversário 2) com modelo, faixa 2 e golpes por cima; escolha do adversário na tela
   (T27); APK no OPPO; aceite pendente: nome, desenho, escuta e jogo.
 - 2026-12-14 — L.4f feita: alocação de 24 bytes zerada (`OpponentRig`) e gate da D7 antes da L.5 aprovado nos três
@@ -522,11 +533,12 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
 
 ## Prompt da próxima sessão
 
-Faça a entrega **L.5b — o adversário 3** deste repositório (`docs/plano-de-entregas.md`, entrega L.5). Leia antes o
-`CLAUDE.md`, o Painel, a T27 em `docs/decisoes.md` e o GDD 4.3 no kit. O molde é o Pistão: um script de modelo sobre
-`Tools/blender/lutador.py` (ver `pistao.py`), um script de faixa (ver `Tools/audio/faixa_pistao.py`), uma linha em
-`Assets/BlowsPerMinute/Editor/Opponents.cs`, o registro em `docs/licencas.md` e a página de escuta privada com o
-desenho. Capturas com `-bpmOpponent` e `-bpmFreeze`. Pergunte pela resposta aos aceites da L.5a e da L.4e e olhe no
-`lutas.csv` as colunas `answers` (letra `N` = toque que não contou) e `recentreMs`; se o usuário pediu mudança no
-Pistão, faça-a primeiro. [I] O APK cresce ~23 MB por faixa (4 camadas WAV): medir antes da loja. Antes de rodar o
-Unity, confira `git -C ../studiokit status --short`. Não escreva no `studiokit`.
+Faça a entrega **L.5c — o adversário 4** deste repositório (`docs/plano-de-entregas.md`, entrega L.5). Leia antes o
+`CLAUDE.md`, o Painel, a T27 e a T28 em `docs/decisoes.md` e o GDD 4.3 no kit ("o malandro": 138 BPM, fintas e preparo
+curto). O molde é o Pião: um script de modelo sobre `Tools/blender/lutador.py` (ver `piao.py`), um script de faixa (ver
+`Tools/audio/faixa_piao.py`), uma linha em `Assets/BlowsPerMinute/Editor/Opponents.cs`, o registro em `docs/licencas.md`
+e a página de escuta privada com o desenho. **A finta é a parte nova** (GDD 3.4: preparo que se desfaz; quem responde
+fica aberto ao golpe seguinte): pede juiz, pauta, ensaio e cartão; se não couber numa sessão com o conteúdo, faça
+primeiro a mecânica e encerre com CONTINUAR. Pergunte pela resposta aos aceites da L.5a, L.5b e L.4e; se o usuário pediu
+mudança, faça-a primeiro. [I] O APK está em ~178 MB (cada faixa são 4 camadas WAV): tratar a compressão de áudio antes
+da loja. Antes de rodar o Unity, confira `git -C ../studiokit status --short`. Não escreva no `studiokit`.

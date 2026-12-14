@@ -19,7 +19,7 @@ FORMAT = "blowsperminute.rig/1"
 SIDE_NAME = {-1: "Right", 1: "Left"}  # the figure's own right and left
 MIRRORED = {"hook_wind_mirror": "hook_wind", "hook_mirror": "hook"}  # the left arm's hook: the right one mirrored
 POSES = ("guard", "wind", "punch", "hook_wind", "hook", "hook_wind_mirror", "hook_mirror", "hurt", "dazed", "over_wind",
-         "over")
+         "over", "low_wind", "low")
 
 # ---- the sheet's skeleton and poses (arms in the torso's frame) ------------------------------------------------------
 WAIST = (0.0, 0.0, 0.98)
@@ -39,12 +39,18 @@ SHEET_ARMS = {  # side: (elbow, fist); side -1 (Blender -X) is the figure's righ
     # The overhead (L.5a; the Rebite never throws it): the right fist goes up high, then comes down on the hero.
     "over_wind": {1: ((0.66, -0.34, 1.2), (0.28, -0.62, 1.68)), -1: ((-1.0, 0.0, 1.94), (-0.9, 0.12, 2.44))},
     "over": {1: ((0.66, -0.3, 1.2), (0.3, -0.58, 1.64)), -1: ((-0.56, -0.46, 2.22), (-0.14, -1.1, 1.86))},
+    # The low sweep (L.5b, GDD 3.4 "the body drops"): the figure crouches, the right fist goes far out and low, then
+    # sweeps across under the hero's guard.
+    "low_wind": {1: ((0.66, -0.34, 1.2), (0.28, -0.62, 1.68)), -1: ((-1.1, 0.0, 1.08), (-1.3, -0.3, 0.72))},
+    "low": {1: ((0.7, -0.24, 1.16), (0.34, -0.56, 1.6)), -1: ((-0.56, -0.6, 1.0), (0.08, -1.05, 0.82))},
 }
 SHEET_TORSO_TURN = {"guard": (0.0, 0.0, 0.0), "wind": (0.05, 0.0, 0.42), "punch": (-0.06, 0.0, -0.3),
               "hook_wind": (0.04, 0.0, 0.5), "hook": (-0.04, 0.0, -0.45), "hurt": (-0.24, 0.0, 0.12),
-              "dazed": (0.18, 0.0, 0.08), "over_wind": (-0.14, 0.0, 0.18), "over": (0.2, 0.0, -0.14)}
+              "dazed": (0.18, 0.0, 0.08), "over_wind": (-0.14, 0.0, 0.18), "over": (0.2, 0.0, -0.14),
+              "low_wind": (0.26, 0.0, 0.5), "low": (0.3, 0.0, -0.45)}
 SHEET_STAND_AT = {"guard": 1.2, "wind": 1.2, "punch": 0.55, "hook_wind": 1.2, "hook": 0.62, "hurt": 1.45, "dazed": 1.3,
-            "over_wind": 1.2, "over": 0.6}
+            "over_wind": 1.2, "over": 0.6, "low_wind": 1.2, "low": 0.62}
+SHEET_SINK = {"low_wind": 0.22, "low": 0.2}  # metres the figure drops; every other pose stands at its height
 C = Matrix(((-1, 0, 0), (0, 0, 1), (0, -1, 0)))  # Blender -> Unity, as simple_mesh.to_unity
 
 
@@ -111,7 +117,8 @@ class Figure:
             build(piece)
             total += pecas.export(piece, name, file_name, palette, color, budget, {}, scripts, self.tag)
             rig.append({"name": name, "file": file_name, "parent": parent or "", "pivot": self.unity_point(pivot)})
-        poses = [{"name": pose, "standAt": round(self.stand_at[pose], 5), "rotations": self.pose_rotations(pose)}
+        poses = [{"name": pose, "standAt": round(self.stand_at[pose], 5), "sink": SHEET_SINK.get(pose, 0.0),
+                  "rotations": self.pose_rotations(pose)}
                  for pose in POSES]
         data = {"format": FORMAT, "name": self.name, "scale": self.scale,
                 "generator": {"scripts": [os.path.basename(s) for s in scripts],

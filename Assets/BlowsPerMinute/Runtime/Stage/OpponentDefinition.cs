@@ -18,6 +18,8 @@ namespace JungleDegree.BlowsPerMinute
         Dazed = 8,
         OverheadWindUp = 9,
         Overhead = 10,
+        LowWindUp = 11,
+        Low = 12,
     }
 
     /// <summary>
@@ -31,12 +33,13 @@ namespace JungleDegree.BlowsPerMinute
     [CreateAssetMenu(menuName = "BlowsPerMinute/Opponent", fileName = "Opponent")]
     public sealed class OpponentDefinition : ScriptableObject
     {
-        public const int PoseCount = 11;
+        public const int PoseCount = 13;
 
         /// <summary>The model script's pose names, in the order of <see cref="OpponentPose"/>.</summary>
         public static readonly string[] PoseNames =
             {
             "guard", "wind", "punch", "hook_wind", "hook", "hook_wind_mirror", "hook_mirror", "hurt", "dazed", "over_wind", "over",
+            "low_wind", "low",
         };
 
         [Serializable]
@@ -44,6 +47,8 @@ namespace JungleDegree.BlowsPerMinute
         {
             [Tooltip("Metres from the ring's centre to where the figure stands (the strike lunges toward the hero).")]
             public float standAt;
+            [Tooltip("Metres the figure drops below its stance (the crouch of a low sweep).")]
+            public float sink;
             [Tooltip("Local rotation of each moving piece, in the order of the moving pieces.")]
             public Quaternion[] rotations;
         }
@@ -276,6 +281,11 @@ namespace JungleDegree.BlowsPerMinute
                 if (float.IsNaN(pose.standAt) || pose.standAt < 0f || pose.standAt > 3f)
                 {
                     return "a pose stands outside the ring";
+                }
+
+                if (float.IsNaN(pose.sink) || pose.sink < 0f || pose.sink > 0.5f)
+                {
+                    return "a pose sinks too deep";
                 }
             }
 

@@ -1,0 +1,890 @@
+{
+ "format": "blowsperminute.rig/1",
+ "name": "Piao",
+ "scale": 0.5,
+ "generator": {
+  "scripts": [
+   "piao.py",
+   "pecas.py",
+   "lutador.py",
+   "simple_mesh.py"
+  ],
+  "sourceSha256": "28294590230de100dd9753b122589f003d5206db4305d11d9a0f06c28a20dc3d",
+  "blender": "5.3.1"
+ },
+ "pieces": [
+  {
+   "name": "PiaoBody",
+   "file": "piao_body",
+   "parent": "",
+   "pivot": [
+    -0.0,
+    0.0,
+    -0.0
+   ]
+  },
+  {
+   "name": "PiaoTorso",
+   "file": "piao_torso",
+   "parent": "PiaoBody",
+   "pivot": [
+    -0.0,
+    0.49,
+    -0.0
+   ]
+  },
+  {
+   "name": "PiaoHead",
+   "file": "piao_head",
+   "parent": "PiaoTorso",
+   "pivot": [
+    -0.0,
+    0.89,
+    -0.0
+   ]
+  },
+  {
+   "name": "PiaoEyes",
+   "file": "piao_eyes",
+   "parent": "PiaoHead",
+   "pivot": [
+    -0.0,
+    0.89,
+    -0.0
+   ]
+  },
+  {
+   "name": "PiaoHalo",
+   "file": "piao_halo",
+   "parent": "PiaoHead",
+   "pivot": [
+    -0.0,
+    0.995,
+    0.15
+   ]
+  },
+  {
+   "name": "PiaoSteam",
+   "file": "piao_steam",
+   "parent": "PiaoTorso",
+   "pivot": [
+    -0.0,
+    1.25,
+    -0.05
+   ]
+  },
+  {
+   "name": "PiaoUpperArmRight",
+   "file": "piao_upper_arm_right",
+   "parent": "PiaoTorso",
+   "pivot": [
+    0.31,
+    0.775,
+    -0.0
+   ]
+  },
+  {
+   "name": "PiaoUpperArmLeft",
+   "file": "piao_upper_arm_left",
+   "parent": "PiaoTorso",
+   "pivot": [
+    -0.31,
+    0.775,
+    -0.0
+   ]
+  },
+  {
+   "name": "PiaoForearmRight",
+   "file": "piao_forearm_right",
+   "parent": "PiaoUpperArmRight",
+   "pivot": [
+    0.46,
+    0.67,
+    0.09
+   ]
+  },
+  {
+   "name": "PiaoForearmLeft",
+   "file": "piao_forearm_left",
+   "parent": "PiaoUpperArmLeft",
+   "pivot": [
+    -0.46,
+    0.67,
+    0.09
+   ]
+  },
+  {
+   "name": "PiaoFistGlowRight",
+   "file": "piao_punho_brilho_right",
+   "parent": "PiaoForearmRight",
+   "pivot": [
+    0.27,
+    0.78,
+    0.34
+   ]
+  },
+  {
+   "name": "PiaoFistGlowLeft",
+   "file": "piao_punho_brilho_left",
+   "parent": "PiaoForearmLeft",
+   "pivot": [
+    -0.27,
+    0.78,
+    0.34
+   ]
+  },
+  {
+   "name": "PiaoDamageDent",
+   "file": "piao_dano_disco",
+   "parent": "PiaoTorso",
+   "pivot": [
+    -0.0,
+    0.49,
+    -0.0
+   ]
+  },
+  {
+   "name": "PiaoDamageDentHead",
+   "file": "piao_dano_rotor",
+   "parent": "PiaoHead",
+   "pivot": [
+    -0.0,
+    0.89,
+    -0.0
+   ]
+  },
+  {
+   "name": "PiaoDamageAngry",
+   "file": "piao_dano_raiva",
+   "parent": "PiaoHead",
+   "pivot": [
+    -0.0,
+    0.89,
+    -0.0
+   ]
+  },
+  {
+   "name": "PiaoDamageTorn",
+   "file": "piao_dano_fios",
+   "parent": "PiaoTorso",
+   "pivot": [
+    -0.0,
+    0.49,
+    -0.0
+   ]
+  },
+  {
+   "name": "PiaoSparks",
+   "file": "piao_faiscas",
+   "parent": "PiaoTorso",
+   "pivot": [
+    0.21,
+    0.51,
+    0.32
+   ]
+  }
+ ],
+ "poses": [
+  {
+   "name": "guard",
+   "standAt": 1.2,
+   "sink": 0.0,
+   "rotations": [
+    {
+     "piece": "PiaoTorso",
+     "rotation": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "piece": "PiaoUpperArmRight",
+     "rotation": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "piece": "PiaoForearmRight",
+     "rotation": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "piece": "PiaoUpperArmLeft",
+     "rotation": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "piece": "PiaoForearmLeft",
+     "rotation": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "wind",
+   "standAt": 1.2,
+   "sink": 0.0,
+   "rotations": [
+    {
+     "piece": "PiaoTorso",
+     "rotation": [
+      0.024448,
+      -0.208395,
+      0.005211,
+      0.977725
+     ]
+    },
+    {
+     "piece": "PiaoUpperArmRight",
+     "rotation": [
+      0.288537,
+      0.41357,
+      0.001603,
+      0.863541
+     ]
+    },
+    {
+     "piece": "PiaoForearmRight",
+     "rotation": [
+      -0.705135,
+      -0.143357,
+      -0.472825,
+      0.508596
+     ]
+    },
+    {
+     "piece": "PiaoUpperArmLeft",
+     "rotation": [
+      -0.032946,
+      0.263568,
+      0.252586,
+      0.930401
+     ]
+    },
+    {
+     "piece": "PiaoForearmLeft",
+     "rotation": [
+      -0.010394,
+      -0.003264,
+      0.009336,
+      0.999897
+     ]
+    }
+   ]
+  },
+  {
+   "name": "punch",
+   "standAt": 0.55,
+   "sink": 0.0,
+   "rotations": [
+    {
+     "piece": "PiaoTorso",
+     "rotation": [
+      -0.029659,
+      0.149371,
+      0.004482,
+      0.988326
+     ]
+    },
+    {
+     "piece": "PiaoUpperArmRight",
+     "rotation": [
+      -0.191393,
+      -0.478482,
+      -0.239241,
+      0.822914
+     ]
+    },
+    {
+     "piece": "PiaoForearmRight",
+     "rotation": [
+      0.469345,
+      0.591875,
+      0.096277,
+      0.648174
+     ]
+    },
+    {
+     "piece": "PiaoUpperArmLeft",
+     "rotation": [
+      0.0,
+      0.235163,
+      0.274356,
+      0.932431
+     ]
+    },
+    {
+     "piece": "PiaoForearmLeft",
+     "rotation": [
+      -0.012855,
+      0.009437,
+      0.005618,
+      0.999857
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hook_wind",
+   "standAt": 1.2,
+   "sink": 0.0,
+   "rotations": [
+    {
+     "piece": "PiaoTorso",
+     "rotation": [
+      0.019377,
+      -0.247354,
+      0.004948,
+      0.968719
+     ]
+    },
+    {
+     "piece": "PiaoUpperArmRight",
+     "rotation": [
+      0.061112,
+      0.285189,
+      0.230867,
+      0.928242
+     ]
+    },
+    {
+     "piece": "PiaoForearmRight",
+     "rotation": [
+      -0.065228,
+      0.037994,
+      -0.066291,
+      0.994941
+     ]
+    },
+    {
+     "piece": "PiaoUpperArmLeft",
+     "rotation": [
+      -0.022577,
+      0.254793,
+      0.25963,
+      0.931216
+     ]
+    },
+    {
+     "piece": "PiaoForearmLeft",
+     "rotation": [
+      -0.017121,
+      -0.006899,
+      0.016047,
+      0.999701
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hook",
+   "standAt": 0.62,
+   "sink": 0.0,
+   "rotations": [
+    {
+     "piece": "PiaoTorso",
+     "rotation": [
+      -0.019495,
+      0.223062,
+      0.004462,
+      0.974599
+     ]
+    },
+    {
+     "piece": "PiaoUpperArmRight",
+     "rotation": [
+      -0.283223,
+      -0.459888,
+      -0.064496,
+      0.839123
+     ]
+    },
+    {
+     "piece": "PiaoForearmRight",
+     "rotation": [
+      0.343035,
+      0.209259,
+      0.168633,
+      0.900056
+     ]
+    },
+    {
+     "piece": "PiaoUpperArmLeft",
+     "rotation": [
+      0.055229,
+      0.160667,
+      0.279494,
+      0.944997
+     ]
+    },
+    {
+     "piece": "PiaoForearmLeft",
+     "rotation": [
+      -0.03703,
+      0.070655,
+      -0.002945,
+      0.996809
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hook_wind_mirror",
+   "standAt": 1.2,
+   "sink": 0.0,
+   "rotations": [
+    {
+     "piece": "PiaoTorso",
+     "rotation": [
+      0.019377,
+      0.247354,
+      -0.004948,
+      0.968719
+     ]
+    },
+    {
+     "piece": "PiaoUpperArmRight",
+     "rotation": [
+      -0.022577,
+      -0.254793,
+      -0.25963,
+      0.931216
+     ]
+    },
+    {
+     "piece": "PiaoForearmRight",
+     "rotation": [
+      -0.017121,
+      0.006899,
+      -0.016047,
+      0.999701
+     ]
+    },
+    {
+     "piece": "PiaoUpperArmLeft",
+     "rotation": [
+      0.061112,
+      -0.285189,
+      -0.230867,
+      0.928242
+     ]
+    },
+    {
+     "piece": "PiaoForearmLeft",
+     "rotation": [
+      -0.065228,
+      -0.037994,
+      0.066291,
+      0.994941
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hook_mirror",
+   "standAt": 0.62,
+   "sink": 0.0,
+   "rotations": [
+    {
+     "piece": "PiaoTorso",
+     "rotation": [
+      -0.019495,
+      -0.223062,
+      -0.004462,
+      0.974599
+     ]
+    },
+    {
+     "piece": "PiaoUpperArmRight",
+     "rotation": [
+      0.055229,
+      -0.160667,
+      -0.279494,
+      0.944997
+     ]
+    },
+    {
+     "piece": "PiaoForearmRight",
+     "rotation": [
+      -0.03703,
+      -0.070655,
+      0.002945,
+      0.996809
+     ]
+    },
+    {
+     "piece": "PiaoUpperArmLeft",
+     "rotation": [
+      -0.283223,
+      0.459888,
+      0.064496,
+      0.839123
+     ]
+    },
+    {
+     "piece": "PiaoForearmLeft",
+     "rotation": [
+      0.343035,
+      -0.209259,
+      -0.168633,
+      0.900056
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hurt",
+   "standAt": 1.45,
+   "sink": 0.0,
+   "rotations": [
+    {
+     "piece": "PiaoTorso",
+     "rotation": [
+      -0.119497,
+      -0.059533,
+      -0.007178,
+      0.991022
+     ]
+    },
+    {
+     "piece": "PiaoUpperArmRight",
+     "rotation": [
+      0.145686,
+      -0.018798,
+      -0.264742,
+      0.953066
+     ]
+    },
+    {
+     "piece": "PiaoForearmRight",
+     "rotation": [
+      -0.056667,
+      -0.075778,
+      -0.009724,
+      0.995466
+     ]
+    },
+    {
+     "piece": "PiaoUpperArmLeft",
+     "rotation": [
+      0.145686,
+      0.018798,
+      0.264742,
+      0.953066
+     ]
+    },
+    {
+     "piece": "PiaoForearmLeft",
+     "rotation": [
+      -0.056667,
+      0.075778,
+      0.009724,
+      0.995466
+     ]
+    }
+   ]
+  },
+  {
+   "name": "dazed",
+   "standAt": 1.3,
+   "sink": 0.0,
+   "rotations": [
+    {
+     "piece": "PiaoTorso",
+     "rotation": [
+      0.089807,
+      -0.039827,
+      0.003594,
+      0.995156
+     ]
+    },
+    {
+     "piece": "PiaoUpperArmRight",
+     "rotation": [
+      0.241934,
+      0.03795,
+      -0.358948,
+      0.900657
+     ]
+    },
+    {
+     "piece": "PiaoForearmRight",
+     "rotation": [
+      0.463176,
+      0.439333,
+      0.158707,
+      0.753171
+     ]
+    },
+    {
+     "piece": "PiaoUpperArmLeft",
+     "rotation": [
+      0.241934,
+      -0.03795,
+      0.358948,
+      0.900657
+     ]
+    },
+    {
+     "piece": "PiaoForearmLeft",
+     "rotation": [
+      0.463176,
+      -0.439333,
+      -0.158707,
+      0.753171
+     ]
+    }
+   ]
+  },
+  {
+   "name": "over_wind",
+   "standAt": 1.2,
+   "sink": 0.0,
+   "rotations": [
+    {
+     "piece": "PiaoTorso",
+     "rotation": [
+      -0.06966,
+      -0.089658,
+      -0.006286,
+      0.993514
+     ]
+    },
+    {
+     "piece": "PiaoUpperArmRight",
+     "rotation": [
+      -0.208833,
+      0.203479,
+      0.585447,
+      0.756463
+     ]
+    },
+    {
+     "piece": "PiaoForearmRight",
+     "rotation": [
+      -0.154648,
+      0.612927,
+      -0.38722,
+      0.671167
+     ]
+    },
+    {
+     "piece": "PiaoUpperArmLeft",
+     "rotation": [
+      -0.022577,
+      0.254793,
+      0.25963,
+      0.931216
+     ]
+    },
+    {
+     "piece": "PiaoForearmLeft",
+     "rotation": [
+      -0.017121,
+      -0.006899,
+      0.016047,
+      0.999701
+     ]
+    }
+   ]
+  },
+  {
+   "name": "over",
+   "standAt": 0.6,
+   "sink": 0.0,
+   "rotations": [
+    {
+     "piece": "PiaoTorso",
+     "rotation": [
+      0.099589,
+      0.069593,
+      -0.006983,
+      0.992567
+     ]
+    },
+    {
+     "piece": "PiaoUpperArmRight",
+     "rotation": [
+      -0.525755,
+      -0.360186,
+      0.456042,
+      0.621187
+     ]
+    },
+    {
+     "piece": "PiaoForearmRight",
+     "rotation": [
+      0.380534,
+      -0.103141,
+      0.334588,
+      0.855924
+     ]
+    },
+    {
+     "piece": "PiaoUpperArmLeft",
+     "rotation": [
+      0.0,
+      0.235163,
+      0.274356,
+      0.932431
+     ]
+    },
+    {
+     "piece": "PiaoForearmLeft",
+     "rotation": [
+      -0.012855,
+      0.009437,
+      0.005618,
+      0.999857
+     ]
+    }
+   ]
+  },
+  {
+   "name": "low_wind",
+   "standAt": 1.2,
+   "sink": 0.22,
+   "rotations": [
+    {
+     "piece": "PiaoTorso",
+     "rotation": [
+      0.125604,
+      -0.245316,
+      0.032072,
+      0.960737
+     ]
+    },
+    {
+     "piece": "PiaoUpperArmRight",
+     "rotation": [
+      0.158934,
+      0.162315,
+      -0.075522,
+      0.970922
+     ]
+    },
+    {
+     "piece": "PiaoForearmRight",
+     "rotation": [
+      0.362631,
+      0.406829,
+      0.096595,
+      0.832861
+     ]
+    },
+    {
+     "piece": "PiaoUpperArmLeft",
+     "rotation": [
+      -0.022577,
+      0.254793,
+      0.25963,
+      0.931216
+     ]
+    },
+    {
+     "piece": "PiaoForearmLeft",
+     "rotation": [
+      -0.017121,
+      -0.006899,
+      0.016047,
+      0.999701
+     ]
+    }
+   ]
+  },
+  {
+   "name": "low",
+   "standAt": 0.62,
+   "sink": 0.2,
+   "rotations": [
+    {
+     "piece": "PiaoTorso",
+     "rotation": [
+      0.145671,
+      0.220601,
+      -0.033341,
+      0.963848
+     ]
+    },
+    {
+     "piece": "PiaoUpperArmRight",
+     "rotation": [
+      -0.045082,
+      -0.318583,
+      -0.296542,
+      0.899186
+     ]
+    },
+    {
+     "piece": "PiaoForearmRight",
+     "rotation": [
+      0.410794,
+      0.254246,
+      0.200335,
+      0.852334
+     ]
+    },
+    {
+     "piece": "PiaoUpperArmLeft",
+     "rotation": [
+      0.055229,
+      0.160667,
+      0.279494,
+      0.944997
+     ]
+    },
+    {
+     "piece": "PiaoForearmLeft",
+     "rotation": [
+      -0.03703,
+      0.070655,
+      -0.002945,
+      0.996809
+     ]
+    }
+   ]
+  }
+ ],
+ "damage": [
+  {
+   "lifeBelow": 0.8,
+   "pieces": [
+    "PiaoDamageDent",
+    "PiaoDamageDentHead"
+   ],
+   "angry": false
+  },
+  {
+   "lifeBelow": 0.6,
+   "pieces": [
+    "PiaoDamageAngry"
+   ],
+   "angry": true
+  },
+  {
+   "lifeBelow": 0.35,
+   "pieces": [
+    "PiaoDamageTorn",
+    "PiaoSparks"
+   ],
+   "angry": true
+  }
+ ]
+}

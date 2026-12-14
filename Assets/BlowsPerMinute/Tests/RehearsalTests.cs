@@ -30,7 +30,7 @@ namespace JungleDegree.BlowsPerMinute.Tests
         {
             var opponent = FightCharts.Load(Opponents.Rebite);
             Assert.AreEqual(opponent.ParryColor, opponent.ColorOf(FightKind.Straight));
-            foreach (FightKind dodged in new[] { FightKind.Overhead, FightKind.FromLeft, FightKind.FromRight })
+            foreach (FightKind dodged in new[] { FightKind.Overhead, FightKind.FromLeft, FightKind.FromRight, FightKind.Low })
             {
                 Assert.AreEqual(opponent.DodgeColor, opponent.ColorOf(dodged), dodged.ToString());
             }

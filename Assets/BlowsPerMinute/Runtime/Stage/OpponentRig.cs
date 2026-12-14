@@ -74,6 +74,8 @@ namespace JungleDegree.BlowsPerMinute
                     return OpponentPose.HookWindUpMirror;
                 case FightKind.Overhead:
                     return OpponentPose.OverheadWindUp;
+                case FightKind.Low:
+                    return OpponentPose.LowWindUp;
                 default:
                     return OpponentPose.WindUp;
             }
@@ -90,6 +92,8 @@ namespace JungleDegree.BlowsPerMinute
                     return OpponentPose.HookMirror;
                 case FightKind.Overhead:
                     return OpponentPose.Overhead;
+                case FightKind.Low:
+                    return OpponentPose.Low;
                 default:
                     return OpponentPose.Strike;
             }
@@ -244,7 +248,12 @@ namespace JungleDegree.BlowsPerMinute
             standAt = Mathf.Lerp(standAt, wind.standAt, windUp);
             standAt = Mathf.Lerp(standAt, hit.standAt, strike);
             standAt = Mathf.Lerp(standAt, recoil.standAt, hurt);
-            root.localPosition = new Vector3(0f, 0f, standAt);
+            float sink = Mathf.Lerp(guard.sink, slump.sink, dazed);
+            sink = Mathf.Lerp(sink, sketch.sink, sketched);
+            sink = Mathf.Lerp(sink, wind.sink, windUp);
+            sink = Mathf.Lerp(sink, hit.sink, strike);
+            sink = Mathf.Lerp(sink, recoil.sink, hurt);
+            root.localPosition = new Vector3(0f, -sink, standAt);
             float squashY = 1f - beatSquash * Mathf.Clamp01(pulse) * (1f - dazed);
             float squashXZ = 1f / Mathf.Sqrt(squashY);
             root.localScale = new Vector3(squashXZ, squashY, squashXZ);

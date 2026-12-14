@@ -53,12 +53,13 @@ namespace JungleDegree.BlowsPerMinute
         private static readonly string[] PartNames = { "ROUND 1", "ROUND 2", "PAUSA", "FINAL", "FIM", "SOQUE!" };
 
         // The new strike cards, by StrikeCards group: title and two lines (GDD 3.4: each new strike presented once).
-        private static readonly string[] CardTitles = { "GOLPE NOVO: DIRETO", "GOLPE NOVO: GANCHO", "GOLPE NOVO: POR CIMA" };
+        private static readonly string[] CardTitles = { "GOLPE NOVO: DIRETO", "GOLPE NOVO: GANCHO", "GOLPE NOVO: POR CIMA", "GOLPE NOVO: RASTEIRO" };
         private static readonly string[] CardLines =
         {
             "TOQUE quando o soco chegar.\nO contra-ataque sai sozinho.",
             "DESLIZE para o lado da seta\nquando o gancho chegar.",
             "DESLIZE para baixo\nquando o golpe chegar.",
+            "DESLIZE para cima\npara pular o golpe baixo.",
         };
         private readonly char[] popupText = new char[24];
         private FloatingLabelPool pool;
@@ -351,7 +352,8 @@ namespace JungleDegree.BlowsPerMinute
             cardBadge.color = tap ? parryColor : dodgeColor;
             cardTap.enabled = tap;
             cardArrow.gameObject.SetActive(!tap);
-            cardArrow.localEulerAngles = new Vector3(0f, 0f, group == StrikeCards.Overhead ? -90f : 0f);
+            cardArrow.localEulerAngles = new Vector3(0f, 0f,
+                group == StrikeCards.Overhead ? -90f : group == StrikeCards.Low ? 90f : 0f);
         }
 
         /// <summary>The fury's look: on during the lethargy, the edge and the ring beating with <paramref name="pulse"/>.</summary>
@@ -387,6 +389,8 @@ namespace JungleDegree.BlowsPerMinute
                     return 180f;
                 case StrikeSign.SwipeDown:
                     return -90f;
+                case StrikeSign.SwipeUp:
+                    return 90f;
                 default:
                     return 0f;
             }

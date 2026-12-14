@@ -70,6 +70,7 @@ namespace JungleDegree.BlowsPerMinute.Editor
         {
             public string name;
             public float standAt;
+            public float sink;
             public Turn[] rotations;
         }
 

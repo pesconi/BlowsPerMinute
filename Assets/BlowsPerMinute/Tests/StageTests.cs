@@ -127,6 +127,14 @@ namespace JungleDegree.BlowsPerMinute.Tests
             Assert.AreEqual(OpponentPose.HookWindUpMirror, OpponentRig.WindUpOf(FightKind.FromRight));
             Assert.AreEqual(OpponentPose.Overhead, OpponentRig.StrikeOf(FightKind.Overhead));
             Assert.AreEqual(OpponentPose.OverheadWindUp, OpponentRig.WindUpOf(FightKind.Overhead));
+            foreach (FightKind kind in System.Enum.GetValues(typeof(FightKind)))
+            {
+                Assert.Less((int)OpponentRig.WindUpOf(kind), OpponentDefinition.PoseCount, kind.ToString());
+                Assert.Less((int)OpponentRig.StrikeOf(kind), OpponentDefinition.PoseCount, kind.ToString());
+            }
+
+            Assert.AreEqual(System.Enum.GetValues(typeof(OpponentPose)).Length, OpponentDefinition.PoseCount);
+            Assert.AreEqual(OpponentDefinition.PoseCount, OpponentDefinition.PoseNames.Length);
         }
 
         // ---- the scene --------------------------------------------------------------------------------------------------

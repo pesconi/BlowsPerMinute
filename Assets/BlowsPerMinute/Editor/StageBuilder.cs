@@ -168,7 +168,7 @@ namespace JungleDegree.BlowsPerMinute.Editor
         }
 
         /// <summary>The rehearsal's effect of each kind, in the order of <see cref="FightKind"/> (D9).</summary>
-        private static readonly string[] RehearsalSounds = { "EnsaioReto", "EnsaioCima", "EnsaioEsquerda", "EnsaioDireita" };
+        private static readonly string[] RehearsalSounds = { "EnsaioReto", "EnsaioCima", "EnsaioEsquerda", "EnsaioDireita", "EnsaioBaixo" };
 
         private static void SetSounds(FightDirector director, FightSounds sounds)
         {
@@ -365,7 +365,7 @@ namespace JungleDegree.BlowsPerMinute.Editor
                 rotations[i] = new Quaternion(turn.rotation[0], turn.rotation[1], turn.rotation[2], turn.rotation[3]);
             }
 
-            return new OpponentDefinition.Pose { standAt = pose.standAt, rotations = rotations };
+            return new OpponentDefinition.Pose { standAt = pose.standAt, sink = pose.sink, rotations = rotations };
         }
 
         private static OpponentRig OpponentRig(OpponentSpec spec)
@@ -530,6 +530,13 @@ namespace JungleDegree.BlowsPerMinute.Editor
                 right = Shifted(Guard, new Vector3(-0.01f, 0.025f, 0f)),
                 left = Shifted(Guard, new Vector3(-0.01f, 0.022f, 0f)),
             };
+            // The hop: the eyes rise over the sweep and the guard stays a little below, at the chest.
+            var hop = new HeroHands.Pose
+            {
+                headOffset = new Vector3(0f, 0.12f, -0.01f),
+                right = Shifted(Guard, new Vector3(0f, -0.03f, 0f)),
+                left = Shifted(Guard, new Vector3(0f, -0.028f, 0f)),
+            };
             var parry = new HeroHands.Pose { right = ParryRight, left = Shifted(Guard, new Vector3(0f, -0.02f, -0.03f)) };
             // The jab: the right fist shoots out at the opponent's chin, the left one stays up.
             var jab = new HeroHands.Pose
@@ -546,7 +553,7 @@ namespace JungleDegree.BlowsPerMinute.Editor
                 right = Shifted(Guard, new Vector3(-0.015f, 0.03f, -0.07f)),
                 left = Shifted(Guard, new Vector3(-0.01f, 0.035f, -0.07f)),
             };
-            hands.SetPoses(new HeroHands.PoseSet { guard = guard, dodge = dodge, duck = duck, parry = parry, jab = jab, recoil = recoil });
+            hands.SetPoses(new HeroHands.PoseSet { guard = guard, dodge = dodge, duck = duck, hop = hop, parry = parry, jab = jab, recoil = recoil });
             if (!hands.Prepare())
             {
                 throw new InvalidOperationException("hero hands: missing pieces");

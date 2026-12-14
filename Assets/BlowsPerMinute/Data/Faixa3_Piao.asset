@@ -1,0 +1,89 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 43000b16e7c886a49b493c591bbd68bd, type: 3}
+  m_Name: Faixa3_Piao
+  m_EditorClassIdentifier: JungleDegree.BlowsPerMinute::JungleDegree.BlowsPerMinute.SongDefinition
+  songName: Faixa3_Piao
+  layers:
+  - {fileID: 8300000, guid: 177d0c1d7fe90e04bb7eeffea29f636b, type: 3}
+  - {fileID: 8300000, guid: cccd48ce000ae24408e92540c0265868, type: 3}
+  - {fileID: 8300000, guid: 6252b601e053128469d77c90d3769563, type: 3}
+  - {fileID: 8300000, guid: 06c86790031c5b84ca9983528388d2b5, type: 3}
+  milliBeatsPerMinute: 124000
+  beatsPerBar: 4
+  chart: B1|124|4|48:0;52:0;56:4;60:0;80:2;84:3;88:0;92:0;112:4;116:0;120:2;124:3;144:0;148:2;152:3;156:4;176:2;180:3;184:2;188:0;208:0;212:4;216:0;220:4;240:3;244:2;248:3;252:0;272:2;276:3;280:4;284:0;368:2;372:3;376:2;380:3;400:4;404:0;408:2;412:3;432:3;436:2;440:3;444:2;464:2;468:3;472:4;476:0
+  parts:
+  - name: Gongo e contagem
+    role: 0
+    firstBar: 0
+    bars: 1
+  - name: Entrada
+    role: 1
+    firstBar: 1
+    bars: 1
+  - name: A
+    role: 2
+    firstBar: 2
+    bars: 8
+  - name: B
+    role: 2
+    firstBar: 10
+    bars: 8
+  - name: Pausa
+    role: 3
+    firstBar: 18
+    bars: 4
+  - name: Final
+    role: 2
+    firstBar: 22
+    bars: 8
+  - name: Fim
+    role: 4
+    firstBar: 30
+    bars: 1
+  rehearsals:
+  - bar: 2
+    phraseBar: 3
+    bars: 1
+  - bar: 4
+    phraseBar: 5
+    bars: 1
+  - bar: 6
+    phraseBar: 7
+    bars: 1
+  - bar: 8
+    phraseBar: 9
+    bars: 1
+  - bar: 10
+    phraseBar: 11
+    bars: 1
+  - bar: 12
+    phraseBar: 13
+    bars: 1
+  - bar: 14
+    phraseBar: 15
+    bars: 1
+  - bar: 16
+    phraseBar: 17
+    bars: 1
+  - bar: 22
+    phraseBar: 23
+    bars: 1
+  - bar: 24
+    phraseBar: 25
+    bars: 1
+  - bar: 26
+    phraseBar: 27
+    bars: 1
+  - bar: 28
+    phraseBar: 29
+    bars: 1

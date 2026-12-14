@@ -50,7 +50,11 @@ namespace JungleDegree.BlowsPerMinute.Editor
         public static readonly OpponentSpec Pistao = new OpponentSpec("Pistao", "PISTÃO", "Faixa2_Pistao",
             new OpponentDefinition.Windows(50, 120, 136), new OpponentDefinition.Windows(70, 130, 136), 115, 21);
 
-        public static readonly OpponentSpec[] All = { Rebite, Pistao };
+        /// <summary>L.5b (T28). Hooks chained beat after beat (484 ms) and the low sweep; no pair closer than a beat.</summary>
+        public static readonly OpponentSpec Piao = new OpponentSpec("Piao", "PIÃO", "Faixa3_Piao",
+            new OpponentDefinition.Windows(50, 120, 150), new OpponentDefinition.Windows(70, 130, 170), 105, 22);
+
+        public static readonly OpponentSpec[] All = { Rebite, Pistao, Piao };
 
         public static OpponentSpec Named(string id) => Array.Find(All, spec => spec.Id == id);
     }

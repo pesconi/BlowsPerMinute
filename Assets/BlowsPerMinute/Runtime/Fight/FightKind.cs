@@ -21,11 +21,14 @@ namespace JungleDegree.BlowsPerMinute
 
         /// <summary>A hook from the player's right: swipe left.</summary>
         FromRight = 3,
+
+        /// <summary>A low sweep: swipe up to hop over it (from the third opponent).</summary>
+        Low = 4,
     }
 
     public static class FightKinds
     {
-        public const int Count = 4;
+        public const int Count = 5;
 
         /// <summary>True for the strike that is parried (a tap); every other kind is dodged.</summary>
         public static bool IsParry(FightKind kind) => kind == FightKind.Straight;
@@ -35,11 +38,11 @@ namespace JungleDegree.BlowsPerMinute
 
         /// <summary>
         /// Which way the swipe goes that answers a kind, for the sign on the screen: −1 left, +1 right, 0 for a tap or a
-        /// swipe down (away from a hook: a hook from the left is dodged by swiping right).
+        /// vertical swipe (away from a hook: a hook from the left is dodged by swiping right).
         /// </summary>
         public static int SwipeSide(FightKind kind) => kind == FightKind.FromLeft ? 1 : kind == FightKind.FromRight ? -1 : 0;
 
-        /// <summary>The letter of a kind in the fight's log: R straight, E from the left, D from the right, C overhead.</summary>
+        /// <summary>The letter of a kind in the fight's log: R straight, E from the left, D from the right, C overhead, B low.</summary>
         public static char Letter(FightKind kind)
         {
             switch (kind)
@@ -50,6 +53,8 @@ namespace JungleDegree.BlowsPerMinute
                     return 'D';
                 case FightKind.Overhead:
                     return 'C';
+                case FightKind.Low:
+                    return 'B';
                 default:
                     return 'R';
             }
@@ -68,6 +73,8 @@ namespace JungleDegree.BlowsPerMinute
                     return ChartGesture.SwipeRight;
                 case FightKind.FromRight:
                     return ChartGesture.SwipeLeft;
+                case FightKind.Low:
+                    return ChartGesture.SwipeUp;
                 default:
                     throw new ArgumentOutOfRangeException(nameof(kind));
             }
@@ -75,7 +82,7 @@ namespace JungleDegree.BlowsPerMinute
 
         /// <summary>
         /// Which side the hero's head goes to for a kind: −1 left, +1 right, 0 for neither (a parry stays, a duck goes straight
-        /// down). A dodge leaves toward the swipe, away from the strike.
+        /// down and a hop straight up). A dodge leaves toward the swipe, away from the strike.
         /// </summary>
         public static int DodgeSide(FightKind kind)
         {

@@ -684,3 +684,16 @@ critério da D7 nos outros aparelhos não mudam.
   de inclinar.
 - **Capturas** (só build de desenvolvimento): `-bpmOpponent <id>` e `-bpmFreeze <batida>`, por
   `adb shell am start -n com.jungledegree.blowsperminute.dev/com.unity3d.player.UnityPlayerGameActivity -e unity '...'`.
+
+### 2026-12-14 — T28 — O terceiro adversário (Pião, nome de trabalho) e o golpe rasteiro — técnica — decidida pelo maestro
+
+- **Adversário 3, "o giratório"** (GDD 4.3): 124 BPM em si menor, ganchos em sequência (um por batida, 484 ms; sem meia
+  batida) e o golpe rasteiro (deslize para cima; o herói pula). Silhueta própria: um pião (sem pernas, um cone sobre uma
+  ponta), barriga com disco largo, cabeça de cúpula com hélice de três pás e rodas dentadas como luvas; aço
+  verde-azulado, mesmo esqueleto e golpes dos outros. **Nome, desenho e faixa esperam o usuário** (regra 5;
+  página privada https://claude.ai/artifact/VuHTx1E7fwdZU2YbBFuLhZ).
+- **Números** (`Editor/Opponents.cs`): vida 105, stamina 22 (~70% dos 32 golpes antes da pausa; 12 são diretos, menos
+  que no Rebite); aparada 50/120/150 ms, esquiva 70/130/170 ms. [I] Não testado por mão humana.
+- **Golpe rasteiro:** `FightKind.Low` = 4 na pauta (letra `B` no `lutas.csv`), quarto cartão de golpe novo, poses
+  `low_wind` e `low` em todos os rigs (13 no total) e um campo `sink` na pose (quanto o corpo abaixa); som de ensaio
+  próprio (`EnsaioBaixo`).
