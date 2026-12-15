@@ -327,7 +327,7 @@ namespace JungleDegree.BlowsPerMinute.Tests
         [Test]
         public void TheSongsAreTheScriptsAndValid()
         {
-            foreach (string name in new[] { Opponents.Rebite.Song, Opponents.Pistao.Song, Opponents.Piao.Song, Opponents.Malandro.Song, SongImport.WarmUpSong })
+            foreach (string name in new[] { Opponents.Rebite.Song, Opponents.Pistao.Song, Opponents.Piao.Song, Opponents.Malandro.Song, Opponents.Martelo.Song, SongImport.WarmUpSong })
             {
                 var song = AssetDatabase.LoadAssetAtPath<SongDefinition>(SongImport.AssetPath(name));
                 Assert.IsNotNull(song, name);
@@ -348,6 +348,7 @@ namespace JungleDegree.BlowsPerMinute.Tests
         [TestCase("Pistao")]
         [TestCase("Piao")]
         [TestCase("Malandro")]
+        [TestCase("Martelo")]
         public void ThePerfectFightKnocksTheOpponentOutInThePause(string id)
         {
             var opponent = FightCharts.Load(Opponents.Named(id));
@@ -394,6 +395,26 @@ namespace JungleDegree.BlowsPerMinute.Tests
             {
                 Assert.Greater(koBeat, StageMoments.BeatOf(StageMoment.Lethargy) + 0.5d, "the lethargy shot comes before the knockout");
                 Assert.GreaterOrEqual(StageMoments.BeatOf(StageMoment.Lethargy), pauseFirst);
+            }
+        }
+
+        [Test]
+        public void TheHammerIsHeavyByData()
+        {
+            var opponent = FightCharts.Load(Opponents.Martelo);
+            Assert.AreEqual(2f, opponent.WindUpBeats, "raised for two beats");
+            Assert.AreEqual(2, opponent.Tuning.StrikeDamage, "a whole heart a hit");
+            Assert.AreEqual(2, opponent.Tuning.StaminaPerDodge);
+            Assert.AreEqual(140d, opponent.Song.BeatsPerMinute, 1e-6);
+            BeatMap map = opponent.Song.ReadChart();
+            for (int i = 0; i < map.EventCount; i++)
+            {
+                Assert.IsFalse(FightKinds.IsParry((FightKind)map.Kind(i)), "the hammer is only dodged");
+                Assert.AreNotEqual((int)FightKind.Feint, map.Kind(i));
+                if (i > 0)
+                {
+                    Assert.GreaterOrEqual(map.Beat(i) - map.Beat(i - 1), 2d - 1e-9, "never closer than the wind-up");
+                }
             }
         }
 

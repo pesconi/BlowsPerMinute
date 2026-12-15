@@ -1227,3 +1227,13 @@ menos de 5% de quadros acima de 50 ms), e o uso de memória pode variar por faix
 - **Medido [OPPO CPH2791, `-bpmOpponent malandro` + `devicerun`]:** quadro p95 16,538 ms, máximo 33,07 ms, 0 quadros > 50 ms,
   1 perdido (0,05%), `alloc_frames` 0, CPU main p95 4,78 ms, GPU p95 3,30 ms. Não é o gate da fazenda (só nos marcos).
 - **Pendente (usuário):** escutar a faixa, aprovar nome e desenho, jogar a finta e dizer se "não responder" se entende sem texto.
+
+### 2026-12-15 — T38 — O golpe pesado é dado do adversário, não um tipo novo de golpe (L.5d) — técnica — decidida pelo maestro
+
+- **O que:** o martelo golpeia pesado por **dados do `OpponentDefinition`** (`windUpBeats` 2 = 857 ms a 140 BPM, `strikeDamage` 2 meios corações de 8, `staminaPerDodge` 2), sem `FightKind` novo: a pauta do martelo só usa os tipos de esquiva (1 a 4), com golpes ≥ 2 batidas distantes (a janela externa de 160 ms é bem menor que metade do intervalo). Branco e vermelho do golpe pesado, reservados em `AnswerLook`, seguem sem uso.
+- **Vida 50:** esquiva não causa dano de contra-ataque (só aparada causa), então numa luta perfeita o único dano é o da fúria na pausa; a vida do martelo foi
+  ajustada para o robô de luta perfeita o nocautear na pausa (teste `ThePerfectFightKnocksTheOpponentOutInThePause`).
+- **Faixa:** sintetizada pelo kit (dubstep 140 BPM, 53,143 s, 24 golpes) como substituta até a M.3 (dubstep de IA); BPM e pauta vêm do arquivo da faixa.
+- **Adiado:** golpe pesado misturado a golpes normais (talvez no chefe).
+- **Medido [OPPO CPH2791, `-bpmOpponent martelo` + `devicerun`]:** quadro p95 16,538 ms, máx 16,559 ms, 0 > 50 ms, 0 perdidos, `alloc_frames` 0, CPU main p95 4,02 ms, GPU p95 3,22 ms, PSS 496 MB (acima do alarme de 450 MB, só avisa). Não é o gate da fazenda.
+- **Pendente (usuário):** escutar a faixa, aprovar nome e desenho, dizer se o golpe pesado se entende sem texto.

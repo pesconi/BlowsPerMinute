@@ -40,6 +40,11 @@ usuário na página de escuta da L.3 antes de serem dados como aprovados. Licen�
 | `Assets/BlowsPerMinute/Audio/Faixa4_Malandro_Strike.wav` | idem | idem |
 | `Assets/BlowsPerMinute/Audio/Faixa4_Malandro_Fury.wav` | idem (camada da fúria, `Tools/audio/camada_furia.py`; determinística) | idem |
 | `Assets/BlowsPerMinute/Audio/Efeito_EnsaioFinta.wav` | `py -3 -X utf8 Tools/audio/faixa_malandro.py` | L.5c: ensaio da finta (um golpe que se desfaz), mesma receita dos outros ensaios. |
+| `Assets/BlowsPerMinute/Audio/Faixa5_Martelo_Drums.wav` | `py -3 -X utf8 Tools/audio/faixa_martelo.py` (dubstep a 140 BPM, síntese do kit, determinístico; nenhuma amostra nem IA) | L.5d, 2026-12-15: feito pelo script; aguarda a escuta do usuário (regra 5). Provisória até o dubstep de IA da M.3. |
+| `Assets/BlowsPerMinute/Audio/Faixa5_Martelo_Harmony.wav` | idem | idem |
+| `Assets/BlowsPerMinute/Audio/Faixa5_Martelo_Lead.wav` | idem | idem |
+| `Assets/BlowsPerMinute/Audio/Faixa5_Martelo_Strike.wav` | idem | idem |
+| `Assets/BlowsPerMinute/Audio/Faixa5_Martelo_Fury.wav` | idem (camada da fúria, `Tools/audio/camada_furia.py`; determinística) | idem |
 | `Assets/BlowsPerMinute/Audio/Aquecimento_Drums.wav` | idem | idem |
 | `Assets/BlowsPerMinute/Audio/Aquecimento_Harmony.wav` | idem | idem |
 | `Assets/BlowsPerMinute/Audio/Aquecimento_Lead.wav` | idem | idem |

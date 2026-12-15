@@ -1,0 +1,171 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 533af92262c4a65448168e58a551bc17, type: 3}
+  m_Name: Martelo
+  m_EditorClassIdentifier: JungleDegree.BlowsPerMinute::JungleDegree.BlowsPerMinute.OpponentDefinition
+  displayName: MARTELO
+  eyeIdle: {r: 0.49803922, g: 0.827451, b: 0.93333334, a: 1}
+  eyeHot: {r: 1, g: 0.78431374, b: 0.22745098, a: 1}
+  eyeAngry: {r: 1, g: 0.3529412, b: 0.18039216, a: 1}
+  movingPieces:
+  - MarteloTorso
+  - MarteloUpperArmRight
+  - MarteloForearmRight
+  - MarteloUpperArmLeft
+  - MarteloForearmLeft
+  poses:
+  - standAt: 1.2
+    sink: 0
+    rotations:
+    - {x: 0, y: 0, z: 0, w: 1}
+    - {x: 0, y: 0, z: 0, w: 1}
+    - {x: 0, y: 0, z: 0, w: 1}
+    - {x: 0, y: 0, z: 0, w: 1}
+    - {x: 0, y: 0, z: 0, w: 1}
+  - standAt: 1.2
+    sink: 0
+    rotations:
+    - {x: 0.024448, y: -0.208395, z: 0.005211, w: 0.977725}
+    - {x: 0.301165, y: 0.166799, z: 0.222399, w: 0.912149}
+    - {x: -0.792342, y: 0.100267, z: -0.403374, w: 0.446577}
+    - {x: -0.312155, y: 0.162129, z: 0.122941, w: 0.927987}
+    - {x: 0.063928, y: 0.03743, z: -0.042593, w: 0.996342}
+  - standAt: 0.55
+    sink: 0
+    rotations:
+    - {x: -0.029659, y: 0.149371, z: 0.004482, w: 0.988326}
+    - {x: -0.489788, y: -0.260564, z: -0.254657, w: 0.792064}
+    - {x: 0.72721, y: 0.250318, z: 0.252975, w: 0.58695}
+    - {x: -0.272952, y: 0.144201, z: 0.131841, w: 0.941977}
+    - {x: 0.053029, y: 0.040237, z: -0.038478, w: 0.99704}
+  - standAt: 1.2
+    sink: 0
+    rotations:
+    - {x: 0.019377, y: -0.247354, z: 0.004948, w: 0.968719}
+    - {x: 0.071988, y: 0.082842, z: 0.482874, w: 0.868785}
+    - {x: -0.050788, y: 0.219431, z: -0.098802, w: 0.969283}
+    - {x: -0.299892, y: 0.156534, z: 0.125856, w: 0.932589}
+    - {x: 0.059678, y: 0.026651, z: -0.036922, w: 0.997178}
+  - standAt: 0.62
+    sink: 0
+    rotations:
+    - {x: -0.019495, y: 0.223062, z: 0.004462, w: 0.974599}
+    - {x: -0.590538, y: -0.291524, z: -0.080659, w: 0.74818}
+    - {x: 0.466748, y: -0.155141, z: 0.27052, w: 0.827585}
+    - {x: -0.200544, y: 0.106957, z: 0.106957, w: 0.967937}
+    - {x: -0.004782, y: 0.060071, z: -0.018345, w: 0.998014}
+  - standAt: 1.2
+    sink: 0
+    rotations:
+    - {x: 0.019377, y: 0.247354, z: -0.004948, w: 0.968719}
+    - {x: -0.299892, y: -0.156534, z: -0.125856, w: 0.932589}
+    - {x: 0.059678, y: -0.026651, z: 0.036922, w: 0.997178}
+    - {x: 0.071988, y: -0.082842, z: -0.482874, w: 0.868785}
+    - {x: -0.050788, y: -0.219431, z: 0.098802, w: 0.969283}
+  - standAt: 0.62
+    sink: 0
+    rotations:
+    - {x: -0.019495, y: -0.223062, z: -0.004462, w: 0.974599}
+    - {x: -0.200544, y: -0.106957, z: -0.106957, w: 0.967937}
+    - {x: -0.004782, y: -0.060071, z: 0.018345, w: 0.998014}
+    - {x: -0.590538, y: 0.291524, z: 0.080659, w: 0.74818}
+    - {x: 0.466748, y: 0.155141, z: -0.27052, w: 0.827585}
+  - standAt: 1.45
+    sink: 0
+    rotations:
+    - {x: -0.119497, y: -0.059533, z: -0.007178, w: 0.991022}
+    - {x: -0.068677, y: -0.038093, z: -0.051279, w: 0.995592}
+    - {x: -0.036183, y: -0.013979, z: -0.012065, w: 0.999175}
+    - {x: -0.068677, y: 0.038093, z: 0.051279, w: 0.995592}
+    - {x: -0.036183, y: 0.013979, z: 0.012065, w: 0.999175}
+  - standAt: 1.3
+    sink: 0
+    rotations:
+    - {x: 0.089807, y: -0.039827, z: 0.003594, w: 0.995156}
+    - {x: 0.044873, y: 0.007039, z: -0.145001, w: 0.988388}
+    - {x: 0.635154, y: 0.125904, z: 0.252707, w: 0.718934}
+    - {x: 0.044873, y: -0.007039, z: 0.145001, w: 0.988388}
+    - {x: 0.635154, y: -0.125904, z: -0.252707, w: 0.718934}
+  - standAt: 1.2
+    sink: 0
+    rotations:
+    - {x: -0.06966, y: -0.089658, z: -0.006286, w: 0.993514}
+    - {x: -0.056072, y: 0.054635, z: 0.815495, w: 0.573445}
+    - {x: 0.105837, y: 0.82864, z: -0.234487, w: 0.497163}
+    - {x: -0.299892, y: 0.156534, z: 0.125856, w: 0.932589}
+    - {x: 0.059678, y: 0.026651, z: -0.036922, w: 0.997178}
+  - standAt: 0.6
+    sink: 0
+    rotations:
+    - {x: 0.099589, y: 0.069593, z: -0.006983, w: 0.992567}
+    - {x: -0.774893, y: -0.333483, z: 0.384653, w: 0.374663}
+    - {x: 0.298412, y: -0.492118, z: 0.30752, w: 0.757761}
+    - {x: -0.272952, y: 0.144201, z: 0.131841, w: 0.941977}
+    - {x: 0.053029, y: 0.040237, z: -0.038478, w: 0.99704}
+  - standAt: 1.2
+    sink: 0.22
+    rotations:
+    - {x: 0.125604, y: -0.245316, z: 0.032072, w: 0.960737}
+    - {x: 0.031923, y: 0.032602, z: 0.172791, w: 0.983901}
+    - {x: 0.523, y: 0.213989, z: 0.170305, w: 0.807265}
+    - {x: -0.299892, y: 0.156534, z: 0.125856, w: 0.932589}
+    - {x: 0.059678, y: 0.026651, z: -0.036922, w: 0.997178}
+  - standAt: 0.62
+    sink: 0.2
+    rotations:
+    - {x: 0.145671, y: 0.220601, z: -0.033341, w: 0.963848}
+    - {x: -0.331122, y: -0.178624, z: -0.19685, w: 0.905374}
+    - {x: 0.530743, y: -0.102622, z: 0.28234, w: 0.792506}
+    - {x: -0.200544, y: 0.106957, z: 0.106957, w: 0.967937}
+    - {x: -0.004782, y: 0.060071, z: -0.018345, w: 0.998014}
+  damageStages:
+  - lifeBelow: 0.8
+    pieces:
+    - MarteloDamageDent
+    - MarteloDamageDentHead
+    angry: 0
+  - lifeBelow: 0.6
+    pieces:
+    - MarteloDamageAngry
+    angry: 1
+  - lifeBelow: 0.35
+    pieces:
+    - MarteloDamageTorn
+    - MarteloSparks
+    angry: 1
+  song: {fileID: 11400000, guid: 377efaa08c92b3d428087af42ae1cffc, type: 2}
+  windUpBeats: 2
+  rehearsal:
+    wholePhrases: 999
+    strikesAfter: 0
+    fewerEachPhrase: 0
+  parry:
+    perfectMs: 50
+    goodMs: 120
+    outerMs: 150
+  dodge:
+    perfectMs: 60
+    goodMs: 125
+    outerMs: 160
+  dodgeEitherSide: 1
+  swipeLeadMs: 40
+  strikeDamage: 2
+  life: 50
+  stamina: 22
+  staminaPerDodge: 2
+  staminaPerParry: 1
+  counterDamage: 3
+  counterDamagePerfect: 4
+  furyDamage: 1
+  furyDamagePerfect: 2
+  furyTightMs: 60
+  furyMaxBlowsPerBeat: 4

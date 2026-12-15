@@ -220,8 +220,12 @@ namespace JungleDegree.BlowsPerMinute
         }
 
         /// <summary>Sets the fight's numbers that differ between opponents (the Editor's builder).</summary>
-        public void SetFight(Windows parryWindows, Windows dodgeWindows, int lifePoints, int staminaPoints)
+        public void SetFight(Windows parryWindows, Windows dodgeWindows, int lifePoints, int staminaPoints, float windUp,
+            int damageToHero, int staminaPerDodgeLost)
         {
+            windUpBeats = windUp;
+            strikeDamage = damageToHero;
+            staminaPerDodge = staminaPerDodgeLost;
             parry = parryWindows;
             dodge = dodgeWindows;
             life = lifePoints;

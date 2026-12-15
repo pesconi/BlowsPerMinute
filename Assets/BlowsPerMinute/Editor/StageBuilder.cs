@@ -343,7 +343,7 @@ namespace JungleDegree.BlowsPerMinute.Editor
             }
 
             definition.SetLook(spec.DisplayName, pieces, poses, stages);
-            definition.SetFight(spec.Parry, spec.Dodge, spec.Life, spec.Stamina);
+            definition.SetFight(spec.Parry, spec.Dodge, spec.Life, spec.Stamina, spec.WindUpBeats, spec.StrikeDamage, spec.StaminaPerDodge);
             definition.SetSong(fightSong);
             string problem = definition.Validate();
             if (problem != null)

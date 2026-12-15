@@ -11,7 +11,8 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
 ## Painel
 
 - **L.5c feita (2026-12-15, T37) — ACEITE PENDENTE (para o usuário):** o malandro (adversário 4, funk sintetizado a 132 BPM) com a **finta**; ouvir a faixa em `C:/temp/lutador/escuta4/listen.html` (regra 5), aprovar nome e desenho, jogar e dizer se "não responder" se entende.
-- **Próxima entrega: L.5d — o adversário 5, o martelo** (dubstep a 140 BPM; molde: o malandro). **M.3** (funk de IA no lugar da faixa do malandro) espera a grade confirmada de ouvido. A L.4g (cores e formas por gesto, D11), a L.4h
+- **L.5d feita (2026-12-15, T38) — ACEITE PENDENTE (para o usuário):** o martelo (adversário 5, dubstep sintetizado a 140 BPM) com o **golpe pesado** (preparo de 2 batidas, só esquiva, 2 meios corações); ouvir a faixa em `C:/temp/lutador/escuta5/listen.html` (regra 5), aprovar nome e desenho e dizer se o golpe pesado se lê sem texto.
+- **Próxima entrega: o chefe** (D5: C; depende de 5 e 6 e do mapa de andamento do kit). **M.3** (funk de IA no lugar da faixa do malandro) espera a grade confirmada de ouvido. A L.4g (cores e formas por gesto, D11), a L.4h
   (trilha de batidas, D10), a L.4k (sem anel), a L.4i (fúria em toque livre, D12 B) e a L.4j (bateria dobrada na pausa,
   D12 B etapa 2) foram feitas em 2026-12-15. O chefe está escolhido (D5: C); o mapa de andamento no kit só o bloqueia. Prompt no fim deste arquivo.
 - **M.1 feita (2026-12-15) — ACEITE PENDENTE (para o usuário, no PC, só de ouvido):** ferramenta
@@ -660,6 +661,8 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
   [`luta/l5c-malandro-oppo.png`](luta/l5c-malandro-oppo.png); app removido do aparelho. **Pendente: o usuário** (escutar, nome, desenho,
   jogar a finta). Fica para a M.3 o funk de IA.
 
+- **L.5d — o adversário 5, o martelo (feita em 2026-12-15, T38).** **Feito:** modelo por script (`Tools/blender/martelo.py`: bigorna com chifre na cabeça, corpo largo e baixo, marretas laranja, cinto de perigo), faixa 5 sintetizada pelo kit (dubstep, 140 BPM, `Tools/audio/faixa_martelo.py`, 31 compassos = 53,143 s, 24 golpes), golpe pesado como **dado do adversário** (preparo 2 batidas, dano 2, custo de esquiva 2, só esquiva). **Resultado:** configuração PASS, EditMode 112/112, robôs de pauta PASS (6 pautas), isolamento PASS, build PASS; OPPO (`-bpmOpponent martelo` + `devicerun`, luta inteira): p95 16,538 ms, máx 16,559 ms, 0 > 50 ms, 0 perdidos, alocação 0, CPU main p95 4,02 ms, GPU p95 3,22 ms, PSS 496 MB (acima do alarme de 450 MB, que só avisa); capturas em [`luta/l5d-martelo-oppo.png`](luta/l5d-martelo-oppo.png) e [`luta/l5d-martelo-preparo-oppo.png`](luta/l5d-martelo-preparo-oppo.png); app removido do aparelho. **Pendente: o usuário** (escutar, nome, desenho, golpe pesado). Fica para a M.3 o dubstep de IA.
+
 ### L.6 — Progressão e economia
 
 - **Repositório:** este. **Sessões:** 1 a 2.
@@ -691,6 +694,7 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
 
 ## Histórico
 
+- 2026-12-15 — L.5d feita: o martelo (adversário 5) com faixa sintetizada de dubstep a 140 BPM e o golpe pesado como dado (T38); EditMode 112/112, robôs de pauta, isolamento e build PASS; OPPO p95 16,538 ms, alocação 0, PSS 496 MB (alarme). Aceite pendente do usuário.
 - 2026-12-15 — L.5c feita: o malandro (adversário 4) com faixa sintetizada de funk a 132 BPM e a finta (T37); EditMode 108/108, robôs de pauta, isolamento e build PASS; OPPO p95 16,538 ms, alocação 0; aceite pendente: escuta, nome, desenho e jogo.
 - 2026-12-15 — M.1 feita: `prepara_faixa.py` (corte em compassos inteiros, normalização, medida de BPM e 1º tempo, pauta, conferências da seção 5, página de escuta com clique, Fúria e golpes, servidor só em 127.0.0.1) e `faixa_medidas.py`, 23 testes passando; rock do Pião (126 BPM, 31 compassos) fora do jogo, originais intactos; gasto 0,00 €; aceite pendente: o usuário ouvir.
 - 2026-12-15 — M.ia: usuário aprovou na escuta os quatro gêneros do Stable Audio; servidor de escuta encerrado.
@@ -755,8 +759,4 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
 
 ## Prompt da próxima sessão
 
-Faça a entrega **L.5d — o adversário 5, o martelo** deste repositório (molde: o malandro; gênero dubstep a ~140 BPM, D13 opção 1: nesta
-entrega a faixa é SINTETIZADA pelo kit e BPM, janelas, dano, stamina e frases ficam como dado, para a faixa de IA entrar depois). Leia antes
-o `CLAUDE.md`, o Painel e o `docs/decisoes.md` (T37 traz a finta). Antes de rodar o Unity, confira `git -C ../studiokit status --short`; não
-escreva no `studiokit`. Pergunte pela resposta aos aceites pendentes (L.5c: faixa do malandro, nome, desenho e a finta; L.5b, L.5a,
-L.4j e anteriores); se o usuário pediu mudança, faça-a primeiro. Faixas novas vão ao usuário pela página de escuta (ninguém na sessão ouve).
+Faça a próxima entrega do Painel deste repositório: **o chefe** (D5: C, em duas fases), conferindo antes se o mapa de andamento do kit (`BeatMap`) já existe (`git -C ../studiokit log`, sem escrever no kit); se não existe, registre o bloqueio como pedido `K.x` e faça a entrega L.6 (progressão e economia) que o Painel liberar. Leia antes o `CLAUDE.md`, o Painel e o `docs/decisoes.md` (T38 traz o golpe pesado). Antes de rodar o Unity, confira `git -C ../studiokit status --short`. Pergunte pela resposta aos aceites pendentes (L.5d: faixa do martelo, nome, desenho e golpe pesado; L.5c e anteriores); se o usuário pediu mudança, faça-a primeiro. Faixas novas vão ao usuário pela página de escuta (ninguém na sessão ouve).

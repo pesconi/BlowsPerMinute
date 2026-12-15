@@ -18,7 +18,7 @@ namespace JungleDegree.BlowsPerMinute.Editor
     {
         public const string Format = "blowsperminute.song/2";
         public const string DataFolder = "Assets/BlowsPerMinute/Data";
-        public const string HowToMake = "py -3 Tools/audio/faixa_rebite.py (faixa_pistao.py for track 2, faixa_malandro.py for track 4; prepara_faixa.py build for the recorded rock)";
+        public const string HowToMake = "py -3 Tools/audio/faixa_rebite.py (faixa_pistao.py for track 2, faixa_malandro.py for track 4, faixa_martelo.py for track 5; prepara_faixa.py build for the recorded rock)";
         public const string WarmUpSong = "Aquecimento";
         public const int MaxJsonBytes = 64 * 1024;
 

@@ -1,0 +1,890 @@
+{
+ "format": "blowsperminute.rig/1",
+ "name": "Martelo",
+ "scale": 0.5,
+ "generator": {
+  "scripts": [
+   "martelo.py",
+   "pecas.py",
+   "lutador.py",
+   "simple_mesh.py"
+  ],
+  "sourceSha256": "5f3ace4d28df1063db51f94edb0b103b2e250218e48aa3beb8cc908d193c3079",
+  "blender": "5.3.1"
+ },
+ "pieces": [
+  {
+   "name": "MarteloBody",
+   "file": "martelo_body",
+   "parent": "",
+   "pivot": [
+    -0.0,
+    0.0,
+    -0.0
+   ]
+  },
+  {
+   "name": "MarteloTorso",
+   "file": "martelo_torso",
+   "parent": "MarteloBody",
+   "pivot": [
+    -0.0,
+    0.49,
+    -0.0
+   ]
+  },
+  {
+   "name": "MarteloHead",
+   "file": "martelo_head",
+   "parent": "MarteloTorso",
+   "pivot": [
+    -0.0,
+    0.89,
+    -0.0
+   ]
+  },
+  {
+   "name": "MarteloEyes",
+   "file": "martelo_eyes",
+   "parent": "MarteloHead",
+   "pivot": [
+    -0.0,
+    0.89,
+    -0.0
+   ]
+  },
+  {
+   "name": "MarteloHalo",
+   "file": "martelo_halo",
+   "parent": "MarteloHead",
+   "pivot": [
+    -0.0,
+    0.985,
+    0.165
+   ]
+  },
+  {
+   "name": "MarteloSteam",
+   "file": "martelo_steam",
+   "parent": "MarteloTorso",
+   "pivot": [
+    -0.0,
+    1.25,
+    -0.05
+   ]
+  },
+  {
+   "name": "MarteloUpperArmRight",
+   "file": "martelo_upper_arm_right",
+   "parent": "MarteloTorso",
+   "pivot": [
+    0.31,
+    0.775,
+    -0.0
+   ]
+  },
+  {
+   "name": "MarteloUpperArmLeft",
+   "file": "martelo_upper_arm_left",
+   "parent": "MarteloTorso",
+   "pivot": [
+    -0.31,
+    0.775,
+    -0.0
+   ]
+  },
+  {
+   "name": "MarteloForearmRight",
+   "file": "martelo_forearm_right",
+   "parent": "MarteloUpperArmRight",
+   "pivot": [
+    0.43,
+    0.525,
+    0.025
+   ]
+  },
+  {
+   "name": "MarteloForearmLeft",
+   "file": "martelo_forearm_left",
+   "parent": "MarteloUpperArmLeft",
+   "pivot": [
+    -0.43,
+    0.525,
+    0.025
+   ]
+  },
+  {
+   "name": "MarteloFistGlowRight",
+   "file": "martelo_punho_brilho_right",
+   "parent": "MarteloForearmRight",
+   "pivot": [
+    0.26,
+    0.65,
+    0.39
+   ]
+  },
+  {
+   "name": "MarteloFistGlowLeft",
+   "file": "martelo_punho_brilho_left",
+   "parent": "MarteloForearmLeft",
+   "pivot": [
+    -0.26,
+    0.65,
+    0.39
+   ]
+  },
+  {
+   "name": "MarteloDamageDent",
+   "file": "martelo_dano_barra",
+   "parent": "MarteloTorso",
+   "pivot": [
+    -0.0,
+    0.49,
+    -0.0
+   ]
+  },
+  {
+   "name": "MarteloDamageDentHead",
+   "file": "martelo_dano_bigorna",
+   "parent": "MarteloHead",
+   "pivot": [
+    -0.0,
+    0.89,
+    -0.0
+   ]
+  },
+  {
+   "name": "MarteloDamageAngry",
+   "file": "martelo_dano_raiva",
+   "parent": "MarteloHead",
+   "pivot": [
+    -0.0,
+    0.89,
+    -0.0
+   ]
+  },
+  {
+   "name": "MarteloDamageTorn",
+   "file": "martelo_dano_fios",
+   "parent": "MarteloTorso",
+   "pivot": [
+    -0.0,
+    0.49,
+    -0.0
+   ]
+  },
+  {
+   "name": "MarteloSparks",
+   "file": "martelo_faiscas",
+   "parent": "MarteloTorso",
+   "pivot": [
+    0.15,
+    0.61,
+    0.185
+   ]
+  }
+ ],
+ "poses": [
+  {
+   "name": "guard",
+   "standAt": 1.2,
+   "sink": 0.0,
+   "rotations": [
+    {
+     "piece": "MarteloTorso",
+     "rotation": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "piece": "MarteloUpperArmRight",
+     "rotation": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "piece": "MarteloForearmRight",
+     "rotation": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "piece": "MarteloUpperArmLeft",
+     "rotation": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "piece": "MarteloForearmLeft",
+     "rotation": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "wind",
+   "standAt": 1.2,
+   "sink": 0.0,
+   "rotations": [
+    {
+     "piece": "MarteloTorso",
+     "rotation": [
+      0.024448,
+      -0.208395,
+      0.005211,
+      0.977725
+     ]
+    },
+    {
+     "piece": "MarteloUpperArmRight",
+     "rotation": [
+      0.301165,
+      0.166799,
+      0.222399,
+      0.912149
+     ]
+    },
+    {
+     "piece": "MarteloForearmRight",
+     "rotation": [
+      -0.792342,
+      0.100267,
+      -0.403374,
+      0.446577
+     ]
+    },
+    {
+     "piece": "MarteloUpperArmLeft",
+     "rotation": [
+      -0.312155,
+      0.162129,
+      0.122941,
+      0.927987
+     ]
+    },
+    {
+     "piece": "MarteloForearmLeft",
+     "rotation": [
+      0.063928,
+      0.03743,
+      -0.042593,
+      0.996342
+     ]
+    }
+   ]
+  },
+  {
+   "name": "punch",
+   "standAt": 0.55,
+   "sink": 0.0,
+   "rotations": [
+    {
+     "piece": "MarteloTorso",
+     "rotation": [
+      -0.029659,
+      0.149371,
+      0.004482,
+      0.988326
+     ]
+    },
+    {
+     "piece": "MarteloUpperArmRight",
+     "rotation": [
+      -0.489788,
+      -0.260564,
+      -0.254657,
+      0.792064
+     ]
+    },
+    {
+     "piece": "MarteloForearmRight",
+     "rotation": [
+      0.72721,
+      0.250318,
+      0.252975,
+      0.58695
+     ]
+    },
+    {
+     "piece": "MarteloUpperArmLeft",
+     "rotation": [
+      -0.272952,
+      0.144201,
+      0.131841,
+      0.941977
+     ]
+    },
+    {
+     "piece": "MarteloForearmLeft",
+     "rotation": [
+      0.053029,
+      0.040237,
+      -0.038478,
+      0.99704
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hook_wind",
+   "standAt": 1.2,
+   "sink": 0.0,
+   "rotations": [
+    {
+     "piece": "MarteloTorso",
+     "rotation": [
+      0.019377,
+      -0.247354,
+      0.004948,
+      0.968719
+     ]
+    },
+    {
+     "piece": "MarteloUpperArmRight",
+     "rotation": [
+      0.071988,
+      0.082842,
+      0.482874,
+      0.868785
+     ]
+    },
+    {
+     "piece": "MarteloForearmRight",
+     "rotation": [
+      -0.050788,
+      0.219431,
+      -0.098802,
+      0.969283
+     ]
+    },
+    {
+     "piece": "MarteloUpperArmLeft",
+     "rotation": [
+      -0.299892,
+      0.156534,
+      0.125856,
+      0.932589
+     ]
+    },
+    {
+     "piece": "MarteloForearmLeft",
+     "rotation": [
+      0.059678,
+      0.026651,
+      -0.036922,
+      0.997178
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hook",
+   "standAt": 0.62,
+   "sink": 0.0,
+   "rotations": [
+    {
+     "piece": "MarteloTorso",
+     "rotation": [
+      -0.019495,
+      0.223062,
+      0.004462,
+      0.974599
+     ]
+    },
+    {
+     "piece": "MarteloUpperArmRight",
+     "rotation": [
+      -0.590538,
+      -0.291524,
+      -0.080659,
+      0.74818
+     ]
+    },
+    {
+     "piece": "MarteloForearmRight",
+     "rotation": [
+      0.466748,
+      -0.155141,
+      0.27052,
+      0.827585
+     ]
+    },
+    {
+     "piece": "MarteloUpperArmLeft",
+     "rotation": [
+      -0.200544,
+      0.106957,
+      0.106957,
+      0.967937
+     ]
+    },
+    {
+     "piece": "MarteloForearmLeft",
+     "rotation": [
+      -0.004782,
+      0.060071,
+      -0.018345,
+      0.998014
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hook_wind_mirror",
+   "standAt": 1.2,
+   "sink": 0.0,
+   "rotations": [
+    {
+     "piece": "MarteloTorso",
+     "rotation": [
+      0.019377,
+      0.247354,
+      -0.004948,
+      0.968719
+     ]
+    },
+    {
+     "piece": "MarteloUpperArmRight",
+     "rotation": [
+      -0.299892,
+      -0.156534,
+      -0.125856,
+      0.932589
+     ]
+    },
+    {
+     "piece": "MarteloForearmRight",
+     "rotation": [
+      0.059678,
+      -0.026651,
+      0.036922,
+      0.997178
+     ]
+    },
+    {
+     "piece": "MarteloUpperArmLeft",
+     "rotation": [
+      0.071988,
+      -0.082842,
+      -0.482874,
+      0.868785
+     ]
+    },
+    {
+     "piece": "MarteloForearmLeft",
+     "rotation": [
+      -0.050788,
+      -0.219431,
+      0.098802,
+      0.969283
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hook_mirror",
+   "standAt": 0.62,
+   "sink": 0.0,
+   "rotations": [
+    {
+     "piece": "MarteloTorso",
+     "rotation": [
+      -0.019495,
+      -0.223062,
+      -0.004462,
+      0.974599
+     ]
+    },
+    {
+     "piece": "MarteloUpperArmRight",
+     "rotation": [
+      -0.200544,
+      -0.106957,
+      -0.106957,
+      0.967937
+     ]
+    },
+    {
+     "piece": "MarteloForearmRight",
+     "rotation": [
+      -0.004782,
+      -0.060071,
+      0.018345,
+      0.998014
+     ]
+    },
+    {
+     "piece": "MarteloUpperArmLeft",
+     "rotation": [
+      -0.590538,
+      0.291524,
+      0.080659,
+      0.74818
+     ]
+    },
+    {
+     "piece": "MarteloForearmLeft",
+     "rotation": [
+      0.466748,
+      0.155141,
+      -0.27052,
+      0.827585
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hurt",
+   "standAt": 1.45,
+   "sink": 0.0,
+   "rotations": [
+    {
+     "piece": "MarteloTorso",
+     "rotation": [
+      -0.119497,
+      -0.059533,
+      -0.007178,
+      0.991022
+     ]
+    },
+    {
+     "piece": "MarteloUpperArmRight",
+     "rotation": [
+      -0.068677,
+      -0.038093,
+      -0.051279,
+      0.995592
+     ]
+    },
+    {
+     "piece": "MarteloForearmRight",
+     "rotation": [
+      -0.036183,
+      -0.013979,
+      -0.012065,
+      0.999175
+     ]
+    },
+    {
+     "piece": "MarteloUpperArmLeft",
+     "rotation": [
+      -0.068677,
+      0.038093,
+      0.051279,
+      0.995592
+     ]
+    },
+    {
+     "piece": "MarteloForearmLeft",
+     "rotation": [
+      -0.036183,
+      0.013979,
+      0.012065,
+      0.999175
+     ]
+    }
+   ]
+  },
+  {
+   "name": "dazed",
+   "standAt": 1.3,
+   "sink": 0.0,
+   "rotations": [
+    {
+     "piece": "MarteloTorso",
+     "rotation": [
+      0.089807,
+      -0.039827,
+      0.003594,
+      0.995156
+     ]
+    },
+    {
+     "piece": "MarteloUpperArmRight",
+     "rotation": [
+      0.044873,
+      0.007039,
+      -0.145001,
+      0.988388
+     ]
+    },
+    {
+     "piece": "MarteloForearmRight",
+     "rotation": [
+      0.635154,
+      0.125904,
+      0.252707,
+      0.718934
+     ]
+    },
+    {
+     "piece": "MarteloUpperArmLeft",
+     "rotation": [
+      0.044873,
+      -0.007039,
+      0.145001,
+      0.988388
+     ]
+    },
+    {
+     "piece": "MarteloForearmLeft",
+     "rotation": [
+      0.635154,
+      -0.125904,
+      -0.252707,
+      0.718934
+     ]
+    }
+   ]
+  },
+  {
+   "name": "over_wind",
+   "standAt": 1.2,
+   "sink": 0.0,
+   "rotations": [
+    {
+     "piece": "MarteloTorso",
+     "rotation": [
+      -0.06966,
+      -0.089658,
+      -0.006286,
+      0.993514
+     ]
+    },
+    {
+     "piece": "MarteloUpperArmRight",
+     "rotation": [
+      -0.056072,
+      0.054635,
+      0.815495,
+      0.573445
+     ]
+    },
+    {
+     "piece": "MarteloForearmRight",
+     "rotation": [
+      0.105837,
+      0.82864,
+      -0.234487,
+      0.497163
+     ]
+    },
+    {
+     "piece": "MarteloUpperArmLeft",
+     "rotation": [
+      -0.299892,
+      0.156534,
+      0.125856,
+      0.932589
+     ]
+    },
+    {
+     "piece": "MarteloForearmLeft",
+     "rotation": [
+      0.059678,
+      0.026651,
+      -0.036922,
+      0.997178
+     ]
+    }
+   ]
+  },
+  {
+   "name": "over",
+   "standAt": 0.6,
+   "sink": 0.0,
+   "rotations": [
+    {
+     "piece": "MarteloTorso",
+     "rotation": [
+      0.099589,
+      0.069593,
+      -0.006983,
+      0.992567
+     ]
+    },
+    {
+     "piece": "MarteloUpperArmRight",
+     "rotation": [
+      -0.774893,
+      -0.333483,
+      0.384653,
+      0.374663
+     ]
+    },
+    {
+     "piece": "MarteloForearmRight",
+     "rotation": [
+      0.298412,
+      -0.492118,
+      0.30752,
+      0.757761
+     ]
+    },
+    {
+     "piece": "MarteloUpperArmLeft",
+     "rotation": [
+      -0.272952,
+      0.144201,
+      0.131841,
+      0.941977
+     ]
+    },
+    {
+     "piece": "MarteloForearmLeft",
+     "rotation": [
+      0.053029,
+      0.040237,
+      -0.038478,
+      0.99704
+     ]
+    }
+   ]
+  },
+  {
+   "name": "low_wind",
+   "standAt": 1.2,
+   "sink": 0.22,
+   "rotations": [
+    {
+     "piece": "MarteloTorso",
+     "rotation": [
+      0.125604,
+      -0.245316,
+      0.032072,
+      0.960737
+     ]
+    },
+    {
+     "piece": "MarteloUpperArmRight",
+     "rotation": [
+      0.031923,
+      0.032602,
+      0.172791,
+      0.983901
+     ]
+    },
+    {
+     "piece": "MarteloForearmRight",
+     "rotation": [
+      0.523,
+      0.213989,
+      0.170305,
+      0.807265
+     ]
+    },
+    {
+     "piece": "MarteloUpperArmLeft",
+     "rotation": [
+      -0.299892,
+      0.156534,
+      0.125856,
+      0.932589
+     ]
+    },
+    {
+     "piece": "MarteloForearmLeft",
+     "rotation": [
+      0.059678,
+      0.026651,
+      -0.036922,
+      0.997178
+     ]
+    }
+   ]
+  },
+  {
+   "name": "low",
+   "standAt": 0.62,
+   "sink": 0.2,
+   "rotations": [
+    {
+     "piece": "MarteloTorso",
+     "rotation": [
+      0.145671,
+      0.220601,
+      -0.033341,
+      0.963848
+     ]
+    },
+    {
+     "piece": "MarteloUpperArmRight",
+     "rotation": [
+      -0.331122,
+      -0.178624,
+      -0.19685,
+      0.905374
+     ]
+    },
+    {
+     "piece": "MarteloForearmRight",
+     "rotation": [
+      0.530743,
+      -0.102622,
+      0.28234,
+      0.792506
+     ]
+    },
+    {
+     "piece": "MarteloUpperArmLeft",
+     "rotation": [
+      -0.200544,
+      0.106957,
+      0.106957,
+      0.967937
+     ]
+    },
+    {
+     "piece": "MarteloForearmLeft",
+     "rotation": [
+      -0.004782,
+      0.060071,
+      -0.018345,
+      0.998014
+     ]
+    }
+   ]
+  }
+ ],
+ "damage": [
+  {
+   "lifeBelow": 0.8,
+   "pieces": [
+    "MarteloDamageDent",
+    "MarteloDamageDentHead"
+   ],
+   "angry": false
+  },
+  {
+   "lifeBelow": 0.6,
+   "pieces": [
+    "MarteloDamageAngry"
+   ],
+   "angry": true
+  },
+  {
+   "lifeBelow": 0.35,
+   "pieces": [
+    "MarteloDamageTorn",
+    "MarteloSparks"
+   ],
+   "angry": true
+  }
+ ]
+}

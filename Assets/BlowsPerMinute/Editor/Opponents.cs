@@ -10,8 +10,12 @@ namespace JungleDegree.BlowsPerMinute.Editor
     public sealed class OpponentSpec
     {
         public OpponentSpec(string id, string displayName, string song, OpponentDefinition.Windows parry,
-            OpponentDefinition.Windows dodge, int life, int stamina)
+            OpponentDefinition.Windows dodge, int life, int stamina, float windUpBeats = 1f, int strikeDamage = 1,
+            int staminaPerDodge = 1)
         {
+            WindUpBeats = windUpBeats;
+            StrikeDamage = strikeDamage;
+            StaminaPerDodge = staminaPerDodge;
             Id = id;
             DisplayName = displayName;
             Song = song;
@@ -34,6 +38,15 @@ namespace JungleDegree.BlowsPerMinute.Editor
         public int Life { get; }
 
         public int Stamina { get; }
+
+        /// <summary>Beats from the start of a strike's wind-up to its hit.</summary>
+        public float WindUpBeats { get; }
+
+        /// <summary>Half hearts a strike that lands takes from the hero.</summary>
+        public int StrikeDamage { get; }
+
+        /// <summary>Stamina the opponent loses for each strike dodged (a parry costs 1).</summary>
+        public int StaminaPerDodge { get; }
 
         public string AssetPath => "Assets/BlowsPerMinute/Data/" + Id + ".asset";
 
@@ -65,7 +78,16 @@ namespace JungleDegree.BlowsPerMinute.Editor
         public static readonly OpponentSpec Malandro = new OpponentSpec("Malandro", "MALANDRO", "Faixa4_Malandro",
             new OpponentDefinition.Windows(50, 120, 150), new OpponentDefinition.Windows(70, 130, 170), 100, 22);
 
-        public static readonly OpponentSpec[] All = { Rebite, Pistao, Piao, Malandro };
+        /// <summary>
+        /// L.5d (T38): dubstep at 140 BPM, synthesized by the kit until the AI dubstep of M.3 replaces it (the song file carries
+        /// the tempo). The heavy one (GDD 3.4): the hammer is raised for two beats (857 ms), is only dodged, takes a whole
+        /// heart (2 half hearts) and drains 2 stamina a dodge; 22 stamina is 11 of the 16 strikes before the pause (about
+        /// 70%, GDD 3.5). Life 50: with no parry there is no counter, so the fury of the pause (16 beats) is the only damage a perfect fight deals. Its strikes are at least two beats apart, so the dodge's outer window (160 ms) is far under half the gap.
+        /// </summary>
+        public static readonly OpponentSpec Martelo = new OpponentSpec("Martelo", "MARTELO", "Faixa5_Martelo",
+            new OpponentDefinition.Windows(50, 120, 150), new OpponentDefinition.Windows(60, 125, 160), 50, 22, 2f, 2, 2);
+
+        public static readonly OpponentSpec[] All = { Rebite, Pistao, Piao, Malandro, Martelo };
 
         public static OpponentSpec Named(string id) => Array.Find(All, spec => spec.Id == id);
     }
