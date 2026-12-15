@@ -92,3 +92,9 @@ Pendências: Platinum não aparece na cláusula de cessão dos Termos; resto do 
 formato de download (WAV ou MP3 por plano) e controle de BPM não confirmados; nada lido sobre mudanças de acordo com gravadoras.
 **Regra de uso aqui:** só plano pago, só faixa baixada com a assinatura ativa, guardar a data do download e o plano em cada linha
 da tabela de Sons.
+
+### Registro de arquivos do teste M.ia
+
+| Arquivo (fora do repo, `C:\temp\lutador\ia-teste\`) | Origem | Medidas (2026-12-15) | Situação de licença |
+| --- | --- | --- | --- |
+| `stableaudio_1.wav` | stableaudio.com, **plano Free**, conta do usuário, prompt de `docs/ia-teste-musica.md`, 1:00, gerado em 2026-12-15 | 60,0 s, 44,1 kHz, pico −3,2 dBFS, BPM 126,0 (deriva da grade 7 ms) | **Uso comercial no plano Free NÃO confirmado** (termos do site não lidos; a Stability diz que a saída é do usuário, mas o plano pode ter restrição). Não entra no jogo antes de o usuário confirmar o plano/termos do site. |
