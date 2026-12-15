@@ -20,7 +20,10 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
   pasta; as medidas da máquina estão em `checks.json`). **O que responder:** para cada trecho, "soa como o gênero?", "ia ouvir uma
   luta inteira assim?", "o que mudar?", e a voz de robô (aprovo, com ajustes ou ridícula). Só com o sim sai a L.5c com música
   de gênero (a D13 C espera isto). Nada vai ao jogo; o código está em `Tools/audio/piloto_generos/`. Referências de estilo do usuário (só andamento, balanço, timbre e clima; nada é
-  reproduzido) estão no fim de `docs/estudo-musica-por-genero.md`; o piloto atual foi feito antes delas, uma segunda rodada pode afiná-lo.
+  reproduzido) estão no fim de `docs/estudo-musica-por-genero.md`; a **rodada 2** (2026-12-15) já as usa: rap 92 BPM com
+  recortes curtos de teclado, arranhado de toca-discos e caixa/bumbo mais secos; rock 126 BPM com acordes abertos que soam e pratos;
+  funk 132 BPM com melodia de teclado, coro de robô e 808 mais pesado; dubstep com growl mais agressivo e camada "screech". A
+  rodada 1 fica na mesma página (`v1_*.wav`) para comparar; seu código é o do commit 2d0d785. Nada é copiado das obras.
 - **ACEITE PENDENTE DA L.4j (para o usuário, no PC, só de ouvido), 2026-12-15:** cada faixa ganhou uma quinta camada,
   **"Fúria"** (`<Faixa>_Fury.wav`), a bateria da pausa dobrada (chute entre as batidas, chimbal em semicolcheias, palma no
   contra-tempo, "clank" em toda colcheia); ela fica muda fora da pausa e só soa no jogo quando o robô está cansado e o jogador
@@ -645,6 +648,8 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
 
 ## Histórico
 
+- 2026-12-15 — Piloto da D13, rodada 2: os quatro trechos afinados para as referências de estilo do usuário (T34), rodada 1 mantida
+  na página para comparar; pico −1 dBFS, 0 clipe nos oito arquivos; aceite pendente: ouvir.
 - 2026-12-15 — Piloto da D13 (C) feito: quatro trechos de gênero (rap, rock, funk, dubstep) por síntese em código com instrumentos de
   protótipo em `Tools/audio/piloto_generos/` (T34), página de escuta privada e medidas (pico −1 dBFS, sem clipe, grade,
   bandas); nada no jogo nem no kit; aceite pendente: o usuário ouvir os quatro trechos.

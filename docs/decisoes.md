@@ -1133,3 +1133,8 @@ Executa a etapa "piloto antes" da D13 (C). Só para o usuário ouvir; nada entra
   o grave no alto-falante do celular (a energia acima de 150 Hz do baixo do funk é só ~14% e a do dubstep ~19%: risco de sumir),
   nem o gosto. Quem decide é o usuário, pela página.
 - **Pendente:** o aceite de ouvido (Painel). Não mexe em gameplay, pautas nem no aparelho.
+- **Rodada 2 (referências de estilo do usuário, só orientação; nada reproduzido):** andamentos 92/126/132/140; rap com recortes curtos
+  de teclado, `scratch()` (arranhado por síntese) e bateria mais seca; rock com acordes abertos e pratos; funk com melodia de
+  teclado, coro de robô e 808 com mais harmônicos; dubstep com growl mais modulado e camada "screech". Mesmas medidas, mesmos limites [I]
+  (a rodada 2 não foi ouvida por ninguém; a afinação é por conhecimento do gênero, não por escuta). A rodada 1 está no commit 2d0d785.
+

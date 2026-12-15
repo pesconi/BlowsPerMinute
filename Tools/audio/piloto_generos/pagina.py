@@ -142,15 +142,18 @@ def page(checks, cards):
          "h2{font-size:18px;margin:0 0 4px}small{opacity:.75}audio{width:100%;margin:4px 0}"
          ".q{margin-top:10px;line-height:2}textarea{width:100%;box-sizing:border-box;font:inherit}label{white-space:nowrap;margin-right:8px}</style></head><body>",
          "<h1>Piloto: músicas por gênero</h1>",
-         "<p>Quatro trechos de cerca de 30 s, feitos só por código (sem IA externa, sem amostras de terceiros). Cada cartão tem o trecho novo e, embaixo, "
+         "<p>Quatro trechos de cerca de 30 s (rodada 2, afinada para o estilo das suas referências: música toda original, nada copiado), feitos só por código (sem IA externa, sem amostras de terceiros). Cada cartão tem o trecho novo e, embaixo, "
          "um trecho de uma faixa de hoje, no mesmo volume, para comparar. Nada disso está no jogo.</p>",
          "<p><small>Dica: ouça primeiro no alto-falante do celular, depois com fone. Se o grave sumir no alto-falante, anote.</small></p>"]
     for nm, genre, ref_label, has_voice in cards:
         c = checks[nm]
         o.append(f"<div class='c'><h2>{html.escape(genre)}</h2><small>{html.escape(HINT[nm])}</small>")
-        o.append(f"<div><b>Novo</b> <small>{c['bpm']} BPM, {c['seconds']} s</small><audio controls preload='none' src='{nm}.wav'></audio></div>")
+        o.append(f"<div><b>Nova (rodada 2)</b> <small>{c['bpm']} BPM, {c['seconds']} s, mais perto do estilo das suas referências</small><audio controls preload='none' src='{nm}.wav'></audio></div>")
         if has_voice:
-            o.append(f"<div><b>Novo, com voz de robô</b> <small>mesmo trecho, com a voz por cima</small><audio controls preload='none' src='{nm}_voz.wav'></audio></div>")
+            o.append(f"<div><b>Nova, com voz de robô</b> <small>mesmo trecho, com a voz por cima</small><audio controls preload='none' src='{nm}_voz.wav'></audio></div>")
+        o.append(f"<div><b>Anterior (rodada 1)</b> <small>a versão que você ainda não ouviu, para comparar</small><audio controls preload='none' src='v1_{nm}.wav'></audio></div>")
+        if has_voice:
+            o.append(f"<div><b>Anterior, com voz de robô</b> <small>rodada 1</small><audio controls preload='none' src='v1_{nm}_voz.wav'></audio></div>")
         o.append(f"<div><b>De hoje</b> <small>{html.escape(ref_label)}, sem a camada Fúria</small><audio controls preload='none' src='ref_{nm}.wav'></audio></div>")
         o.append(Q.format(n=nm, voz=VOZ.format(n=nm) if has_voice else ""))
         o.append("</div>")

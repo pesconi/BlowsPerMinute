@@ -84,7 +84,7 @@ def with_voice(mix_stem, voice_stem, total_pre, db=0.0):
 # =========================================================================================== rap, boom bap
 
 def boom_bap():
-    sc = Score(bpm=90, bars=12, swing=0.22, jitter=0.0035, seed=11)
+    sc = Score(bpm=92, bars=12, swing=0.2, jitter=0.0035, seed=11)
     root = [38, 34, 43, 33]                       # D, Bb, G, A (bass roots, MIDI)
     chords = [[62, 65, 69, 72, 76], [58, 65, 69, 74], [67, 70, 74, 77, 81], [61, 64, 67, 70]]  # Dm9, Bbmaj7, Gm9, A7b9
     bass = [[(0, 0, 5), (6, 0, 2), (10, 3, 3), (14, 2, 2)], [(0, 0, 5), (6, 0, 2), (10, 4, 3), (14, 2, 2)],
@@ -109,7 +109,7 @@ def boom_bap():
         last = bar == 11
         # keys: comping on the swing, a long chord and two short ones
         if not last:
-            for stp, ln, g in ((0, 6, 1.0), (7, 2, 0.6), (10, 4, 0.7)):
+            for stp, ln, g in (((0, 6, 1.0), (7, 2, 0.6), (10, 4, 0.7)) if sec in ('intro', 'outro') else ((0, 2, 1.0), (3, 1, 0.7), (6, 2, 0.9), (10, 1, 0.6), (11, 3, 0.8))):
                 if sec == "outro" and bar == 10 and stp == 10:
                     continue
                 for n in chords[c]:
@@ -139,13 +139,16 @@ def boom_bap():
             for s, v in ((12, 0.5), (13, 0.6), (14, 0.8), (15, 1.0)):
                 sc.put("snare", I.snare("bb"), bar, s, 0.7 * v)
         # melody: hook (twice, the second a step higher), a quiet echo of it in the outro
+        if sec == "hook" and bar % 2 == 1:
+            for k, stp in enumerate((12, 13, 14, 15)):
+                sc.put("scratch", I.scratch(sc.dur(1) * 1.1, seed=bar * 4 + k, rate=6 + 2 * k), bar, stp, 0.8)
         if sec == "hook":
             m = melody if bar < 8 else melody2
             for stp, n, ln in m[c]:
                 sc.put("lead", I.dark_bell(I.mtof(n), sc.dur(ln) + 0.5), bar, stp, 0.5, log="lead")
         # voice: the verse says a rhythm, the hook calls
-        if sec == "verse" and bar >= 3:
-            for stp, ln, vw in voice_syl[bar % 2]:
+        if sec == "verse" and bar >= 2:
+            for stp, ln, vw in voice_syl[bar % 2] + [(s_ + 1, 1, "e") for s_, _, _ in voice_syl[bar % 2][::2]]:
                 sc.put("voice", I.robot_syllable(118 + 6 * (stp % 3), sc.dur(ln) * 0.9, vw, glide=-1.0), bar, stp, 0.9)
         if sec == "hook" and bar % 2 == 0:
             for stp, ln, vw in hook_syl:
@@ -153,19 +156,19 @@ def boom_bap():
     sc.put("lead", I.dark_bell(I.mtof(62), 3.0), 11, 0, 0.45)
     sc.bus("vinyl")
     sc.buses["vinyl"] = I.vinyl(sc.n / SR, 5) * 1.0
-    plan = {"keys": (-3.0, 0.2, 120.0), "bass": (-1.0, 0.0, None), "kick": (0.0, 0.0, None),
-            "snare": (-2.0, 0.12, 120.0), "hat": (-9.0, 0.05, 300.0), "lead": (-5.0, 0.25, 200.0),
+    plan = {"keys": (-4.0, 0.12, 120.0), "bass": (-1.0, 0.0, None), "kick": (2.0, 0.0, None),
+            "snare": (1.0, 0.08, 120.0), "hat": (-11.0, 0.04, 300.0), "lead": (-5.0, 0.25, 200.0), "scratch": (-8.0, 0.05, 300.0),
             "vinyl": (-27.0, 0.0, None), "voice": (0.0, 0.12, 150.0)}
     mix, voice, pre = finish(sc, plan)
     return dict(mix=mix, voice=voice, pre=pre, plan=plan, sc=sc, genre="Rap boom bap", name="rap",
-                info=dict(bpm=90, swing=sc.swing, kick=sc.log["kick"], snare=sc.log["snare"], bass=sc.log["bass"],
+                info=dict(bpm=92, swing=sc.swing, kick=sc.log["kick"], snare=sc.log["snare"], bass=sc.log["bass"],
                           lead=sc.log["lead"], bars=12, backbeat=(4, 12), step=sc.step))
 
 
 # =========================================================================================== rock
 
 def rock():
-    sc = Score(bpm=120, bars=16, swing=0.0, jitter=0.002, seed=21)
+    sc = Score(bpm=126, bars=16, swing=0.0, jitter=0.002, seed=21)
     E = 40  # E2
     riff_a = [(0, 0, 2, 1), (2, 0, 1, 1), (3, 0, 1, 1), (4, 0, 2, 1), (6, 3, 1, 0), (8, 0, 2, 1), (10, 0, 1, 1),
               (11, 0, 1, 1), (12, 5, 2, 0), (14, 3, 2, 0)]
@@ -184,7 +187,7 @@ def rock():
         riff = riff_a if bar % 2 == 0 else riff_b
         if sec in ("intro", "verse"):
             for stp, semi, ln, mute in riff:
-                dur = sc.dur(ln) if mute else sc.dur(ln) + 0.1
+                dur = sc.dur(ln) if mute else sc.dur(ln) + 0.35
                 root = E + semi
                 sc.put("gtr", I.power_chord(root, dur, bool(mute)), bar, stp, 0.9 if mute else 1.0, log="gtr")
                 if sec == "verse":
@@ -219,6 +222,8 @@ def rock():
             else:
                 sc.put("crash", I.crash(), bar, 0, 0.6)
         elif sec == "verse":
+            if bar % 2 == 0:
+                sc.put("crash", I.crash(), bar, 0, 0.45)
             sc.pattern("kick", lambda v: kk, "X.....x.x.x.....", bar, 1.0, "kick")
             sc.pattern("snare", lambda v: sn, "....X.......X...", bar, 1.0, "snare")
             sc.pattern("hat", lambda v: I.hat(v, seed=bar), "X.x.x.x.X.x.x.x.", bar, 0.8)
@@ -239,19 +244,19 @@ def rock():
             sc.put("crash", I.crash(), bar, 0, 1.0)
             sc.put("kick", kk, bar, 0, 1.0, "kick")
             sc.put("snare", sn, bar, 0, 0.9)
-    plan = {"gtr": (-6.0, 0.08, None), "bass": (-3.0, 0.0, None), "kick": (-1.0, 0.0, None), "snare": (-2.0, 0.1, 150.0),
+    plan = {"gtr": (-4.5, 0.12, None), "bass": (-3.0, 0.0, None), "kick": (-1.0, 0.0, None), "snare": (1.5, 0.14, 150.0),
             "hat": (-9.0, 0.05, 400.0), "tom": (-3.0, 0.1, 80.0), "crash": (-11.0, 0.1, 600.0), "ride": (-12.0, 0.1, 600.0),
             "lead": (-8.0, 0.2, 200.0)}
     mix, _, _ = finish(sc, plan)
     return dict(mix=mix, voice=None, plan=plan, sc=sc, genre="Rock", name="rock",
-                info=dict(bpm=120, swing=0.0, kick=sc.log["kick"], snare=sc.log.get("snare", []), bass=sc.log["bass"],
+                info=dict(bpm=126, swing=0.0, kick=sc.log["kick"], snare=sc.log.get("snare", []), bass=sc.log["bass"],
                           lead=sc.log.get("lead", []), bars=16, backbeat=(4, 12), step=sc.step))
 
 
 # =========================================================================================== funk brasileiro
 
 def funk():
-    sc = Score(bpm=130, bars=16, swing=0.0, jitter=0.0015, seed=31)
+    sc = Score(bpm=132, bars=16, swing=0.0, jitter=0.0015, seed=31)
     kick_p = "X..x..x.X..x..x."                    # 3+3+2, twice
     conga_hi, conga_lo = "..x..g.x..x..g.x", "...x..x...x..x.."
     agogo_p = "..x..x.x..x..x.x"
@@ -290,7 +295,7 @@ def funk():
                 if halfstop and stp >= 8:
                     continue
                 f = I.mtof(root + semi)
-                sc.put("b808", I.eight_oh_eight(f, sc.dur(ln), glide_from=f * 1.5 if gl else None, decay=2.5, gain=2.8),
+                sc.put("b808", I.eight_oh_eight(f, sc.dur(ln), glide_from=f * 1.5 if gl else None, decay=2.0, gain=3.5),
                        bar, stp, 0.9, "bass")
         # synth "point" and calls
         if not brk:
@@ -305,22 +310,30 @@ def funk():
                 sc.put("riser", I.riser(sc.dur(16), 400.0, 9000.0), bar, 0, 0.7)
         if lap2 or fin:
             for stp, ln, vw, g in voice_calls[bar % 2]:
-                sc.put("voice", I.robot_syllable(300 if stp < 8 else 250, sc.dur(ln) * 0.9, vw, glide=3.0), bar, stp, 0.9)
+                sc.put("voice", I.robot_syllable(300 if stp < 8 else 250, sc.dur(ln) * 0.9, vw, glide=3.0), bar, stp, 1.0)
+                if stp in (0, 8):
+                    sc.put("voice", I.robot_syllable(150, sc.dur(2) * 0.9, "o", glide=-2.0), bar, stp + 2, 0.9)
         if bar == 12:
             sc.put("crash", I.crash(), bar, 0, 0.6)
         if bar == 10:
             sc.put("crash", I.crash(), bar, 0, 0.5)
+        if 2 <= bar < 15 and not brk:
+            hook = [(0, 69, 2), (3, 72, 1), (4, 76, 3), (8, 74, 2), (11, 72, 1), (12, 69, 3)] if bar % 2 == 0 else \
+                   [(0, 67, 2), (3, 71, 1), (4, 74, 3), (8, 72, 2), (11, 69, 1), (12, 64, 3)]
+            for stp, n, ln in hook:
+                if not (halfstop and stp >= 8):
+                    sc.put("melody", I.epiano(I.mtof(n), sc.dur(ln) + 0.2), bar, stp, 0.45, "lead")
         if end:
             sc.put("kick", kk, bar, 0, 1.0, "kick")
             sc.put("b808", I.eight_oh_eight(I.mtof(root), 3.0, decay=1.2, gain=2.8), bar, 0, 1.0, "bass")
             sc.put("crash", I.crash(), bar, 0, 0.9)
             sc.put("ponto", I.pointed(I.mtof(84), 0.4), bar, 0, 0.55, "lead")
-    plan = {"perc": (-7.0, 0.06, 150.0), "hat": (-12.0, 0.04, 500.0), "kick": (-1.0, 0.0, None), "clap": (-4.0, 0.1, 300.0),
-            "b808": (-2.0, 0.0, None), "ponto": (-12.0, 0.12, 400.0), "crash": (-13.0, 0.1, 600.0),
+    plan = {"perc": (-7.0, 0.06, 150.0), "hat": (-12.0, 0.04, 500.0), "kick": (-1.0, 0.0, None), "clap": (-1.0, 0.1, 300.0),
+            "b808": (-0.5, 0.0, None), "ponto": (-13.0, 0.12, 400.0), "melody": (-8.0, 0.15, 200.0), "crash": (-13.0, 0.1, 600.0),
             "riser": (-12.0, 0.1, 300.0), "voice": (0.0, 0.1, 200.0)}
     mix, voice, pre = finish(sc, plan)
     return dict(mix=mix, voice=voice, pre=pre, plan=plan, sc=sc, genre="Funk brasileiro", name="funk",
-                info=dict(bpm=130, swing=0.0, kick=sc.log["kick"], snare=sc.log["snare"], bass=sc.log["bass"],
+                info=dict(bpm=132, swing=0.0, kick=sc.log["kick"], snare=sc.log["snare"], bass=sc.log["bass"],
                           lead=sc.log["lead"], bars=16, backbeat=(4, 12), step=sc.step))
 
 
@@ -385,8 +398,13 @@ def dubstep():
                 f = I.mtof(A1 + drop_roots[c] + semi + 12)
                 dur = sc.dur(ln)
                 vow = (350.0, 900.0, 700.0, 2300.0) if sec == "drop1" else (300.0, 1100.0, 900.0, 2700.0)
-                sc.put("growl", I.growl(f, dur, rate * bpmhz, vow, fm=1.6 if sec == "drop1" else 2.4, seed=bar), bar, stp, 0.9, "bass")
+                sc.put("growl", I.growl(f, dur, rate * bpmhz, vow, fm=2.6 if sec == "drop1" else 3.6, q=7.0, seed=bar), bar, stp, 0.9, "bass")
             sc.put("sub", I.sub(I.mtof(A1 + drop_roots[c]), sc.dur(16) - 0.03, 0.9), bar, 0, 0.9)
+            if sec == "drop2" or bar >= 6:
+                for stp, semi, ln, rate in drop[c][::2]:
+                    f = I.mtof(A1 + drop_roots[c] + 24)
+                    sc.put("screech", I.growl(f, sc.dur(ln), rate * 2 * bpmhz, (600.0, 2400.0, 1800.0, 3800.0), fm=4.0, q=9.0, seed=bar + 3),
+                           bar, stp, 0.7)
             sc.pattern("kick", lambda v: kk, "X.........x....." if sec == "drop1" else "X.....x...x.....", bar, 1.0, "kick")
             sc.put("snare", sn, bar, 8, 1.0, "snare")
             sc.pattern("hat", lambda v: I.hat(v, seed=bar), "x.x.x.x.x.x.x.x." if sec == "drop1" else "xgxgxgxgxgxgxgxg", bar, 0.5)
@@ -408,8 +426,8 @@ def dubstep():
     # the pad and the arpeggio duck under the kick in the drops' vicinity
     sc.buses["pad"] = I.sidechain(sc.buses["pad"], kicks, depth=0.55, tau=0.1)
     plan = {"pad": (-9.0, 0.2, 150.0), "arp": (-11.0, 0.25, 250.0), "hat": (-12.0, 0.04, 500.0), "lead": (-9.0, 0.2, 250.0),
-            "riser": (-14.0, 0.15, 250.0), "kick": (-1.0, 0.0, None), "snare": (-2.0, 0.12, 150.0),
-            "growl": (-3.0, 0.04, 70.0), "sub": (-8.0, 0.0, None), "impact": (-3.0, 0.0, None),
+            "riser": (-14.0, 0.15, 250.0), "kick": (-1.0, 0.0, None), "snare": (1.0, 0.12, 150.0),
+            "growl": (-2.0, 0.04, 70.0), "sub": (-8.0, 0.0, None), "screech": (-9.0, 0.06, 400.0), "impact": (-3.0, 0.0, None),
             "crash": (-12.0, 0.1, 600.0), "tom": (-6.0, 0.1, 80.0)}
     mix, _, _ = finish(sc, plan)
     return dict(mix=mix, voice=None, plan=plan, sc=sc, genre="Dubstep", name="dubstep",

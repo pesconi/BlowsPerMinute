@@ -353,3 +353,18 @@ def master(x, peak_db=-1.0, comp=(-20.0, 2.5)):
     x = compress(x, comp[0], comp[1])
     x = np.tanh(x * 1.15 / np.max(np.abs(x))) / np.tanh(1.15)
     return x * (10 ** (peak_db / 20.0) / np.max(np.abs(x)))
+
+
+# ---------------------------------------------------------------- round 2
+
+def scratch(seconds, seed=0, rate=7.0):
+    """A turntable scratch: a pitched buzz pushed forward and back, gated in and out, with a highpassed crackle. No sample."""
+    t = t_axis(seconds)
+    rng = np.random.default_rng(seed)
+    pos = np.sin(TAU * rate * 0.5 * t + rng.uniform(0, 6.28)) * (0.5 + 0.5 * t / seconds)
+    f = 220.0 + 900.0 * np.abs(pos) ** 1.2
+    ph = TAU * np.cumsum(f) / SR
+    src = synth.saw(ph, 20) * 0.6 + noise(seconds, 100 + seed) * 0.25
+    gate = (np.abs(pos) > 0.12) * np.abs(pos)
+    out = synth.bandpass(src * gate, 400.0, 5200.0, 2)
+    return synth.fade(synth.drive(out * 3.0, 2.0) * 0.5 * np.clip((seconds - t) / 0.03, 0, 1), 0.002, 0.01)
