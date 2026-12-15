@@ -9,14 +9,14 @@ de ritmo, T71 gesto com hora e calibração, T72 música em partes e robôs de p
 
 ## Pendentes
 
-**A D2, a D3 e a D7 foram decididas pelo usuário** (a D7 substitui a D4 e encerra a D6 sem resposta) e estão em Decididas. A D5 foi decidida em 2026-12-14 (C); a ficha fica abaixo como registro. **A D11 (A) e a D12 (B) foram decididas pelo usuário em 2026-12-15; a D10 espera o usuário. As fichas estão logo abaixo da tabela.** As outras vão ao usuário cada uma na sua hora:
+**A D2, a D3 e a D7 foram decididas pelo usuário** (a D7 substitui a D4 e encerra a D6 sem resposta) e estão em Decididas. A D5 foi decidida em 2026-12-14 (C); a ficha fica abaixo como registro. **A D10 (A com ajuste), a D11 (A) e a D12 (B) foram decididas pelo usuário em 2026-12-15. As fichas estão logo abaixo da tabela.** As outras vão ao usuário cada uma na sua hora:
 
 | Id | Assunto | Quando | Bloqueia |
 |---|---|---|---|
 | D1 | Nome na loja (o atual, "jogo lutador" / BlowsPerMinute, é de trabalho; busca de marca e na loja antes) e application ID definitivo | antes da entrega de loja | a publicação (L.9) |
 | D5 | Qual chefe sobe ao ringue | **decidida pelo usuário em 2026-12-14: C** (os dois, em duas fases) | nada |
 | D8 | O celular fraco (Galaxy A06) roda a luta a ~57 quadros por segundo | **encerrada pela T26** (2026-12-14): a cena vazia no A06 deu os mesmos 17,6 ms, é a tela do aparelho | nada |
-| D10 | Indicador visual da hora certa e das próximas notas (trilha, relógio ou no robô) | agora (estudo de 2026-12-15) | a entrega da trilha; convém sair antes da L.5c |
+| D10 | Indicador visual da hora certa e das próximas notas (trilha, relógio ou no robô) | **decidida pelo usuário em 2026-12-15: A com ajuste (A + C)** | nada |
 | D11 | Uma cor e uma forma por resposta (aparar, lado, abaixar, pular) | **decidida pelo usuário em 2026-12-15: A** (quatro cores com forma) | nada |
 | D12 | Fúria: como bater mais sem largar a música | **decidida pelo usuário em 2026-12-15: B** (toque livre, em duas etapas) | nada |
 
@@ -932,3 +932,11 @@ Para a L.4g, que executa a D11 (A). Substitui a T23 (duas cores no `OpponentDefi
 - **Medido no OPPO** (`3B161Q017KU00000`, extras da corrida, luta inteira do Rebite pelo robô): 2 406 quadros, p95
   16,540 ms, máximo 16,559 ms, 0 perdidos, **alocação 0**, CPU p95 4,7 ms, GPU p95 3,3 ms. O gate da D7 na fazenda só
   vem nos marcos (antes da L.5 já passou; o próximo é depois do chefe).
+
+### 2026-12-15 — D10 — Onde olhar para saber a hora certa — A com ajuste (junção A + C) — usuário
+
+Trilha horizontal de batidas acima da cabeça do robô, alvo fixo à esquerda, golpes chegando pela direita, quatro batidas
+à frente, com quatro luzes no alvo contando 1-2-3-4 com a música (no lugar de um relógio separado). Primeira etapa só no
+aquecimento no saco e na luta do primeiro adversário, onde substitui o sinal do meio da tela; o ensaio do robô e o anel
+no punho continuam. O usuário joga e decide se vai para os demais. Não conferido: se cabe no topo sem bater nas barras.
+(Registrado a pedido da sessão do maestro; resposta do usuário: "Sim, fecha assim". A trilha é a L.4h.)
