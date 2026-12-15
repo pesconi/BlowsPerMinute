@@ -10,9 +10,18 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
 
 ## Painel
 
-- **Próxima entrega: L.4i — fúria em toque livre, etapa 1** (D12: B; a trilha L.4h espera a D10; depois, L.4j e a
-  L.5c, o adversário 4). A L.4g (cores e formas por gesto, D11) foi feita em 2026-12-15. O chefe está escolhido (D5: C);
+- **Próxima entrega: L.4i — fúria em toque livre, etapa 1** (D12: B; depois, L.4j e a L.5c, o adversário 4). A L.4g
+  (cores e formas por gesto, D11) e a L.4h (trilha de batidas, D10) foram feitas em 2026-12-15. O chefe está escolhido (D5: C);
   o mapa de andamento no kit só o bloqueia. Prompt no fim deste arquivo.
+- **ACEITE PENDENTE DA L.4h (para o usuário, no celular), 2026-12-15:** o APK novo está instalado no OPPO como
+  "BlowsPerMinute" (o seu salvamento ficou). Pelo seu pedido de menos poluição visual, **o sinal grande do meio da tela e
+  os selos ligados sobre os punhos saíram**: no lugar, uma **trilha** sob o "ROUND", acima da cabeça do robô (no
+  aquecimento, acima do saco): o alvo fica à esquerda com a faixa da janela de acerto, os golpes chegam pela direita
+  (quatro batidas à frente, cada um com a cor e a forma do gesto) e **tocam o alvo na hora exata**; quatro luzinhas sob
+  o alvo contam 1-2-3-4 (a do primeiro tempo é branca); barra grossa liga dois golpes de meia batida e fio fino liga os
+  de batida seguinte. O ensaio do robô e o anel no punho continuam. **O que fazer:** abrir o aquecimento no saco e jogar
+  uma luta com cada um dos três adversários. **O que responder:** "a trilha marca o tempo e não polui" ou o que ainda
+  atrapalha (o anel e o ensaio ainda poluem? a trilha atrapalha a ver o robô? a janela do alvo é clara?).
 - **ACEITE PENDENTE DA L.4g (para o usuário, no celular), 2026-12-15:** o APK novo está instalado no OPPO como
   "BlowsPerMinute" (o seu salvamento ficou). Cada gesto agora tem a sua cor e a sua forma em todo sinal: **verde com
   círculo = aparar (toque); roxo com seta para o lado, azul-claro com seta para baixo e rosa com seta para cima =
@@ -100,7 +109,7 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
   (2026-12-09). ~~L.4b~~ ensaio do robô e anel de tempo (D9, T22; EditMode 49/49, robôs de pauta e isolamento PASS,
   60 fps no OPPO; 2026-12-09). ~~L.4c~~ cor do ensaio por ação (verde aparar, azul esquivar; EditMode 50/50;
   2026-12-09). ~~L.4d~~ aquecimento obrigatório e explicação na tela (T24; EditMode 55/55; 2026-12-09). ~~L.4~~ playtest: o usuário decidiu seguir com o projeto (2026-12-14). ~~L.4e~~ toques que não contam (T25; EditMode 72/72; 2026-12-14). ~~L.4f~~ gate da D7 antes da L.5: alocação zerada e os três
-  aparelhos aprovados na fazenda (T26; 2026-12-14). ~~L.5a~~ o adversário 2, Pistão: modelo, faixa 2, golpe por cima e escolha do adversário (T27; EditMode 76/76, robôs de pauta e isolamento PASS; 2026-12-14). ~~L.5b~~ o adversário 3, Pião: modelo, faixa 3 e golpe rasteiro (T28; EditMode 79/79 e isolamento PASS; 2026-12-14). ~~L.4g~~ cores e formas por gesto (D11, T29; EditMode 91/91, isolamento PASS, OPPO p95 16,54 ms e alocação 0; 2026-12-15).
+  aparelhos aprovados na fazenda (T26; 2026-12-14). ~~L.5a~~ o adversário 2, Pistão: modelo, faixa 2, golpe por cima e escolha do adversário (T27; EditMode 76/76, robôs de pauta e isolamento PASS; 2026-12-14). ~~L.5b~~ o adversário 3, Pião: modelo, faixa 3 e golpe rasteiro (T28; EditMode 79/79 e isolamento PASS; 2026-12-14). ~~L.4g~~ cores e formas por gesto (D11, T29; EditMode 91/91, isolamento PASS, OPPO p95 16,54 ms e alocação 0; 2026-12-15). ~~L.4h~~ trilha de batidas nos três adversários e no aquecimento, no lugar do sinal do meio e dos selos dos punhos (D10 com ajuste, T30; EditMode 98/98, isolamento PASS, OPPO p95 16,54 ms nos três e alocação 0; 2026-12-15).
 - **Pedido ao kit (K.x), junto da próxima entrega K:** o `scene-measure-run.sh` amostrar também depois do impulso de
   abertura do Android (espera ≥ 40 s) e dizer em que núcleos o Unity rodou; hoje a espera padrão de 8 s mede só o
   aparelho acelerado (T14).
@@ -488,6 +497,30 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
   (tritanopia, o tipo raro); a forma o separa. O app novo ficou instalado no OPPO para o usuário; `lutas.csv` não existia
   no aparelho antes.
 
+### L.4h — Trilha de batidas (feita em 2026-12-15)
+
+- **Repositório:** este. **Sessões:** 1. **Depende de:** D10 (A + C, decidida em 2026-12-15, com o ajuste do usuário
+  depois de jogar a L.4g: a trilha substitui o sinal grande e os selos ligados). **Origem:**
+  [`estudo-ritmo-visual.md`](estudo-ritmo-visual.md), seção 3.
+- **Escopo:** trilha horizontal acima da cabeça do robô (no aquecimento, acima do saco), alvo fixo à esquerda com a
+  janela de acerto, golpes chegando pela direita, quatro batidas à frente, quatro luzes contando 1-2-3-4; nos três
+  adversários e no aquecimento; cada nota com a cor e a forma do `AnswerLook`; par (barra grossa) e sequência (fio fino)
+  na própria trilha; saem o sinal do meio e os selos sobre os punhos.
+- **Aceite:** configuração, EditMode (com os testes da trilha), isolamento e APK passando; capturas no OPPO sem bater nas
+  barras do topo e com as quatro cores legíveis; a luta inteira pelo robô nos três adversários com p95 ≤ 16,7 ms e
+  alocação 0; o usuário diz se a trilha marca o tempo sem poluir (aceite humano).
+- **Feito:** `BeatTrail` (puro, sobre a pauta ou um toque por batida), `BeatTrailView` (pool de 12 notas e 12 ligações, alvo,
+  janela e luzes), `StageHud`/`StageBuilder` (construção), `FightDirector` (luta e aquecimento); saíram `StrikeMarks`, o
+  sinal do meio e `RehearsalPlan.LinkOf`; "COMO LUTAR" fala do alvo e da trilha; a instrução do saco subiu e o cartão de
+  golpe novo desceu para baixo da trilha. Registro na T30 e o ajuste do usuário na D10.
+- **Resultado:** PASS configure; EditMode 98/98; isolamento PASS; PASS android build. OPPO (extras da corrida, luta inteira
+  pelo robô, nocaute nas três): Rebite 2 557 quadros, p95 16,537 ms, máx 16,553, 0 perdidos; Pistão 2 407, p95 16,538,
+  máx 16,557, 0 perdidos; Pião 2 087, p95 16,539, máx 33,07 (1 quadro perdido, 0,05%); **alocação 0** nas três; CPU p95
+  4,8 a 5,0 ms, GPU p95 3,3 a 3,4 ms; nenhuma exceção no logcat. Capturas (`C:\temp\lutador\l4h`): a trilha cabe entre a
+  placa do "ROUND" e a cabeça do robô, sem tocar nas barras do topo; verde, roxo, azul-claro e rosa legíveis sobre a placa
+  escura; a barra grossa e o fio aparecem entre as notas. O ensaio e o anel ficaram (decisão na T30): nas capturas não
+  somam poluição nova. O app ficou instalado no OPPO para o usuário jogar (a remoção apagaria o salvamento dele).
+
 ### L.5 — Adversários 2 a 5 e o chefe
 
 - **Repositório:** este. **Sessões:** 4 a 5 (uma por adversário: modelo, rostos, faixa, frases).
@@ -534,6 +567,9 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
 
 ## Histórico
 
+- 2026-12-15 — L.4h feita: trilha de batidas (D10 com o ajuste do usuário, T30) nos três adversários e no aquecimento,
+  no lugar do sinal do meio e dos selos sobre os punhos; OPPO p95 16,54 ms nos três, alocação 0; APK no OPPO; aceite
+  pendente: o usuário jogar e dizer se a trilha marca o tempo sem poluir.
 - 2026-12-15 — L.4g feita: uma cor e uma forma por gesto (D11, T29) numa fonte só (`AnswerLook`), selo único em todo
   sinal, selos sobre os punhos e ligação de par e sequência; APK no OPPO; aceite pendente: o usuário jogar com os três
   adversários e dizer se as cores e as formas ajudam.
@@ -583,6 +619,6 @@ o dobro; teto de socos por batida como dado no `OpponentDefinition`; só os "em 
 reage a cada soco (tranco de cabeça alternado, faísca), dentro do pool, sem alocar. Tem de render com um dedo só. Testes
 de nocaute e de janela; robôs de pauta do kit passando. Esta etapa não mexe nas faixas nem na escuta. Antes de rodar o
 Unity, confira `git -C ../studiokit status --short`. Não escreva no `studiokit`. Pergunte pela resposta aos aceites da
-L.4g, L.5a, L.5b e L.4e; se o usuário pediu mudança, faça-a primeiro. Depois dela: L.4h (trilha, se a D10 vier), L.4j e a
+L.4g, L.5a, L.5b e L.4e; se o usuário pediu mudança, faça-a primeiro. Pergunte também pela resposta ao aceite da L.4h (trilha). Depois dela: L.4j e a
 L.5c (o adversário 4, o malandro; molde: o Pião; a finta pede juiz, pauta, ensaio e cartão; vermelho e branco estão
 reservados para o golpe pesado e a finta).

@@ -19,8 +19,7 @@ namespace JungleDegree.BlowsPerMinute.Editor
     /// plate on the left with the cast's face in a round portrait, the name and four hearts; the opponent's on the right
     /// with name, life and stamina bars; the part of the song under them; the popups and the red edge of a strike taken),
     /// the warm-up's words over the bag and the result page (stars, counts, the timing histogram, the buttons), with the
-    /// UI's event system. Since L.4a also the strike's sign (a clay badge with a tap ring or an arrow, and its word on an ink
-    /// pill), the new strike's card and the fury's look (an orange edge, "FÚRIA!", a beating tap ring and its line). The fight drives them (<see cref="FightHud"/>, <see cref="GuideScreen"/>, <see cref="ResultScreen"/>).
+    /// UI's event system. Since L.4a also the new strike's card and the fury's look (an orange edge, "FÚRIA!", a beating tap ring and its line). The fight drives them (<see cref="FightHud"/>, <see cref="GuideScreen"/>, <see cref="ResultScreen"/>).
     /// </summary>
     public static class StageHud
     {
@@ -153,7 +152,7 @@ namespace JungleDegree.BlowsPerMinute.Editor
         public sealed class Screens
         {
             public FightHud Hud;
-            public StrikeMarks Marks;
+            public BeatTrailView Trail;
             public ResultScreen Result;
             public GuideScreen Guide;
             public GameObject UiInput;
@@ -248,34 +247,21 @@ namespace JungleDegree.BlowsPerMinute.Editor
                 new Vector2(230f, 56f), 40f, colors.Reward, false);
             round.text = "ROUND 1";
 
-            // The strike's sign over the opponent (L.4a): which answer, and which way for a swipe.
-            var signRoot = (RectTransform)new GameObject("Strike Sign", typeof(RectTransform)).transform;
-            signRoot.SetParent(safe, false);
-            signRoot.anchorMin = signRoot.anchorMax = new Vector2(0.5f, 0.5f);
-            signRoot.anchoredPosition = new Vector2(0f, 60f);
-            signRoot.sizeDelta = new Vector2(320f, 380f);
-            // Under the badge, the next strike's when it comes tied (D11): the tie first, then the small badge beside.
-            Image signLink = Link(skin, signRoot, new Vector2(165f, 50f), 130f, StrikeLink.Pair, 240f);
-            SignalBadge signNextBadge = Badge(skin, signRoot, new Vector2(255f, 50f), 130f, StrikeSign.Tap);
-            var signNext = signNextBadge.gameObject.AddComponent<CanvasGroup>();
-            SignalBadge signBadge = Badge(skin, signRoot, new Vector2(0f, 50f), 240f, StrikeSign.Tap);
-            Image wordPlate = builder.Plate("Word", signRoot, new Vector2(0.5f, 0.5f), new Vector2(0f, -132f), new Vector2(320f, 88f), 0.62f);
-            TextMeshProUGUI signWord = builder.Caption("Text", wordPlate.transform, new Vector2(0.5f, 0.5f), Vector2.zero,
-                new Vector2(300f, 80f), 60f, Color.white, false);
-            signWord.text = "DESLIZE!";
-            signRoot.gameObject.SetActive(false);
+            // The beat trail (D10) under the part of the song, above the opponent's head: it replaces the strike's sign and the
+            // badges over the fists of L.4g.
+            BeatTrailView trail = Trail(skin, safe, -(top + plateHeight + 46f + 32f + 10f + TrailHeight / 2f));
 
             // The new strike's card (L.4a), under the part of the song.
-            Image card = builder.Plate("New Strike", safe, new Vector2(0.5f, 1f), new Vector2(0f, -(top + plateHeight + 46f + 32f + 24f + 125f)),
-                new Vector2(960f, 250f), 0.72f);
+            Image card = builder.Plate("New Strike", safe, new Vector2(0.5f, 1f),
+                new Vector2(0f, -(top + plateHeight + 46f + 32f + 10f + TrailHeight + 8f + 105f)), new Vector2(960f, 210f), 0.72f);
             ClayUi.AddInkLine(card, StageArt.Ink, 3f);
-            SignalBadge cardBadge = Badge(skin, card.rectTransform, new Vector2(-355f, 0f), 160f, StrikeSign.SwipeRight);
-            TextMeshProUGUI cardTitle = builder.Caption("Title", card.transform, new Vector2(0.5f, 0.5f), new Vector2(95f, 62f),
+            SignalBadge cardBadge = Badge(skin, card.rectTransform, new Vector2(-355f, 0f), 150f, StrikeSign.SwipeRight);
+            TextMeshProUGUI cardTitle = builder.Caption("Title", card.transform, new Vector2(0.5f, 0.5f), new Vector2(95f, 52f),
                 new Vector2(700f, 70f), 52f, Color.white, false);
             cardTitle.text = "GOLPE NOVO: GANCHO";
             cardTitle.alignment = TextAlignmentOptions.Left;
-            TextMeshProUGUI cardLine = builder.Caption("Line", card.transform, new Vector2(0.5f, 0.5f), new Vector2(95f, -38f),
-                new Vector2(700f, 120f), 40f, Color.white, false);
+            TextMeshProUGUI cardLine = builder.Caption("Line", card.transform, new Vector2(0.5f, 0.5f), new Vector2(95f, -32f),
+                new Vector2(700f, 110f), 40f, Color.white, false);
             cardLine.text = "DESLIZE para o lado da seta\nquando o gancho chegar.";
             cardLine.alignment = TextAlignmentOptions.Left;
             cardLine.textWrappingMode = TextWrappingModes.Normal;
@@ -319,12 +305,6 @@ namespace JungleDegree.BlowsPerMinute.Editor
             serialized.FindProperty("foeName").objectReferenceValue = foeName;
             serialized.FindProperty("hurtEdge").objectReferenceValue = edge;
             Fill(serialized.FindProperty("popups"), popups);
-            serialized.FindProperty("sign").objectReferenceValue = signRoot;
-            serialized.FindProperty("signBadge").objectReferenceValue = signBadge;
-            serialized.FindProperty("signNext").objectReferenceValue = signNext;
-            serialized.FindProperty("signNextBadge").objectReferenceValue = signNextBadge;
-            serialized.FindProperty("signLink").objectReferenceValue = signLink.rectTransform;
-            serialized.FindProperty("signWord").objectReferenceValue = signWord;
             serialized.FindProperty("card").objectReferenceValue = card.gameObject;
             serialized.FindProperty("cardTitle").objectReferenceValue = cardTitle;
             serialized.FindProperty("cardLine").objectReferenceValue = cardLine;
@@ -336,13 +316,9 @@ namespace JungleDegree.BlowsPerMinute.Editor
             Fill(serialized.FindProperty("plates"), new UnityEngine.Object[] { heroPlate.gameObject, foePlate.gameObject, roundPlate.gameObject });
             serialized.ApplyModifiedPropertiesWithoutUndo();
 
-            // The badges over the fists (D11), under the plates and the words; on their own canvas, as they move every frame.
-            (StrikeMarks marks, RectTransform marksRoot) = Marks(skin, root);
-            marksRoot.SetSiblingIndex(safe.GetSiblingIndex());
-
             return new Screens
             {
-                Marks = marks,
+                Trail = trail,
                 Hud = hud,
                 Guide = GuidePages(builder, skin, root),
                 Result = ResultPage(builder, skin, root),
@@ -371,7 +347,7 @@ namespace JungleDegree.BlowsPerMinute.Editor
             RectTransform bagPage = UiBuilder.Stretch("Guide Bag", root);
             RectTransform safe = UiBuilder.Stretch("Safe", bagPage);
             safe.gameObject.AddComponent<SafeAreaFitter>();
-            Image plate = builder.Plate("Instruction", safe, new Vector2(0.5f, 1f), new Vector2(0f, -170f), new Vector2(960f, 250f), 0.62f);
+            Image plate = builder.Plate("Instruction", safe, new Vector2(0.5f, 1f), new Vector2(0f, -150f), new Vector2(960f, 230f), 0.62f);
             ClayUi.AddInkLine(plate, StageArt.Ink, 3f);
             TextMeshProUGUI instruction = builder.Caption("Text", plate.transform, new Vector2(0.5f, 0.5f), Vector2.zero,
                 new Vector2(900f, 220f), 60f, Color.white, false);
@@ -649,37 +625,86 @@ namespace JungleDegree.BlowsPerMinute.Editor
             return bar;
         }
 
-        // The pool of StrikeMarks.Capacity badges and ties over the fists, all transparent until the fight shows them.
-        private static (StrikeMarks, RectTransform) Marks(UiBuilder.Skin skin, RectTransform root)
+        private const float TrailHeight = 150f;
+        private const float TrailWidth = 960f;
+        private const float TrailTargetX = -380f;
+        private const float TrailNoteY = 8f;
+        private const float TrailNoteSize = 84f;
+
+        // The beat trail (D10): a plate with the target, its window and four lights, and under them the pool of notes and ties
+        // (BeatTrail.Capacity each), all transparent until the fight shows them. Its own canvas: the notes move every frame.
+        private static BeatTrailView Trail(UiBuilder.Skin skin, RectTransform safe, float y)
         {
-            RectTransform area = UiBuilder.Stretch("Strike Marks", root);
-            area.gameObject.AddComponent<Canvas>();
-            const float size = 112f;
-            var links = new Image[StrikeMarks.Capacity];
-            var groups = new CanvasGroup[StrikeMarks.Capacity];
-            var badges = new SignalBadge[StrikeMarks.Capacity];
-            for (int i = 0; i < links.Length; i++)
+            var areaObject = new GameObject("Beat Trail", typeof(RectTransform), typeof(Canvas));
+            var area = (RectTransform)areaObject.transform;
+            area.SetParent(safe, false);
+            area.anchorMin = area.anchorMax = new Vector2(0.5f, 1f);
+            area.pivot = new Vector2(0.5f, 0.5f);
+            area.anchoredPosition = new Vector2(0f, y);
+            area.sizeDelta = new Vector2(TrailWidth, TrailHeight);
+
+            Image plate = UiBuilder.Image("Plate", area, skin.Pill, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(TrailWidth, TrailHeight),
+                UiRoleColors.WithAlpha(StageArt.Ink, 0.62f));
+            ClayUi.MakePill(plate, skin.Pill, TrailHeight);
+            ClayUi.AddInkLine(plate, StageArt.Ink, 3f);
+            plate.raycastTarget = false;
+            var chrome = plate.gameObject.AddComponent<CanvasGroup>();
+
+            // The good window and, inside it, the perfect one: sized by the fight from the opponent's windows and the tempo.
+            Image good = Strip("Window Good", plate.transform, new Vector2(TrailTargetX, TrailNoteY), new Vector2(96f, 112f), new Color(1f, 1f, 1f, 0.16f));
+            Image perfect = Strip("Window Perfect", plate.transform, new Vector2(TrailTargetX, TrailNoteY), new Vector2(40f, 112f),
+                new Color(1f, 0.85f, 0.3f, 0.55f));
+            Image target = UiBuilder.Image("Target", plate.transform, Ring(), new Vector2(0.5f, 0.5f), new Vector2(TrailTargetX, TrailNoteY),
+                new Vector2(118f, 118f), Color.white);
+            target.raycastTarget = false;
+
+            var lights = new Image[BeatTrailView.Lights];
+            for (int i = 0; i < lights.Length; i++)
             {
-                links[i] = Link(skin, area, Vector2.zero, size, StrikeLink.Pair, size);
+                lights[i] = UiBuilder.Image("Light " + (i + 1), plate.transform, skin.Pill, new Vector2(0.5f, 0.5f),
+                    new Vector2(TrailTargetX + (i - 1.5f) * 40f, -62f), new Vector2(28f, 28f), Color.white);
+                ClayUi.AddInkLine(lights[i], StageArt.Ink, 2f);
+                lights[i].raycastTarget = false;
+            }
+
+            var ties = new Image[BeatTrail.Capacity];
+            var groups = new CanvasGroup[BeatTrail.Capacity];
+            var badges = new SignalBadge[BeatTrail.Capacity];
+            for (int i = 0; i < ties.Length; i++)
+            {
+                ties[i] = Link(skin, area, Vector2.zero, TrailNoteSize, StrikeLink.Pair, TrailNoteSize);
             }
 
             for (int i = 0; i < badges.Length; i++)
             {
-                badges[i] = Badge(skin, area, Vector2.zero, size, StrikeSign.Tap);
+                badges[i] = Badge(skin, area, Vector2.zero, TrailNoteSize, StrikeSign.Tap);
                 groups[i] = badges[i].gameObject.AddComponent<CanvasGroup>();
                 groups[i].alpha = 0f;
             }
 
-            // On the canvas's root, as the screen: it reads the fight's camera and figure, wired by the stage builder.
-            var marks = root.gameObject.AddComponent<StrikeMarks>();
-            var serialized = new SerializedObject(marks);
-            serialized.FindProperty("area").objectReferenceValue = area;
-            serialized.FindProperty("badgeSize").floatValue = size;
-            Fill(serialized.FindProperty("marks"), groups);
+            var view = areaObject.AddComponent<BeatTrailView>();
+            var serialized = new SerializedObject(view);
+            serialized.FindProperty("chrome").objectReferenceValue = chrome;
+            serialized.FindProperty("target").objectReferenceValue = target.rectTransform;
+            serialized.FindProperty("windowGood").objectReferenceValue = good.rectTransform;
+            serialized.FindProperty("windowPerfect").objectReferenceValue = perfect.rectTransform;
+            Fill(serialized.FindProperty("lights"), lights);
+            Fill(serialized.FindProperty("notes"), groups);
             Fill(serialized.FindProperty("badges"), badges);
-            Fill(serialized.FindProperty("links"), links);
+            Fill(serialized.FindProperty("ties"), ties);
+            serialized.FindProperty("targetX").floatValue = TrailTargetX;
+            serialized.FindProperty("noteY").floatValue = TrailNoteY;
+            serialized.FindProperty("noteSize").floatValue = TrailNoteSize;
+            serialized.FindProperty("pixelsPerBeat").floatValue = (TrailWidth / 2f - 40f - TrailTargetX) / (float)BeatTrail.AheadBeats;
             serialized.ApplyModifiedPropertiesWithoutUndo();
-            return (marks, area);
+            return view;
+        }
+
+        private static Image Strip(string name, Transform parent, Vector2 position, Vector2 size, Color color)
+        {
+            Image strip = UiBuilder.Image(name, parent, null, new Vector2(0.5f, 0.5f), position, size, color);
+            strip.raycastTarget = false;
+            return strip;
         }
 
         // ---- generated sprites --------------------------------------------------------------------------------------------

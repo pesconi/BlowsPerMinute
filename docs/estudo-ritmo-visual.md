@@ -126,7 +126,7 @@ Nenhuma das recomendações pede entrega nova do kit.
 | Entrega sugerida | Conteúdo | Tamanho | Exige o usuário |
 |---|---|---|---|
 | L.4g — cores e formas | quatro cores, selos, anel e cartões; testes de distância de cor | pequena (1 sessão) | olhar no OPPO |
-| L.4h — trilha, etapa 1 | classe, vista, aquecimento, "COMO LUTAR" e a luta do primeiro adversário (o sinal do meio sai onde a trilha entra) | média (1 a 2 sessões) | jogar no OPPO e dizer se estende |
+| L.4h — trilha (feita; o usuário pediu nos três adversários, no lugar do sinal e dos selos: T30) | classe, vista, aquecimento, "COMO LUTAR" e a luta do primeiro adversário (o sinal do meio sai onde a trilha entra) | média (1 a 2 sessões) | jogar no OPPO e dizer se estende |
 | L.4i — fúria, etapa 1 | toque livre, reação do robô, ajuste de dano, testes de nocaute | pequena a média (1 sessão) | jogar no OPPO |
 | L.4j — fúria, etapa 2 | camada dobrada na pausa das três faixas | pequena (1 sessão) | escutar as três faixas |
 

@@ -128,14 +128,13 @@ namespace JungleDegree.BlowsPerMinute.Editor
             flash.enabled = false;
             BagRig bag = Bag();
             StageHud.Screens screens = StageHud.Build(skin);
-            Set(screens.Marks, ("opponent", roster[0]), ("eyeCamera", eyeCamera));
             var input = new GameObject("Gestures", typeof(GestureInput));
             var deviceRun = new GameObject("Device Run", typeof(DeviceRunRecorder)); // the farm's measure; off on a normal launch
 
             var director = new GameObject("Fight", typeof(FightDirector));
             var fight = director.GetComponent<FightDirector>();
             Set(fight, ("beat", beat), ("gestures", input.GetComponent<GestureInput>()), ("hands", hands),
-                ("bag", bag), ("lights", lights), ("crowd", crowd), ("rings", rings), ("marks", screens.Marks), ("flash", flash), ("eyeCamera", eyeCamera),
+                ("bag", bag), ("lights", lights), ("crowd", crowd), ("rings", rings), ("trailView", screens.Trail), ("flash", flash), ("eyeCamera", eyeCamera),
                 ("wideCamera", wideCamera), ("hud", screens.Hud), ("result", screens.Result), ("guide", screens.Guide),
                 ("uiInput", screens.UiInput), ("warmUpSong", warmUpSong),
                 ("deviceRun", deviceRun.GetComponent<DeviceRunRecorder>()));

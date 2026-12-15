@@ -939,4 +939,38 @@ Trilha horizontal de batidas acima da cabeça do robô, alvo fixo à esquerda, g
 à frente, com quatro luzes no alvo contando 1-2-3-4 com a música (no lugar de um relógio separado). Primeira etapa só no
 aquecimento no saco e na luta do primeiro adversário, onde substitui o sinal do meio da tela; o ensaio do robô e o anel
 no punho continuam. O usuário joga e decide se vai para os demais. Não conferido: se cabe no topo sem bater nas barras.
-(Registrado a pedido da sessão do maestro; resposta do usuário: "Sim, fecha assim". A trilha é a L.4h.)
+(Registrado a pedido da sessão do maestro; resposta do usuário: "Sim, fecha assim". A trilha é a L.4h; ver o ajuste do usuário abaixo e a T30.)
+
+### 2026-12-15 — D10 — ajuste do usuário depois de jogar a L.4g: a trilha substitui o sinal e os selos — usuário
+
+Palavras do usuário (2026-12-15): "As cores estão ótimas. A única questão que tenho atual é com relação à poluição
+visual, a sequência mostrada em tela não marca o tempo do golpe, se eu fizer fora do tempo apanho... então acho que ao
+invés de ter o ícone grande a linha ligando eles, depois o ícone grande no meio da tela, seria muito melhor apenas [a
+trilha], e depois o ícone maior seria melhor ter apenas a trilha pra evitar o lixo visual."
+Interpretação aplicada na L.4h (T30): a trilha **substitui** a sequência de selos ligados sobre os punhos e o sinal
+grande do meio da tela; entra nos **três adversários e no aquecimento** (e não só na primeira luta, como dizia a D10:
+sem ela os outros ficariam sem aviso). A ligação de pares e sequências passa para a trilha (barra grossa no par, fio fino
+na sequência). Ficam o ensaio do robô (animação no punho dele) e o anel que fecha no punho, que já têm a cor do gesto;
+as capturas do OPPO não mostram poluição nova com eles (ver T30), então não saem.
+
+### 2026-12-15 — T30 — A trilha de batidas: classe pura sobre a pauta, vista em pool, no lugar do sinal e dos selos — técnica — decidida pelo maestro
+
+Para a L.4h, que executa a D10 com o ajuste do usuário acima.
+- **`BeatTrail`** (puro, `Runtime/Fight`): lista de batidas e sinais, sem estado; `Collect(batida, notas)` devolve as notas
+  de 0,3 batida atrás do alvo até 4 batidas à frente (busca binária; sem alocação), com a distância em batidas, o sinal
+  do golpe (`StrikeCards.SignOf`, a mesma fonte do `AnswerLook`) e a ligação com a próxima (`StrikeLinks.Between`).
+  `FromChart` (a pauta da luta) e `Taps` (um toque por batida contada do aquecimento) alimentam a luta e o aquecimento.
+  `LightAt` dá a luz do compasso (1-2-3-4). Capacidade 12, conferida por teste contra as três pautas (meia batida de
+  distância é o mais denso).
+- **`BeatTrailView`** (UI, sub-canvas próprio porque se move todo quadro): placa, alvo fixo à esquerda, faixa da janela
+  de acerto (boa e perfeita, em batidas = janela do aparar ÷ tempo da faixa), quatro luzes sob o alvo e um pool de 12
+  selos (`SignalBadge`) e 12 ligações. A nota anda uma distância fixa por batida (205 unidades), logo chega ao alvo na
+  batida do golpe; perto do alvo incha; a luz da batida acende (a do primeiro tempo, branca) e o alvo pulsa com a batida.
+  Relógio: a batida da imagem (`StageBeat.Beat`), a mesma dos anéis. Peças ocultas ficam transparentes; tudo aquecido na
+  carga (como a T29).
+- **Onde:** sob a placa do "ROUND", acima da cabeça do robô e do saco (mesmo lugar nos dois; a instrução do saco subiu 20
+  unidades e o cartão de golpe novo desceu para baixo da trilha). Longe das barras do topo.
+- **Saíram** `StrikeMarks`, o sinal do meio (`FightHud.ShowSign`) e `RehearsalPlan.LinkOf`: código morto. O ensaio do robô
+  e o anel ficam, assim como o cartão de golpe novo (ensina uma vez; não é lixo recorrente). Na fúria a trilha some (não há
+  notas na pausa); a L.4i decide se ganha as luzes.
+- **"COMO LUTAR"** passa a falar do alvo e da trilha.

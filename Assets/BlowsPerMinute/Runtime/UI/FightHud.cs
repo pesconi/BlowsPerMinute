@@ -9,8 +9,7 @@ namespace JungleDegree.BlowsPerMinute
     /// <summary>
     /// The fight's HUD at play: the hero's hearts (half hearts fill each heart's half), the opponent's life and stamina bars,
     /// the part of the song (ROUND 1, ROUND 2, PAUSA, FINAL), the hero's face in the portrait, the red edge of a strike
-    /// taken and the words that pop on a defence, a counter or a fury blow (the kit's floating labels). Since L.4a: the
-    /// strike's sign during its wind-up (a badge that says tap or swipe, with an arrow to the side of the dodge), the card
+    /// taken and the words that pop on a defence, a counter or a fury blow (the kit's floating labels). Since L.4a: the card
     /// that presents a new strike the first time it comes, and the fury's whole-screen look (the edge pulsing on the beat,
     /// "FÚRIA!", a ring that beats where to tap and the line "toque em toda batida"). Writes only what changed; the popups'
     /// text comes from fixed character buffers and every other text is a constant, so nothing allocates per frame.
@@ -26,14 +25,6 @@ namespace JungleDegree.BlowsPerMinute
         [SerializeField] private RawImage face;
         [SerializeField] private Image hurtEdge;
         [SerializeField] private TMP_Text[] popups = System.Array.Empty<TMP_Text>();
-        [Header("Strike sign (L.4a)")]
-        [SerializeField] private RectTransform sign;
-        [SerializeField] private SignalBadge signBadge;
-        [Tooltip("The next strike's badge, beside the sign, when it comes tied to it (D11).")]
-        [SerializeField] private CanvasGroup signNext;
-        [SerializeField] private SignalBadge signNextBadge;
-        [SerializeField] private RectTransform signLink;
-        [SerializeField] private TMP_Text signWord;
         [Header("New strike card (L.4a)")]
         [SerializeField] private GameObject card;
         [SerializeField] private TMP_Text cardTitle;
@@ -72,10 +63,6 @@ namespace JungleDegree.BlowsPerMinute
         private int shownPart = -1;
         private BibopziFace shownFace = (BibopziFace)255;
         private float shownEdge = -1f;
-        private StrikeSign shownSign = (StrikeSign)255;
-        private StrikeSign shownNext = (StrikeSign)255;
-        private StrikeLink shownLink = (StrikeLink)255;
-        private float signSize;
         private int shownCard = int.MinValue;
         private bool shownFury = true;
         private Vector2 furyRingSize;
@@ -88,8 +75,8 @@ namespace JungleDegree.BlowsPerMinute
         private void Awake()
         {
             if (heartFills.Length == 0 || lifeFill == null || staminaFill == null || partText == null || face == null
-                || hurtEdge == null || !FloatingLabelPool.Complete(popups) || sign == null || signBadge == null || !signBadge.IsWired
-                || signNext == null || signNextBadge == null || !signNextBadge.IsWired || signLink == null || signWord == null || card == null || cardTitle == null || cardLine == null || cardBadge == null
+                || hurtEdge == null || !FloatingLabelPool.Complete(popups)
+                || card == null || cardTitle == null || cardLine == null || cardBadge == null
                 || !cardBadge.IsWired || furyEdge == null || furyTitle == null || furyHint == null || furyRing == null)
             {
                 Debug.LogError("[Fight] HUD: missing pieces", this);
@@ -101,10 +88,8 @@ namespace JungleDegree.BlowsPerMinute
             staminaWidth = staminaFill.sizeDelta.x;
             pool = new FloatingLabelPool(popups, 0.9f, 1.4f);
             furyRingSize = furyRing.sizeDelta;
-            signSize = ((RectTransform)signBadge.transform).sizeDelta.x;
             Prewarm();
             ready = true;
-            ShowSign(StrikeSign.None, 0f, StrikeSign.None, StrikeLink.None);
             ShowCard(-1);
             ShowFury(false, 0f);
             ShowEdge(0f);
@@ -121,12 +106,7 @@ namespace JungleDegree.BlowsPerMinute
             furyHint.SetActive(true);
             furyRing.gameObject.SetActive(true);
             card.SetActive(true);
-            sign.gameObject.SetActive(true);
-            signNext.alpha = 1f;
-            signBadge.ShowBothShapes();
-            signNextBadge.ShowBothShapes();
             cardBadge.ShowBothShapes();
-            shownSign = shownNext = (StrikeSign)255;
             var longest = new string('M', PrewarmCharacters);
             foreach (TMP_Text text in GetComponentsInChildren<TMP_Text>(true))
             {
@@ -162,7 +142,6 @@ namespace JungleDegree.BlowsPerMinute
             {
                 pool.Clear();
                 ShowEdge(0f);
-                ShowSign(StrikeSign.None, 0f, StrikeSign.None, StrikeLink.None);
                 ShowCard(-1);
                 ShowFury(false, 0f);
             }
@@ -284,52 +263,6 @@ namespace JungleDegree.BlowsPerMinute
             // ("PERFEITO!" then "CONTRA! -4", or the fury's every beat) would print over the one still fading.
             pool.Clear();
             pool.Show(popupText, length, color);
-        }
-
-        /// <summary>
-        /// The strike's sign over the opponent during its wind-up: which answer and, for a swipe, which way;
-        /// <paramref name="amount"/> (0..1, from the wind-up's start to the hit) pops it in and swells it toward the hit.
-        /// A strike tied to it (<paramref name="link"/>) shows beside it as <paramref name="then"/>.
-        /// </summary>
-        public void ShowSign(StrikeSign next, float amount, StrikeSign then, StrikeLink link)
-        {
-            if (!ready)
-            {
-                return;
-            }
-
-            if (next != shownSign)
-            {
-                shownSign = next;
-                bool visible = next != StrikeSign.None;
-                if (sign.gameObject.activeSelf != visible)
-                {
-                    sign.gameObject.SetActive(visible);
-                }
-
-                if (visible)
-                {
-                    signBadge.Show(next);
-                    signWord.text = next == StrikeSign.Tap ? "TOQUE!" : "DESLIZE!";
-                }
-            }
-
-            if (then != shownNext || link != shownLink)
-            {
-                shownNext = then;
-                shownLink = link;
-                bool tied = then != StrikeSign.None;
-                signNext.alpha = tied ? 1f : 0f;
-                signLink.sizeDelta = new Vector2(signLink.sizeDelta.x, tied ? StrikeLinks.Thickness(link) * signSize * 0.6f : 0f);
-                signNextBadge.Show(then);
-            }
-
-            if (next != StrikeSign.None)
-            {
-                float t = Mathf.Clamp01(amount);
-                float pop = t < 0.15f ? Mathf.SmoothStep(0.4f, 1.08f, t / 0.15f) : Mathf.Lerp(1f, 1.15f, (t - 0.15f) / 0.85f);
-                sign.localScale = new Vector3(pop, pop, 1f);
-            }
         }
 
         /// <summary>The new strike's card (a <see cref="StrikeCards"/> group), or none for a negative value.</summary>

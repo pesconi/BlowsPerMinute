@@ -38,11 +38,11 @@ namespace JungleDegree.BlowsPerMinute
 
         [Header("Rules page")]
         public string rulesTitle = "COMO LUTAR";
-        public string rulesLead = "Você só defende. O robô ataca nas batidas.";
-        public string ruleParry = "VERDE: toque na hora da batida para APARAR.";
-        public string ruleDodge = "ROXO, AZUL e ROSA: deslize para onde a seta aponta.";
-        public string ruleRehearsal = "O robô ENSAIA antes de atacar. Sinais ligados vêm juntos.";
-        public string ruleRing = "O ANEL fecha no punho dele na hora do golpe.";
+        public string rulesLead = "Você só defende. A nota chega ao ALVO na batida.";
+        public string ruleParry = "VERDE: toque quando a nota chegar ao alvo, para APARAR.";
+        public string ruleDodge = "ROXO, AZUL e ROSA: deslize para onde a seta aponta, no alvo.";
+        public string ruleRehearsal = "A TRILHA mostra os golpes vindo. Notas ligadas vêm juntas.";
+        public string ruleRing = "O ANEL fecha no punho do robô na hora do golpe.";
         public string ruleCounter = "Defendeu? O contra-ataque é automático.";
         public string ruleFury = "Stamina dele no fim: FÚRIA! Toque em toda batida.";
         public string fight = "LUTAR!";

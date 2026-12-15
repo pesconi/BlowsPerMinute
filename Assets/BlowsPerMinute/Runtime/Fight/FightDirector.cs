@@ -56,9 +56,6 @@ namespace JungleDegree.BlowsPerMinute
 
         private const double WarmUpOutcomeSeconds = 2.2d;
         private const double ResultDelaySeconds = 2.5d;
-        // A later badge of a fist and an earlier cue of a combination show fainter; a combination ties at most this many.
-        private const float LaterMarkAlpha = 0.6f;
-        private const int MaxTiedCues = 4;
         private const int LethargyPart = 5;
         private const double FuryMissQuietBeats = 0.5d; // a blow's "FÚRIA!" is left to be read before "NA BATIDA!"
         private int stageLayers = ~0;
@@ -81,7 +78,7 @@ namespace JungleDegree.BlowsPerMinute
         [SerializeField] private RingLights lights;
         [SerializeField] private CrowdBeat crowd;
         [SerializeField] private StrikeRings rings;
-        [SerializeField] private StrikeMarks marks;
+        [SerializeField] private BeatTrailView trailView;
         [Tooltip("The parry's flash (a star with ink), scaled from nothing to full.")]
         [SerializeField] private Renderer flash;
         [SerializeField] private Camera eyeCamera;
@@ -113,6 +110,8 @@ namespace JungleDegree.BlowsPerMinute
         private StrikeTimeline timeline;
         private RehearsalPlan rehearsal;
         private TimingRings timingRings;
+        private BeatTrail fightTrail;
+        private BeatTrail warmUpTrail;
         private readonly RingState[] ringStates = new RingState[TimingRings.Capacity];
         private int cueNext;
         private readonly FightMotion motion = new FightMotion();
@@ -146,7 +145,7 @@ namespace JungleDegree.BlowsPerMinute
         private void Start()
         {
             if (beat == null || gestures == null || !RosterProblemFree() || hands == null || bag == null || lights == null
-                || crowd == null || rings == null || flash == null || hud == null || result == null || guide == null || uiInput == null || warmUpSong == null
+                || crowd == null || rings == null || trailView == null || flash == null || hud == null || result == null || guide == null || uiInput == null || warmUpSong == null
                 || !sounds.IsComplete)
             {
                 Debug.LogError("[Fight] director: missing pieces", this);
@@ -172,6 +171,8 @@ namespace JungleDegree.BlowsPerMinute
             beat.UseLatency(profile);
             calibration = new LatencyCalibration(profile);
             seenCards = StrikeCards.LoadSeen();
+            int warmUpBeats = warmUpSong.Bars * warmUpSong.BeatsPerBar - WarmUpFirstBeat;
+            warmUpTrail = BeatTrail.Taps(WarmUpFirstBeat, Math.Max(warmUpBeats, 0));
             flashScale = flash.transform.localScale;
             result.FightAgain += StartFight;
             result.WarmUpAgain += RedoWarmUp;
@@ -255,7 +256,8 @@ namespace JungleDegree.BlowsPerMinute
             StrikeCards.FirstBeats(map, firstCardBeats);
             hudParts = HudParts(song);
             rings.UseOpponent(opponent);
-            marks.UseOpponent(opponent);
+            fightTrail = BeatTrail.FromChart(map);
+            ShowWindows(song);
             hud.ShowFoeName(definition.DisplayName);
             guide.ShowOpponent(definition.DisplayName);
             result.ShowOpponent(definition.DisplayName);
@@ -337,6 +339,7 @@ namespace JungleDegree.BlowsPerMinute
             }
 
             guide.ShowBag();
+            ShowWindows(warmUpSong);
             warmUpTouches = 0;
             lastWarmUpBeat = WarmUpFirstBeat - 1;
             bool second = calibration.State == CalibrationState.RetryOffered;
@@ -395,6 +398,7 @@ namespace JungleDegree.BlowsPerMinute
             guide.Hide();
             result.Hide();
             hud.ShowPlates(true);
+            ShowWindows(song);
             beat.Play(song);
             if (!beat.PlayAt(sounds.gong, 0d))
             {
@@ -828,8 +832,7 @@ namespace JungleDegree.BlowsPerMinute
                 hands.Show(default, pulse);
                 ShowFlash(0f);
                 rings.Show(ringStates, 0);
-                marks.Begin();
-                marks.End();
+                ShowWarmUpTrail(songBeat, pulse);
                 return;
             }
 
@@ -840,17 +843,16 @@ namespace JungleDegree.BlowsPerMinute
                 GameHaptics.Pulse(15, 60);
             }
 
-            ShowSignAndCard(strike, songBeat, fury);
+            ShowCard(songBeat, fury);
             bool guiding = phase == Phase.Fight && !fury && songBeat >= 0d;
             FightKind cueKind = FightKind.Straight;
-            int cue = -1;
-            float glow = guiding ? rehearsal.GlowAt(songBeat, out cueKind, out cue) : 0f;
+            float glow = guiding ? rehearsal.GlowAt(songBeat, out cueKind, out _) : 0f;
             opponent.ShowRehearsal(glow, cueKind);
             int ringCount = guiding ? timingRings.Collect(songBeat, ringStates) : 0;
             rings.Show(ringStates, ringCount);
             opponent.ShowDamage(opponent.Definition.DamageReached(referee.Score.LifeFraction));
             opponent.Show(strike, motion.HurtAt(songBeat), motion.DazedAt(songBeat), pulse, songBeat);
-            ShowMarks(ringCount, cue, glow);
+            trailView.Show(guiding ? fightTrail : null, songBeat, beat.BeatsPerBar, pulse);
             hud.ShowFury(fury, pulse);
             var weights = new HeroHands.Weights
             {
@@ -905,57 +907,26 @@ namespace JungleDegree.BlowsPerMinute
             return all;
         }
 
-        // The badges on the fists (D11), after the figure moved: the strikes under their rings, then what the rehearsal shows,
-        // each with the cues tied to it so far (the combination builds up).
-        private void ShowMarks(int ringCount, int cue, float glow)
+        // The warm-up's trail over the bag: a tap on every counted beat, only while the bag listens.
+        private void ShowWarmUpTrail(double songBeat, float pulse)
         {
-            marks.Begin();
-            for (int i = 0; i < ringCount; i++)
-            {
-                RingState ring = ringStates[i];
-                StrikeLink link = i > 0 ? StrikeLinks.Between(referee.BeatOf(ring.Event) - referee.BeatOf(ringStates[i - 1].Event))
-                    : StrikeLink.None;
-                marks.Add(StrikeCards.SignOf(ring.Kind), ring.Side, ring.Depth > 0 ? LaterMarkAlpha : 1f, link);
-            }
-
-            if (cue >= 0 && glow > 0.01f)
-            {
-                // The lit cue on its fist, the ones tied before it stacked above, each tied to the one under it.
-                StrikeLink tie = StrikeLink.None;
-                for (int i = cue; i >= 0 && cue - i < MaxTiedCues; i--)
-                {
-                    FightKind kind = rehearsal.Kind(i);
-                    marks.Add(StrikeCards.SignOf(kind), TimingRings.SideOf(kind), i == cue ? glow : glow * LaterMarkAlpha, tie);
-                    tie = rehearsal.LinkOf(i);
-                    if (tie == StrikeLink.None)
-                    {
-                        break;
-                    }
-                }
-            }
-
-            marks.End();
+            bool listening = flow.Step == GuideStep.Bag && calibration.State == CalibrationState.Listening;
+            trailView.Show(listening ? warmUpTrail : null, songBeat, beat.BeatsPerBar, pulse);
         }
 
-        // The wind-up's sign (which answer, which way) and a new strike's card, on the picture's beat.
-        private void ShowSignAndCard(StrikeMotion strike, double songBeat, bool fury)
+        // The window on the trail's target: the parry's perfect and good half-widths, in beats of the song being played.
+        private void ShowWindows(SongDefinition playing)
+        {
+            OpponentDefinition.Windows windows = opponent.Definition.Parry;
+            double secondsPerBeat = 60d / playing.BeatsPerMinute;
+            trailView.UseWindows((float)(windows.perfectMs / 1000d / secondsPerBeat), (float)(windows.goodMs / 1000d / secondsPerBeat));
+        }
+
+        // A new strike's card, on the picture's beat (the autoplay shows every card; a player sees each one until it was
+        // shown in full once).
+        private void ShowCard(double songBeat, bool fury)
         {
             bool fighting = phase == Phase.Fight && !fury && songBeat >= 0d;
-            if (fighting && strike.WindEvent >= 0)
-            {
-                double hit = referee.BeatOf(strike.WindEvent);
-                float amount = (float)((songBeat - (hit - timeline.WindUpBeats)) / timeline.WindUpBeats);
-                int next = strike.WindEvent + 1;
-                StrikeLink link = next < referee.EventCount ? StrikeLinks.Between(referee.BeatOf(next) - hit) : StrikeLink.None;
-                hud.ShowSign(StrikeCards.SignOf(referee.KindOf(strike.WindEvent)), amount,
-                    link != StrikeLink.None ? StrikeCards.SignOf(referee.KindOf(next)) : StrikeSign.None, link);
-            }
-            else
-            {
-                hud.ShowSign(StrikeSign.None, 0f, StrikeSign.None, StrikeLink.None);
-            }
-
-            // The autoplay (captures, the gate) shows every card; a player sees each one until it was shown in full once.
             hud.ShowCard(fighting ? StrikeCards.CardAt(songBeat, firstCardBeats, autoplay ? 0 : seenCards) : -1);
         }
 

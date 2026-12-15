@@ -133,8 +133,5 @@ namespace JungleDegree.BlowsPerMinute
 
             return best;
         }
-
-        /// <summary>The tie of a cue to the one before it (<see cref="StrikeLinks"/>).</summary>
-        public StrikeLink LinkOf(int index) => index > 0 ? StrikeLinks.Between(beats[index] - beats[index - 1]) : StrikeLink.None;
     }
 }
