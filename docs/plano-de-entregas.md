@@ -13,6 +13,11 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
 - **Próxima entrega: L.5c — o adversário 4, o malandro** (molde: o Pião). A L.4g (cores e formas por gesto, D11), a L.4h
   (trilha de batidas, D10), a L.4k (sem anel), a L.4i (fúria em toque livre, D12 B) e a L.4j (bateria dobrada na pausa,
   D12 B etapa 2) foram feitas em 2026-12-15. O chefe está escolhido (D5: C); o mapa de andamento no kit só o bloqueia. Prompt no fim deste arquivo.
+- **ACEITE PENDENTE DA M.ia (teste de música por IA, 2026-12-15, para o usuário):** licenças lidas nas páginas oficiais
+  (Stable Audio e Suno, em `docs/licencas.md`), registro de gasto criado (`docs/gasto-ia.md`, acumulado 0,00 €), prompt de rock
+  126 BPM e passos exatos em [`docs/ia-teste-musica.md`](ia-teste-musica.md). **Falta o usuário:** gerar as faixas (grátis primeiro:
+  Stable Audio; pago: Suno Pro, só com o ok dele com valor) e pôr os WAV em `C:\temp\lutador\ia-teste\`; depois rodar
+  `Tools/audio/ia_teste/analisa_e_pagina.py` (mede BPM, pico, duração e gera a escuta às cegas). A L.5c segue esperando a D13.
 - **ACEITE PENDENTE DO PILOTO DA D13 (para o usuário, no celular, só de ouvido), 2026-12-15:** quatro trechos de ~30 s feitos por
   código, um por gênero (rap boom bap 90 BPM, rock 120, funk brasileiro 130, dubstep 140), cada um ao lado de um trecho da faixa
   de hoje no mesmo volume, com a "voz de robô" sem palavras no rap e no funk (versão com e sem voz). **Ninguém na sessão ouve:**
@@ -648,6 +653,9 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
 
 ## Histórico
 
+- 2026-12-15 — M.ia (teste de música por IA, D13 reaberta): termos oficiais de Stable Audio e Suno lidos e registrados, `gasto-ia.md`
+  criado (0,00 €), prompt e passos do usuário, script de medida e escuta às cegas (autoteste a 126 BPM ok); nenhuma faixa gerada
+  (exige conta/pagamento do usuário); aceite pendente: gerar os arquivos e ouvir.
 - 2026-12-15 — Piloto da D13, rodada 2: os quatro trechos afinados para as referências de estilo do usuário (T34), rodada 1 mantida
   na página para comparar; pico −1 dBFS, 0 clipe nos oito arquivos; aceite pendente: ouvir.
 - 2026-12-15 — Piloto da D13 (C) feito: quatro trechos de gênero (rap, rock, funk, dubstep) por síntese em código com instrumentos de

@@ -60,3 +60,35 @@ Feitos pelo estúdio em código: os modelos do palco e do adversário (`Tools/bl
 dados em `Tools/blender/out`) pela fábrica de modelos do kit; o personagem, as mãos e o atlas de rostos vêm do pacote
 `com.jungledegree.studiocast`; o círculo, a estrela e a borda vermelha da interface (`Assets/BlowsPerMinute/UI/Circle.png`, `Star.png`, `Edge.png`)
 são desenhados pela configuração. Licença: do estúdio.
+
+## Música e som por ferramenta de IA externa (teste M.ia, D13; leitura de 2026-12-15)
+
+Regra 5 (revisada em 2026-12-15): ferramenta externa vale com licença lida e registrada aqui **antes** de o ativo entrar.
+Leitura feita por agente nas páginas oficiais; **nenhum arquivo gerado existe ainda**, então nada abaixo aprova ativo
+algum. Cada arquivo que vier entra na tabela "Sons" com ferramenta, plano, data e prompt. Gasto: [`gasto-ia.md`](gasto-ia.md).
+
+### Stable Audio (Stability AI)
+
+| Fonte (data da página) | O que diz |
+| --- | --- |
+| <https://stability.ai/community-license-agreement> ("Last Updated: July 5, 2024"; mesmo texto no `LICENSE.md` do Stable Audio Open 1.0) | Acesso gratuito para quem tem receita anual < US$ 1.000.000 (soma de afiliadas). Uso comercial permitido (Seção III), não exclusivo, revogável; **registro obrigatório** em <https://stability.ai/community-license> para uso comercial. Acima do teto a licença termina e pede licença Enterprise. "You own any outputs" (IV c iii). Proibido usar material ou saídas para criar/melhorar modelo fundacional. Ao distribuir o modelo ou produto que o use: texto da licença, arquivo Notice e "Powered by Stability AI" (leitura minha, [I]: distribuir só arquivos de áudio provavelmente não aciona). |
+| <https://stability.ai/license> (sem data) | Tabela: Comunitária (< US$ 1 mi) inclui "Stable Audio 3.0"; Large só por API/Enterprise; **Medium** (música completa) e **Small/Small SFX** com pesos abertos. "Trained on fully licensed data". |
+| <https://huggingface.co/stabilityai/stable-audio-open-1.0> e `-small` (sem data) | Licença "stability-ai-community"; para uso comercial remetem a stability.ai/license. Open 1.0: até 47 s, estéreo 44,1 kHz, treinado só com áudio CC0/CC BY/CC Sampling+, "melhor em efeitos do que em música", sem vocais realistas; Open Small: até 11 s. Acesso com login e aceite (gated). Modelo de 2024. |
+| <https://stability.ai/terms-of-service> ("Effective: September 30, 2026") | Você é dono da saída (na medida da lei); proibido tirar marca d'água/credenciais de conteúdo; não dizer que a saída é feita por humano; créditos expiram em 1 ano. |
+| <https://stableaudio.com/pricing> | **Não lido** (página sem texto para o leitor); `/terms-of-use` deu 404. Planos, preço e se o plano grátis permite uso comercial: **não confirmados** (o usuário confere na tela dele). |
+
+Pendências: Stable Audio 2.0/2.5 não aparecem nas páginas lidas; a página "Core Models" que define "Models" no contrato não foi lida;
+a Jungle Degree Lda é a entidade a registrar (o usuário faz o registro).
+
+### Suno
+
+| Fonte (data da página) | O que diz |
+| --- | --- |
+| <https://suno.com/pricing> (sem data) | Free: 50 créditos/dia, **sem downloads mensais e sem direitos comerciais**. Pro: "$10 / $8 por mês", cobrado US$ 96/ano, 2.500 créditos/mês, **20 downloads/mês**, direitos comerciais, 2 tipos de stems. Premier: US$ 30 / US$ 24, 10.000 créditos, 60 downloads, 3 tipos de stems. Platinum: US$ 120 / US$ 100, 120 downloads. Renovação automática; cancelável. O valor em mês a mês não apareceu no texto lido. |
+| <https://suno.com/terms> ("Date of Last Revision: August 10, 2026", "Effective Date: September 3, 2026"; lido literalmente só até ~40 mil de 77 mil caracteres) | Plano grátis: saídas só para fins pessoais e não comerciais. Assinantes Pro/Premier: Suno cede seus direitos sobre a saída, sujeitos aos Termos, **sem garantia de copyright**. Uso comercial só de saída **baixada** pelo canal aprovado, conforme a cota do plano; esse direito é **perpétuo** e não é afetado por cancelar a assinatura. Proibido gravar/stream ripping; proibido usar saída para treinar ou melhorar outra IA; saída pode não ser única; Suno pode marcar com impressão digital. Termos não citam jogos. |
+| Ajuda: <https://help.suno.com/en/articles/9601665> e `/9601601` (sem data) | Plano pago: lista "use em filme, TV ou **video games**"; "granting commercial use rights does not guarantee copyright protection". Grátis: não monetizável. Redação do direito difere entre artigos ("baixadas enquanto assinante" × "feitas enquanto assinante"): **seguir a mais estrita: baixar durante a assinatura**. |
+
+Pendências: Platinum não aparece na cláusula de cessão dos Termos; resto do texto dos Termos e 14 artigos de ajuda não lidos;
+formato de download (WAV ou MP3 por plano) e controle de BPM não confirmados; nada lido sobre mudanças de acordo com gravadoras.
+**Regra de uso aqui:** só plano pago, só faixa baixada com a assinatura ativa, guardar a data do download e o plano em cada linha
+da tabela de Sons.

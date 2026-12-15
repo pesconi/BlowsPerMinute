@@ -438,6 +438,14 @@ num gênero recusado duas vezes por causa do timbre. Gêneros iniciais (a confir
 rock, Pião eletrônica de pista, Malandro funk brasileiro, Martelo dubstep; o chefe fica para decisão própria. Ficha
 completa e estudo: acima e em [`estudo-musica-por-genero.md`](estudo-musica-por-genero.md). Sem ajustes do usuário.
 
+### 2026-12-15 — D13 reaberta — caminho muda para ferramentas externas — usuário (revoga o "só código")
+
+O usuário rejeitou a música sintetizada por código ("Atari") e revogou a regra de só-código (CLAUDE.md regra 5; teto total de
+15 euros por jogo, regra 5c). O piloto por síntese (T34) fica como referência de estilo, não como caminho. Em curso: M.ia, teste
+com um chefe (rock, 126 BPM) em Stable Audio (grátis, licença comunitária com registro) e Suno (pago), para o usuário escolher
+a ferramenta ouvindo às cegas. Termos lidos: [`licencas.md`](licencas.md); gasto: [`gasto-ia.md`](gasto-ia.md). O "som gravado de
+terceiros só CC0" da decisão anterior deixa de ser o limite; vale licença lida e registrada. Pendente do usuário: escolha da ferramenta.
+
 ### 2026-12-06 — P1 — Quem é o adversário — A (robôs do universo Bibopzi, Rei Sucata de chefe) — usuário
 
 Registrada no plano do kit ([`plano.md`](../../studiokit/docs/jogos/lutador/plano.md), seção 7, decisão 1; o usuário
