@@ -13,6 +13,11 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
 - **Próxima entrega: L.4i — fúria em toque livre, etapa 1** (D12: B; depois, L.4j e a L.5c, o adversário 4). A L.4g
   (cores e formas por gesto, D11) e a L.4h (trilha de batidas, D10) foram feitas em 2026-12-15. O chefe está escolhido (D5: C);
   o mapa de andamento no kit só o bloqueia. Prompt no fim deste arquivo.
+- **ACEITE PENDENTE DA L.4k (para o usuário, no OPPO), 2026-12-15:** o APK de desenvolvimento foi gerado (configuração,
+  EditMode, isolamento e build PASS), **mas ainda não foi instalado** (o usuário está fora com o aparelho). **O que fazer
+  quando o usuário avisar "conectado":** instalar no OPPO, jogar o Rebite (e os outros dois) e conferir que, sem o anel
+  fechando sobre o punho, o golpe continua legível (trilha + ensaio + cor do punho). **O que responder:** "legível" ou o que
+  faltou.
 - **ACEITE PENDENTE DA L.4h (para o usuário, no celular), 2026-12-15:** o APK novo está instalado no OPPO como
   "BlowsPerMinute" (o seu salvamento ficou). Pelo seu pedido de menos poluição visual, **o sinal grande do meio da tela e
   os selos ligados sobre os punhos saíram**: no lugar, uma **trilha** sob o "ROUND", acima da cabeça do robô (no
@@ -521,6 +526,16 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
   escura; a barra grossa e o fio aparecem entre as notas. O ensaio e o anel ficaram (decisão na T30): nas capturas não
   somam poluição nova. O app ficou instalado no OPPO para o usuário jogar (a remoção apagaria o salvamento dele).
 
+### L.4k — Sem o anel sobre o punho (feita em 2026-12-15)
+
+- **Repositório:** este. **Origem:** pedido do usuário depois de aprovar a trilha (L.4h).
+- **Escopo:** remover o anel que fecha sobre o punho até o golpe, em todos os adversários e no aquecimento, com pool,
+  dados, código morto e testes; manter o ensaio, a cor do punho, a trilha e o cartão de golpe novo.
+- **Feito:** ver T31 (`TimingRings`, `StrikeRings`, `ringBeats`, modelo `anel_tempo`, momento `anel` e a regra do anel em
+  "COMO LUTAR"); teste do anel trocado por um do `SideOf`.
+- **Resultado:** PASS configure; EditMode PASS (98 testes); PASS engine isolation; PASS android build. **ACEITE PENDENTE:**
+  instalar no OPPO quando o usuário avisar "conectado", jogar o Rebite e conferir que o golpe segue legível sem o anel.
+
 ### L.5 — Adversários 2 a 5 e o chefe
 
 - **Repositório:** este. **Sessões:** 4 a 5 (uma por adversário: modelo, rostos, faixa, frases).
@@ -567,6 +582,9 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
 
 ## Histórico
 
+- 2026-12-15 — L.4k feita: o anel que fecha sobre o punho saiu dos três adversários e do aquecimento (T31), com pool, dado,
+  modelo e testes; ficam o ensaio, a cor do punho, a trilha e o cartão; EditMode PASS, isolamento PASS, APK gerado; aceite
+  pendente no OPPO.
 - 2026-12-15 — L.4h feita: trilha de batidas (D10 com o ajuste do usuário, T30) nos três adversários e no aquecimento,
   no lugar do sinal do meio e dos selos sobre os punhos; OPPO p95 16,54 ms nos três, alocação 0; APK no OPPO; aceite
   pendente: o usuário jogar e dizer se a trilha marca o tempo sem poluir.

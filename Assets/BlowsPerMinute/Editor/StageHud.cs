@@ -374,7 +374,7 @@ namespace JungleDegree.BlowsPerMinute.Editor
             const float rowTop = 450f;
             const float rowStep = 172f;
             const float pictureX = -350f;
-            var ruleTexts = new TMP_Text[6];
+            var ruleTexts = new TMP_Text[5];
             for (int i = 0; i < ruleTexts.Length; i++)
             {
                 TextMeshProUGUI line = Body(builder, rules, new Vector2(95f, rowTop - i * rowStep), new Vector2(680f, 150f), 42f, colors.Ink);
@@ -396,21 +396,14 @@ namespace JungleDegree.BlowsPerMinute.Editor
             Badge(skin, rules, new Vector2(pictureX, comboY), 52f, StrikeSign.Tap);
             Badge(skin, rules, new Vector2(pictureX + 62f, comboY), 52f, StrikeSign.SwipeRight);
 
-            // The ring: the parry's sign with the ring around it, a beat before it closes.
-            Badge(skin, rules, new Vector2(pictureX, rowTop - 3f * rowStep), 84f, StrikeSign.Tap);
-            Image ring = UiBuilder.Image("Ring", rules, Ring(), new Vector2(0.5f, 0.5f), new Vector2(pictureX, rowTop - 3f * rowStep),
-                new Vector2(160f, 160f), AnswerLook.ColorOf(Answer.Parry));
-            ClayUi.AddInkLine(ring, StageArt.Ink, 4f);
-            ring.raycastTarget = false;
-
             // The counter: the parry's flash (a white star with ink), as the fight shows it.
-            Image star = UiBuilder.Image("Counter", rules, Star(), new Vector2(0.5f, 0.5f), new Vector2(pictureX, rowTop - 4f * rowStep),
+            Image star = UiBuilder.Image("Counter", rules, Star(), new Vector2(0.5f, 0.5f), new Vector2(pictureX, rowTop - 3f * rowStep),
                 new Vector2(140f, 140f), Color.white);
             ClayUi.AddInkLine(star, StageArt.Ink, 4f);
             star.raycastTarget = false;
 
             // The fury: its beating tap ring, orange.
-            Image fury = UiBuilder.Image("Fury", rules, Tap(), new Vector2(0.5f, 0.5f), new Vector2(pictureX, rowTop - 5f * rowStep),
+            Image fury = UiBuilder.Image("Fury", rules, Tap(), new Vector2(0.5f, 0.5f), new Vector2(pictureX, rowTop - 4f * rowStep),
                 new Vector2(140f, 140f), colors.Primary);
             ClayUi.AddInkLine(fury, StageArt.Ink, 4f);
             fury.raycastTarget = false;
@@ -731,7 +724,7 @@ namespace JungleDegree.BlowsPerMinute.Editor
             }));
         }
 
-        /// <summary>The timing ring as the fight draws it: a thick band with four teeth pointing in (written once).</summary>
+        /// <summary>The trail's target ring: a thick band with four teeth pointing in (written once).</summary>
         private static Sprite Ring()
         {
             return GeneratedSprite(RingPath, 256, (u, v) => Supersampled(u, v, 256, (x, y) =>

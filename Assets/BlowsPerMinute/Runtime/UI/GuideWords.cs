@@ -42,14 +42,13 @@ namespace JungleDegree.BlowsPerMinute
         public string ruleParry = "VERDE: toque quando a nota chegar ao alvo, para APARAR.";
         public string ruleDodge = "ROXO, AZUL e ROSA: deslize para onde a seta aponta, no alvo.";
         public string ruleRehearsal = "A TRILHA mostra os golpes vindo. Notas ligadas vêm juntas.";
-        public string ruleRing = "O ANEL fecha no punho do robô na hora do golpe.";
         public string ruleCounter = "Defendeu? O contra-ataque é automático.";
         public string ruleFury = "Stamina dele no fim: FÚRIA! Toque em toda batida.";
         public string fight = "LUTAR!";
         public string redo = "REFAZER AQUECIMENTO";
 
         /// <summary>The rule lines in the order of the rules page's rows.</summary>
-        public string[] RuleLines() => new[] { ruleParry, ruleDodge, ruleRehearsal, ruleRing, ruleCounter, ruleFury };
+        public string[] RuleLines() => new[] { ruleParry, ruleDodge, ruleRehearsal, ruleCounter, ruleFury };
 
         /// <summary>Null when every line is there and short enough, else what is wrong.</summary>
         public string Validate()
@@ -57,7 +56,7 @@ namespace JungleDegree.BlowsPerMinute
             string[] all =
             {
                 introTitle, introBody, introTip, start, bagLine, counterLabel, early, late, tooFewTouches, tooSpread, outOfRange,
-                retry, calibrated, rulesTitle, rulesLead, ruleParry, ruleDodge, ruleRehearsal, ruleRing, ruleCounter, ruleFury,
+                retry, calibrated, rulesTitle, rulesLead, ruleParry, ruleDodge, ruleRehearsal, ruleCounter, ruleFury,
                 fight, redo,
             };
             for (int i = 0; i < all.Length; i++)

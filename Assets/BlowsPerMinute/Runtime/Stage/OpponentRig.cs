@@ -31,7 +31,7 @@ namespace JungleDegree.BlowsPerMinute
         [SerializeField] private int[] damageStageOf = System.Array.Empty<int>();
         [Tooltip("Among the damage pieces, the sparks: they crackle on the beats instead of staying on.")]
         [SerializeField] private Renderer sparks;
-        [Tooltip("The rehearsal's glow over each fist, by TimingRings.SideOf (0 the figure's right, 1 its left); hidden until lit.")]
+        [Tooltip("The rehearsal's glow over each fist, by SideOf (0 the figure's right, 1 its left); hidden until lit.")]
         [SerializeField] private Renderer[] fistGlows = System.Array.Empty<Renderer>();
         [Tooltip("How far the rehearsal sketches the wind-up (0..1 of it).")]
         [SerializeField, Range(0f, 1f)] private float rehearsalSketch = 0.3f;
@@ -153,8 +153,8 @@ namespace JungleDegree.BlowsPerMinute
             }
         }
 
-        /// <summary>Where a fist is now (by <see cref="TimingRings.SideOf"/>): the timing ring's anchor.</summary>
-        public Vector3 FistPosition(int side) => fistTransforms[side].position;
+        /// <summary>The fist a kind strikes with (0 the figure's right: straight, overhead, hook from the left; 1 its left).</summary>
+        public static int SideOf(FightKind kind) => kind == FightKind.FromRight ? 1 : 0;
 
         /// <summary>
         /// The rehearsal for the next <see cref="Show"/> (D9): how lit (0..1) the fist that throws <paramref name="kind"/>
@@ -169,7 +169,7 @@ namespace JungleDegree.BlowsPerMinute
                 return;
             }
 
-            int lit = TimingRings.SideOf(kind);
+            int lit = SideOf(kind);
             for (int i = 0; i < fistGlows.Length; i++)
             {
                 float amount = i == lit ? rehearsal : 0f;

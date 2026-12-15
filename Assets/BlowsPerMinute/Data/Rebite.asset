@@ -148,7 +148,6 @@ MonoBehaviour:
     wholePhrases: 999
     strikesAfter: 0
     fewerEachPhrase: 0
-  ringBeats: 2
   parry:
     perfectMs: 50
     goodMs: 135

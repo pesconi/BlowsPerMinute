@@ -13,7 +13,7 @@ namespace JungleDegree.BlowsPerMinute
     }
 
     /// <summary>
-    /// The one source of how an answer looks (D11), read by every signal of every opponent: the rehearsal, the timing ring,
+    /// The one source of how an answer looks (D11), read by every signal of every opponent: the rehearsal,
     /// the sign, the cards and the rules page. The colour says which gesture, the shape says it again for who does not tell
     /// the colours apart: a tap's target circle, or an arrow pointing the swipe. Red and white stay free for the heavy
     /// strike and the feint.

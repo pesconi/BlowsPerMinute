@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace JungleDegree.BlowsPerMinute.Tests
 {
-    /// <summary>The rehearsal and the timing ring (L.4b, decision D9).</summary>
+    /// <summary>The rehearsal (L.4b, decision D9).</summary>
     public sealed class RehearsalTests
     {
         // Two bars of 4 beats, 4 ticks a beat: bar 0 empty (the rehearsal), bar 1 a phrase on beats 4, 5 and 7.
@@ -95,25 +95,11 @@ namespace JungleDegree.BlowsPerMinute.Tests
         }
 
         [Test]
-        public void TheRingClosesOnTheHitAndStacksOnTheSameFist()
+        public void EachKindStrikesWithItsOwnFist()
         {
-            var rings = new TimingRings(Read(Phrase), 2f);
-            var states = new RingState[TimingRings.Capacity];
-            Assert.AreEqual(0, rings.Collect(1.9d, states));
-            Assert.AreEqual(1, rings.Collect(2d, states));
-            Assert.AreEqual(0f, states[0].Progress, 1e-5f);
-            Assert.AreEqual(2, rings.Collect(3.5d, states));
-            Assert.AreEqual(0.75f, states[0].Progress, 1e-5f);
-            Assert.AreEqual(0, states[0].Side);
-            Assert.AreEqual(1, states[1].Depth, "the hook from the left comes from the same fist");
-            Assert.AreEqual(1, rings.Collect(4d, states), "the jab's ring is gone on its hit");
-            Assert.AreEqual(1, states[0].Event);
-            Assert.AreEqual(1, rings.Collect(5.5d, states));
-            Assert.AreEqual(1, states[0].Side, "the hook from the right comes from the other fist");
-            Assert.AreEqual(0, states[0].Depth);
-            Assert.AreEqual(0, rings.Collect(7d, states));
-            Assert.AreEqual(1, rings.Collect(2.5d, states), "a jump back finds its place");
-            Assert.AreEqual(1, rings.Collect(2.5d, new RingState[1]), "never more than the array holds");
+            Assert.AreEqual(0, OpponentRig.SideOf(FightKind.Straight));
+            Assert.AreEqual(0, OpponentRig.SideOf(FightKind.FromLeft));
+            Assert.AreEqual(1, OpponentRig.SideOf(FightKind.FromRight));
         }
 
         [Test]

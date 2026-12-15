@@ -117,7 +117,6 @@ namespace JungleDegree.BlowsPerMinute.Editor
                 roster[i].gameObject.SetActive(i == 0);
             }
             (HeroHands hands, Camera eyeCamera) = Hero(cast);
-            StrikeRings rings = Rings(roster[0], eyeCamera);
             Camera wideCamera = Camera("Ring Camera", WideFieldOfView);
             wideCamera.transform.position = WidePosition;
             wideCamera.transform.LookAt(WideTarget);
@@ -134,7 +133,7 @@ namespace JungleDegree.BlowsPerMinute.Editor
             var director = new GameObject("Fight", typeof(FightDirector));
             var fight = director.GetComponent<FightDirector>();
             Set(fight, ("beat", beat), ("gestures", input.GetComponent<GestureInput>()), ("hands", hands),
-                ("bag", bag), ("lights", lights), ("crowd", crowd), ("rings", rings), ("trailView", screens.Trail), ("flash", flash), ("eyeCamera", eyeCamera),
+                ("bag", bag), ("lights", lights), ("crowd", crowd), ("trailView", screens.Trail), ("flash", flash), ("eyeCamera", eyeCamera),
                 ("wideCamera", wideCamera), ("hud", screens.Hud), ("result", screens.Result), ("guide", screens.Guide),
                 ("uiInput", screens.UiInput), ("warmUpSong", warmUpSong),
                 ("deviceRun", deviceRun.GetComponent<DeviceRunRecorder>()));
@@ -373,7 +372,7 @@ namespace JungleDegree.BlowsPerMinute.Editor
             StageArt.Rig rig = StageArt.ReadRig(spec);
             OpponentDefinition definition = FightCharts.Load(spec);
             string id = spec.Id;
-            string[] fistGlows = { id + "FistGlowRight", id + "FistGlowLeft" }; // by TimingRings.SideOf
+            string[] fistGlows = { id + "FistGlowRight", id + "FistGlowLeft" }; // by OpponentRig.SideOf
             var root = new GameObject(id, typeof(OpponentRig));
             root.transform.position = new Vector3(0f, 0f, definition.PoseOf(OpponentPose.Guard).standAt);
             root.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
@@ -442,27 +441,6 @@ namespace JungleDegree.BlowsPerMinute.Editor
             Fill(serialized.FindProperty("fistGlows"), Array.ConvertAll(fistGlows, name => (UnityEngine.Object)made[name].GetComponent<Renderer>()));
             serialized.ApplyModifiedPropertiesWithoutUndo();
             return opponent;
-        }
-
-        // The timing rings (D9): a pool of TimingRings.Capacity ring pieces, hidden until the fight shows them.
-        private static StrikeRings Rings(OpponentRig opponent, Camera eyeCamera)
-        {
-            var go = new GameObject("Timing Rings", typeof(StrikeRings));
-            Material band = StageArt.Vinyl("TimingRing", Color.white, true);
-            var pool = new UnityEngine.Object[TimingRings.Capacity];
-            for (int i = 0; i < pool.Length; i++)
-            {
-                MeshRenderer ring = Piece("Ring " + (i + 1), go.transform, "anel_tempo", band, null);
-                ring.enabled = false;
-                pool[i] = ring;
-            }
-
-            var rings = go.GetComponent<StrikeRings>();
-            Set(rings, ("opponent", opponent), ("eyeCamera", eyeCamera));
-            var serialized = new SerializedObject(rings);
-            Fill(serialized.FindProperty("rings"), pool);
-            serialized.ApplyModifiedPropertiesWithoutUndo();
-            return rings;
         }
 
         // ---- the hero -----------------------------------------------------------------------------------------------------

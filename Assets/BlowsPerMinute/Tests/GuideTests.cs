@@ -98,7 +98,7 @@ namespace JungleDegree.BlowsPerMinute.Tests
         {
             var words = new GuideWords();
             Assert.IsNull(words.Validate());
-            Assert.AreEqual(6, words.RuleLines().Length);
+            Assert.AreEqual(5, words.RuleLines().Length);
             words.ruleFury = " ";
             Assert.IsNotNull(words.Validate());
             words = new GuideWords { calibrated = "PRONTO!" };

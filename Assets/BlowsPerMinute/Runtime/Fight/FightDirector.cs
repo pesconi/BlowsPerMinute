@@ -77,7 +77,6 @@ namespace JungleDegree.BlowsPerMinute
         [SerializeField] private BagRig bag;
         [SerializeField] private RingLights lights;
         [SerializeField] private CrowdBeat crowd;
-        [SerializeField] private StrikeRings rings;
         [SerializeField] private BeatTrailView trailView;
         [Tooltip("The parry's flash (a star with ink), scaled from nothing to full.")]
         [SerializeField] private Renderer flash;
@@ -109,10 +108,8 @@ namespace JungleDegree.BlowsPerMinute
         private FightReferee referee;
         private StrikeTimeline timeline;
         private RehearsalPlan rehearsal;
-        private TimingRings timingRings;
         private BeatTrail fightTrail;
         private BeatTrail warmUpTrail;
-        private readonly RingState[] ringStates = new RingState[TimingRings.Capacity];
         private int cueNext;
         private readonly FightMotion motion = new FightMotion();
         private SongDefinition song;
@@ -145,7 +142,7 @@ namespace JungleDegree.BlowsPerMinute
         private void Start()
         {
             if (beat == null || gestures == null || !RosterProblemFree() || hands == null || bag == null || lights == null
-                || crowd == null || rings == null || trailView == null || flash == null || hud == null || result == null || guide == null || uiInput == null || warmUpSong == null
+                || crowd == null || trailView == null || flash == null || hud == null || result == null || guide == null || uiInput == null || warmUpSong == null
                 || !sounds.IsComplete)
             {
                 Debug.LogError("[Fight] director: missing pieces", this);
@@ -251,11 +248,9 @@ namespace JungleDegree.BlowsPerMinute
             referee = new FightReferee(map, rules, definition.Tuning, pauseFirst, pauseEnd, endBeat, definition.AnswerRules);
             timeline = new StrikeTimeline(map, definition.WindUpBeats);
             rehearsal = new RehearsalPlan(map, Rehearsals(song), song.BeatsPerBar, definition.Rehearsal);
-            timingRings = new TimingRings(map, definition.RingBeats);
             tapErrors = new double[map.EventCount + (pauseEnd - pauseFirst)];
             StrikeCards.FirstBeats(map, firstCardBeats);
             hudParts = HudParts(song);
-            rings.UseOpponent(opponent);
             fightTrail = BeatTrail.FromChart(map);
             ShowWindows(song);
             hud.ShowFoeName(definition.DisplayName);
@@ -831,7 +826,6 @@ namespace JungleDegree.BlowsPerMinute
                 bag.Show(now);
                 hands.Show(default, pulse);
                 ShowFlash(0f);
-                rings.Show(ringStates, 0);
                 ShowWarmUpTrail(songBeat, pulse);
                 return;
             }
@@ -848,8 +842,6 @@ namespace JungleDegree.BlowsPerMinute
             FightKind cueKind = FightKind.Straight;
             float glow = guiding ? rehearsal.GlowAt(songBeat, out cueKind, out _) : 0f;
             opponent.ShowRehearsal(glow, cueKind);
-            int ringCount = guiding ? timingRings.Collect(songBeat, ringStates) : 0;
-            rings.Show(ringStates, ringCount);
             opponent.ShowDamage(opponent.Definition.DamageReached(referee.Score.LifeFraction));
             opponent.Show(strike, motion.HurtAt(songBeat), motion.DazedAt(songBeat), pulse, songBeat);
             trailView.Show(guiding ? fightTrail : null, songBeat, beat.BeatsPerBar, pulse);

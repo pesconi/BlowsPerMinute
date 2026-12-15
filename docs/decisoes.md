@@ -974,3 +974,11 @@ Para a L.4h, que executa a D10 com o ajuste do usuário acima.
   e o anel ficam, assim como o cartão de golpe novo (ensina uma vez; não é lixo recorrente). Na fúria a trilha some (não há
   notas na pausa); a L.4i decide se ganha as luzes.
 - **"COMO LUTAR"** passa a falar do alvo e da trilha.
+
+### 2026-12-15 — T31 — O anel que fecha sobre o punho sai (L.4k): `TimingRings`, `StrikeRings` e `ringBeats` removidos — técnica — decidida pelo maestro
+
+Pedido do usuário depois de aprovar a trilha: tirar os círculos que diminuem sobre o punho até o golpe; ficam o ensaio e a
+cor do ataque nos punhos (L.4g). Saíram `TimingRings`/`RingState`, `StrikeRings` (pool de 6 anéis), `OpponentDefinition.ringBeats`
+(e sua validação e os três `.asset`), `OpponentRig.FistPosition`, o momento de captura `anel`, o modelo `anel_tempo` (script
+Blender, JSON, malha e material) e a linha do anel em "COMO LUTAR" (agora 5 regras). `SideOf` (qual punho acende) foi para
+o `OpponentRig`. O juiz, as janelas e a pauta nunca leram o anel; nada de tolerância mudou. O sprite `Ring.png` fica: é o alvo da trilha.

@@ -145,8 +145,6 @@ namespace JungleDegree.BlowsPerMinute
         [SerializeField, Range(0.25f, 2f)] private float windUpBeats = 1f;
         [Tooltip("D9: how much of each phrase it rehearses (henchmen everything; the boss less and less).")]
         [SerializeField] private RehearsalRule rehearsal = new RehearsalRule(RehearsalRule.All, 0, 0);
-        [Tooltip("Beats before the hit when the timing ring appears over the fist (it closes on the beat).")]
-        [SerializeField, Range(1f, 4f)] private float ringBeats = 2f;
         [SerializeField] private Windows parry = new Windows(45, 90, 150);
         [SerializeField] private Windows dodge = new Windows(60, 130, 180);
         [Tooltip("A hook is dodged by a swipe to either side (the first opponents); off: only away from it (GDD 2.3).")]
@@ -170,7 +168,6 @@ namespace JungleDegree.BlowsPerMinute
         public Color EyeHot => eyeHot;
         public Color EyeAngry => eyeAngry;
         public RehearsalRule Rehearsal => rehearsal;
-        public float RingBeats => ringBeats;
         public int DamageStageCount => damageStages.Length;
         public DamageStage DamageStageAt(int index) => damageStages[index];
         public string[] MovingPieces => movingPieces;
@@ -299,9 +296,9 @@ namespace JungleDegree.BlowsPerMinute
                 return "the swipe's lead is out of range";
             }
 
-            if (!rehearsal.IsValid || float.IsNaN(ringBeats) || ringBeats < 1f || ringBeats > 4f)
+            if (!rehearsal.IsValid)
             {
-                return "the rehearsal rule or the ring's lead is out of range";
+                return "the rehearsal rule is out of range";
             }
 
             if (!parry.IsValid || !dodge.IsValid)

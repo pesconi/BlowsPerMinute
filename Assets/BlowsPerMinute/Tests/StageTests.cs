@@ -84,8 +84,8 @@ namespace JungleDegree.BlowsPerMinute.Tests
         {
             string[] files = Directory.GetFiles(ProjectFile(StageArt.ModelData), "*.json")
                 .Where(f => !Opponents.All.Any(spec => spec.RigFile == Path.GetFileName(f))).ToArray();
-            Assert.That(files.Length, Is.EqualTo(9 + 17 * Opponents.All.Length),
-                "7 stage pieces, the bag, the timing ring and per opponent 10 pieces, 5 damage pieces and 2 fist glows");
+            Assert.That(files.Length, Is.EqualTo(8 + 17 * Opponents.All.Length),
+                "7 stage pieces, the bag and per opponent 10 pieces, 5 damage pieces and 2 fist glows");
             foreach (string file in files)
             {
                 SimpleMeshData data = SimpleMeshData.Read(StageArt.ModelData + "/" + Path.GetFileName(file));
