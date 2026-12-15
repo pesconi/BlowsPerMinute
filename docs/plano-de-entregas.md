@@ -13,6 +13,13 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
 - **Próxima entrega: L.5c — o adversário 4, o malandro** (molde: o Pião). A L.4g (cores e formas por gesto, D11), a L.4h
   (trilha de batidas, D10), a L.4k (sem anel), a L.4i (fúria em toque livre, D12 B) e a L.4j (bateria dobrada na pausa,
   D12 B etapa 2) foram feitas em 2026-12-15. O chefe está escolhido (D5: C); o mapa de andamento no kit só o bloqueia. Prompt no fim deste arquivo.
+- **ACEITE PENDENTE DO PILOTO DA D13 (para o usuário, no celular, só de ouvido), 2026-12-15:** quatro trechos de ~30 s feitos por
+  código, um por gênero (rap boom bap 90 BPM, rock 120, funk brasileiro 130, dubstep 140), cada um ao lado de um trecho da faixa
+  de hoje no mesmo volume, com a "voz de robô" sem palavras no rap e no funk (versão com e sem voz). **Ninguém na sessão ouve:**
+  a página privada, no seu computador, é `C:\temp\lutador\escuta-d13\listen.html` (abra no celular pela rede local ou copie a
+  pasta; as medidas da máquina estão em `checks.json`). **O que responder:** para cada trecho, "soa como o gênero?", "ia ouvir uma
+  luta inteira assim?", "o que mudar?", e a voz de robô (aprovo, com ajustes ou ridícula). Só com o sim sai a L.5c com música
+  de gênero (a D13 C espera isto). Nada vai ao jogo; o código está em `Tools/audio/piloto_generos/`.
 - **ACEITE PENDENTE DA L.4j (para o usuário, no PC, só de ouvido), 2026-12-15:** cada faixa ganhou uma quinta camada,
   **"Fúria"** (`<Faixa>_Fury.wav`), a bateria da pausa dobrada (chute entre as batidas, chimbal em semicolcheias, palma no
   contra-tempo, "clank" em toda colcheia); ela fica muda fora da pausa e só soa no jogo quando o robô está cansado e o jogador
@@ -637,6 +644,9 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
 
 ## Histórico
 
+- 2026-12-15 — Piloto da D13 (C) feito: quatro trechos de gênero (rap, rock, funk, dubstep) por síntese em código com instrumentos de
+  protótipo em `Tools/audio/piloto_generos/` (T34), página de escuta privada e medidas (pico −1 dBFS, sem clipe, grade,
+  bandas); nada no jogo nem no kit; aceite pendente: o usuário ouvir os quatro trechos.
 - 2026-12-15 — L.4j feita: quinta camada "Fúria" (bateria dobrada, só na pausa) nas três faixas, ligada só com o
   adversário letárgico (D12 B etapa 2, T33); EditMode 102/102, isolamento PASS, OPPO p95 16,54 ms nas três lutas, alocação 0;
   números da L.4i (Rebite e captura) fechados; aceite pendente: o usuário ouvir as três camadas.

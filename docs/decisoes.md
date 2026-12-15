@@ -1112,3 +1112,24 @@ Executa a etapa 2 da D12 (B): a pausa fica mais cheia quando o jogador martela, 
   se ouve. Desliga ao fim da pausa, no nocaute e fora da luta. Sem alocação (um `if` por quadro).
 - **Não mexe** no kit, na pauta, nas outras camadas nem nos dados da luta. Escuta: ninguém na sessão ouve; as três camadas foram
   à página de escuta do kit (privada) e o aceite é do usuário.
+
+### 2026-12-15 — T34 — Piloto da D13 (C): quatro trechos de gênero com instrumentos de protótipo neste jogo — técnica — decidida pelo maestro
+
+Executa a etapa "piloto antes" da D13 (C). Só para o usuário ouvir; nada entra no jogo, na pauta nem no kit.
+- **Onde:** `Tools/audio/piloto_generos/` (`instrumentos.py` os sons, `generos.py` as quatro peças escritas como notas e
+  grade, `render.py` os WAVs, `pagina.py` as medidas e a página). Usa só o `synth.py` do kit (lido da pasta ao lado; a regra 6 vale:
+  nada escrito no `studiokit`). Sem IA externa, sem amostras de terceiros; sementes fixas, mesmos bytes a cada rodada.
+- **Instrumentos de protótipo** (o que o kit não tem): bumbos/caixas/pratos de rock, boom bap e dubstep, tons, congas, agogô,
+  808 com harmônicos para o alto-falante do celular, guitarra por Karplus-Strong com gabinete, baixo saturado, piano elétrico FM,
+  sino escuro, ponto agudo do funk, baixo "growl" por formantes que varrem duas vogais, sub, subida, **voz de robô por
+  formantes sem palavras**, chiado de vinil, sidechain, compressor e mestre (pico −1 dBFS, sem clipe). O que o usuário aprovar
+  vira entrega `K.x` do kit, com testes e aceite de lá; este jogo não escreve no kit.
+- **Peças:** rap boom bap 90 BPM com swing (Ré menor, Rhodes, baixo, caixa seca, sino, voz de robô), rock 120 BPM (riff abafado,
+  refrão aberto, solo, viradas e pratos), funk 130 BPM (ritmo 3+3+2 **próprio**, palma, congas, 808, ponto agudo, paradinha, voz de
+  robô de chamada e resposta), dubstep 140 BPM em meio-tempo (build, silêncio, drop com growl que muda de velocidade). Rap e funk saem com e sem voz.
+- **Medidas (`checks.json`, comando: `python pagina.py`):** pico −1,0 dBFS, 0 amostras ≥ 0,999, sem DC, bandas, o grave da
+  partitura contra o áudio (energia dos chutes na faixa grave), voz contra a mistura, nível igual ao dos trechos de hoje.
+  **[I] O que elas não provam:** que soa como o gênero, o balanço (a voz do funk fica ~7 dB abaixo da mistura), a clareza da voz,
+  o grave no alto-falante do celular (a energia acima de 150 Hz do baixo do funk é só ~14% e a do dubstep ~19%: risco de sumir),
+  nem o gosto. Quem decide é o usuário, pela página.
+- **Pendente:** o aceite de ouvido (Painel). Não mexe em gameplay, pautas nem no aparelho.
