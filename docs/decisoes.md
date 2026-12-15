@@ -453,6 +453,13 @@ Stable Audio (site stableaudio.com, plano Free, prompt de `ia-teste-musica.md`, 
 (a pauta pode ser marcada sobre a faixa). **Pendente:** a licença do plano Free para uso comercial em jogo não está confirmada
 (o usuário confere os termos do site; senão, plano pago, com o ok do valor, ou Suno). Nada entra no jogo antes disso. Gasto: 0,00 €.
 
+#### D13 — escuta dos quatro gêneros do Stable Audio (2026-12-15)
+
+O usuário ouviu rock, rap boom bap, funk carioca e dubstep (Stable Audio, plano Free, licença comercial na página de planos) e
+**aprovou os quatro estilos** ("gostei muito"). Medidas: BPM 126,0 / 92,0 / 131,9 / 70,0 (= 140 em meio tempo). Ressalvas técnicas,
+não de gosto: o funk clipa (313 amostras no fundo de escala) e tem a grade menos firme (30 ms); a grade do dubstep a 140 e a do
+funk precisam ser conferidas antes de marcar a pauta. Pendente: termos completos do site a ler antes do lançamento. Gasto: 0,00 €.
+
 ### 2026-12-06 — P1 — Quem é o adversário — A (robôs do universo Bibopzi, Rei Sucata de chefe) — usuário
 
 Registrada no plano do kit ([`plano.md`](../../studiokit/docs/jogos/lutador/plano.md), seção 7, decisão 1; o usuário
