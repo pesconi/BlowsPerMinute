@@ -394,3 +394,13 @@ do funk).
   [BPB, 808 grátis (licença própria)](https://bedroomproducersblog.com/2016/10/26/free-808-samples/),
   [Play Console, tamanho do app](https://support.google.com/googleplay/android-developer/answer/9859372),
   [Android App Bundle](https://developer.android.com/guide/app-bundle).
+
+## Referências de estilo do usuário (2026-12-15)
+
+Só orientam andamento, balanço, timbres e clima; **a música é 100% original e o piloto não reproduz melodia, riff, trecho nem
+amostra de nenhuma destas obras** (regras 5 e 7).
+- **Dubstep:** Skrillex (Bangarang, Scary Monsters), Flux Pavilion (I Can't Stop), Knife Party (Bonfire), Subtronics, Ray Volpe.
+- **Rock:** AC/DC (Back in Black, Thunderstruck), Black Sabbath (Paranoid, Iron Man), Led Zeppelin (Whole Lotta Love), Heart (Barracuda).
+- **Funk brasileiro:** Rap da Felicidade (Cidinho & Doca), Nosso Sonho (Claudinho & Buchecha), Melô da Mulher Feia, Créu, Cerol na Mão (Bonde do Tigrão).
+- **Rap boom bap:** Pete Rock & CL Smooth, DJ Premier, Run-DMC, Eric B. & Rakim, Public Enemy.
+

@@ -19,7 +19,8 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
   a página privada, no seu computador, é `C:\temp\lutador\escuta-d13\listen.html` (abra no celular pela rede local ou copie a
   pasta; as medidas da máquina estão em `checks.json`). **O que responder:** para cada trecho, "soa como o gênero?", "ia ouvir uma
   luta inteira assim?", "o que mudar?", e a voz de robô (aprovo, com ajustes ou ridícula). Só com o sim sai a L.5c com música
-  de gênero (a D13 C espera isto). Nada vai ao jogo; o código está em `Tools/audio/piloto_generos/`.
+  de gênero (a D13 C espera isto). Nada vai ao jogo; o código está em `Tools/audio/piloto_generos/`. Referências de estilo do usuário (só andamento, balanço, timbre e clima; nada é
+  reproduzido) estão no fim de `docs/estudo-musica-por-genero.md`; o piloto atual foi feito antes delas, uma segunda rodada pode afiná-lo.
 - **ACEITE PENDENTE DA L.4j (para o usuário, no PC, só de ouvido), 2026-12-15:** cada faixa ganhou uma quinta camada,
   **"Fúria"** (`<Faixa>_Fury.wav`), a bateria da pausa dobrada (chute entre as batidas, chimbal em semicolcheias, palma no
   contra-tempo, "clank" em toda colcheia); ela fica muda fora da pausa e só soa no jogo quando o robô está cansado e o jogador
