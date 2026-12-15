@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.IO;
 using JungleDegree.StudioCast;
 using JungleDegree.StudioCast.Editor;
@@ -154,6 +153,7 @@ namespace JungleDegree.BlowsPerMinute.Editor
         public sealed class Screens
         {
             public FightHud Hud;
+            public StrikeMarks Marks;
             public ResultScreen Result;
             public GuideScreen Guide;
             public GameObject UiInput;
@@ -254,7 +254,11 @@ namespace JungleDegree.BlowsPerMinute.Editor
             signRoot.anchorMin = signRoot.anchorMax = new Vector2(0.5f, 0.5f);
             signRoot.anchoredPosition = new Vector2(0f, 60f);
             signRoot.sizeDelta = new Vector2(320f, 380f);
-            (Image signBadge, Image signTap, RectTransform signArrow) = Badge(skin, signRoot, new Vector2(0f, 50f), 240f, HeroPaint);
+            // Under the badge, the next strike's when it comes tied (D11): the tie first, then the small badge beside.
+            Image signLink = Link(skin, signRoot, new Vector2(165f, 50f), 130f, StrikeLink.Pair, 240f);
+            SignalBadge signNextBadge = Badge(skin, signRoot, new Vector2(255f, 50f), 130f, StrikeSign.Tap);
+            var signNext = signNextBadge.gameObject.AddComponent<CanvasGroup>();
+            SignalBadge signBadge = Badge(skin, signRoot, new Vector2(0f, 50f), 240f, StrikeSign.Tap);
             Image wordPlate = builder.Plate("Word", signRoot, new Vector2(0.5f, 0.5f), new Vector2(0f, -132f), new Vector2(320f, 88f), 0.62f);
             TextMeshProUGUI signWord = builder.Caption("Text", wordPlate.transform, new Vector2(0.5f, 0.5f), Vector2.zero,
                 new Vector2(300f, 80f), 60f, Color.white, false);
@@ -265,7 +269,7 @@ namespace JungleDegree.BlowsPerMinute.Editor
             Image card = builder.Plate("New Strike", safe, new Vector2(0.5f, 1f), new Vector2(0f, -(top + plateHeight + 46f + 32f + 24f + 125f)),
                 new Vector2(960f, 250f), 0.72f);
             ClayUi.AddInkLine(card, StageArt.Ink, 3f);
-            (Image cardBadge, Image cardTap, RectTransform cardArrow) = Badge(skin, card.rectTransform, new Vector2(-355f, 0f), 160f, HeroPaint);
+            SignalBadge cardBadge = Badge(skin, card.rectTransform, new Vector2(-355f, 0f), 160f, StrikeSign.SwipeRight);
             TextMeshProUGUI cardTitle = builder.Caption("Title", card.transform, new Vector2(0.5f, 0.5f), new Vector2(95f, 62f),
                 new Vector2(700f, 70f), 52f, Color.white, false);
             cardTitle.text = "GOLPE NOVO: GANCHO";
@@ -317,15 +321,14 @@ namespace JungleDegree.BlowsPerMinute.Editor
             Fill(serialized.FindProperty("popups"), popups);
             serialized.FindProperty("sign").objectReferenceValue = signRoot;
             serialized.FindProperty("signBadge").objectReferenceValue = signBadge;
-            serialized.FindProperty("signTap").objectReferenceValue = signTap;
-            serialized.FindProperty("signArrow").objectReferenceValue = signArrow;
+            serialized.FindProperty("signNext").objectReferenceValue = signNext;
+            serialized.FindProperty("signNextBadge").objectReferenceValue = signNextBadge;
+            serialized.FindProperty("signLink").objectReferenceValue = signLink.rectTransform;
             serialized.FindProperty("signWord").objectReferenceValue = signWord;
             serialized.FindProperty("card").objectReferenceValue = card.gameObject;
             serialized.FindProperty("cardTitle").objectReferenceValue = cardTitle;
             serialized.FindProperty("cardLine").objectReferenceValue = cardLine;
             serialized.FindProperty("cardBadge").objectReferenceValue = cardBadge;
-            serialized.FindProperty("cardTap").objectReferenceValue = cardTap;
-            serialized.FindProperty("cardArrow").objectReferenceValue = cardArrow;
             serialized.FindProperty("furyEdge").objectReferenceValue = furyEdge;
             serialized.FindProperty("furyTitle").objectReferenceValue = furyTitle.gameObject;
             serialized.FindProperty("furyHint").objectReferenceValue = furyHint.gameObject;
@@ -333,8 +336,13 @@ namespace JungleDegree.BlowsPerMinute.Editor
             Fill(serialized.FindProperty("plates"), new UnityEngine.Object[] { heroPlate.gameObject, foePlate.gameObject, roundPlate.gameObject });
             serialized.ApplyModifiedPropertiesWithoutUndo();
 
+            // The badges over the fists (D11), under the plates and the words; on their own canvas, as they move every frame.
+            (StrikeMarks marks, RectTransform marksRoot) = Marks(skin, root);
+            marksRoot.SetSiblingIndex(safe.GetSiblingIndex());
+
             return new Screens
             {
+                Marks = marks,
                 Hud = hud,
                 Guide = GuidePages(builder, skin, root),
                 Result = ResultPage(builder, skin, root),
@@ -353,7 +361,7 @@ namespace JungleDegree.BlowsPerMinute.Editor
             RectTransform intro = builder.Card("Card", introContent, new Vector2(0.5f, 0.5f), new Vector2(0f, 60f), new Vector2(940f, 1240f)).rectTransform;
             TextMeshProUGUI introTitle = builder.Caption("Title", intro, new Vector2(0.5f, 0.5f), new Vector2(0f, 520f), new Vector2(860f, 120f),
                 92f, colors.Primary, false);
-            Badge(skin, intro, new Vector2(0f, 290f), 260f, HeroPaint).arrow.gameObject.SetActive(false);
+            Badge(skin, intro, new Vector2(0f, 290f), 260f, StrikeSign.Tap);
             TextMeshProUGUI introBody = Body(builder, intro, new Vector2(0f, -10f), new Vector2(840f, 300f), 50f, colors.Ink);
             TextMeshProUGUI introTip = Body(builder, intro, new Vector2(0f, -250f), new Vector2(840f, 120f), 42f, colors.Ink);
             (Button start, _) = builder.PillButton("Start", intro, new Vector2(0.5f, 0.5f), new Vector2(0f, -460f),
@@ -398,35 +406,26 @@ namespace JungleDegree.BlowsPerMinute.Editor
                 ruleTexts[i] = line;
             }
 
-            var parryPaint = new List<Graphic>();
-            var dodgePaint = new List<Graphic>();
-            (Image parryBadge, _, RectTransform parryArrow) = Badge(skin, rules, new Vector2(pictureX, rowTop), 140f, HeroPaint);
-            parryArrow.gameObject.SetActive(false);
-            parryPaint.Add(parryBadge);
-            (Image dodgeBadge, Image dodgeTap, _) = Badge(skin, rules, new Vector2(pictureX, rowTop - rowStep), 140f, HeroPaint);
-            dodgeTap.enabled = false;
-            dodgePaint.Add(dodgeBadge);
+            Badge(skin, rules, new Vector2(pictureX, rowTop), 140f, StrikeSign.Tap);
+            // The three dodges, each with its colour and arrow.
+            Badge(skin, rules, new Vector2(pictureX - 62f, rowTop - rowStep), 60f, StrikeSign.SwipeRight);
+            Badge(skin, rules, new Vector2(pictureX, rowTop - rowStep), 60f, StrikeSign.SwipeDown);
+            Badge(skin, rules, new Vector2(pictureX + 62f, rowTop - rowStep), 60f, StrikeSign.SwipeUp);
 
-            // The rehearsal: a combination of three signs, small, one after the other.
-            for (int i = 0; i < 3; i++)
-            {
-                bool dodge = i == 2;
-                (Image mini, Image miniTap, RectTransform miniArrow) = Badge(skin, rules, new Vector2(pictureX - 58f + i * 58f, rowTop - 2f * rowStep), 64f,
-                    HeroPaint);
-                miniTap.enabled = !dodge;
-                miniArrow.gameObject.SetActive(dodge);
-                (dodge ? dodgePaint : parryPaint).Add(mini);
-            }
+            // The rehearsal: a combination of three, a pair (thick bar) and a sequence (thin wire).
+            float comboY = rowTop - 2f * rowStep;
+            Link(skin, rules, new Vector2(pictureX - 31f, comboY), 62f, StrikeLink.Pair, 52f);
+            Link(skin, rules, new Vector2(pictureX + 31f, comboY), 62f, StrikeLink.Sequence, 52f);
+            Badge(skin, rules, new Vector2(pictureX - 62f, comboY), 52f, StrikeSign.Tap);
+            Badge(skin, rules, new Vector2(pictureX, comboY), 52f, StrikeSign.Tap);
+            Badge(skin, rules, new Vector2(pictureX + 62f, comboY), 52f, StrikeSign.SwipeRight);
 
             // The ring: the parry's sign with the ring around it, a beat before it closes.
-            (Image ringBadge, _, RectTransform ringArrow) = Badge(skin, rules, new Vector2(pictureX, rowTop - 3f * rowStep), 84f, HeroPaint);
-            ringArrow.gameObject.SetActive(false);
-            parryPaint.Add(ringBadge);
+            Badge(skin, rules, new Vector2(pictureX, rowTop - 3f * rowStep), 84f, StrikeSign.Tap);
             Image ring = UiBuilder.Image("Ring", rules, Ring(), new Vector2(0.5f, 0.5f), new Vector2(pictureX, rowTop - 3f * rowStep),
-                new Vector2(160f, 160f), HeroPaint);
+                new Vector2(160f, 160f), AnswerLook.ColorOf(Answer.Parry));
             ClayUi.AddInkLine(ring, StageArt.Ink, 4f);
             ring.raycastTarget = false;
-            parryPaint.Add(ring);
 
             // The counter: the parry's flash (a white star with ink), as the fight shows it.
             Image star = UiBuilder.Image("Counter", rules, Star(), new Vector2(0.5f, 0.5f), new Vector2(pictureX, rowTop - 4f * rowStep),
@@ -467,8 +466,6 @@ namespace JungleDegree.BlowsPerMinute.Editor
             serialized.FindProperty("rulesTitle").objectReferenceValue = rulesTitle;
             serialized.FindProperty("rulesLead").objectReferenceValue = rulesLead;
             Fill(serialized.FindProperty("ruleTexts"), ruleTexts);
-            Fill(serialized.FindProperty("parryPaint"), parryPaint.ToArray());
-            Fill(serialized.FindProperty("dodgePaint"), dodgePaint.ToArray());
             serialized.FindProperty("fightButton").objectReferenceValue = fight;
             serialized.FindProperty("redoButton").objectReferenceValue = redo;
             serialized.FindProperty("opponentButton").objectReferenceValue = foe;
@@ -612,25 +609,77 @@ namespace JungleDegree.BlowsPerMinute.Editor
         }
 
         /// <summary>
-        /// A clay badge (a disc on its slab, with gloss and ink) holding a tap ring and an arrow (the HUD shows one of them).
+        /// A clay badge (a disc on its slab, with gloss and ink) holding the tap's circle and the arrow, painted for
+        /// <paramref name="sign"/> (<see cref="SignalBadge"/>, the one look of an answer).
         /// </summary>
-        private static (Image badge, Image tap, RectTransform arrow) Badge(UiBuilder.Skin skin, RectTransform parent, Vector2 position,
-            float size, Color color)
+        private static SignalBadge Badge(UiBuilder.Skin skin, RectTransform parent, Vector2 position, float size, StrikeSign sign)
         {
-            Image badge = UiBuilder.Image("Badge", parent, skin.Pill, new Vector2(0.5f, 0.5f), position, new Vector2(size, size), color);
-            ClayUi.AddSlab(badge, size * 0.05f);
-            ClayUi.AddInkLine(badge, StageArt.Ink, Mathf.Max(3f, size / 48f));
-            ClayUi.AddGloss(badge.rectTransform, skin.Pill, size);
-            badge.raycastTarget = false;
-            Image tap = UiBuilder.Image("Tap", badge.transform, Tap(), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(size, size) * 0.72f,
+            Image disc = UiBuilder.Image("Badge", parent, skin.Pill, new Vector2(0.5f, 0.5f), position, new Vector2(size, size), Color.white);
+            ClayUi.AddSlab(disc, size * 0.05f);
+            ClayUi.AddInkLine(disc, StageArt.Ink, Mathf.Max(3f, size / 48f));
+            ClayUi.AddGloss(disc.rectTransform, skin.Pill, size);
+            disc.raycastTarget = false;
+            Image tap = UiBuilder.Image("Tap", disc.transform, Tap(), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(size, size) * 0.72f,
                 Color.white);
             ClayUi.AddInkLine(tap, StageArt.Ink, Mathf.Max(3f, size / 60f));
             tap.raycastTarget = false;
-            Image arrow = UiBuilder.Image("Arrow", badge.transform, Arrow(), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(size, size) * 0.78f,
+            Image arrow = UiBuilder.Image("Arrow", disc.transform, Arrow(), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(size, size) * 0.78f,
                 Color.white);
             ClayUi.AddInkLine(arrow, StageArt.Ink, Mathf.Max(3f, size / 60f));
             arrow.raycastTarget = false;
-            return (badge, tap, arrow.rectTransform);
+            var badge = disc.gameObject.AddComponent<SignalBadge>();
+            var serialized = new SerializedObject(badge);
+            serialized.FindProperty("disc").objectReferenceValue = disc;
+            serialized.FindProperty("tap").objectReferenceValue = tap;
+            serialized.FindProperty("arrow").objectReferenceValue = arrow;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            badge.Show(sign);
+            return badge;
+        }
+
+        // A tie between two badges (D11): a neutral inked bar, thick for a pair and thin for a sequence.
+        private static Image Link(UiBuilder.Skin skin, RectTransform parent, Vector2 position, float length, StrikeLink link, float badgeSize)
+        {
+            Image bar = UiBuilder.Image("Link", parent, skin.Pill, new Vector2(0.5f, 0.5f), position,
+                new Vector2(length, StrikeLinks.Thickness(link) * badgeSize), StageArt.Canvas);
+            bar.type = Image.Type.Simple;
+            bar.sprite = null;
+            ClayUi.AddInkLine(bar, StageArt.Ink, 3f);
+            bar.raycastTarget = false;
+            return bar;
+        }
+
+        // The pool of StrikeMarks.Capacity badges and ties over the fists, all transparent until the fight shows them.
+        private static (StrikeMarks, RectTransform) Marks(UiBuilder.Skin skin, RectTransform root)
+        {
+            RectTransform area = UiBuilder.Stretch("Strike Marks", root);
+            area.gameObject.AddComponent<Canvas>();
+            const float size = 112f;
+            var links = new Image[StrikeMarks.Capacity];
+            var groups = new CanvasGroup[StrikeMarks.Capacity];
+            var badges = new SignalBadge[StrikeMarks.Capacity];
+            for (int i = 0; i < links.Length; i++)
+            {
+                links[i] = Link(skin, area, Vector2.zero, size, StrikeLink.Pair, size);
+            }
+
+            for (int i = 0; i < badges.Length; i++)
+            {
+                badges[i] = Badge(skin, area, Vector2.zero, size, StrikeSign.Tap);
+                groups[i] = badges[i].gameObject.AddComponent<CanvasGroup>();
+                groups[i].alpha = 0f;
+            }
+
+            // On the canvas's root, as the screen: it reads the fight's camera and figure, wired by the stage builder.
+            var marks = root.gameObject.AddComponent<StrikeMarks>();
+            var serialized = new SerializedObject(marks);
+            serialized.FindProperty("area").objectReferenceValue = area;
+            serialized.FindProperty("badgeSize").floatValue = size;
+            Fill(serialized.FindProperty("marks"), groups);
+            Fill(serialized.FindProperty("badges"), badges);
+            Fill(serialized.FindProperty("links"), links);
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            return (marks, area);
         }
 
         // ---- generated sprites --------------------------------------------------------------------------------------------

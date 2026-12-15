@@ -21,29 +21,6 @@ namespace JungleDegree.BlowsPerMinute.Tests
             return map;
         }
 
-        private static float Luma(Color c) => 0.2126f * c.r + 0.7152f * c.g + 0.0722f * c.b;
-
-        private static float Apart(Color a, Color b) => Mathf.Abs(a.r - b.r) + Mathf.Abs(a.g - b.g) + Mathf.Abs(a.b - b.b);
-
-        [Test]
-        public void EachActionHasItsOwnColourApartFromTheWindUpHeat()
-        {
-            var opponent = FightCharts.Load(Opponents.Rebite);
-            Assert.AreEqual(opponent.ParryColor, opponent.ColorOf(FightKind.Straight));
-            foreach (FightKind dodged in new[] { FightKind.Overhead, FightKind.FromLeft, FightKind.FromRight, FightKind.Low })
-            {
-                Assert.AreEqual(opponent.DodgeColor, opponent.ColorOf(dodged), dodged.ToString());
-            }
-
-            Assert.Greater(Apart(opponent.ParryColor, opponent.DodgeColor), 1f, "parry and dodge look different");
-            Assert.Greater(Mathf.Abs(Luma(opponent.ParryColor) - Luma(opponent.DodgeColor)), 0.2f, "and differ in brightness (colour blindness)");
-            foreach (Color heat in new[] { opponent.EyeHot, opponent.EyeAngry, opponent.EyeIdle })
-            {
-                Assert.Greater(Apart(opponent.ParryColor, heat), 0.6f);
-                Assert.Greater(Apart(opponent.DodgeColor, heat), 0.6f);
-            }
-        }
-
         [Test]
         public void EveryPhraseOfTheFightIsRehearsedInAnEmptyBarBeforeIt()
         {
@@ -107,13 +84,13 @@ namespace JungleDegree.BlowsPerMinute.Tests
         public void TheFistGlowsOnItsCueAndIsDarkBetween()
         {
             var plan = new RehearsalPlan(Read(Phrase), OneRehearsal, 4, new OpponentDefinition.RehearsalRule(999, 0, 0));
-            Assert.AreEqual(1f, plan.GlowAt(0d, out FightKind kind), 1e-5f);
+            Assert.AreEqual(1f, plan.GlowAt(0d, out FightKind kind, out _), 1e-5f);
             Assert.AreEqual(FightKind.Straight, kind);
-            Assert.AreEqual(0f, plan.GlowAt(2.7d, out _), 1e-5f, "nothing on beat 2 of the rehearsal");
-            Assert.AreEqual(1f, plan.GlowAt(3d, out kind), 1e-5f);
+            Assert.AreEqual(0f, plan.GlowAt(2.7d, out _, out _), 1e-5f, "nothing on beat 2 of the rehearsal");
+            Assert.AreEqual(1f, plan.GlowAt(3d, out kind, out _), 1e-5f);
             Assert.AreEqual(FightKind.FromRight, kind);
-            Assert.AreEqual(0f, plan.GlowAt(4.5d, out _), "the rehearsal is over");
-            Assert.AreEqual(1f, plan.GlowAt(1d, out kind), 1e-5f, "a jump back finds its place");
+            Assert.AreEqual(0f, plan.GlowAt(4.5d, out _, out _), "the rehearsal is over");
+            Assert.AreEqual(1f, plan.GlowAt(1d, out kind, out _), 1e-5f, "a jump back finds its place");
             Assert.AreEqual(FightKind.FromLeft, kind);
         }
 

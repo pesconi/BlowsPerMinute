@@ -356,6 +356,8 @@ namespace JungleDegree.BlowsPerMinute
         /// <summary>Song beat of a strike.</summary>
         public double BeatOf(int eventIndex) => map.Beat(eventIndex);
 
+        public int EventCount => map.EventCount;
+
         public FightKind KindOf(int eventIndex) => (FightKind)map.Kind(eventIndex);
 
         /// <summary>True inside the pause's beats.</summary>

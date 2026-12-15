@@ -10,7 +10,7 @@ namespace JungleDegree.BlowsPerMinute
     /// <summary>
     /// The guide's pages before a fight (GDD 9.4, L.4d): what the warm-up is for, the words over the bag (what to do, the
     /// touches counted, a warning on a touch far off the beat, why a round was refused and the button to do it again) and
-    /// the rules, drawn with the fight's own signs in the opponent's colours. Every word comes from <see cref="GuideWords"/>;
+    /// the rules, drawn with the fight's own badges (<see cref="SignalBadge"/>). Every word comes from <see cref="GuideWords"/>;
     /// the touch count is written from a number cache, so a tap does not allocate.
     /// </summary>
     [DisallowMultipleComponent]
@@ -42,10 +42,6 @@ namespace JungleDegree.BlowsPerMinute
         [SerializeField] private TMP_Text rulesTitle;
         [SerializeField] private TMP_Text rulesLead;
         [SerializeField] private TMP_Text[] ruleTexts = Array.Empty<TMP_Text>();
-        [Tooltip("The illustrations painted in the colour of a strike to parry.")]
-        [SerializeField] private Graphic[] parryPaint = Array.Empty<Graphic>();
-        [Tooltip("The illustrations painted in the colour of a strike to dodge.")]
-        [SerializeField] private Graphic[] dodgePaint = Array.Empty<Graphic>();
         [SerializeField] private Button fightButton;
         [SerializeField] private Button redoButton;
         [SerializeField] private Button opponentButton;
@@ -111,20 +107,6 @@ namespace JungleDegree.BlowsPerMinute
             if (ready && hint.activeSelf && Time.unscaledTime >= hintUntil)
             {
                 hint.SetActive(false);
-            }
-        }
-
-        /// <summary>Paints the rules' illustrations in the opponent's colours (the same as its signs, rings and rehearsal).</summary>
-        public void UseStrikeColors(OpponentDefinition definition)
-        {
-            for (int i = 0; i < parryPaint.Length; i++)
-            {
-                parryPaint[i].color = definition.ParryColor;
-            }
-
-            for (int i = 0; i < dodgePaint.Length; i++)
-            {
-                dodgePaint[i].color = definition.DodgeColor;
             }
         }
 

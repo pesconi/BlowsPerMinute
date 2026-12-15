@@ -121,7 +121,7 @@ namespace JungleDegree.BlowsPerMinute
             for (int i = 0; i < fistGlows.Length; i++)
             {
                 fistMaterials[i] = fistGlows[i].material;
-                fistMaterials[i].SetColor(TintColor, definition.ParryColor);
+                fistMaterials[i].SetColor(TintColor, AnswerLook.ColorOf(FightKind.Straight));
                 litKind[i] = FightKind.Straight;
                 fistGlows[i].enabled = false;
                 fistTransforms[i] = fistGlows[i].transform;
@@ -184,7 +184,7 @@ namespace JungleDegree.BlowsPerMinute
                     if (litKind[i] != kind)
                     {
                         litKind[i] = kind;
-                        fistMaterials[i].SetColor(TintColor, definition.ColorOf(kind));
+                        fistMaterials[i].SetColor(TintColor, AnswerLook.ColorOf(kind));
                     }
 
                     fistTransforms[i].localScale = fistScale * Mathf.Lerp(1f, rehearsalSwell, amount);

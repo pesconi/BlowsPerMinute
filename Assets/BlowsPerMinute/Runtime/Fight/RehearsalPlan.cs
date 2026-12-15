@@ -100,10 +100,10 @@ namespace JungleDegree.BlowsPerMinute
         }
 
         /// <summary>
-        /// How lit the rehearsing fist is at <paramref name="beat"/> (0 dark, 1 on its cue) and for which kind; 0 when no
-        /// cue is near.
+        /// How lit the rehearsing fist is at <paramref name="beat"/> (0 dark, 1 on its cue), for which kind and which cue;
+        /// 0 (and cue -1) when no cue is near.
         /// </summary>
-        public float GlowAt(double beat, out FightKind kind)
+        public float GlowAt(double beat, out FightKind kind, out int cue)
         {
             if (beat < lastBeat)
             {
@@ -117,6 +117,7 @@ namespace JungleDegree.BlowsPerMinute
             }
 
             kind = FightKind.Straight;
+            cue = -1;
             float best = 0f;
             for (int i = cursor; i < Count && beats[i] - RiseBeats <= beat; i++)
             {
@@ -126,10 +127,14 @@ namespace JungleDegree.BlowsPerMinute
                 {
                     best = glow;
                     kind = kinds[i];
+                    cue = i;
                 }
             }
 
             return best;
         }
+
+        /// <summary>The tie of a cue to the one before it (<see cref="StrikeLinks"/>).</summary>
+        public StrikeLink LinkOf(int index) => index > 0 ? StrikeLinks.Between(beats[index] - beats[index - 1]) : StrikeLink.None;
     }
 }

@@ -905,3 +905,30 @@ ficam para o golpe pesado e a finta. Tons conferidos no OPPO na entrega, mantend
 Na fúria todo toque vira soco, com o som na hora; no tempo certo sai em cheio e tira o dobro; o robô reage a cada soco;
 o dano por soco diminui para a luta durar o mesmo. Duas etapas: primeiro só a regra; depois a bateria dobra na parte
 calma quando há fúria (o BPM não muda) e as três faixas voltam para o usuário ouvir.
+
+### 2026-12-15 — T29 — Uma cor e uma forma por gesto, de uma fonte só (`AnswerLook`), e selos sobre os punhos — técnica — decidida pelo maestro
+
+Para a L.4g, que executa a D11 (A). Substitui a T23 (duas cores no `OpponentDefinition`).
+- **Fonte única:** `AnswerLook` (estático, `Runtime/Fight`) guarda as quatro cores (aparar verde `#2FCB5B`, lado roxo
+  `#8A3FF0`, abaixar azul-claro `#35C8FF`, pular rosa `#FF5FA8`) e o giro da seta de cada sinal. Vale igual nos três
+  adversários (a cor é do gesto, não do robô): saíram `parryColor`, `dodgeColor` e `ColorOf` do `OpponentDefinition`.
+  O `Answer` segue a ordem dos cartões de golpe novo (`StrikeCards`).
+- **Um selo só:** `SignalBadge` (disco na cor do gesto com o círculo do toque ou a seta) é o desenho de todo sinal: sinal
+  do meio, cartões, página "COMO LUTAR", explicação do aquecimento e os selos novos sobre os punhos. O punho e o anel
+  são peças 3D que só mudam de cor; para a forma ganharem `StrikeMarks`, um pool fixo de 8 selos e 8 ligações na tela
+  (UI em sub-canvas, posição pelo `WorldToScreenPoint` do punho), que mostra o selo do golpe de cada anel e, no
+  ensaio, o golpe aceso no punho com os anteriores ligados acima. Nada instanciado em runtime.
+- **Ligação:** `StrikeLinks.Between` pela distância na pauta (até meia batida: barra grossa; até uma batida: fio fino;
+  mais: nada). Cor da ligação neutra (`StageArt.Canvas` com tinta): vermelho e branco continuam reservados. O sinal do
+  meio mostra, ao lado, o selo do golpe seguinte quando ligado a ele.
+- **Conferência de cor** (`AnswerLookTests`, CIE76 com a simulação de Machado, severidade 1): normal ≥ 40 entre
+  quaisquer duas; ≥ 14 nas três cegueiras; ≥ 30 do amarelo e do laranja dos olhos, do dourado de "PERFEITO!" e do
+  vermelho de erro. **O estudo dizia 18 no pior par; a conta do teste dá 14,7** (verde × azul-claro, tritanopia, o tipo
+  raro): a forma é obrigatória e o limite do teste é 14. O olho parado (`#7FD3EE`, ciano) é parecido com o azul-claro do
+  abaixar (distância pequena); só o selo e a seta separam os dois quando o robô está de guarda.
+- **Aquecimento sem alocação:** todo gráfico aloca na primeira vez em que é desenhado; os selos e o sinal nascem com o
+  círculo e a seta ligados e visíveis na carga (`SignalBadge.ShowBothShapes`), e os transforms ficam guardados desde a
+  carga (sem isso o OPPO deu 3 a 4 quadros alocando, até 2,6 KB, depois dos 10 s de aquecimento).
+- **Medido no OPPO** (`3B161Q017KU00000`, extras da corrida, luta inteira do Rebite pelo robô): 2 406 quadros, p95
+  16,540 ms, máximo 16,559 ms, 0 perdidos, **alocação 0**, CPU p95 4,7 ms, GPU p95 3,3 ms. O gate da D7 na fazenda só
+  vem nos marcos (antes da L.5 já passou; o próximo é depois do chefe).

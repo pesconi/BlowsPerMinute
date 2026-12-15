@@ -10,9 +10,15 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
 
 ## Painel
 
-- **Próxima entrega: L.5c — o adversário 4** (o malandro: fintas e preparo curto; depois, 5 e o chefe). A L.5b (o
-  Pião) foi feita em 2026-12-14. O chefe está escolhido (D5: C); o mapa de andamento no kit só o bloqueia. Prompt no
-  fim deste arquivo.
+- **Próxima entrega: L.4i — fúria em toque livre, etapa 1** (D12: B; a trilha L.4h espera a D10; depois, L.4j e a
+  L.5c, o adversário 4). A L.4g (cores e formas por gesto, D11) foi feita em 2026-12-15. O chefe está escolhido (D5: C);
+  o mapa de andamento no kit só o bloqueia. Prompt no fim deste arquivo.
+- **ACEITE PENDENTE DA L.4g (para o usuário, no celular), 2026-12-15:** o APK novo está instalado no OPPO como
+  "BlowsPerMinute" (o seu salvamento ficou). Cada gesto agora tem a sua cor e a sua forma em todo sinal: **verde com
+  círculo = aparar (toque); roxo com seta para o lado, azul-claro com seta para baixo e rosa com seta para cima =
+  esquivar**; o selo aparece também sobre o punho do robô (no ensaio e com o anel), e golpes que vêm juntos ficam
+  ligados (barra grossa = meia batida, fio fino = batida seguinte). **O que fazer:** jogar uma luta com cada um dos três
+  adversários. **O que responder:** "as cores e as formas ajudam" ou o que confunde (qual cor, em qual momento).
 - **ACEITE PENDENTE DA L.5b (para o usuário, no celular), 2026-12-14:** (1) na página privada https://claude.ai/artifact/VuHTx1E7fwdZU2YbBFuLhZ, ouvir a faixa 3
   e aprovar ou trocar o **nome** (provisório: Pião) e o **desenho**; (2) no OPPO, em "BlowsPerMinute", tocar no botão
   "ADVERSÁRIO" até o PIÃO e jogar. **O que responder:** "aprovado" ou o que mudar; e se as sequências de ganchos e o
@@ -94,7 +100,7 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
   (2026-12-09). ~~L.4b~~ ensaio do robô e anel de tempo (D9, T22; EditMode 49/49, robôs de pauta e isolamento PASS,
   60 fps no OPPO; 2026-12-09). ~~L.4c~~ cor do ensaio por ação (verde aparar, azul esquivar; EditMode 50/50;
   2026-12-09). ~~L.4d~~ aquecimento obrigatório e explicação na tela (T24; EditMode 55/55; 2026-12-09). ~~L.4~~ playtest: o usuário decidiu seguir com o projeto (2026-12-14). ~~L.4e~~ toques que não contam (T25; EditMode 72/72; 2026-12-14). ~~L.4f~~ gate da D7 antes da L.5: alocação zerada e os três
-  aparelhos aprovados na fazenda (T26; 2026-12-14). ~~L.5a~~ o adversário 2, Pistão: modelo, faixa 2, golpe por cima e escolha do adversário (T27; EditMode 76/76, robôs de pauta e isolamento PASS; 2026-12-14). ~~L.5b~~ o adversário 3, Pião: modelo, faixa 3 e golpe rasteiro (T28; EditMode 79/79 e isolamento PASS; 2026-12-14).
+  aparelhos aprovados na fazenda (T26; 2026-12-14). ~~L.5a~~ o adversário 2, Pistão: modelo, faixa 2, golpe por cima e escolha do adversário (T27; EditMode 76/76, robôs de pauta e isolamento PASS; 2026-12-14). ~~L.5b~~ o adversário 3, Pião: modelo, faixa 3 e golpe rasteiro (T28; EditMode 79/79 e isolamento PASS; 2026-12-14). ~~L.4g~~ cores e formas por gesto (D11, T29; EditMode 91/91, isolamento PASS, OPPO p95 16,54 ms e alocação 0; 2026-12-15).
 - **Pedido ao kit (K.x), junto da próxima entrega K:** o `scene-measure-run.sh` amostrar também depois do impulso de
   abertura do Android (espera ≥ 40 s) e dizer em que núcleos o Unity rodou; hoje a espera padrão de 8 s mede só o
   aparelho acelerado (T14).
@@ -458,6 +464,30 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
   Capturas (18, seis por aparelho) sem nada da lista "low-cost". OPPO: APK de desenvolvimento instalado para o
   playtest; `lutas.csv` copiado antes para `C:\temp\lutador\lutas-antes-L4f.csv`.
 
+### L.4g — Cores e formas por gesto (feita em 2026-12-15)
+
+- **Repositório:** este. **Sessões:** 1. **Depende de:** D11 (A, decidida pelo usuário em 2026-12-15). **Origem:**
+  [`estudo-ritmo-visual.md`](estudo-ritmo-visual.md), seção 4.
+- **Escopo:** aparar = verde com círculo, lado = roxo com seta lateral, abaixar = azul-claro com seta para baixo, pular =
+  rosa com seta para cima, de uma fonte só, em todo sinal (ensaio, anel, sinal do meio, cartões e "COMO LUTAR") e nos três
+  adversários; par e sequência ligados (barra grossa e fio fino), sem cor nova; vermelho e branco reservados.
+- **Aceite:** configuração, EditMode (com o teste de distância de cor), isolamento e APK passando; capturas no OPPO dos
+  três adversários conferidas contra o amarelo e o laranja dos olhos e o vermelho de erro; 60 fps e alocação zero na luta
+  pelo robô; o usuário diz se as cores e as formas ajudam (aceite humano).
+- **Feito:** `AnswerLook` (cores e giro da seta), `StrikeLinks` (par e sequência), `SignalBadge` (o selo único) e
+  `StrikeMarks` (selos e ligações sobre os punhos, pool de 8); `FightHud`, `GuideScreen`, `OpponentRig`, `StrikeRings`,
+  `RehearsalPlan` e o `StageHud` do Editor leem a mesma fonte; `OpponentDefinition` perdeu as duas cores. O sinal do
+  meio ganhou o selo do golpe seguinte quando ligado; a página "COMO LUTAR" mostra os quatro gestos e a ligação (textos
+  das linhas 2 e 3 mudaram). Registro na T29.
+- **Resultado:** PASS configure; EditMode 91/91; isolamento PASS; PASS android build. OPPO (extras da corrida, luta
+  inteira do Rebite): 2 406 quadros, p95 16,540 ms, máx 16,559 ms, 0 perdidos, **alocação 0**, CPU p95 4,7 ms, GPU p95
+  3,3 ms (a alocação inicial de 3 a 4 quadros era o primeiro desenho dos selos: aquecidos na carga). Capturas (Rebite,
+  Pistão e Pião; sinal, ensaio, anel, cartões e "COMO LUTAR"): os quatro tons ficam longe do amarelo dos olhos e do
+  laranja das luvas, do dourado de "PERFEITO!" e do vermelho de erro; o rosa é o mais perto do vermelho de erro (ver T29
+  para os números e para o ciano do olho parado × azul-claro). Pior par para daltonismo: verde × azul-claro, 14,7
+  (tritanopia, o tipo raro); a forma o separa. O app novo ficou instalado no OPPO para o usuário; `lutas.csv` não existia
+  no aparelho antes.
+
 ### L.5 — Adversários 2 a 5 e o chefe
 
 - **Repositório:** este. **Sessões:** 4 a 5 (uma por adversário: modelo, rostos, faixa, frases).
@@ -504,6 +534,9 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
 
 ## Histórico
 
+- 2026-12-15 — L.4g feita: uma cor e uma forma por gesto (D11, T29) numa fonte só (`AnswerLook`), selo único em todo
+  sinal, selos sobre os punhos e ligação de par e sequência; APK no OPPO; aceite pendente: o usuário jogar com os três
+  adversários e dizer se as cores e as formas ajudam.
 - 2026-12-15 — Estudo de desenho (sem código): indicador visual de ritmo, cores por golpe e fúria; documento
   `estudo-ritmo-visual.md`, página privada e fichas D10, D11 e D12 esperando o usuário.
 - 2026-12-14 — L.5b feita: o Pião (adversário 3) com modelo, faixa 3 e golpe rasteiro (T28); APK no OPPO; aceite
@@ -541,12 +574,15 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
 
 ## Prompt da próxima sessão
 
-Faça a entrega **L.5c — o adversário 4** deste repositório (`docs/plano-de-entregas.md`, entrega L.5). Leia antes o
-`CLAUDE.md`, o Painel, a T27 e a T28 em `docs/decisoes.md` e o GDD 4.3 no kit ("o malandro": 138 BPM, fintas e preparo
-curto). O molde é o Pião: um script de modelo sobre `Tools/blender/lutador.py` (ver `piao.py`), um script de faixa (ver
-`Tools/audio/faixa_piao.py`), uma linha em `Assets/BlowsPerMinute/Editor/Opponents.cs`, o registro em `docs/licencas.md`
-e a página de escuta privada com o desenho. **A finta é a parte nova** (GDD 3.4: preparo que se desfaz; quem responde
-fica aberto ao golpe seguinte): pede juiz, pauta, ensaio e cartão; se não couber numa sessão com o conteúdo, faça
-primeiro a mecânica e encerre com CONTINUAR. Pergunte pela resposta aos aceites da L.5a, L.5b e L.4e; se o usuário pediu
-mudança, faça-a primeiro. [I] O APK está em ~178 MB (cada faixa são 4 camadas WAV): tratar a compressão de áudio antes
-da loja. Antes de rodar o Unity, confira `git -C ../studiokit status --short`. Não escreva no `studiokit`.
+Faça a entrega **L.4i — fúria em toque livre, etapa 1** deste repositório (decisão D12, B, em `docs/decisoes.md`;
+`docs/estudo-ritmo-visual.md`, seção 5; a L.4j, a bateria dobrada na pausa das faixas, é outra sessão). Leia antes o
+`CLAUDE.md`, o Painel, a T22, a T25 e a T29, e a ficha D12. Regra: na fúria todo toque é um soco, com o som na hora do
+toque (como hoje); o que cai na batida ou no meio dela, em janela apertada e grade de meia batida, sai "em cheio" e tira
+o dobro; teto de socos por batida como dado no `OpponentDefinition`; só os "em cheio" alimentam a calibração de atraso
+(`ReportHitError`) ou nenhum; o dano por soco cai para a luta perfeita continuar nocauteando na pausa (T22); o robô
+reage a cada soco (tranco de cabeça alternado, faísca), dentro do pool, sem alocar. Tem de render com um dedo só. Testes
+de nocaute e de janela; robôs de pauta do kit passando. Esta etapa não mexe nas faixas nem na escuta. Antes de rodar o
+Unity, confira `git -C ../studiokit status --short`. Não escreva no `studiokit`. Pergunte pela resposta aos aceites da
+L.4g, L.5a, L.5b e L.4e; se o usuário pediu mudança, faça-a primeiro. Depois dela: L.4h (trilha, se a D10 vier), L.4j e a
+L.5c (o adversário 4, o malandro; molde: o Pião; a finta pede juiz, pauta, ensaio e cartão; vermelho e branco estão
+reservados para o golpe pesado e a finta).

@@ -5,7 +5,7 @@ namespace JungleDegree.BlowsPerMinute
     /// <summary>
     /// The timing rings on the stage (D9): a fixed pool of ring pieces (built by the Editor, never instantiated at run
     /// time). <see cref="Show"/> puts one over the fist of each ring state, a little toward the camera and turned to it,
-    /// shrinking from <see cref="startScale"/> to its own size as it closes on the hit; in the colour of its action (<see cref="OpponentDefinition.ColorOf"/>), and the next ring of the same fist fainter. Unused rings are hidden. Each ring gets its own
+    /// shrinking from <see cref="startScale"/> to its own size as it closes on the hit; in the colour of its answer (<see cref="AnswerLook"/>), and the next ring of the same fist fainter. Unused rings are hidden. Each ring gets its own
     /// material once; nothing is allocated per call.
     /// </summary>
     [DisallowMultipleComponent]
@@ -96,7 +96,7 @@ namespace JungleDegree.BlowsPerMinute
                 Transform ring = rings[i].transform;
                 ring.SetPositionAndRotation(fist + (view.position - fist).normalized * towardCamera, view.rotation);
                 ring.localScale = scales[i] * Mathf.Lerp(startScale, 1f, Mathf.Clamp01(state.Progress));
-                Color colour = opponent.Definition.ColorOf(state.Kind);
+                Color colour = AnswerLook.ColorOf(state.Kind);
                 materials[i].SetColor(TintColor, state.Depth > 0 ? colour * laterRing : colour);
             }
         }

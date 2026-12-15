@@ -28,17 +28,17 @@ namespace JungleDegree.BlowsPerMinute
         [SerializeField] private TMP_Text[] popups = System.Array.Empty<TMP_Text>();
         [Header("Strike sign (L.4a)")]
         [SerializeField] private RectTransform sign;
-        [SerializeField] private Image signBadge;
-        [SerializeField] private Image signTap;
-        [SerializeField] private RectTransform signArrow;
+        [SerializeField] private SignalBadge signBadge;
+        [Tooltip("The next strike's badge, beside the sign, when it comes tied to it (D11).")]
+        [SerializeField] private CanvasGroup signNext;
+        [SerializeField] private SignalBadge signNextBadge;
+        [SerializeField] private RectTransform signLink;
         [SerializeField] private TMP_Text signWord;
         [Header("New strike card (L.4a)")]
         [SerializeField] private GameObject card;
         [SerializeField] private TMP_Text cardTitle;
         [SerializeField] private TMP_Text cardLine;
-        [SerializeField] private Image cardBadge;
-        [SerializeField] private Image cardTap;
-        [SerializeField] private RectTransform cardArrow;
+        [SerializeField] private SignalBadge cardBadge;
         [Header("Fury (L.4a)")]
         [SerializeField] private Image furyEdge;
         [SerializeField] private GameObject furyTitle;
@@ -61,6 +61,7 @@ namespace JungleDegree.BlowsPerMinute
             "DESLIZE para baixo\nquando o golpe chegar.",
             "DESLIZE para cima\npara pular o golpe baixo.",
         };
+        private static readonly StrikeSign[] CardSigns = { StrikeSign.Tap, StrikeSign.SwipeRight, StrikeSign.SwipeDown, StrikeSign.SwipeUp };
         private readonly char[] popupText = new char[24];
         private FloatingLabelPool pool;
         private float lifeWidth;
@@ -72,8 +73,9 @@ namespace JungleDegree.BlowsPerMinute
         private BibopziFace shownFace = (BibopziFace)255;
         private float shownEdge = -1f;
         private StrikeSign shownSign = (StrikeSign)255;
-        private Color parryColor = Color.white;
-        private Color dodgeColor = Color.white;
+        private StrikeSign shownNext = (StrikeSign)255;
+        private StrikeLink shownLink = (StrikeLink)255;
+        private float signSize;
         private int shownCard = int.MinValue;
         private bool shownFury = true;
         private Vector2 furyRingSize;
@@ -86,9 +88,9 @@ namespace JungleDegree.BlowsPerMinute
         private void Awake()
         {
             if (heartFills.Length == 0 || lifeFill == null || staminaFill == null || partText == null || face == null
-                || hurtEdge == null || !FloatingLabelPool.Complete(popups) || sign == null || signBadge == null || signTap == null
-                || signArrow == null || signWord == null || card == null || cardTitle == null || cardLine == null || cardBadge == null
-                || cardTap == null || cardArrow == null || furyEdge == null || furyTitle == null || furyHint == null || furyRing == null)
+                || hurtEdge == null || !FloatingLabelPool.Complete(popups) || sign == null || signBadge == null || !signBadge.IsWired
+                || signNext == null || signNextBadge == null || !signNextBadge.IsWired || signLink == null || signWord == null || card == null || cardTitle == null || cardLine == null || cardBadge == null
+                || !cardBadge.IsWired || furyEdge == null || furyTitle == null || furyHint == null || furyRing == null)
             {
                 Debug.LogError("[Fight] HUD: missing pieces", this);
                 enabled = false;
@@ -99,9 +101,10 @@ namespace JungleDegree.BlowsPerMinute
             staminaWidth = staminaFill.sizeDelta.x;
             pool = new FloatingLabelPool(popups, 0.9f, 1.4f);
             furyRingSize = furyRing.sizeDelta;
+            signSize = ((RectTransform)signBadge.transform).sizeDelta.x;
             Prewarm();
             ready = true;
-            ShowSign(StrikeSign.None, 0f);
+            ShowSign(StrikeSign.None, 0f, StrikeSign.None, StrikeLink.None);
             ShowCard(-1);
             ShowFury(false, 0f);
             ShowEdge(0f);
@@ -119,8 +122,11 @@ namespace JungleDegree.BlowsPerMinute
             furyRing.gameObject.SetActive(true);
             card.SetActive(true);
             sign.gameObject.SetActive(true);
-            signArrow.gameObject.SetActive(true);
-            cardArrow.gameObject.SetActive(true);
+            signNext.alpha = 1f;
+            signBadge.ShowBothShapes();
+            signNextBadge.ShowBothShapes();
+            cardBadge.ShowBothShapes();
+            shownSign = shownNext = (StrikeSign)255;
             var longest = new string('M', PrewarmCharacters);
             foreach (TMP_Text text in GetComponentsInChildren<TMP_Text>(true))
             {
@@ -132,13 +138,6 @@ namespace JungleDegree.BlowsPerMinute
             }
 
             Canvas.ForceUpdateCanvases();
-        }
-
-        /// <summary>L.4c: the colours of the sign and the card, the opponent's own (the one source shared with the rehearsal and the ring).</summary>
-        public void UseStrikeColors(OpponentDefinition definition)
-        {
-            parryColor = definition.ParryColor;
-            dodgeColor = definition.DodgeColor;
         }
 
         public void ShowFoeName(string opponentName)
@@ -163,7 +162,7 @@ namespace JungleDegree.BlowsPerMinute
             {
                 pool.Clear();
                 ShowEdge(0f);
-                ShowSign(StrikeSign.None, 0f);
+                ShowSign(StrikeSign.None, 0f, StrikeSign.None, StrikeLink.None);
                 ShowCard(-1);
                 ShowFury(false, 0f);
             }
@@ -290,8 +289,9 @@ namespace JungleDegree.BlowsPerMinute
         /// <summary>
         /// The strike's sign over the opponent during its wind-up: which answer and, for a swipe, which way;
         /// <paramref name="amount"/> (0..1, from the wind-up's start to the hit) pops it in and swells it toward the hit.
+        /// A strike tied to it (<paramref name="link"/>) shows beside it as <paramref name="then"/>.
         /// </summary>
-        public void ShowSign(StrikeSign next, float amount)
+        public void ShowSign(StrikeSign next, float amount, StrikeSign then, StrikeLink link)
         {
             if (!ready)
             {
@@ -309,13 +309,19 @@ namespace JungleDegree.BlowsPerMinute
 
                 if (visible)
                 {
-                    bool tap = next == StrikeSign.Tap;
-                    signBadge.color = tap ? parryColor : dodgeColor;
-                    signTap.enabled = tap;
-                    signArrow.gameObject.SetActive(!tap);
-                    signArrow.localEulerAngles = new Vector3(0f, 0f, ArrowAngle(next));
-                    signWord.text = tap ? "TOQUE!" : "DESLIZE!";
+                    signBadge.Show(next);
+                    signWord.text = next == StrikeSign.Tap ? "TOQUE!" : "DESLIZE!";
                 }
+            }
+
+            if (then != shownNext || link != shownLink)
+            {
+                shownNext = then;
+                shownLink = link;
+                bool tied = then != StrikeSign.None;
+                signNext.alpha = tied ? 1f : 0f;
+                signLink.sizeDelta = new Vector2(signLink.sizeDelta.x, tied ? StrikeLinks.Thickness(link) * signSize * 0.6f : 0f);
+                signNextBadge.Show(then);
             }
 
             if (next != StrikeSign.None)
@@ -348,12 +354,7 @@ namespace JungleDegree.BlowsPerMinute
 
             cardTitle.text = CardTitles[group];
             cardLine.text = CardLines[group];
-            bool tap = group == StrikeCards.Parry;
-            cardBadge.color = tap ? parryColor : dodgeColor;
-            cardTap.enabled = tap;
-            cardArrow.gameObject.SetActive(!tap);
-            cardArrow.localEulerAngles = new Vector3(0f, 0f,
-                group == StrikeCards.Overhead ? -90f : group == StrikeCards.Low ? 90f : 0f);
+            cardBadge.Show(CardSigns[group]);
         }
 
         /// <summary>The fury's look: on during the lethargy, the edge and the ring beating with <paramref name="pulse"/>.</summary>
@@ -378,21 +379,6 @@ namespace JungleDegree.BlowsPerMinute
                 float beat = Mathf.Clamp01(pulse);
                 furyEdge.canvasRenderer.SetAlpha(0.45f + 0.55f * beat);
                 furyRing.sizeDelta = furyRingSize * (0.8f + 0.35f * beat);
-            }
-        }
-
-        private static float ArrowAngle(StrikeSign next)
-        {
-            switch (next)
-            {
-                case StrikeSign.SwipeLeft:
-                    return 180f;
-                case StrikeSign.SwipeDown:
-                    return -90f;
-                case StrikeSign.SwipeUp:
-                    return 90f;
-                default:
-                    return 0f;
             }
         }
 
