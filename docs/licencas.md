@@ -25,13 +25,13 @@ usuário na página de escuta da L.3 antes de serem dados como aprovados. Licen�
 | `Assets/BlowsPerMinute/Audio/Faixa2_Pistao_Lead.wav` | idem | idem |
 | `Assets/BlowsPerMinute/Audio/Faixa2_Pistao_Strike.wav` | idem | idem |
 | `Assets/BlowsPerMinute/Audio/Faixa2_Pistao_Fury.wav` | `py -3 -X utf8 Tools/audio/faixa_pistao.py` (camada da fúria, `Tools/audio/camada_furia.py`; determinística) | L.4j, 2026-12-15: feito pelo script; aguarda a escuta do usuário (regra 5). |
-| `Assets/BlowsPerMinute/Audio/PiaoRock_Music.wav` | **música gravada por IA (Stable Audio, plano Free, 2026-12-15)**, cortada e normalizada pela `Tools/audio/prepara_faixa.py` (registro completo na seção "Arquivos derivados da M.1" abaixo; SHA-256 `ab88dc67…`) | M.2, 2026-12-15: entrou no jogo **só para desenvolvimento**. **REVISAR ANTES DE LANÇAR** (C2PA e termos de stableaudio.com): não está liberada para a loja. |
+| `Assets/BlowsPerMinute/Audio/PiaoRock_Music.wav` | **música gravada por IA (Stable Audio, plano Free, 2026-12-15)**, cortada e normalizada pela `Tools/audio/prepara_faixa.py` (registro completo na seção "Arquivos derivados da M.1" abaixo; SHA-256 `ab88dc67…`) | M.2, 2026-12-15: entrou no jogo **só para desenvolvimento**. Uso comercial confirmado pelo usuário em 2026-12-15 (sem item aberto); C2PA fechada. |
 | `Assets/BlowsPerMinute/Audio/PiaoRock_Strike.wav`, `PiaoRock_Fury.wav` | sintetizadas pelo kit na mesma execução da `prepara_faixa.py` (nenhum áudio da IA; golpes e fúria), SHA-256 `ebb46b9f…` e `6428de87…` | M.2: próprias; aguardam a escuta no aparelho (regra 5). |
-| `Assets/BlowsPerMinute/Audio/RapRebite_Music.wav` | **música gravada por IA (Stable Audio, plano Free, 2026-12-15)**: `rap_1.wav` (SHA-256 `787e567a…`), rap a 92 BPM, cortada e normalizada pela `Tools/audio/prepara_faixa.py build fichas/rap_rebite.json` (registro na seção "Arquivos derivados da M.3"; SHA-256 `48d10884…`) | M.3, 2026-12-15: entrou no jogo **só para desenvolvimento**, no lugar da faixa sintetizada de Rebite. **REVISAR ANTES DE LANÇAR** (termos de stableaudio.com e prova de uso comercial). |
+| `Assets/BlowsPerMinute/Audio/RapRebite_Music.wav` | **música gravada por IA (Stable Audio, plano Free, 2026-12-15)**: `rap_1.wav` (SHA-256 `787e567a…`), rap a 92 BPM, cortada e normalizada pela `Tools/audio/prepara_faixa.py build fichas/rap_rebite.json` (registro na seção "Arquivos derivados da M.3"; SHA-256 `48d10884…`) | M.3, 2026-12-15: entrou no jogo **só para desenvolvimento**, no lugar da faixa sintetizada de Rebite. Uso comercial confirmado pelo usuário em 2026-12-15 (sem item aberto). |
 | `Assets/BlowsPerMinute/Audio/RapRebite_Strike.wav`, `RapRebite_Fury.wav` | sintetizadas pelo kit na mesma execução da `prepara_faixa.py` (nenhum áudio da IA), SHA-256 `08a447c1…` e `58d41605…` | M.3: próprias; aguardam a escuta do usuário (regra 5). |
-| `Assets/BlowsPerMinute/Audio/FunkMalandro_Music.wav` | **música gravada por IA (Stable Audio, plano Free, 2026-12-15)**: `funk_1.wav` (SHA-256 `c3db7ff7…`), funk a 132 BPM, cortada e normalizada pela `Tools/audio/prepara_faixa.py build fichas/funk_malandro.json` (registro na seção "Arquivos derivados da M.3"; SHA-256 `d82eab59…`) | M.3, 2026-12-15: entrou no jogo **só para desenvolvimento**, no lugar da faixa sintetizada de Malandro. **REVISAR ANTES DE LANÇAR** (termos de stableaudio.com e prova de uso comercial). |
+| `Assets/BlowsPerMinute/Audio/FunkMalandro_Music.wav` | **música gravada por IA (Stable Audio, plano Free, 2026-12-15)**: `funk_1.wav` (SHA-256 `c3db7ff7…`), funk a 132 BPM, cortada e normalizada pela `Tools/audio/prepara_faixa.py build fichas/funk_malandro.json` (registro na seção "Arquivos derivados da M.3"; SHA-256 `d82eab59…`) | M.3, 2026-12-15: entrou no jogo **só para desenvolvimento**, no lugar da faixa sintetizada de Malandro. Uso comercial confirmado pelo usuário em 2026-12-15 (sem item aberto). |
 | `Assets/BlowsPerMinute/Audio/FunkMalandro_Strike.wav`, `FunkMalandro_Fury.wav` | sintetizadas pelo kit na mesma execução da `prepara_faixa.py` (nenhum áudio da IA), SHA-256 `3d557893…` e `3a91f5d9…` | M.3: próprias; aguardam a escuta do usuário (regra 5). |
-| `Assets/BlowsPerMinute/Audio/DubstepMartelo_Music.wav` | **música gravada por IA (Stable Audio, plano Free, 2026-12-15)**: `dubstep_1.wav` (SHA-256 `83f35763…`), dubstep a 140 BPM, cortada e normalizada pela `Tools/audio/prepara_faixa.py build fichas/dubstep_martelo.json` (registro na seção "Arquivos derivados da M.3"; SHA-256 `9e629bc2…`) | M.3, 2026-12-15: entrou no jogo **só para desenvolvimento**, no lugar da faixa sintetizada de Martelo. **REVISAR ANTES DE LANÇAR** (termos de stableaudio.com e prova de uso comercial). |
+| `Assets/BlowsPerMinute/Audio/DubstepMartelo_Music.wav` | **música gravada por IA (Stable Audio, plano Free, 2026-12-15)**: `dubstep_1.wav` (SHA-256 `83f35763…`), dubstep a 140 BPM, cortada e normalizada pela `Tools/audio/prepara_faixa.py build fichas/dubstep_martelo.json` (registro na seção "Arquivos derivados da M.3"; SHA-256 `9e629bc2…`) | M.3, 2026-12-15: entrou no jogo **só para desenvolvimento**, no lugar da faixa sintetizada de Martelo. Uso comercial confirmado pelo usuário em 2026-12-15 (sem item aberto). |
 | `Assets/BlowsPerMinute/Audio/DubstepMartelo_Strike.wav`, `DubstepMartelo_Fury.wav` | sintetizadas pelo kit na mesma execução da `prepara_faixa.py` (nenhum áudio da IA), SHA-256 `2203d0b1…` e `62d3cf9e…` | M.3: próprias; aguardam a escuta do usuário (regra 5). |
 | (removidos na M.2) `Faixa3_Piao_*.wav` e `faixa_piao.py` | a faixa sintetizada de 124 BPM do Pião, trocada pelo rock gravado (D13, opção 1) | sem uso; fica só no histórico do git. |
 | `Assets/BlowsPerMinute/Audio/Efeito_EnsaioBaixo.wav` | `py -3 -X utf8 Tools/audio/faixa_rebite.py` | L.5b: ensaio do golpe rasteiro, mesma receita dos outros ensaios. |
@@ -97,7 +97,7 @@ da tabela de Sons.
 
 | Arquivo (fora do repo, `C:\temp\lutador\ia-teste\`) | Origem | Medidas (2026-12-15) | Situação de licença |
 | --- | --- | --- | --- |
-| `stableaudio_1.wav` | stableaudio.com, **plano Free**, conta do usuário, prompt de `docs/ia-teste-musica.md`, 1:00, gerado em 2026-12-15 | 60,0 s, 44,1 kHz, pico −3,2 dBFS, BPM 126,0 (deriva da grade 7 ms) | **Uso comercial confirmado na página de planos** (ver abaixo); termos completos do site a ler antes do lançamento. **Não lançar** antes da [verificação](#verificação-antes-do-lançamento-faixas-do-stable-audio) (credencial C2PA). |
+| `stableaudio_1.wav` | stableaudio.com, **plano Free**, conta do usuário, prompt de `docs/ia-teste-musica.md`, 1:00, gerado em 2026-12-15 | 60,0 s, 44,1 kHz, pico −3,2 dBFS, BPM 126,0 (deriva da grade 7 ms) | **Uso comercial confirmado** (página de planos e confirmação do usuário em 2026-12-15; ver abaixo); termos do site lidos. Falta só o item aberto da [verificação](#verificação-antes-do-lançamento-faixas-do-stable-audio) (originais intactos). |
 
 ### Plano Free do stableaudio.com (confirmação do usuário, 2026-12-15)
 
@@ -109,7 +109,7 @@ da tabela de Sons.
 stableaudio.com não foi lido; `/terms-of-use` deu 404 e os Termos gerais da Stability, lidos, dizem que a saída é do usuário).
 Pendente também o registro comunitário em stability.ai/community-license, se aplicável ao uso do site. Gasto: 0,00 €.
 
-**Uso comercial em jogo do áudio do plano Free: confirmado pelo usuário em chat, 2026-12-15** (fonte original não vista por quem registra; espaço para anexar a prova: ____). A seção "Stable Audio: o que está confirmado" do kit (`docs/ferramentas-de-ia.md`, sessão K.sa) é a referência de estúdio; não duplicar aqui.
+**Uso comercial em jogo do áudio do plano Free: confirmado pelo usuário em 2026-12-15** (fato fechado; o usuário disse em chat que a prova já foi confirmada e não deve mais ser exigida). A seção "Stable Audio: o que está confirmado" do kit (`docs/ferramentas-de-ia.md`, sessão K.sa) é a referência de estúdio; não duplicar aqui.
 
 ### Credencial de conteúdo (C2PA) nas faixas do Stable Audio (2026-12-15)
 
@@ -122,8 +122,7 @@ Os quatro WAVs do teste M.ia têm um bloco `C2PA` de 17.966 bytes. Cortar ou con
 
 ### Arquivos derivados da M.1 (2026-12-15)
 
-**REVISAR ANTES DE LANÇAR: anexar a prova do uso comercial** (os termos de stableaudio.com já foram lidos pelo usuário em 2026-12-15, informado em chat) (a questão do C2PA está fechada: ver abaixo). O usuário autorizou, **só para desenvolvimento**, cortar, converter e alterar os arquivos; a questão da credencial
-C2PA (ao cortar e regravar, o bloco `C2PA` se perde) é de **lançamento** e está com o suporte da Stability. Os originais
+**Uso comercial confirmado pelo usuário em 2026-12-15** (sem item aberto). A questão da credencial C2PA está fechada (ver abaixo): ao cortar e regravar, o bloco `C2PA` se perde, o suporte da Stability confirmou que editar não é remover de propósito. Os originais
 ficam **intactos**: a ferramenta [`Tools/audio/prepara_faixa.py`](../Tools/audio/prepara_faixa.py) confere o SHA-256 antes e
 depois e recusa gravar na pasta de origem. Gerado em `C:\temp\lutador\faixas\PiaoRock\` (fora do repo). **Desde a M.2 (2026-12-15) os quatro arquivos do jogo (`_Music`, `_Strike`, `_Fury`, `_Song.json`) estão em `Assets/BlowsPerMinute/Audio/` com os mesmos SHA-256 abaixo, só para desenvolvimento**; a escuta e o `_Origem.json` seguem fora do repo.
 
@@ -157,9 +156,9 @@ Original de `funk_1.wav` clipa (307 amostras) e o de `dubstep_1.wav` tem o 1º q
 
 ### Verificação antes do lançamento (faixas do Stable Audio)
 
-Até tudo estar marcado, a ferramenta de preparo (M.1, feita) pode ser usada, mas **nada com essas faixas é lançado**.
+A ferramenta de preparo (M.1, feita) pode ser usada; resta só o item de originais intactos abaixo.
 
-**REVISAR ANTES DE LANÇAR: anexar a prova do uso comercial** (os termos de stableaudio.com já foram lidos pelo usuário em 2026-12-15, informado em chat) (a questão do C2PA está fechada: ver abaixo).
+**Uso comercial confirmado pelo usuário em 2026-12-15** (sem item aberto; a questão do C2PA está fechada: ver abaixo).
 
 - [x] Pergunta enviada pelo usuário ao suporte: cortar, misturar e converter as faixas para um jogo comercial, perdendo a
       credencial C2PA, é permitido? Enviada em 2026-12-15.

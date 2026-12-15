@@ -12,7 +12,7 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
 
 - **L.5c feita (2026-12-15, T37) — ACEITE PENDENTE (para o usuário):** o malandro (adversário 4, funk a 132 BPM; a faixa sintetizada foi trocada pela de IA na M.3) com a **finta**; ouvir a faixa em `C:/temp/lutador/escuta-m3/` (regra 5), aprovar nome e desenho, jogar e dizer se "não responder" se entende.
 - **L.5d feita (2026-12-15, T38) — ACEITE PENDENTE (para o usuário):** o martelo (adversário 5, dubstep a 140 BPM; a faixa sintetizada foi trocada pela de IA na M.3) com o **golpe pesado** (preparo de 2 batidas, só esquiva, 2 meios corações); ouvir a faixa em `C:/temp/lutador/escuta-m3/` (regra 5), aprovar nome e desenho e dizer se o golpe pesado se lê sem texto.
-- **M.3 feita (2026-12-15, T39) — ACEITE PENDENTE (para o usuário, no PC e no OPPO):** as faixas de IA já aprovadas (rap 92 BPM, funk 132, dubstep 140) entram nas lutas do Rebite, do Malandro e do Martelo; as sintetizadas saíram; a finta, o golpe pesado e a vida 50 do martelo foram preservados. **O que fazer:** (1) ouvir as grades com clique em `C:/temp/lutador/escuta-m3/` (a do dubstep, a 140 com sensação de 70, é o ponto a julgar); (2) gerar no site a faixa de IA do Pistão (~8 créditos, é gasto seu; depois vira a M.3b); (3) jogar as três lutas no OPPO; (4) anexar a prova do uso comercial (**REVISAR ANTES DE LANÇAR**; os termos de stableaudio.com já foram lidos, informado pelo usuário em chat em 2026-12-15); (5) decidir sobre o Vorbis (APK de desenvolvimento a 200 MB, [`decisoes.md`](decisoes.md) T39).
+- **M.3 feita (2026-12-15, T39) — ACEITE PENDENTE (para o usuário, no PC e no OPPO):** as faixas de IA já aprovadas (rap 92 BPM, funk 132, dubstep 140) entram nas lutas do Rebite, do Malandro e do Martelo; as sintetizadas saíram; a finta, o golpe pesado e a vida 50 do martelo foram preservados. **O que fazer:** (1) ouvir as grades com clique em `C:/temp/lutador/escuta-m3/` (a do dubstep, a 140 com sensação de 70, é o ponto a julgar); (2) gerar no site a faixa de IA do Pistão (~8 créditos, é gasto seu; depois vira a M.3b); (3) jogar as três lutas no OPPO; (4) decidir sobre o Vorbis (APK de desenvolvimento a 200 MB, [`decisoes.md`](decisoes.md) T39).
 - **Próxima entrega: o chefe** (D5: C; depende de 5 e 6 e do mapa de andamento do kit). A L.4g (cores e formas por gesto, D11), a L.4h
   (trilha de batidas, D10), a L.4k (sem anel), a L.4i (fúria em toque livre, D12 B) e a L.4j (bateria dobrada na pausa,
   D12 B etapa 2) foram feitas em 2026-12-15. O chefe está escolhido (D5: C); o mapa de andamento no kit só o bloqueia. Prompt no fim deste arquivo.
@@ -26,7 +26,7 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
   cima de bumbo e caixa, do começo ao fim; (2) ligar a "Fúria" e ouvir a pausa; (3) ouvir os golpes sobre a música, em
   especial os compassos 25 a 30, onde 5 golpes ficam com folga menor que 3 dB (aviso, não reprovação; a 0,4 dB o mais
   fraco). **O que responder:** "a grade está certa, a fúria e os golpes soam bem" ou o que mudar.
-- **M.2 feita (2026-12-15) — ACEITE PENDENTE (para o usuário, no OPPO) e REVISAR ANTES DE LANÇAR:** o Pião luta ao rock de IA a 126 BPM
+- **M.2 feita (2026-12-15) — ACEITE PENDENTE (para o usuário, no OPPO):** o Pião luta ao rock de IA a 126 BPM
   (`PiaoRock`, camadas Música/Golpe/Fúria, pauta `blowsperminute.song/2` pelo importador de sempre; janelas e vida do Pião
   intactas, como dado). A faixa sintetizada antiga (`Faixa3_Piao_*`, `faixa_piao.py`) saiu. PASS configure; EditMode 102/102;
   isolamento PASS; robôs de pauta PASS (4 pautas, 20 sementes, 0 falhas); PASS android build (APK de desenvolvimento
@@ -38,13 +38,13 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
   [`luta/m2-piao-oppo.png`](luta/m2-piao-oppo.png); app removido do aparelho. Comando: `am start -n
   com.jungledegree.blowsperminute.dev/com.unity3d.player.UnityPlayerGameActivity --es devicerun 1 --es devicerun.warmup 10 --es
   devicerun.seconds 60 --es unity "'-bpmOpponent piao'"`. **Aceite do usuário:** jogar uma luta inteira com o Pião no
-  OPPO e aprovar a música, os golpes audíveis e a sincronia. A faixa só vale para desenvolvimento; ver a pendência C2PA abaixo.
-- **REVISAR ANTES DE LANÇAR: prova do uso comercial** (D13; C2PA fechada e termos de stableaudio.com lidos pelo usuário em 2026-12-15, informado em chat): a M.2 e qualquer faixa do Stable Audio no jogo esperam essa prova
+  OPPO e aprovar a música, os golpes audíveis e a sincronia. Uso comercial confirmado (ver abaixo).
+- **Uso comercial do Stable Audio: confirmado pelo usuário em 2026-12-15** (D13; fato fechado, sem item aberto). A C2PA não pode ser removida de propósito por nenhuma ferramenta nossa; as faixas derivadas seguem com SHA-256 registrado
   (lista em [`licencas.md`](licencas.md#verificação-antes-do-lançamento-faixas-do-stable-audio)).
   A L.5c pode seguir com faixa sintetizada.
-- **M.ia, os quatro estilos aprovados na escuta do usuário (2026-12-15):** rock, rap, funk e dubstep do Stable Audio ("gostei muito"). Falta: conferir a grade do funk (clipa, 30 ms) e do dubstep (140 em meio tempo) antes da pauta; os termos do site já foram lidos pelo usuário (2026-12-15, informado em chat), falta só a prova do uso comercial.
+- **M.ia, os quatro estilos aprovados na escuta do usuário (2026-12-15):** rock, rap, funk e dubstep do Stable Audio ("gostei muito"). Falta: conferir a grade do funk (clipa, 30 ms) e do dubstep (140 em meio tempo) antes da pauta; os termos do site já foram lidos pelo usuário (2026-12-15, informado em chat), uso comercial confirmado pelo usuário em 2026-12-15 (sem item aberto).
 - **M.ia, 3 faixas novas medidas (2026-12-15):** rap 92,0 BPM, funk 131,9 (deriva 30 ms, clipa), dubstep 70,0 = meio tempo de 140; escuta por gênero pendente do usuário (`docs/ia-teste-musica.md`).
-- **M.ia ouvida (2026-12-15): Stable Audio aprovado no rock** (parece rock, sente o tempo, ouviria a luta inteira; BPM 126,0 fixo). **Falta só** o usuário confirmar se o plano Free do stableaudio.com permite uso comercial em jogo (`docs/licencas.md`); sem isso nada entra no jogo.
+- **M.ia ouvida (2026-12-15): Stable Audio aprovado no rock** (parece rock, sente o tempo, ouviria a luta inteira; BPM 126,0 fixo). Uso comercial em jogo confirmado pelo usuário em 2026-12-15 (`docs/licencas.md`); sem item aberto.
 - **(antes da escuta) ACEITE DA M.ia (teste de música por IA, 2026-12-15):** licenças lidas nas páginas oficiais
   (Stable Audio e Suno, em `docs/licencas.md`), registro de gasto criado (`docs/gasto-ia.md`, acumulado 0,00 €), prompt de rock
   126 BPM e passos exatos em [`docs/ia-teste-musica.md`](ia-teste-musica.md). **Falta o usuário:** gerar as faixas (grátis primeiro:

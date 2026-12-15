@@ -1205,8 +1205,8 @@ menos de 5% de quadros acima de 50 ms), e o uso de memória pode variar por faix
 - **O que:** `OpponentSpec` do Pião aponta para `PiaoRock` (3 camadas: Música, Golpe, Fúria; o importador já aceitava número livre de
   camadas e o `StageBuilder` usa o máximo). Janelas, vida e stamina intactas. `Faixa3_Piao_*` e `faixa_piao.py` removidos, sem código
   morto; o teste das camadas passa a ser por faixa (3 no rock, 5 nas sintetizadas).
-- **Por quê:** estudo de faixas de IA, seção 8; uso em desenvolvimento liberado pelo usuário. A licença de lançamento segue em
-  revisão (C2PA, termos do stableaudio.com): a faixa **não** está liberada para a loja (`licencas.md`).
+- **Por quê:** estudo de faixas de IA, seção 8; uso em desenvolvimento liberado pelo usuário. Licença: uso comercial confirmado
+  pelo usuário em 2026-12-15 e C2PA fechada (`licencas.md`).
 - **Medido [OPPO CPH2791, `-bpmOpponent piao` + `devicerun`, 2 rodadas, 2026-12-15]:** quadro p95 16,536/16,537 ms, máximo 49,6/33,1 ms,
   0 quadros > 50 ms, perdidos 0,15%/0,10%, `alloc_frames` 0, CPU main p95 6,09/6,75 ms, GPU p95 3,36/3,33 ms; PSS 471–488 MB (`dumpsys
   meminfo`, acima do alarme de 450 MB, que só avisa); APK de desenvolvimento 209.808.151 bytes. Não é o gate da fazenda.
@@ -1245,7 +1245,7 @@ menos de 5% de quadros acima de 50 ms), e o uso de memória pode variar por faix
 - **Malandro (132 BPM):** 31 compassos = 56,364 s, golpe `feint`.
 - **Martelo (140 BPM, sensação de meio tempo):** o dubstep da IA se sente a 70, mas a pauta fica na **grade de 140** (a medida do kit e o juiz usam a batida de 140; o preparo de 2 batidas = 857 ms). Novidade da ficha: `measureFromBar` (a medida de grade só olha a partir do compasso 7, onde a faixa estabiliza) e o fim de 6 compassos; 29 compassos = 49,714 s, 22 golpes, golpes só nos passos 0 e 8 (`impact: heavy`). Vida 50 reavaliada: a luta perfeita ainda nocauteia o martelo na pausa (teste `ThePerfectFightKnocksTheOpponentOutInThePause` passa; com 22 golpes e 22 de stamina o robô sobrevive aos 11 golpes pesados antes da pausa), então **a vida continua 50**.
 - **Ferramenta:** `prepara_faixa.py` ganhou `impact`, `genre`, `measureFromBar` e `music` (trechos com emenda); 31 testes Python. Nada tira o bloco C2PA de propósito (regra do e-mail do Stability, 2026-12-15); corte, laço, conversão e normalização são permitidos.
-- **Licenças:** SHA-256 dos arquivos derivados (Música, Golpe, Fúria de cada faixa e `_Song.json`) em [`licencas.md`](licencas.md); "REVISAR ANTES DE LANÇAR" continua só para anexar a prova do uso comercial (termos de stableaudio.com lidos pelo usuário em 2026-12-15, informado em chat). Gasto 0,00 € ([`gasto-ia.md`](gasto-ia.md)).
+- **Licenças:** SHA-256 dos arquivos derivados (Música, Golpe, Fúria de cada faixa e `_Song.json`) em [`licencas.md`](licencas.md); uso comercial do Stable Audio confirmado pelo usuário em 2026-12-15 (fato fechado, sem item aberto); a C2PA não pode ser removida de propósito por nenhuma ferramenta nossa. Gasto 0,00 € ([`gasto-ia.md`](gasto-ia.md)).
 - **Validação:** PASS configure; EditMode 112/112; robôs de pauta e isolamento PASS; PASS android build. **Tamanho do APK de desenvolvimento:** 200.240.657 bytes (Painel da M.2: 184.949.950; o APK da M.2 medido no OPPO na T36: 209.808.151, outra compilação, então a comparação direta não vale). Chegou ao limiar de ~200 MB: **a conversão das camadas para Vorbis fica registrada como decisão para uma entrega K do kit** (importador de áudio comprimido); este jogo não escreve no kit.
 - **Medido [OPPO CPH2791, `-bpmOpponent <rebite|malandro|martelo>` + `devicerun`, luta inteira depois do impulso de abertura; o robô nocauteia antes do fim da faixa, por isso 44,4 s / 31,7 s / 28,9 s medidos]:**
 
@@ -1256,4 +1256,4 @@ menos de 5% de quadros acima de 50 ms), e o uso de memória pode variar por faix
 | Martelo (dubstep) | 16,537 ms | 16,539 ms | 0 | 0 | 0 | 4,75 ms | 3,26 ms | 459 MB |
 
   PSS acima do alarme de 450 MB só avisa (lido por `dumpsys meminfo` depois da luta). Não é o gate da fazenda. A primeira rodada do malandro não deixou resultado (o log mostra a queda de um app de outro jogo no aparelho no mesmo momento [I: causa não provada]); repetida, passou. Sem capturas de tela nesta entrega (a captura por redirecionamento do PowerShell saiu corrompida). App removido do aparelho.
-- **Pendente (usuário):** (1) ouvir as grades com clique em `C:/temp/lutador/escuta-m3/` (funk, dubstep e rap; a grade do dubstep a 140 com sensação de 70 é o ponto a julgar); (2) gerar no site a faixa de IA do Pistão (~8 créditos; gasto do usuário, nada foi gasto aqui) para a M.3b; (3) anexar a prova do uso comercial (os termos já foram lidos); (4) jogar cada luta no OPPO; (5) decidir sobre o Vorbis (APK a ~200 MB).
+- **Pendente (usuário):** (1) ouvir as grades com clique em `C:/temp/lutador/escuta-m3/` (funk, dubstep e rap; a grade do dubstep a 140 com sensação de 70 é o ponto a julgar); (2) gerar no site a faixa de IA do Pistão (~8 créditos; gasto do usuário, nada foi gasto aqui) para a M.3b; (3) jogar cada luta no OPPO; (4) decidir sobre o Vorbis (APK a ~200 MB).
