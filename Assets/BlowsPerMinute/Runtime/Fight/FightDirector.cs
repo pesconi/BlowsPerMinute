@@ -98,6 +98,8 @@ namespace JungleDegree.BlowsPerMinute
         [SerializeField] private StageMoment moment = StageMoment.Live;
         [Tooltip("The kit's device-run recorder: when the farm opens the app with its extras, one fight plays by itself and is measured.")]
         [SerializeField] private DeviceRunRecorder deviceRun;
+        [Tooltip("The opponent the farm fights (its definition's name): the farm cannot pass launch arguments, and the boss is the heaviest fight.")]
+        [SerializeField] private string deviceRunOpponent = "Rei";
 
         private OpponentRig opponent;
         private int chosen;
@@ -180,7 +182,9 @@ namespace JungleDegree.BlowsPerMinute
 
             string[] arguments = Environment.GetCommandLineArgs();
             int askedId = Debug.isDebugBuild ? OpponentChoice.FromArguments(arguments, Array.ConvertAll(roster, rig => rig.Definition.name)) : -1;
-            Prepare(askedId >= 0 ? askedId : OpponentChoice.Load(roster.Length));
+            bool onFarm = deviceRun != null && deviceRun.IsDeviceRun;
+            int farmId = onFarm ? Array.FindIndex(roster, rig => string.Equals(rig.Definition.name, deviceRunOpponent, StringComparison.OrdinalIgnoreCase)) : -1;
+            Prepare(askedId >= 0 ? askedId : farmId >= 0 ? farmId : OpponentChoice.Load(roster.Length));
             StageMoment asked = StageMoments.FromArguments(arguments, out string error);
             if (error != null)
             {
