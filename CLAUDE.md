@@ -24,7 +24,11 @@ entregas: [`jogo-novo.md`](../studiokit/docs/jogo-novo.md).
    2026-12-09; estúdio de uma pessoa: provar que não trava, sem perseguir perfeição). Uma luta inteira jogada pelo robô,
    depois do impulso de abertura, nos três aparelhos da D7 na Developer Device Platform do Google (fraco Galaxy A06,
    médio Galaxy A36 5G, forte Pixel 9): quadro p95 ≤ 16,7 ms, nenhum quadro > 50 ms, < 5% de quadros perdidos,
-   PSS ≤ 450 MB, sem alocação por quadro, o app não fecha; CPU e GPU registradas, sem reprovar. Uma rodada por aparelho
+   sem alocação por quadro, o app não fecha nem morre por falta de memória; CPU e GPU registradas, sem reprovar.
+   **Memória é alarme, não limite** (usuário, 2026-12-15; D24b do kit, `gate-fazenda.md`): o PSS é medido e registrado em toda
+   rodada, com alarme de referência de 450 MB (`--pss-alarm-mb 450` no `devicerun`, só avisa, nunca reprova); o uso pode variar
+   por faixa de aparelho (qualidade adaptativa). A aprovação é a fazenda nos 3 aparelhos. O build final com anúncios reais é
+   medido no OPPO por orientação, não bloqueio. Uma rodada por aparelho
    (reprovou: mais duas, vale 2 de 3), **só nos marcos** (antes da L.5, depois do chefe, antes da loja). **Sem queda
    para 30 fps durante a luta** (o `FrameRateGovernor` do kit não pode baixar a taxa no round). O OPPO CPH2791 (série
    `3B161Q017KU00000`) é o aparelho do dia a dia e do que precisa de mão humana; é compartilhado com outros jogos:

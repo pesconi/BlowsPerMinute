@@ -1184,3 +1184,18 @@ Executa a etapa "piloto antes" da D13 (C). Só para o usuário ouvir; nada entra
   teclado, coro de robô e 808 com mais harmônicos; dubstep com growl mais modulado e camada "screech". Mesmas medidas, mesmos limites [I]
   (a rodada 2 não foi ouvida por ninguém; a afinação é por conhecimento do gênero, não por escuta). A rodada 1 está no commit 2d0d785.
 
+
+### 2026-12-15 — T35 — Memória é alarme, a aprovação é a fazenda nos 3 aparelhos (regra 3, D24b do kit) — decidida pelo usuário
+
+Palavras do usuário (2026-12-15): "esse limite de 450 é legal e entendo, mas é algo estipulado por nós... ao invés de ser um valor
+fixo estamos atrás de rodar o aplicativo com qualidade em modelos distintos (fraco, médio, forte) isso que é o que importa no fim
+do dia." Texto confirmado para todos os jogos mobile: "Na regra 3, o PSS ≤ 450 MiB deixa de ser limite fixo e vira alarme. O jogo é
+aprovado pela fazenda de celulares nos 3 aparelhos (app não fecha, sem morte por falta de memória, 30 qps, quadro p95 ≤ 33,3 ms e
+menos de 5% de quadros acima de 50 ms), e o uso de memória pode variar por faixa de aparelho pela qualidade adaptativa."
+- **Aplicado aqui:** só a parte da memória. O critério de quadros deste jogo **continua o dele** (60 fps, p95 ≤ 16,7 ms, nenhum quadro
+  > 50 ms, < 5% perdidos, sem queda para 30 na luta; D7), não o de 30 qps do texto geral.
+- **Memória:** PSS medido e registrado em toda rodada; 450 MB fica como alarme de referência (`--pss-alarm-mb 450` no `devicerun`: só
+  avisa, nunca reprova); pode variar por faixa; o `--criteria` dos comandos não leva mais `pss_max_mb`. App que fecha ou morre por
+  falta de memória continua reprovando (`crashed==1`). Build final com anúncios reais: medido no OPPO por orientação, não bloqueio.
+- **Textos atualizados:** `CLAUDE.md` (regra 3), `.claude/sessao.md`, aceites e comandos da L.4a/L.4f em `plano-de-entregas.md`,
+  nota do `estudo-faixas-ia-no-jogo.md`. As decisões e medições antigas (D7, T-anteriores, tabelas) ficam como registro histórico.

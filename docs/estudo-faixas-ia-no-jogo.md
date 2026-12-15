@@ -146,7 +146,7 @@ tempo de carga, que cresce porque o telefone descomprime.
   mono); 16 MB com 3 camadas mono; 21 MB com a mistura estéreo [C].
 - **Carregar só a luta atual:** nem o jogo nem o kit chamam `LoadAudioData`/`UnloadAudioData`, e os clipes são
   pré-carregados; é provável que todas as músicas fiquem na memória juntas [I]. Com seis lutas seriam ~100 MB mono ou
-  ~140 MB estéreo [C], contra o limite de 450 MB. Medir antes de mexer; se confirmar, carregar ao escolher o adversário.
+  ~140 MB estéreo [C], contra o alarme de 450 MB (D24b: alarme, não limite). Medir antes de mexer; se confirmar, carregar ao escolher o adversário.
 - **Durante a luta nada muda:** o som já está descomprimido e agendado no relógio de áudio. Menos camadas é menos mistura.
 - **Mono ou estéreo:** começar em mono, que é o que o kit faz hoje. A perda medida é pequena (até 0,74 dB), mas quem
   aprovou ouviu em estéreo: a página da M.1 mostra os dois.

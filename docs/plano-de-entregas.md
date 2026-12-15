@@ -346,7 +346,7 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
   o resultado aparece; sem os extras, abre normal. Rodar nos três aparelhos da D7 com o critério dela e conferir as
   capturas dos sinais da L.4a contra a lista "low-cost".
 - **Aceite:** configuração, EditMode, isolamento e APK passando; nos três aparelhos, quadro p95 ≤ 16,7 ms, nenhum
-  > 50 ms, < 5% perdidos, PSS ≤ 450 MB, sem alocação por quadro, app sem fechar, robô vencendo (2 de 3 rodadas);
+  > 50 ms, < 5% perdidos, sem alocação por quadro, app sem fechar (PSS só alarme em 450 MB), robô vencendo (2 de 3 rodadas);
   capturas sem nada da lista "low-cost" (serrilhado das cordas em 720p no A06 incluso).
 - **Feito (2026-12-09):** kit em 0.36.1; `DeviceRunRecorder` na cena (objeto "Device Run", montado pelo
   `StageBuilder`), `FightDirector` com a corrida = robô (cada golpe da pauta respondido no tempo), sem gravar nada do
@@ -375,7 +375,7 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
   `python Tools~/devicerun/devicerun.py run --app <APK> --test C:\temp\devicerun\devicerun-test.apk --package
   com.jungledegree.blowsperminute.dev --devices a06-35,a36xq-35,tokay-35 --warmup 10 --seconds 150 --shots
   9+18+30+40+50+53 --label l4a-fN --timeout-min 10 --out C:\temp\lutador\farm-rN --criteria
-  "frame_p95_ms<=16.7,frames_over_50==0,missed_pct<5,pss_max_mb<=450,alloc_frames==0,crashed==0"`; o veredito da T18
+  "frame_p95_ms<=16.7,frames_over_50==0,missed_pct<5,alloc_frames==0,crashed==0" --pss-alarm-mb 450`; o veredito da T18
   por `devicerun.py verdict --results C:\temp\lutador\farm-rN\files --criteria "frame_p95_ms<16.75,..."`. Resultados
   e capturas em `C:\temp\lutador\farm-r1..r3`. Diagnóstico da alocação no OPPO com os mesmos extras
   (`am start ... --es devicerun 1 --es devicerun.warmup 10 --es devicerun.seconds 150`): 13 → 0 quadros.
@@ -494,8 +494,8 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
 - **Escopo:** zerar o quadro com 24 bytes alocados visto na L.4b; rodar uma luta inteira pelo robô nos três aparelhos da
   D7; no A06, comparar com a cena vazia se o quadro ficar em ~17,6 ms (T21).
 - **Aceite:** configuração, EditMode, isolamento e APK passando; alocação zero no OPPO; nos três aparelhos, o critério da
-  D7 (p95 ≤ 16,7 ms na precisão da T18, nenhum quadro > 50 ms, < 5% perdidos, PSS ≤ 450 MB, sem alocação por quadro, o
-  app não fecha); no A06, o p95 julgado pelo período real da tela se a cena vazia der os mesmos ~17,6 ms (T21).
+  D7 (p95 ≤ 16,7 ms na precisão da T18, nenhum quadro > 50 ms, < 5% perdidos, sem alocação por quadro, o
+  app não fecha; PSS só alarme em 450 MB); no A06, o p95 julgado pelo período real da tela se a cena vazia der os mesmos ~17,6 ms (T21).
 - **Feito:** a alocação era a primeira leitura de `.transform` do brilho do punho esquerdo, no primeiro ensaio dele (o
   Unity cria o objeto gerenciado de 24 bytes nessa hora; batida 25,85 da faixa 1). O `OpponentRig` guarda os dois
   transforms na carga. No OPPO (`3B161Q017KU00000`), com os extras da corrida: antes 1 quadro e 24 bytes, depois 0
@@ -514,7 +514,7 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
   `python -u -B devicerun.py run --app C:\temp\lutador\BlowsPerMinute-l4f.apk --test C:\temp\devicerun\devicerun-test.apk
   --package com.jungledegree.blowsperminute.dev --devices a06-35,a36xq-35,tokay-35 --warmup 10 --seconds 150 --shots
   9+18+30+40+50+53 --label l4f-r1 --timeout-min 10 --out C:\temp\lutador\farm-l4f-r1 --criteria
-  "frame_p95_ms<16.75,frames_over_50==0,missed_pct<5,pss_max_mb<=450,alloc_frames==0,crashed==0"` (o APK de teste sai
+  "frame_p95_ms<16.75,frames_over_50==0,missed_pct<5,alloc_frames==0,crashed==0" --pss-alarm-mb 450` (o APK de teste sai
   de `build_test_apk.py`); cena vazia: o mesmo comando com `--app C:\temp\lutador\l4f-empty.apk --devices a06-35
   --seconds 40 --label l4f-vazia --out C:\temp\lutador\farm-l4f-empty` (APK de uma cena só com câmera, o
   `DeviceRunRecorder` e 60 fps, gerado por um script temporário que não fica no repositório); veredito do A06:

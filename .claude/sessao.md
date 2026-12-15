@@ -67,7 +67,7 @@ repositório: `CLAUDE.md`.
 - Revisor: fable
 - Qualidade: além do padrão de `decisao.md` seção 5 — padrão de arte do estúdio desde a primeira versão (nada
   "low-cost" mostrado; formas simples só para medir dentro da sessão); **60 fps com o gate enxuto da D7** (quadro p95 ≤
-  16,7 ms, nenhum quadro > 50 ms, < 5% perdidos, PSS ≤ 450 MB, sem alocação por quadro, sem queda para 30 na luta),
+  16,7 ms, nenhum quadro > 50 ms, < 5% perdidos, sem alocação por quadro, sem morte por memória (PSS é alarme em 450 MB, não limite), sem queda para 30 na luta),
   só nos marcos; estúdio de uma pessoa: provar que não trava, sem perseguir perfeição;
   a música manda (relógio de áudio, sons da batida agendados, toque pela hora do evento); pautas conferidas pelos robôs
   do kit; nada de `Instantiate`/`Destroy` em runtime; reuso só pelo pacote; `.meta` sempre junto.
