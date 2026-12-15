@@ -41,6 +41,8 @@ namespace JungleDegree.BlowsPerMinute
         [SerializeField, Range(0f, 0.1f)] private float beatSquash = 0.025f;
         [Tooltip("How far the head nods on a beat (degrees).")]
         [SerializeField, Range(0f, 10f)] private float beatNod = 3f;
+        [Tooltip("Degrees the head is kicked to the side by a fury blow, alternating left and right.")]
+        [SerializeField, Range(0f, 40f)] private float blowKick = 14f;
         [Tooltip("How far the dazed head rolls side to side (degrees).")]
         [SerializeField, Range(0f, 20f)] private float dazedRoll = 8f;
 
@@ -57,6 +59,7 @@ namespace JungleDegree.BlowsPerMinute
         private Vector3 haloScale;
         private Vector3 steamScale;
         private Vector3 sparksScale;
+        private bool sparksFromDamage;
         private int damage;
         private bool angry;
         private bool ready;
@@ -210,13 +213,16 @@ namespace JungleDegree.BlowsPerMinute
                     damagePieces[i].enabled = visible;
                 }
             }
+
+            sparksFromDamage = sparks != null && sparks.enabled;
         }
 
         /// <summary>
         /// The figure at a strike motion, a hurt recoil and a dazed slump (0..1 each), the beat's pulse (0..1) and the song
-        /// beat (for the dazed sway).
+        /// beat (for the dazed sway). <paramref name="blowSide"/> (−1 / +1, 0 none) is the side a fury blow kicks the head to and
+        /// makes the sparks fly while it lasts.
         /// </summary>
-        public void Show(StrikeMotion motion, float hurt, float dazed, float pulse, double beat)
+        public void Show(StrikeMotion motion, float hurt, float dazed, float pulse, double beat, int blowSide = 0)
         {
             if (!ready)
             {
@@ -258,7 +264,7 @@ namespace JungleDegree.BlowsPerMinute
             float squashXZ = 1f / Mathf.Sqrt(squashY);
             root.localScale = new Vector3(squashXZ, squashY, squashXZ);
             float sway = dazed * dazedRoll * Mathf.Sin((float)(beat * System.Math.PI * 0.5d));
-            head.localRotation = Quaternion.Euler(beatNod * pulse * (1f - dazed), 0f, sway);
+            head.localRotation = Quaternion.Euler(beatNod * pulse * (1f - dazed), blowSide * blowKick * hurt, sway);
 
             float heat = Mathf.Max(windUp, strike) * (1f - dazed);
             Color idle = angry ? definition.EyeAngry : definition.EyeIdle;
@@ -268,9 +274,16 @@ namespace JungleDegree.BlowsPerMinute
             // Angry, it fumes: a low puff that swells on every beat.
             float fume = angry ? 0.35f + 0.25f * Mathf.Clamp01(pulse) : 0f;
             ShowScaled(steam, steamScale, Mathf.Max(Mathf.Max(Mathf.Clamp01(motion.Puff), 0.6f * hurt), fume));
-            if (sparks != null && sparks.enabled)
+            if (sparks != null)
             {
-                ShowSparks(beat);
+                if (sparksFromDamage)
+                {
+                    ShowSparks(beat);
+                }
+                else
+                {
+                    ShowBlowSparks(hurt, blowSide);
+                }
             }
         }
 
@@ -284,6 +297,23 @@ namespace JungleDegree.BlowsPerMinute
             Transform t = sparks.transform;
             t.localScale = sparksScale * amount;
             t.localRotation = Quaternion.Euler(0f, 0f, (float)(System.Math.Floor(beat * 2d) * 47d % 360d));
+        }
+
+        // A fury blow throws a burst of sparks even where the damage stages have none on show.
+        private void ShowBlowSparks(float hurt, int blowSide)
+        {
+            bool visible = blowSide != 0 && hurt > 0.2f;
+            if (sparks.enabled != visible)
+            {
+                sparks.enabled = visible;
+            }
+
+            if (visible)
+            {
+                Transform t = sparks.transform;
+                t.localScale = sparksScale * hurt;
+                t.localRotation = Quaternion.Euler(0f, 0f, blowSide * 40f + hurt * 90f);
+            }
         }
 
         private static void ShowScaled(Renderer renderer, Vector3 full, float amount)

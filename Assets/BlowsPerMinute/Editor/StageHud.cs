@@ -281,7 +281,7 @@ namespace JungleDegree.BlowsPerMinute.Editor
             ClayUi.AddInkLine(furyHint, StageArt.Ink, 3f);
             TextMeshProUGUI furyLine = builder.Caption("Text", furyHint.transform, new Vector2(0.5f, 0.5f), Vector2.zero,
                 new Vector2(860f, 96f), 58f, Color.white, false);
-            furyLine.text = "TOQUE EM TODA BATIDA!";
+            furyLine.text = "TOQUE! NA BATIDA, DOBRO!";
             furyHint.gameObject.SetActive(false);
 
             // The words that pop on a defence, a counter, a fury blow.

@@ -165,5 +165,7 @@ MonoBehaviour:
   staminaPerParry: 1
   counterDamage: 3
   counterDamagePerfect: 4
-  furyDamage: 3
-  furyDamagePerfect: 4
+  furyDamage: 1
+  furyDamagePerfect: 2
+  furyTightMs: 60
+  furyMaxBlowsPerBeat: 4

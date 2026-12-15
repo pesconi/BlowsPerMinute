@@ -22,7 +22,7 @@ namespace JungleDegree.BlowsPerMinute
         Fury = 4,
 
         /// <summary>A tap in the lethargy too far from a free beat.</summary>
-        FuryMiss = 5,
+        Blow = 5,
 
         /// <summary>
         /// A tap or a swipe close to a strike that it could not count for (T25): <see cref="FightReply.Verdict"/> early or
@@ -181,6 +181,9 @@ namespace JungleDegree.BlowsPerMinute
         private readonly Outcome[] outcomes;
         private readonly HitVerdict[] verdicts;
         private readonly bool[] furyUsed;
+        private readonly byte[] furyBlows;
+        private readonly double furyTight;
+        private readonly int furyMaxBlows;
         private readonly int[] counterEvents;
         private readonly double[] errors;
         private readonly FightAnswer[] answers;
@@ -256,7 +259,10 @@ namespace JungleDegree.BlowsPerMinute
             Histogram = new ErrorHistogram(HistogramBinSeconds, HistogramRangeSeconds);
             outcomes = new Outcome[map.EventCount];
             verdicts = new HitVerdict[map.EventCount];
-            furyUsed = new bool[pauseEndBeat - pauseFirstBeat];
+            furyUsed = new bool[2 * (pauseEndBeat - pauseFirstBeat)];
+            furyBlows = new byte[pauseEndBeat - pauseFirstBeat];
+            furyTight = tuning.FuryTightMs * 0.001d;
+            furyMaxBlows = tuning.FuryMaxBlowsPerBeat;
             counterEvents = new int[map.EventCount];
             errors = new double[map.EventCount + furyUsed.Length];
             answers = new FightAnswer[2 * (map.EventCount + furyUsed.Length)];
@@ -372,6 +378,7 @@ namespace JungleDegree.BlowsPerMinute
             Array.Clear(outcomes, 0, outcomes.Length);
             Array.Clear(verdicts, 0, verdicts.Length);
             Array.Clear(furyUsed, 0, furyUsed.Length);
+            Array.Clear(furyBlows, 0, furyBlows.Length);
             applyNext = counterHead = counterCount = errorCount = noteHead = noteCount = answerCount = 0;
             pauseBegun = pauseEnded = endNoted = false;
         }
@@ -513,8 +520,7 @@ namespace JungleDegree.BlowsPerMinute
 
         private FightReply Logged(FightReply reply, FightKind kind, bool tap)
         {
-            bool named = reply.EventIndex >= 0 || reply.Kind == ReplyKind.Fury
-                || (reply.Kind == ReplyKind.FuryMiss && Math.Abs(reply.ErrorSeconds) < 0.5d * secondsPerBeat);
+            bool named = reply.EventIndex >= 0 || reply.Kind == ReplyKind.Fury;
             if (named && answerCount < answers.Length)
             {
                 answers[answerCount++] = new FightAnswer(reply.Kind, kind, tap, reply.ErrorSeconds);
@@ -656,28 +662,49 @@ namespace JungleDegree.BlowsPerMinute
             return new FightReply(ReplyKind.Wrong, HitVerdict.None, best, songSeconds - map.Seconds(best), 0);
         }
 
+        /// <summary>
+        /// Free-tap fury: every tap in the pause is a blow. One that meets an unused beat or half beat inside the tight window
+        /// lands "em cheio" (timed, twice the damage, feeds the calibration); the others are loose blows. Past the per-beat
+        /// cap a blow takes no life but still sounds and shows.
+        /// </summary>
         private FightReply FuryTap(double songSeconds, double beat)
         {
-            long nearest = (long)Math.Floor(beat + 0.5d);
-            double error = songSeconds - nearest * secondsPerBeat;
-            double distance = Math.Abs(error);
-            long slot = nearest - pauseFirstBeat;
-            if (slot < 0 || slot >= furyUsed.Length || furyUsed[slot] || distance > furyWindows.Good)
+            long half = (long)Math.Floor(beat * 2d + 0.5d);
+            double error = songSeconds - half * 0.5d * secondsPerBeat;
+            long slot = half - 2L * pauseFirstBeat;
+            long beatSlot = (long)Math.Floor(beat) - pauseFirstBeat;
+            bool inPause = beatSlot >= 0 && beatSlot < furyBlows.Length;
+            if (inPause && slot >= 0 && slot < furyUsed.Length && !furyUsed[slot] && Math.Abs(error) <= furyTight)
             {
-                return new FightReply(ReplyKind.FuryMiss, HitVerdict.None, -1, error, 0);
+                furyUsed[slot] = true;
+                if (furyBlows[beatSlot] < byte.MaxValue)
+                {
+                    furyBlows[beatSlot]++;
+                }
+
+                AddError(error);
+                return Blown(ReplyKind.Fury, HitVerdict.Perfect, error, Score.Fury(true));
             }
 
-            furyUsed[slot] = true;
-            bool perfect = distance <= furyWindows.Perfect;
-            AddError(error);
-            int damage = Score.Fury(perfect);
+            int damage = 0;
+            if (inPause && furyBlows[beatSlot] < furyMaxBlows)
+            {
+                furyBlows[beatSlot]++;
+                damage = Score.Fury(false);
+            }
+
+            return Blown(ReplyKind.Blow, HitVerdict.None, error, damage);
+        }
+
+        private FightReply Blown(ReplyKind kind, HitVerdict verdict, double error, int damage)
+        {
             if (Score.IsOver && !endNoted)
             {
                 endNoted = true;
                 Note(FightNews.Ended, -1, HitVerdict.None, (int)Score.End);
             }
 
-            return new FightReply(ReplyKind.Fury, perfect ? HitVerdict.Perfect : HitVerdict.Good, -1, error, damage);
+            return new FightReply(kind, verdict, -1, error, damage);
         }
 
         private void AddError(double errorSeconds)

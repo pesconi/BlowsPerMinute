@@ -6,7 +6,7 @@ namespace JungleDegree.BlowsPerMinute
     public readonly struct FightTuning
     {
         public FightTuning(int strikeDamage, int life, int stamina, int staminaPerDodge, int staminaPerParry, int counterDamage,
-            int counterDamagePerfect, int furyDamage, int furyDamagePerfect)
+            int counterDamagePerfect, int furyDamage, int furyDamagePerfect, int furyTightMs = 60, int furyMaxBlowsPerBeat = 4)
         {
             StrikeDamage = strikeDamage;
             Life = life;
@@ -17,6 +17,8 @@ namespace JungleDegree.BlowsPerMinute
             CounterDamagePerfect = counterDamagePerfect;
             FuryDamage = furyDamage;
             FuryDamagePerfect = furyDamagePerfect;
+            FuryTightMs = furyTightMs;
+            FuryMaxBlowsPerBeat = furyMaxBlowsPerBeat;
         }
 
         /// <summary>Half hearts a strike that lands takes from the hero.</summary>
@@ -38,6 +40,12 @@ namespace JungleDegree.BlowsPerMinute
 
         public int FuryDamagePerfect { get; }
 
+        /// <summary>Half window, milliseconds, around a beat or half beat inside which a fury blow lands "em cheio".</summary>
+        public int FuryTightMs { get; }
+
+        /// <summary>Most blows per beat that still take life; the ones past it only sound and show.</summary>
+        public int FuryMaxBlowsPerBeat { get; }
+
         /// <summary>Null when the numbers make a fight, otherwise what is wrong.</summary>
         public string Validate()
         {
@@ -52,7 +60,7 @@ namespace JungleDegree.BlowsPerMinute
             }
 
             if (StaminaPerDodge < 0 || StaminaPerParry < 0 || CounterDamage < 0 || FuryDamage < 0
-                || CounterDamagePerfect < CounterDamage || FuryDamagePerfect < FuryDamage)
+                || CounterDamagePerfect < CounterDamage || FuryDamagePerfect < FuryDamage || FuryTightMs < 1 || FuryMaxBlowsPerBeat < 1)
             {
                 return "costs and damages must be positive, the perfect ones at least the good ones";
             }
@@ -193,7 +201,7 @@ namespace JungleDegree.BlowsPerMinute
             return Hurt(perfect ? tuning.CounterDamagePerfect : tuning.CounterDamage);
         }
 
-        /// <summary>A fury blow in the lethargy; returns the life it took (0 when the opponent is not lethargic).</summary>
+        /// <summary>A fury blow in the lethargy ("em cheio" when <paramref name="perfect"/>); returns the life it took (0 when the opponent is not lethargic).</summary>
         public int Fury(bool perfect)
         {
             if (IsOver || !Lethargic)

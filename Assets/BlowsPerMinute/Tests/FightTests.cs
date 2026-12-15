@@ -150,15 +150,64 @@ namespace JungleDegree.BlowsPerMinute.Tests
             PlayTo(referee, PauseFirst + 0.01d);
             Assert.IsTrue(referee.Score.Lethargic);
             int lifeBefore = referee.Score.OpponentLife;
-            FightReply fury = referee.Answer((int)FightKind.Straight, (PauseFirst + 1) * 0.5d + 0.02d);
-            Assert.AreEqual(ReplyKind.Fury, fury.Kind);
+            int errorsBefore = referee.ErrorCount;
+            double onBeat = (PauseFirst + 1) * 0.5d;
+            FightReply fury = referee.Answer((int)FightKind.Straight, onBeat + 0.02d);
+            Assert.AreEqual(ReplyKind.Fury, fury.Kind, "em cheio: inside the tight window of a beat");
             Assert.AreEqual(HitVerdict.Perfect, fury.Verdict);
             Assert.AreEqual(lifeBefore - 4, referee.Score.OpponentLife);
-            Assert.AreEqual(ReplyKind.FuryMiss, referee.Answer((int)FightKind.Straight, (PauseFirst + 1) * 0.5d + 0.03d).Kind,
-                "one blow a beat");
+            FightReply loose = referee.Answer((int)FightKind.Straight, onBeat + 0.03d);
+            Assert.AreEqual(ReplyKind.Blow, loose.Kind, "the beat is used: a loose blow");
+            Assert.AreEqual(3, loose.Damage);
+            Assert.IsFalse(loose.IsTimed, "a loose blow does not tune the latency");
+            FightReply half = referee.Answer((int)FightKind.Straight, onBeat + 0.25d + 0.01d);
+            Assert.AreEqual(ReplyKind.Fury, half.Kind, "the half beat is a beat too");
+            Assert.AreEqual(errorsBefore + 2, referee.ErrorCount, "only the em cheio taps are measured");
             PlayTo(referee, PauseEnd + 0.01d);
             Assert.IsFalse(referee.Score.Lethargic);
             Assert.AreEqual(4, referee.Score.OpponentStamina);
+        }
+
+        [Test]
+        public void FuryBlowsPastTheCapOfABeatTakeNoLife()
+        {
+            FightReferee referee = Referee(new FightTuning(1, 99, 4, 1, 1, 3, 4, 3, 4, 60, 2));
+            AnswerAllBefore(referee, PauseFirst);
+            PlayTo(referee, PauseFirst + 0.01d);
+            double onBeat = (PauseFirst + 1) * 0.5d;
+            Assert.AreEqual(4, referee.Answer((int)FightKind.Straight, onBeat).Damage);
+            Assert.AreEqual(3, referee.Answer((int)FightKind.Straight, onBeat + 0.05d).Damage);
+            int life = referee.Score.OpponentLife;
+            FightReply third = referee.Answer((int)FightKind.Straight, onBeat + 0.1d);
+            Assert.AreEqual(ReplyKind.Blow, third.Kind);
+            Assert.AreEqual(0, third.Damage, "past the cap of two a beat");
+            Assert.AreEqual(life, referee.Score.OpponentLife);
+        }
+
+        [Test]
+        public void ATapOutsideTheTightWindowIsALooseBlowAndATapOutsideThePauseIsNotABlow()
+        {
+            FightReferee referee = Referee(new FightTuning(1, 99, 4, 1, 1, 3, 4, 3, 4, 40, 4));
+            AnswerAllBefore(referee, PauseFirst);
+            PlayTo(referee, PauseFirst + 0.01d);
+            double onBeat = (PauseFirst + 1) * 0.5d;
+            Assert.AreEqual(ReplyKind.Blow, referee.Answer((int)FightKind.Straight, onBeat + 0.05d).Kind, "past 40 ms");
+            Assert.AreEqual(ReplyKind.Fury, referee.Answer((int)FightKind.Straight, onBeat - 0.035d).Kind, "35 ms early still counts");
+        }
+
+        [Test]
+        public void PerfectFuryOnEveryHalfBeatKnocksTheOpponentOutInThePause()
+        {
+            // 4 beats = 8 half beats of 4 life each.
+            FightReferee referee = Referee(Tuning(life: 32, stamina: 4));
+            AnswerAllBefore(referee, PauseFirst);
+            PlayTo(referee, PauseFirst + 0.01d);
+            for (int half = 2 * PauseFirst; half < 2 * PauseEnd && !referee.Score.IsOver; half++)
+            {
+                referee.Answer((int)FightKind.Straight, half * 0.25d);
+            }
+
+            Assert.AreEqual(FightEnd.KnockOut, referee.Score.End);
         }
 
         [Test]
@@ -259,6 +308,7 @@ namespace JungleDegree.BlowsPerMinute.Tests
             var referee = new FightReferee(map, FightCharts.RulesOf(opponent), opponent.Tuning, pauseFirst, pauseEnd, end);
             int next = 0;
             double koBeat = -1d;
+            long lastHalf = -1;
             for (double beat = 0d; beat < end + 1d && koBeat < 0d; beat += 0.02d)
             {
                 double seconds = beat * referee.SecondsPerBeat;
@@ -268,9 +318,11 @@ namespace JungleDegree.BlowsPerMinute.Tests
                     next++;
                 }
 
-                if (referee.Score.Lethargic && System.Math.Abs(beat - System.Math.Round(beat)) < 0.011d)
+                long half = (long)System.Math.Round(beat * 2d);
+                if (referee.Score.Lethargic && half != lastHalf && System.Math.Abs(beat * 2d - half) < 0.021d)
                 {
-                    referee.Answer((int)FightKind.Straight, System.Math.Round(beat) * referee.SecondsPerBeat);
+                    lastHalf = half;
+                    referee.Answer((int)FightKind.Straight, half * 0.5d * referee.SecondsPerBeat);
                 }
 
                 referee.Update(seconds);

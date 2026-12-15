@@ -46,6 +46,9 @@ namespace JungleDegree.BlowsPerMinute
         /// <summary>Side of the last dodge: −1 left, +1 right, 0 a duck or a hop.</summary>
         public int DodgeSide { get; private set; } = -1;
 
+        /// <summary>Side of the last blow the hero landed (−1 / +1, alternating): the way the opponent's head is kicked.</summary>
+        public int BlowSide { get; private set; } = 1;
+
         /// <summary>True when the last dodge was a hop over a low sweep.</summary>
         public bool Hopping { get; private set; }
 
@@ -54,6 +57,7 @@ namespace JungleDegree.BlowsPerMinute
         {
             dodge = parry = jab = recoil = hurt = flash = dazed = default;
             DodgeSide = -1;
+            BlowSide = 1;
             Hopping = false;
         }
 
@@ -90,6 +94,7 @@ namespace JungleDegree.BlowsPerMinute
         public void Jab(double beat)
         {
             jab = Make(beat - RiseBeats, beat + 0.1d);
+            BlowSide = -BlowSide;
             hurt = Make(beat - 0.5d * RiseBeats, beat + 0.15d);
         }
 

@@ -11,7 +11,7 @@ namespace JungleDegree.BlowsPerMinute
     /// the part of the song (ROUND 1, ROUND 2, PAUSA, FINAL), the hero's face in the portrait, the red edge of a strike
     /// taken and the words that pop on a defence, a counter or a fury blow (the kit's floating labels). Since L.4a: the card
     /// that presents a new strike the first time it comes, and the fury's whole-screen look (the edge pulsing on the beat,
-    /// "FÚRIA!", a ring that beats where to tap and the line "toque em toda batida"). Writes only what changed; the popups'
+    /// "FÚRIA!", a ring that beats where to tap and the line "toque à vontade, na batida vale dobro"). Writes only what changed; the popups'
     /// text comes from fixed character buffers and every other text is a constant, so nothing allocates per frame.
     /// </summary>
     [DisallowMultipleComponent]

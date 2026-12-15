@@ -10,14 +10,20 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
 
 ## Painel
 
-- **Próxima entrega: L.4i — fúria em toque livre, etapa 1** (D12: B; depois, L.4j e a L.5c, o adversário 4). A L.4g
-  (cores e formas por gesto, D11) e a L.4h (trilha de batidas, D10) foram feitas em 2026-12-15. O chefe está escolhido (D5: C);
-  o mapa de andamento no kit só o bloqueia. Prompt no fim deste arquivo.
-- **ACEITE PENDENTE DA L.4k (para o usuário, no OPPO), 2026-12-15:** o APK de desenvolvimento foi gerado (configuração,
-  EditMode, isolamento e build PASS), **mas ainda não foi instalado** (o usuário está fora com o aparelho). **O que fazer
-  quando o usuário avisar "conectado":** instalar no OPPO, jogar o Rebite (e os outros dois) e conferir que, sem o anel
-  fechando sobre o punho, o golpe continua legível (trilha + ensaio + cor do punho). **O que responder:** "legível" ou o que
-  faltou.
+- **Próxima entrega: L.4j — bateria dobrada na pausa das faixas** (depois, a L.5c, o adversário 4). A L.4g (cores e
+  formas por gesto, D11), a L.4h (trilha de batidas, D10), a L.4k (sem anel) e a L.4i (fúria em toque livre, D12 B) foram
+  feitas em 2026-12-15. O chefe está escolhido (D5: C); o mapa de andamento no kit só o bloqueia. Prompt no fim deste arquivo.
+- **ACEITE PENDENTE DA L.4i (para o usuário, no celular), 2026-12-15:** o APK novo foi instalado no OPPO como
+  "BlowsPerMinute" (o seu salvamento ficou; o aparelho foi desconectado no meio da validação, então o app **não** foi
+  removido). **Na fúria (o robô cansado na pausa) todo toque agora é um soco**, com som e tranco de cabeça alternado e
+  faísca; o toque que cai na batida **ou na meia batida** (janela de 60 ms) sai **"EM CHEIO!"** e vale o dobro; o teto
+  é de 4 socos por batida que tiram vida. **O que fazer:** jogar uma luta até a fúria com cada um dos três adversários,
+  com um dedo só, e tentar tanto tocar no tempo quanto martelar. **O que responder:** "a fúria está boa" ou o que
+  faltou (martelar ganha demais? o "em cheio" é claro? o tranco da cabeça e a faísca ajudam? a dica "TOQUE! NA BATIDA,
+  DOBRO!" se lê?). Pendente do lado da sessão: Rebite do robô no aparelho e captura da fúria (ver o resultado da L.4i).
+- **L.4k, conferida por captura no OPPO em 2026-12-15 (sessão da L.4i):** nos três adversários a luta segue legível sem o
+  anel (trilha, ensaio laranja do punho e cor do golpe). Ressalva: no Pistão a luva dele cobre parte da trilha e do HUD
+  em alguns quadros. **Falta o usuário jogar** e dizer "legível" ou o que faltou.
 - **ACEITE PENDENTE DA L.4h (para o usuário, no celular), 2026-12-15:** o APK novo está instalado no OPPO como
   "BlowsPerMinute" (o seu salvamento ficou). Pelo seu pedido de menos poluição visual, **o sinal grande do meio da tela e
   os selos ligados sobre os punhos saíram**: no lugar, uma **trilha** sob o "ROUND", acima da cabeça do robô (no
@@ -114,7 +120,7 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
   (2026-12-09). ~~L.4b~~ ensaio do robô e anel de tempo (D9, T22; EditMode 49/49, robôs de pauta e isolamento PASS,
   60 fps no OPPO; 2026-12-09). ~~L.4c~~ cor do ensaio por ação (verde aparar, azul esquivar; EditMode 50/50;
   2026-12-09). ~~L.4d~~ aquecimento obrigatório e explicação na tela (T24; EditMode 55/55; 2026-12-09). ~~L.4~~ playtest: o usuário decidiu seguir com o projeto (2026-12-14). ~~L.4e~~ toques que não contam (T25; EditMode 72/72; 2026-12-14). ~~L.4f~~ gate da D7 antes da L.5: alocação zerada e os três
-  aparelhos aprovados na fazenda (T26; 2026-12-14). ~~L.5a~~ o adversário 2, Pistão: modelo, faixa 2, golpe por cima e escolha do adversário (T27; EditMode 76/76, robôs de pauta e isolamento PASS; 2026-12-14). ~~L.5b~~ o adversário 3, Pião: modelo, faixa 3 e golpe rasteiro (T28; EditMode 79/79 e isolamento PASS; 2026-12-14). ~~L.4g~~ cores e formas por gesto (D11, T29; EditMode 91/91, isolamento PASS, OPPO p95 16,54 ms e alocação 0; 2026-12-15). ~~L.4h~~ trilha de batidas nos três adversários e no aquecimento, no lugar do sinal do meio e dos selos dos punhos (D10 com ajuste, T30; EditMode 98/98, isolamento PASS, OPPO p95 16,54 ms nos três e alocação 0; 2026-12-15).
+  aparelhos aprovados na fazenda (T26; 2026-12-14). ~~L.5a~~ o adversário 2, Pistão: modelo, faixa 2, golpe por cima e escolha do adversário (T27; EditMode 76/76, robôs de pauta e isolamento PASS; 2026-12-14). ~~L.5b~~ o adversário 3, Pião: modelo, faixa 3 e golpe rasteiro (T28; EditMode 79/79 e isolamento PASS; 2026-12-14). ~~L.4g~~ cores e formas por gesto (D11, T29; EditMode 91/91, isolamento PASS, OPPO p95 16,54 ms e alocação 0; 2026-12-15). ~~L.4h~~ trilha de batidas nos três adversários e no aquecimento, no lugar do sinal do meio e dos selos dos punhos (D10 com ajuste, T30; EditMode 98/98, isolamento PASS, OPPO p95 16,54 ms nos três e alocação 0; 2026-12-15). ~~L.4k~~ sem o anel sobre o punho (T31; 2026-12-15). ~~L.4i~~ fúria em toque livre, "em cheio" na meia batida (D12 B, T32; EditMode 101/101, isolamento PASS, OPPO p95 16,54 ms em Pistão e Pião, alocação 0; Rebite por medir; 2026-12-15).
 - **Pedido ao kit (K.x), junto da próxima entrega K:** o `scene-measure-run.sh` amostrar também depois do impulso de
   abertura do Android (espera ≥ 40 s) e dizer em que núcleos o Unity rodou; hoje a espera padrão de 8 s mede só o
   aparelho acelerado (T14).
@@ -535,6 +541,31 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
   "COMO LUTAR"); teste do anel trocado por um do `SideOf`.
 - **Resultado:** PASS configure; EditMode PASS (98 testes); PASS engine isolation; PASS android build. **ACEITE PENDENTE:**
   instalar no OPPO quando o usuário avisar "conectado", jogar o Rebite e conferir que o golpe segue legível sem o anel.
+  **Conferido em 2026-12-15 (L.4i):** APK instalado no OPPO e capturas dos três adversários (`C:\temp\lutador\cap\l4k_*`,
+  aos 14 e 22 s do robô): sem anel, o golpe segue legível pela trilha, pelo ensaio e pela cor do punho; no Pistão a luva
+  cobre parte da trilha e do HUD. Fica só o aceite humano.
+
+### L.4i — Fúria em toque livre, etapa 1 (feita em 2026-12-15)
+
+- **Repositório:** este. **Sessões:** 1. **Depende de:** D12 (B). **Origem:** [`estudo-ritmo-visual.md`](estudo-ritmo-visual.md), seção 5.
+- **Escopo:** na pausa letárgica todo toque é um soco; o que cai na batida ou na meia batida (janela apertada, dado) sai
+  "em cheio" e vale o dobro; teto de socos por batida como dado; só os "em cheio" calibram o atraso; a luta perfeita
+  continua nocauteando na pausa; o robô reage a cada soco (tranco de cabeça alternado, faísca) sem alocar; um dedo basta.
+- **Aceite:** configuração, EditMode (com os testes de nocaute e de janela), isolamento e APK passando; no OPPO a luta
+  inteira pelo robô com p95 ≤ 16,7 ms e alocação 0; aceite humano da fúria.
+- **Feito:** ver T32. `FightReferee.FuryTap` (grade de meia batida, `Blow` no lugar de `FuryMiss`, teto por batida),
+  `FightTuning`/`OpponentDefinition` (`furyTightMs`, `furyMaxBlowsPerBeat`; dano 1 e 2; os três `.asset`), `FightMotion.BlowSide`,
+  `OpponentRig` (tranco da cabeça e faíscas), `FightDirector` (robô soca em toda meia batida; "EM CHEIO!"), dica e regra
+  de "COMO LUTAR".
+- **Resultado:** PASS configure; EditMode 101/101 (nocaute nas três lutas com o robô de pauta, janela, teto e soco solto);
+  PASS engine isolation; PASS android build. **OPPO CPH2791** (`lutar.sh <adv>`, extras `devicerun`, luta inteira pelo
+  robô, nocaute): Pistão 2 423 quadros, p95 16,54 ms, máx 49,6 ms, 2 perdidos (0,08%), 0 acima de 50 ms, CPU p95 4,5 ms,
+  GPU p95 3,4 ms, **alocação 0**; Pião 2 087 quadros, p95 16,54, máx 16,56, 0 perdidos, CPU p95 4,0, GPU p95 3,4, **alocação 0**;
+  nenhuma exceção. **Rebite não foi medido nesta versão:** a primeira corrida caiu no arranque do Unity
+  (`UnityFoldingFeaturesWrapper.init() should be called only once`, corrida de reinício depois do `force-stop`, não do
+  jogo) e o aparelho foi desconectado durante a segunda; a captura do momento de fúria também ficou por fazer. **Reaberto
+  para a próxima vez com o aparelho conectado:** `lutar.sh Rebite` e `capturar.sh cap/furia.png 10 "-bpmMoment furia"`.
+  O app ficou instalado no OPPO (não deu para removê-lo).
 
 ### L.5 — Adversários 2 a 5 e o chefe
 
@@ -585,6 +616,9 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
 - 2026-12-15 — L.4k feita: o anel que fecha sobre o punho saiu dos três adversários e do aquecimento (T31), com pool, dado,
   modelo e testes; ficam o ensaio, a cor do punho, a trilha e o cartão; EditMode PASS, isolamento PASS, APK gerado; aceite
   pendente no OPPO.
+- 2026-12-15 — L.4i feita: fúria em toque livre (D12 B, T32): todo toque é um soco, "em cheio" na batida e na meia batida
+  (dobro), teto por batida, tranco de cabeça e faísca; OPPO p95 16,54 ms (Pistão, Pião), alocação 0; Rebite e captura por
+  fazer; aceite pendente: o usuário jogar a fúria.
 - 2026-12-15 — L.4h feita: trilha de batidas (D10 com o ajuste do usuário, T30) nos três adversários e no aquecimento,
   no lugar do sinal do meio e dos selos sobre os punhos; OPPO p95 16,54 ms nos três, alocação 0; APK no OPPO; aceite
   pendente: o usuário jogar e dizer se a trilha marca o tempo sem poluir.
@@ -628,15 +662,10 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
 
 ## Prompt da próxima sessão
 
-Faça a entrega **L.4i — fúria em toque livre, etapa 1** deste repositório (decisão D12, B, em `docs/decisoes.md`;
-`docs/estudo-ritmo-visual.md`, seção 5; a L.4j, a bateria dobrada na pausa das faixas, é outra sessão). Leia antes o
-`CLAUDE.md`, o Painel, a T22, a T25 e a T29, e a ficha D12. Regra: na fúria todo toque é um soco, com o som na hora do
-toque (como hoje); o que cai na batida ou no meio dela, em janela apertada e grade de meia batida, sai "em cheio" e tira
-o dobro; teto de socos por batida como dado no `OpponentDefinition`; só os "em cheio" alimentam a calibração de atraso
-(`ReportHitError`) ou nenhum; o dano por soco cai para a luta perfeita continuar nocauteando na pausa (T22); o robô
-reage a cada soco (tranco de cabeça alternado, faísca), dentro do pool, sem alocar. Tem de render com um dedo só. Testes
-de nocaute e de janela; robôs de pauta do kit passando. Esta etapa não mexe nas faixas nem na escuta. Antes de rodar o
-Unity, confira `git -C ../studiokit status --short`. Não escreva no `studiokit`. Pergunte pela resposta aos aceites da
-L.4g, L.5a, L.5b e L.4e; se o usuário pediu mudança, faça-a primeiro. Pergunte também pela resposta ao aceite da L.4h (trilha). Depois dela: L.4j e a
-L.5c (o adversário 4, o malandro; molde: o Pião; a finta pede juiz, pauta, ensaio e cartão; vermelho e branco estão
-reservados para o golpe pesado e a finta).
+Faça a entrega **L.4j — bateria dobrada na pausa das faixas** deste repositório (decisão D12 e `docs/estudo-ritmo-visual.md`,
+seção 5; leia a T32, que fecha a etapa 1 da fúria). Leia antes o `CLAUDE.md`, o Painel e a ficha D12. Se o OPPO estiver
+conectado: primeiro `lutar.sh Rebite` e a captura do momento `furia` da L.4i (ficaram por fazer) e registre os números na
+L.4i. Antes de rodar o Unity, confira `git -C ../studiokit status --short`; não escreva no `studiokit`. Pergunte pela
+resposta aos aceites da L.4i (fúria), L.4k, L.4h, L.4g, L.5a, L.5b e L.4e; se o usuário pediu mudança, faça-a primeiro.
+Depois dela: a L.5c (o adversário 4, o malandro; molde: o Pião; a finta pede juiz, pauta, ensaio e cartão; vermelho e
+branco estão reservados para o golpe pesado e a finta).

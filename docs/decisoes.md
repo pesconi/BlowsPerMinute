@@ -982,3 +982,24 @@ cor do ataque nos punhos (L.4g). Saíram `TimingRings`/`RingState`, `StrikeRings
 (e sua validação e os três `.asset`), `OpponentRig.FistPosition`, o momento de captura `anel`, o modelo `anel_tempo` (script
 Blender, JSON, malha e material) e a linha do anel em "COMO LUTAR" (agora 5 regras). `SideOf` (qual punho acende) foi para
 o `OpponentRig`. O juiz, as janelas e a pauta nunca leram o anel; nada de tolerância mudou. O sprite `Ring.png` fica: é o alvo da trilha.
+
+### 2026-12-15 — T32 — Fúria em toque livre: todo toque é um soco, "em cheio" na grade de meia batida (L.4i, D12 B) — técnica — decidida pelo maestro
+
+Executa a D12 (opção B), etapa 1. Resposta ao `FightReferee.FuryTap` de antes (um soco por batida, `FuryMiss` "NA BATIDA!").
+- **Regra:** na pausa letárgica todo toque é um soco, com o som na hora do toque. Grade de **meia batida**
+  (`half = round(batida × 2)`): o toque a até `furyTightMs` (60 ms, dado) de uma batida ou meia batida ainda não usada sai
+  **"em cheio"** (`ReplyKind.Fury`, veredito Perfeito, cronometrado, dano `furyDamagePerfect` = 2, entra no histograma, no
+  registro e na calibração de atraso). Qualquer outro toque é um **soco solto** (`ReplyKind.Blow`, ex-`FuryMiss`, não
+  cronometrado, dano `furyDamage` = 1, **não** alimenta o `ReportHitError`).
+- **Teto:** `furyMaxBlowsPerBeat` (4, dado em `OpponentDefinition`/`FightTuning`): passado o teto na batida o soco soa e
+  mostra, mas tira 0 de vida (contagem por batida, um `byte[]` pré-alocado). Impede o martelar de ganhar o dobro de quem
+  acerta o tempo e não muda a luta perfeita.
+- **Equilíbrio:** luta perfeita = 32 meias batidas × 2 = 64, o mesmo de 16 batidas × 4 antes (T22); o teste de nocaute
+  toca em toda meia batida. `FightTuning` ganhou dois parâmetros opcionais no fim (60, 4), sem quebrar os testes antigos.
+- **Robô (autoplay):** soca em toda meia batida (`furyNext` em meias batidas).
+- **Reação do robô, em pool:** `FightMotion.BlowSide` alterna −1/+1 a cada soco (`Jab`); `OpponentRig.Show(..., blowSide)`
+  chuta a cabeça (`blowKick` 14°, proporcional ao recuo) para o lado e liga o renderer das faíscas (já existente) enquanto
+  dura o recuo, quando o estágio de dano não as acendeu (`sparksFromDamage`). Nada de `Instantiate`, nem alocação.
+- **Texto:** pop "EM CHEIO!" só no soco em cheio (os soltos só soam e batem); dica "TOQUE! NA BATIDA, DOBRO!"; regra em
+  "COMO LUTAR": "Toque à vontade; na batida vale dobro."
+- **Não mexe** nas faixas, na escuta nem no `studiokit`. Um dedo basta (é toque). A L.4j (bateria dobrada) segue separada.

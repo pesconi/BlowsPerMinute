@@ -43,7 +43,7 @@ namespace JungleDegree.BlowsPerMinute
         public string ruleDodge = "ROXO, AZUL e ROSA: deslize para onde a seta aponta, no alvo.";
         public string ruleRehearsal = "A TRILHA mostra os golpes vindo. Notas ligadas vêm juntas.";
         public string ruleCounter = "Defendeu? O contra-ataque é automático.";
-        public string ruleFury = "Stamina dele no fim: FÚRIA! Toque em toda batida.";
+        public string ruleFury = "Stamina dele no fim: FÚRIA! Toque à vontade; na batida vale dobro.";
         public string fight = "LUTAR!";
         public string redo = "REFAZER AQUECIMENTO";
 

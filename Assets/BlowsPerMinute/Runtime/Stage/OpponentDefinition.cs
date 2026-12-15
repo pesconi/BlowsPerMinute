@@ -160,8 +160,10 @@ namespace JungleDegree.BlowsPerMinute
         [SerializeField, Range(0, 20)] private int staminaPerParry = 1;
         [SerializeField, Range(0, 100)] private int counterDamage = 3;
         [SerializeField, Range(0, 100)] private int counterDamagePerfect = 4;
-        [SerializeField, Range(0, 100)] private int furyDamage = 3;
-        [SerializeField, Range(0, 100)] private int furyDamagePerfect = 4;
+        [SerializeField, Range(0, 100)] private int furyDamage = 1;
+        [SerializeField, Range(0, 100)] private int furyDamagePerfect = 2;
+        [SerializeField, Range(1, 200)] private int furyTightMs = 60;
+        [SerializeField, Range(1, 8)] private int furyMaxBlowsPerBeat = 4;
 
         public string DisplayName => displayName;
         public Color EyeIdle => eyeIdle;
@@ -206,7 +208,7 @@ namespace JungleDegree.BlowsPerMinute
 
         /// <summary>The fight's numbers, for the referee (pure logic).</summary>
         public FightTuning Tuning => new FightTuning(strikeDamage, life, stamina, staminaPerDodge, staminaPerParry, counterDamage,
-            counterDamagePerfect, furyDamage, furyDamagePerfect);
+            counterDamagePerfect, furyDamage, furyDamagePerfect, furyTightMs, furyMaxBlowsPerBeat);
 
         /// <summary>Fills the look (the Editor's builder; nothing calls it at run time).</summary>
         public void SetLook(string name, string[] pieces, Pose[] posesInOrder, DamageStage[] damage)

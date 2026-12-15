@@ -57,7 +57,6 @@ namespace JungleDegree.BlowsPerMinute
         private const double WarmUpOutcomeSeconds = 2.2d;
         private const double ResultDelaySeconds = 2.5d;
         private const int LethargyPart = 5;
-        private const double FuryMissQuietBeats = 0.5d; // a blow's "FÚRIA!" is left to be read before "NA BATIDA!"
         private int stageLayers = ~0;
 
         private enum Phase
@@ -133,7 +132,6 @@ namespace JungleDegree.BlowsPerMinute
         private int seenCards;
         private int lastRecentreMs;
         private OpenTouch openTouch;
-        private double lastFuryBeat;
 
         public StageMoment Moment => moment;
 
@@ -382,12 +380,11 @@ namespace JungleDegree.BlowsPerMinute
             referee.Restart();
             motion.Clear();
             autoNext = 0;
-            furyNext = referee.PauseFirstBeat;
+            furyNext = 2 * referee.PauseFirstBeat;
             lastWindEvent = -1;
             cueNext = 0;
             gongScheduled = false;
             openTouch.Clear();
-            lastFuryBeat = double.NegativeInfinity;
             ShowFighters(true);
             uiInput.SetActive(false);
             guide.Hide();
@@ -593,10 +590,11 @@ namespace JungleDegree.BlowsPerMinute
                 autoNext++;
             }
 
-            while (referee.Score.Lethargic && furyNext < referee.PauseEndBeat && furyNext <= songBeat)
+            // The robot's fury: a blow on every beat and half beat (twice the "em cheio" of the one-a-beat days).
+            while (referee.Score.Lethargic && furyNext < 2 * referee.PauseEndBeat && 0.5d * furyNext <= songBeat)
             {
-                double at = furyNext * referee.SecondsPerBeat;
-                Answered(referee.Answer((int)FightKind.Straight, at), Move.Parry, furyNext, true);
+                double blowBeat = 0.5d * furyNext;
+                Answered(referee.Answer((int)FightKind.Straight, blowBeat * referee.SecondsPerBeat), Move.Parry, blowBeat, true);
                 furyNext++;
             }
         }
@@ -666,13 +664,17 @@ namespace JungleDegree.BlowsPerMinute
                 profile.ReportHitError(reply.ErrorSeconds);
             }
 
-            if (reply.Kind == ReplyKind.Fury)
+            if (reply.Kind == ReplyKind.Fury || reply.Kind == ReplyKind.Blow)
             {
-                lastFuryBeat = touchBeat;
+                // Every tap in the fury is a blow: it sounds and the head kicks; only the one on the beat is named.
                 motion.Jab(touchBeat);
                 beat.PlayNow(sounds.fury);
                 GameHaptics.Pulse(25, 200);
-                hud.Pop("FÚRIA!", reply.Damage, counterColor);
+                if (reply.Kind == ReplyKind.Fury)
+                {
+                    hud.Pop("EM CHEIO!", reply.Damage, counterColor);
+                }
+
                 return;
             }
 
@@ -715,13 +717,6 @@ namespace JungleDegree.BlowsPerMinute
                 case ReplyKind.Wrong:
                     // Say what the strike wanted, so the next one is read right.
                     hud.Pop(FightKinds.IsParry(referee.KindOf(reply.EventIndex)) ? "ERA TOQUE!" : "ERA DESLIZE!", 0, missColor);
-                    break;
-                case ReplyKind.FuryMiss:
-                    if (touchBeat - lastFuryBeat >= FuryMissQuietBeats)
-                    {
-                        hud.Pop("NA BATIDA!", 0, missColor);
-                    }
-
                     break;
                 case ReplyKind.Stray:
                 case ReplyKind.Uncounted:
@@ -843,7 +838,8 @@ namespace JungleDegree.BlowsPerMinute
             float glow = guiding ? rehearsal.GlowAt(songBeat, out cueKind, out _) : 0f;
             opponent.ShowRehearsal(glow, cueKind);
             opponent.ShowDamage(opponent.Definition.DamageReached(referee.Score.LifeFraction));
-            opponent.Show(strike, motion.HurtAt(songBeat), motion.DazedAt(songBeat), pulse, songBeat);
+            opponent.Show(strike, motion.HurtAt(songBeat), motion.DazedAt(songBeat), pulse, songBeat,
+                referee.Score.Lethargic ? motion.BlowSide : 0);
             trailView.Show(guiding ? fightTrail : null, songBeat, beat.BeatsPerBar, pulse);
             hud.ShowFury(fury, pulse);
             var weights = new HeroHands.Weights
