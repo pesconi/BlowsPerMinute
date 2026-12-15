@@ -35,9 +35,14 @@ entregas: [`jogo-novo.md`](../studiokit/docs/jogo-novo.md).
    Protótipo de formas simples só existe dentro de uma sessão, para medir; **nunca é mostrado nem entregue**. Antes de
    mostrar, conferir as capturas contra a lista. A cena vazia da L.0 é só a prova de que o projeto abre no aparelho:
    não é versão do jogo e não vai ao usuário.
-5. **Sem IA externa na arte nem no som:** imagens, modelos e áudio saem de código do estúdio (fábricas do kit),
-   repetível; fonte, som ou imagem de terceiros só com a licença registrada. **Ninguém na sessão ouve:** toda faixa vai
-   ao usuário pela página de escuta do kit antes de entrar no jogo.
+5. **Arte e som: ferramentas externas permitidas** (decisão do usuário, 2026-12-15, que revoga o "sem IA externa e só
+   código"): vale gerador de IA, biblioteca, banco de sons e síntese própria, o que der a qualidade que o jogo
+   precisa. Condições: (a) **a licença de cada asset, com a de uso comercial em jogo, é lida e registrada** em
+   `docs/licencas.md` (fonte, plano, data, termos) antes de entrar no jogo; (b) **nenhuma chave, token ou conta** vai
+   ao repositório (regra 1); (c) **gasto novo só com o ok do usuário para o valor** (ele aceita gastar o que paga por
+   vídeo do youtubeGen, 5 a 15 euros, ou mais; cada cobrança diz o valor antes); (d) **nada copiado de obra
+   existente** (regra 7): referências só orientam o estilo. **Ninguém na sessão ouve:** toda faixa vai ao usuário pela
+   página de escuta antes de entrar no jogo.
 6. **Reuso só pelo pacote.** Nunca copiar C# ou assets de outro jogo (jogo de corrida, Runner vs Tower, match-3,
    IdleRecycling). O personagem do estúdio e as mãos vêm do `studiocast`; o ritmo (relógio, pauta, juiz, latência, som
    agendado, gesto, calibração, músicas por síntese, robôs de pauta) vem do kit. O que faltar vira entrega `K.x`/`C.x`
