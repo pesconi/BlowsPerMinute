@@ -23,6 +23,6 @@
  "endFadeBars": 1,
  "pause": {"gainDb": -9, "lowpassHz": 900, "rampMs": 120},
  "duck": {"depth": 0.7, "tauS": 0.09},
- "levels": {"targetRmsDbfs": -20.5, "musicPeakDbfs": -4.5, "mixPeakDbfs": -4, "strikePeakDbfs": -5, "furyLevel": 0.8},
- "checks": {"maxBpmError": 0.05, "maxQuarterMedianMs": 10, "maxOffsetMs": 15, "minStrikeMarginDb": 3}
+ "levels": {"targetRmsDbfs": -20.5, "musicPeakDbfs": -4.5, "mixPeakDbfs": -4, "strikePeakDbfs": -8, "clickPeakDbfs": -12, "furyLevel": 0.8},
+ "checks": {"maxBpmError": 0.05, "maxQuarterMedianMs": 10, "maxOffsetMs": 15, "minStrikeMarginDb": 0, "buriedBelowDb": 0, "hitFloorDb": -6}
 }

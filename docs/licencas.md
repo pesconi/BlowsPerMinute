@@ -127,11 +127,13 @@ depois e recusa gravar na pasta de origem. Tudo em `C:\temp\lutador\faixas\PiaoR
 
 | Arquivo derivado | Origem | Gerado por | SHA-256 | Situação |
 | --- | --- | --- | --- | --- |
-| `PiaoRock_Music.wav` | `stableaudio_1.wav` (SHA-256 `d507ff80e60f5b7a…`), cortada em 30 compassos inteiros mais 1 de contagem, 126 BPM, normalizada, pausa filtrada | `prepara_faixa.py build fichas/piao_rock.json` | `ab2eacba350d50aff9d7c73bdb42d733815953c6e67bf3947f4eba25868ff029` | só desenvolvimento; sem credencial C2PA |
-| `PiaoRock_Strike.wav` | sintetizada pelo kit (`synth.song`); nenhum áudio da IA | idem | `e342712267f1f9edaabe787564416655eb8ac05e1cc2dfb4819290aaf7e94a28` | próprio |
-| `PiaoRock_Fury.wav` | sintetizada pelo kit (bateria da fúria); nenhum áudio da IA | idem | `81fab08a5a3cdf52073b13be62c0f4b0f8f3e74715f7e0036b10d737773c5d53` | próprio |
-| `PiaoRock_Song.json`, `PiaoRock_Origem.json` | dados do jogo (pauta `blowsperminute.song/2`) e registro de origem (arquivo-fonte, SHA-256, medidas, gasto 0,00 €) | idem | `079487a7…`, `eaaaa1ea…` | próprio |
-| `escuta/PiaoRock_Estereo.wav`, `PiaoRock_Clique.wav` | mesma música em estéreo e um clique sobre as batidas, só para a página de escuta | idem | `52895f25…`, `13e3285e…` | só escuta, nunca vai ao jogo |
+| `PiaoRock_Music.wav` | `stableaudio_1.wav` (SHA-256 `d507ff80e60f5b7a…`), cortada em 30 compassos inteiros mais 1 de contagem, 126 BPM, normalizada, pausa filtrada | `prepara_faixa.py build fichas/piao_rock.json` | `ab88dc6766d6e6a51cadea4ba6f82b03ff93e2b7ada4885b0ac299caf0458ea3` | só desenvolvimento; sem credencial C2PA |
+| `PiaoRock_Strike.wav` | sintetizada pelo kit (`synth.song`); nenhum áudio da IA | idem | `ebb46b9f2467f6e7328afcb2a56a6f1f276869eb07e0dc5b87dee71b493e3a5c` | próprio |
+| `PiaoRock_Fury.wav` | sintetizada pelo kit (bateria da fúria); nenhum áudio da IA | idem | `6428de875106bd353a44825537013a5d445dbbd16cfb4cd46fb32512f7362951` | próprio |
+| `PiaoRock_Song.json`, `PiaoRock_Origem.json` | dados do jogo (pauta `blowsperminute.song/2`) e registro de origem (arquivo-fonte, SHA-256, medidas, gasto 0,00 €) | idem | `f1ce4b20…`, `c23981b3…` | próprio |
+| `escuta/PiaoRock_Estereo.wav`, `PiaoRock_Clique.wav` | mesma música em estéreo e um clique sobre as batidas, só para a página de escuta | idem | `3e9166d2…`, `13e3285e…` | só escuta, nunca vai ao jogo |
+
+M.1b (2026-12-15): golpes 3 dB mais baixos na ficha (`levels.strikePeakDbfs` -5 para -8; relativo à música, cerca de -3,8 dB) a pedido do usuário; os hashes acima são os da versão M.1b.
 
 Os outros três originais do teste, sem derivados até agora (todos stableaudio.com, plano Free, 2026-12-15, mesma situação do
 rock): `rap_1.wav` SHA-256 `787e567a5b70f50bf286739968f8c734fa00efd109ce17329dd2418e38932cbf`; `funk_1.wav`

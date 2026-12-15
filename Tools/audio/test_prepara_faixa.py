@@ -93,6 +93,8 @@ class SheetTests(unittest.TestCase):
                sheet_dict(source={"file": "../t.wav", "sha256": "0" * 64}), sheet_dict(source={"file": "t.wav", "sha256": "xyz"}),
                sheet_dict(backbeatSteps=[16]), sheet_dict(tonic=3), sheet_dict(duck={"depth": 1.0}),
                sheet_dict(duck={"nope": 1}), sheet_dict(levels={"mixPeakDbfs": "loud"}),
+               sheet_dict(levels={"strikePeakDbfs": 3}), sheet_dict(levels={"strikePeakDbfs": -90}),
+               sheet_dict(levels={"clickPeakDbfs": 0}), sheet_dict(checks={"hitFloorDb": -40}),
                sheet_dict(parts=sheet_dict()["parts"][1:]), sheet_dict(parts=sheet_dict()["parts"][:-1]),
                sheet_dict(parts=[dict(sheet_dict()["parts"][0], bars=2)] + sheet_dict()["parts"][1:]), "text"]
         sheet = sheet_dict()
@@ -106,6 +108,11 @@ class SheetTests(unittest.TestCase):
                 with self.assertRaises(P.SheetError):
                     P.validate_sheet(copy.deepcopy(case))
 
+    def test_levels_default_and_accept_values_in_range(self):
+        self.assertEqual(P.validate_sheet(sheet_dict())["levels"]["clickPeakDbfs"], -12.0)
+        sheet = P.validate_sheet(sheet_dict(levels={"strikePeakDbfs": -9.5, "clickPeakDbfs": -20}))
+        self.assertEqual((sheet["levels"]["strikePeakDbfs"], sheet["levels"]["clickPeakDbfs"]), (-9.5, -20.0))
+
     def test_rehearsed_phrases_come_in_pairs(self):
         rows = P.rehearsed(["0...0...0...0..."])
         self.assertEqual(rows, [P.REST, "0...0...0...0..."])
@@ -117,6 +124,22 @@ class BuildTests(unittest.TestCase):
         cls.sheet = P.validate_sheet(sheet_dict())
         cls.source = click_track(offset_ms=5.0)
         cls.built = P.build_track(cls.source, SR, cls.sheet, 5.0)
+
+    def test_strike_and_click_levels_are_data(self):
+        quiet = P.build_track(self.source, SR, P.validate_sheet(sheet_dict(levels={"strikePeakDbfs": -14, "clickPeakDbfs": -24})), 5.0)
+        loud = self.built
+        self.assertAlmostEqual(M.peak_db(quiet["click"]), -24.0, delta=0.05)
+        self.assertAlmostEqual(M.peak_db(loud["click"]), -12.0, delta=0.05)
+        self.assertLess(M.peak_db(quiet["strike"]), M.peak_db(loud["strike"]) - 5.0)
+
+    def test_the_buried_check_fails_a_strike_far_under_the_music_and_reports_the_dense_bars(self):
+        sheet = P.validate_sheet(sheet_dict(levels={"strikePeakDbfs": -30}))
+        built = P.build_track(self.source, SR, sheet, 5.0)
+        checks = {c["name"]: c for c in P.layer_checks(built, sheet, SR)}
+        self.assertFalse(checks["strike never buried, 1-4 kHz"]["ok"])
+        dense = [c for n, c in checks.items() if n.startswith("dense bars")]
+        self.assertEqual(len(dense), 1)
+        self.assertTrue(dense[0]["ok"])
 
     def test_the_cut_is_whole_bars_and_every_layer_has_its_length(self):
         b = self.built
@@ -211,6 +234,10 @@ class FilesTests(unittest.TestCase):
             self.assertFalse(os.path.exists(os.path.join(out, "Test_Chart.txt")))
             page = read_text(os.path.join(out, "escuta", "listen.html"))
             self.assertIn("aria-pressed='false' data-l='Clique'", page)
+            self.assertEqual(page.count("data-layer='Strike'"), 1)
+            self.assertEqual(page.count("data-layer='Clique'"), 1)
+            self.assertIn("bpmShow", page)
+            self.assertIn("window.BPM_GAINS = gains", page)
 
     def test_build_is_deterministic(self):
         with tempfile.TemporaryDirectory() as d:
