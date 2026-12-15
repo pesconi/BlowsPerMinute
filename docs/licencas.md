@@ -118,6 +118,8 @@ da tabela de Sons.
 stableaudio.com não foi lido; `/terms-of-use` deu 404 e os Termos gerais da Stability, lidos, dizem que a saída é do usuário).
 Pendente também o registro comunitário em stability.ai/community-license, se aplicável ao uso do site. Gasto: 0,00 €.
 
+**Uso comercial em jogo do áudio do plano Free: confirmado pelo usuário em chat, 2026-12-15** (fonte original não vista por quem registra; espaço para anexar a prova: ____). A seção "Stable Audio: o que está confirmado" do kit (`docs/ferramentas-de-ia.md`, sessão K.sa) é a referência de estúdio; não duplicar aqui.
+
 ### Credencial de conteúdo (C2PA) nas faixas do Stable Audio (2026-12-15)
 
 Os quatro WAVs do teste M.ia têm um bloco `C2PA` de 17.966 bytes. Cortar ou converter o arquivo gera um som sem ele.
@@ -155,9 +157,9 @@ Até tudo estar marcado, a ferramenta de preparo (M.1, feita) pode ser usada, ma
 
 **REVISAR ANTES DE LANÇAR: resposta do suporte sobre C2PA e leitura dos termos de stableaudio.com**.
 
-- [ ] Pergunta enviada pelo usuário ao suporte: cortar, misturar e converter as faixas para um jogo comercial, perdendo a
-      credencial C2PA, é permitido? Data do envio: ____
-- [ ] Resposta do suporte guardada aqui. Data: ____ Texto: ____
-- [ ] A resposta permite o uso. Se negar ou não vier, o jogo sai com as faixas sintetizadas ou com outra fonte.
+- [x] Pergunta enviada pelo usuário ao suporte: cortar, misturar e converter as faixas para um jogo comercial, perdendo a
+      credencial C2PA, é permitido? Enviada em 2026-12-15.
+- [x] Resposta do suporte guardada aqui. Data: 2026-12-15 19:58 (Joshua Lopez, stability.ai; relatada ao maestro pelo usuário via maestro do IdleRecycling, texto original no e-mail dele). Texto: "Our terms of service prohibit intentional removal of the C2PA watermark. Editing your audio does not constitute intentional removal."
+- [x] A resposta permite o uso: cortar, fazer laço, converter (Vorbis/OGG) e normalizar são permitidos; **remover o bloco C2PA de propósito segue proibido** (nenhuma ferramenta nossa pode ter esse objetivo). Fechado em 2026-12-15, confirmado pelo usuário em chat.
 - [ ] Termos próprios do stableaudio.com lidos (`www.stableaudio.com/terms`, no navegador do usuário). Data: ____
 - [ ] WAVs originais guardados intactos, com a credencial.
