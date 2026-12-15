@@ -327,13 +327,13 @@ namespace JungleDegree.BlowsPerMinute.Tests
         [Test]
         public void TheSongsAreTheScriptsAndValid()
         {
-            foreach (string name in new[] { Opponents.Rebite.Song, Opponents.Pistao.Song, Opponents.Piao.Song, Opponents.Malandro.Song, Opponents.Martelo.Song, SongImport.WarmUpSong })
+            foreach (string name in new[] { Opponents.Rebite.Song, Opponents.Pistao.Song, Opponents.Piao.Song, Opponents.Malandro.Song, Opponents.Martelo.Song, Opponents.Rei.Song, SongImport.WarmUpSong })
             {
                 var song = AssetDatabase.LoadAssetAtPath<SongDefinition>(SongImport.AssetPath(name));
                 Assert.IsNotNull(song, name);
                 Assert.IsNull(song.Validate(), name);
                 bool track = name != SongImport.WarmUpSong;
-                int layers = !track ? 4 : name == Opponents.Pistao.Song ? 5 : 3; // the recorded tracks: music, strikes, fury
+                int layers = !track ? 4 : name == Opponents.Pistao.Song || name == Opponents.Rei.Song ? 5 : 3; // the recorded tracks: music, strikes, fury
                 Assert.AreEqual(layers, song.Layers.Length, name);
                 Assert.AreEqual(track ? layers - 1 : -1, song.FuryLayer, name);
                 if (track)
@@ -351,13 +351,27 @@ namespace JungleDegree.BlowsPerMinute.Tests
         [TestCase("Martelo")]
         public void ThePerfectFightKnocksTheOpponentOutInThePause(string id)
         {
+            double koBeat = PerfectFight(id, out FightReferee referee, out int pauseFirst, out int pauseEnd);
+            Assert.AreEqual(FightEnd.KnockOut, referee.Score.End);
+            Assert.Less(koBeat, pauseEnd, "a perfect fight ends in the pause");
+            Assert.Greater(koBeat, pauseFirst);
+            if (id == Opponents.Rebite.Id) // the captures' moments are beats of its song
+            {
+                Assert.Greater(koBeat, StageMoments.BeatOf(StageMoment.Lethargy) + 0.5d, "the lethargy shot comes before the knockout");
+                Assert.GreaterOrEqual(StageMoments.BeatOf(StageMoment.Lethargy), pauseFirst);
+            }
+        }
+
+        /// <summary>The perfect robot's fight against <paramref name="id"/>; returns the beat it ended on (-1: never).</summary>
+        private static double PerfectFight(string id, out FightReferee referee, out int pauseFirst, out int pauseEnd)
+        {
             var opponent = FightCharts.Load(Opponents.Named(id));
             Assert.IsNull(opponent.Validate());
             SongDefinition song = opponent.Song;
-            Assert.IsTrue(song.TryGetPart(SongRole.Pause, out int pauseFirst, out int pauseEnd));
+            Assert.IsTrue(song.TryGetPart(SongRole.Pause, out pauseFirst, out pauseEnd));
             Assert.IsTrue(song.TryGetPart(SongRole.End, out int end, out _));
             BeatMap map = song.ReadChart();
-            var referee = new FightReferee(map, FightCharts.RulesOf(opponent), opponent.Tuning, pauseFirst, pauseEnd, end);
+            referee = new FightReferee(map, FightCharts.RulesOf(opponent), opponent.Tuning, pauseFirst, pauseEnd, end);
             int next = 0;
             double koBeat = -1d;
             long lastHalf = -1;
@@ -388,14 +402,18 @@ namespace JungleDegree.BlowsPerMinute.Tests
                 }
             }
 
-            Assert.AreEqual(FightEnd.KnockOut, referee.Score.End);
-            Assert.Less(koBeat, pauseEnd, "a perfect fight ends in the pause");
-            Assert.Greater(koBeat, pauseFirst);
-            if (id == Opponents.Rebite.Id) // the captures' moments are beats of its song
-            {
-                Assert.Greater(koBeat, StageMoments.BeatOf(StageMoment.Lethargy) + 0.5d, "the lethargy shot comes before the knockout");
-                Assert.GreaterOrEqual(StageMoments.BeatOf(StageMoment.Lethargy), pauseFirst);
-            }
+            return koBeat;
+        }
+
+        [Test]
+        public void TheBossSurvivesThePauseAndFallsInTheFinalPhase()
+        {
+            double koBeat = PerfectFight(Opponents.Rei.Id, out FightReferee referee, out int pauseFirst, out int pauseEnd);
+            Assert.AreEqual(FightEnd.KnockOut, referee.Score.End, "life left " + referee.Score.OpponentLife);
+            Assert.Greater(koBeat, pauseEnd, "phase 2 is played: a perfect fight does not end in the pause");
+            Assert.IsTrue(FightCharts.Load(Opponents.Rei).Song.TryGetPart(SongRole.End, out int end, out _));
+            Assert.Less(koBeat, end, "and it ends before the song's last bar");
+            Assert.Greater(pauseFirst, 0);
         }
 
         [Test]

@@ -87,7 +87,17 @@ namespace JungleDegree.BlowsPerMinute.Editor
         public static readonly OpponentSpec Martelo = new OpponentSpec("Martelo", "MARTELO", "DubstepMartelo",
             new OpponentDefinition.Windows(50, 120, 150), new OpponentDefinition.Windows(60, 125, 160), 50, 22, 2f, 2, 2);
 
-        public static readonly OpponentSpec[] All = { Rebite, Pistao, Piao, Malandro, Martelo };
+        /// <summary>
+        /// L.6 (T40): the boss, two phases at one tempo (124 BPM, the kit has no tempo map): the armor of scrap (A and B)
+        /// falls away in the pause, then the Rei fights on (the final: the feint, four strikes a phrase, hooks and lows).
+        /// Synthesized for now (the AI track swaps in later, the tempo and chart being data). Life is tuned so that a
+        /// perfect fight does NOT knock it out in the pause, but in the final (the test); its strikes are at least a beat
+        /// apart (484 ms): the outer windows (170 ms) stay under half of the gap.
+        /// </summary>
+        public static readonly OpponentSpec Rei = new OpponentSpec("Rei", "REI SUCATA", "Faixa6_Rei",
+            new OpponentDefinition.Windows(50, 120, 150), new OpponentDefinition.Windows(70, 130, 170), 120, 26);
+
+        public static readonly OpponentSpec[] All = { Rebite, Pistao, Piao, Malandro, Martelo, Rei };
 
         public static OpponentSpec Named(string id) => Array.Find(All, spec => spec.Id == id);
     }

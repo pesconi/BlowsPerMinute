@@ -40,6 +40,7 @@ namespace JungleDegree.BlowsPerMinute.Editor
             public Piece[] pieces;
             public Pose[] poses;
             public Damage[] damage;
+            public string[] armor;
 
             public Piece PieceNamed(string pieceName) => Array.Find(pieces, p => p.name == pieceName);
 

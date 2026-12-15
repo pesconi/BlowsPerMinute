@@ -27,6 +27,8 @@ namespace JungleDegree.BlowsPerMinute
         [SerializeField] private Renderer steam;
         [Tooltip("The damage pieces, hidden until their stage.")]
         [SerializeField] private Renderer[] damagePieces = System.Array.Empty<Renderer>();
+        [Tooltip("The boss's armor (T40): extra rigid pieces shown until the pause, when they fall away. Empty for the others.")]
+        [SerializeField] private Renderer[] armorPieces = System.Array.Empty<Renderer>();
         [Tooltip("The stage (0 the first) each damage piece comes with, in the order of the pieces.")]
         [SerializeField] private int[] damageStageOf = System.Array.Empty<int>();
         [Tooltip("Among the damage pieces, the sparks: they crackle on the beats instead of staying on.")]
@@ -110,7 +112,8 @@ namespace JungleDegree.BlowsPerMinute
             string problem = definition == null ? "no definition" : definition.Validate();
             if (problem == null && (root == null || head == null || eyes == null || halo == null || steam == null
                 || movingPieces.Length != definition.MovingPieces.Length || damagePieces.Length != damageStageOf.Length
-                || System.Array.IndexOf(damagePieces, null) >= 0 || fistGlows.Length != 2
+                || System.Array.IndexOf(damagePieces, null) >= 0 || System.Array.IndexOf(armorPieces, null) >= 0
+                || fistGlows.Length != 2
                 || System.Array.IndexOf(fistGlows, null) >= 0))
             {
                 problem = "the rig's pieces do not match the definition";
@@ -140,6 +143,7 @@ namespace JungleDegree.BlowsPerMinute
             ready = true;
             damage = -1;
             ShowDamage(0);
+            ShowArmor(true);
             Show(default, 0f, 0f, 0f, 0d);
         }
 
@@ -195,6 +199,23 @@ namespace JungleDegree.BlowsPerMinute
 
                     fistTransforms[i].localScale = fistScale * Mathf.Lerp(1f, rehearsalSwell, amount);
                 }
+            }
+        }
+
+        /// <summary>Whether this opponent wears armor that falls away (the boss, T40).</summary>
+        public bool HasArmor => armorPieces.Length > 0;
+
+        /// <summary>Puts the armor on or takes it off; only a change touches the renderers.</summary>
+        public void ShowArmor(bool worn)
+        {
+            if (!ready || armorPieces.Length == 0 || armorPieces[0].enabled == worn)
+            {
+                return;
+            }
+
+            for (int i = 0; i < armorPieces.Length; i++)
+            {
+                armorPieces[i].enabled = worn;
             }
         }
 

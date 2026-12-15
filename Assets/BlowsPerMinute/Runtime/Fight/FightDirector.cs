@@ -785,6 +785,15 @@ namespace JungleDegree.BlowsPerMinute
                         motion.Daze(songBeat);
                         hud.Pop("ELE CANSOU!", 0, counterColor);
                     }
+                    else if (opponent.HasArmor)
+                    {
+                        hud.Pop("ARMADURA CAIU!", 0, counterColor);
+                    }
+
+                    if (opponent.HasArmor)
+                    {
+                        GameHaptics.Pulse(120, 255);
+                    }
 
                     break;
                 case FightNews.PauseEnded:
@@ -867,6 +876,11 @@ namespace JungleDegree.BlowsPerMinute
             float glow = guiding ? rehearsal.GlowAt(songBeat, out cueKind, out _) : 0f;
             opponent.ShowRehearsal(glow, cueKind);
             opponent.ShowDamage(opponent.Definition.DamageReached(referee.Score.LifeFraction));
+            if (opponent.HasArmor)
+            {
+                opponent.ShowArmor(songBeat < referee.PauseFirstBeat);
+            }
+
             opponent.Show(strike, motion.HurtAt(songBeat), motion.DazedAt(songBeat), pulse, songBeat,
                 referee.Score.Lethargic ? motion.BlowSide : 0);
             trailView.Show(guiding ? fightTrail : null, songBeat, beat.BeatsPerBar, pulse);

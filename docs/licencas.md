@@ -25,6 +25,11 @@ usuário na página de escuta da L.3 antes de serem dados como aprovados. Licen�
 | `Assets/BlowsPerMinute/Audio/Faixa2_Pistao_Lead.wav` | idem | idem |
 | `Assets/BlowsPerMinute/Audio/Faixa2_Pistao_Strike.wav` | idem | idem |
 | `Assets/BlowsPerMinute/Audio/Faixa2_Pistao_Fury.wav` | `py -3 -X utf8 Tools/audio/faixa_pistao.py` (camada da fúria, `Tools/audio/camada_furia.py`; determinística) | L.4j, 2026-12-15: feito pelo script; aguarda a escuta do usuário (regra 5). |
+| `Assets/BlowsPerMinute/Audio/Faixa6_Rei_Drums.wav` | `py -3 -X utf8 Tools/audio/faixa_rei.py` (síntese própria, determinística, sem IA; 124 BPM, faixa provisória do chefe até a de IA do Stable Audio) | L.6, 2026-12-15: feito pelo script; aguarda a escuta do usuário na página de escuta (regra 5). |
+| `Assets/BlowsPerMinute/Audio/Faixa6_Rei_Harmony.wav` | idem | idem |
+| `Assets/BlowsPerMinute/Audio/Faixa6_Rei_Lead.wav` | idem | idem |
+| `Assets/BlowsPerMinute/Audio/Faixa6_Rei_Strike.wav` | idem | idem |
+| `Assets/BlowsPerMinute/Audio/Faixa6_Rei_Fury.wav` | `Tools/audio/faixa_rei.py` (camada da fúria, `Tools/audio/camada_furia.py`; determinística) | idem |
 | `Assets/BlowsPerMinute/Audio/PiaoRock_Music.wav` | **música gravada por IA (Stable Audio, plano Free, 2026-12-15)**, cortada e normalizada pela `Tools/audio/prepara_faixa.py` (registro completo na seção "Arquivos derivados da M.1" abaixo; SHA-256 `ab88dc67…`) | M.2, 2026-12-15: entrou no jogo **só para desenvolvimento**. Uso comercial confirmado pelo usuário em 2026-12-15 (sem item aberto); C2PA fechada. |
 | `Assets/BlowsPerMinute/Audio/PiaoRock_Strike.wav`, `PiaoRock_Fury.wav` | sintetizadas pelo kit na mesma execução da `prepara_faixa.py` (nenhum áudio da IA; golpes e fúria), SHA-256 `ebb46b9f…` e `6428de87…` | M.2: próprias; aguardam a escuta no aparelho (regra 5). |
 | `Assets/BlowsPerMinute/Audio/RapRebite_Music.wav` | **música gravada por IA (Stable Audio, plano Free, 2026-12-15)**: `rap_1.wav` (SHA-256 `787e567a…`), rap a 92 BPM, cortada e normalizada pela `Tools/audio/prepara_faixa.py build fichas/rap_rebite.json` (registro na seção "Arquivos derivados da M.3"; SHA-256 `48d10884…`) | M.3, 2026-12-15: entrou no jogo **só para desenvolvimento**, no lugar da faixa sintetizada de Rebite. Uso comercial confirmado pelo usuário em 2026-12-15 (sem item aberto). |

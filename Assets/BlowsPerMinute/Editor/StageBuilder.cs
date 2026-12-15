@@ -419,8 +419,16 @@ namespace JungleDegree.BlowsPerMinute.Editor
                 }
             }
 
+            // The armor (the boss's scrap, T40): the rig lists it; worn from the start, it falls away in the pause.
+            var armorPieces = new List<UnityEngine.Object>();
+            foreach (string name in rig.armor ?? Array.Empty<string>())
+            {
+                armorPieces.Add(made[name].GetComponent<Renderer>());
+            }
+
             var opponent = root.GetComponent<OpponentRig>();
             var serialized = new SerializedObject(opponent);
+            Fill(serialized.FindProperty("armorPieces"), armorPieces.ToArray());
             Fill(serialized.FindProperty("damagePieces"), damagePieces.ToArray());
             SerializedProperty stageOf = serialized.FindProperty("damageStageOf");
             stageOf.arraySize = damageStageOf.Count;
