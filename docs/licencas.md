@@ -118,9 +118,31 @@ Os quatro WAVs do teste M.ia têm um bloco `C2PA` de 17.966 bytes. Cortar ou con
 | <https://stability.ai/terms-of-service>, seção 3(b)(10) (vigente desde 2026-09-30) | Proíbe remover "knowingly" marca d'água, credencial de conteúdo ou informação de origem, salvo permissão da Stability, da documentação aplicável ou da lei. Não traz exceção escrita para edição ou conversão. |
 | <https://stability.ai/explainers/stable-audio-vs-competitors-licensing-export-rights-and-self-hosting-compared> (2026-09-09; lido pela sessão do maestro, não por quem escreve esta linha) | Sobre o Stable Audio 3.0: o usuário é dono das saídas, sem limite de download, e jogos aparecem como caso de uso. Pelo relato, não trata da credencial; falta confirmar que o plano Free do site usa essa versão. |
 
+### Arquivos derivados da M.1 (2026-12-15)
+
+**REVISAR ANTES DE LANÇAR: resposta do suporte sobre C2PA e leitura dos termos de stableaudio.com**. O usuário autorizou, **só para desenvolvimento**, cortar, converter e alterar os arquivos; a questão da credencial
+C2PA (ao cortar e regravar, o bloco `C2PA` se perde) é de **lançamento** e está com o suporte da Stability. Os originais
+ficam **intactos**: a ferramenta [`Tools/audio/prepara_faixa.py`](../Tools/audio/prepara_faixa.py) confere o SHA-256 antes e
+depois e recusa gravar na pasta de origem. Tudo em `C:\temp\lutador\faixas\PiaoRock\` (fora do repo); nada disso está no jogo.
+
+| Arquivo derivado | Origem | Gerado por | SHA-256 | Situação |
+| --- | --- | --- | --- | --- |
+| `PiaoRock_Music.wav` | `stableaudio_1.wav` (SHA-256 `d507ff80e60f5b7a…`), cortada em 30 compassos inteiros mais 1 de contagem, 126 BPM, normalizada, pausa filtrada | `prepara_faixa.py build fichas/piao_rock.json` | `ab2eacba350d50aff9d7c73bdb42d733815953c6e67bf3947f4eba25868ff029` | só desenvolvimento; sem credencial C2PA |
+| `PiaoRock_Strike.wav` | sintetizada pelo kit (`synth.song`); nenhum áudio da IA | idem | `e342712267f1f9edaabe787564416655eb8ac05e1cc2dfb4819290aaf7e94a28` | próprio |
+| `PiaoRock_Fury.wav` | sintetizada pelo kit (bateria da fúria); nenhum áudio da IA | idem | `81fab08a5a3cdf52073b13be62c0f4b0f8f3e74715f7e0036b10d737773c5d53` | próprio |
+| `PiaoRock_Song.json`, `PiaoRock_Origem.json` | dados do jogo (pauta `blowsperminute.song/2`) e registro de origem (arquivo-fonte, SHA-256, medidas, gasto 0,00 €) | idem | `079487a7…`, `eaaaa1ea…` | próprio |
+| `escuta/PiaoRock_Estereo.wav`, `PiaoRock_Clique.wav` | mesma música em estéreo e um clique sobre as batidas, só para a página de escuta | idem | `52895f25…`, `13e3285e…` | só escuta, nunca vai ao jogo |
+
+Os outros três originais do teste, sem derivados até agora (todos stableaudio.com, plano Free, 2026-12-15, mesma situação do
+rock): `rap_1.wav` SHA-256 `787e567a5b70f50bf286739968f8c734fa00efd109ce17329dd2418e38932cbf`; `funk_1.wav`
+`c3db7ff785e71d05aea7ab14217d3d440e161213de44de584c7ff09dfc715838` (clipa, 307 amostras); `dubstep_1.wav`
+`83f35763ce6604cc0adeb8d0c46e2b3cbbe49ae37d74a8247ae7385c2d701508` (grade do 1º quarto 12,6 ms: reprovaria a regra de 10 ms).
+
 ### Verificação antes do lançamento (faixas do Stable Audio)
 
-Até tudo estar marcado, a ferramenta de preparo (M.1) pode ser feita, mas **nada com essas faixas é lançado**.
+Até tudo estar marcado, a ferramenta de preparo (M.1, feita) pode ser usada, mas **nada com essas faixas é lançado**.
+
+**REVISAR ANTES DE LANÇAR: resposta do suporte sobre C2PA e leitura dos termos de stableaudio.com**.
 
 - [ ] Pergunta enviada pelo usuário ao suporte: cortar, misturar e converter as faixas para um jogo comercial, perdendo a
       credencial C2PA, é permitido? Data do envio: ____

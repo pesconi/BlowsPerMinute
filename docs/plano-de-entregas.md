@@ -10,9 +10,22 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
 
 ## Painel
 
-- **Próxima entrega: L.5c — o adversário 4, o malandro** (molde: o Pião). A L.4g (cores e formas por gesto, D11), a L.4h
+- **Próxima entrega: L.5c — o adversário 4, o malandro** (molde: o Pião; pode ir antes da M.2, que espera a resposta do C2PA e o aceite da M.1). A L.4g (cores e formas por gesto, D11), a L.4h
   (trilha de batidas, D10), a L.4k (sem anel), a L.4i (fúria em toque livre, D12 B) e a L.4j (bateria dobrada na pausa,
   D12 B etapa 2) foram feitas em 2026-12-15. O chefe está escolhido (D5: C); o mapa de andamento no kit só o bloqueia. Prompt no fim deste arquivo.
+- **M.1 feita (2026-12-15) — ACEITE PENDENTE (para o usuário, no PC, só de ouvido):** ferramenta
+  [`Tools/audio/prepara_faixa.py`](../Tools/audio/prepara_faixa.py) (corta em compassos inteiros, normaliza com folga de pico,
+  mede BPM e 1º tempo, gera a pauta `blowsperminute.song/2`, roda as conferências da seção 5 do
+  [estudo](estudo-faixas-ia-no-jogo.md) e a `song_check` do kit; 23 testes) e o rock do Pião pronto
+  (126 BPM, 31 compassos = 59,048 s, 100 ataques, pior desvio de grade 0,045 ms, camadas Música/Golpe/Fúria). **Nada entrou no
+  jogo.** **Para ouvir:** com o servidor parado, rode `py -3 -X utf8 Tools/audio/prepara_faixa.py serve C:\temp\lutador\faixas\PiaoRock\escuta`
+  e abra <http://127.0.0.1:8765/listen.html> (só este computador). **O que fazer:** (1) ligar o "Clique" e ouvir se ele cai em
+  cima de bumbo e caixa, do começo ao fim; (2) ligar a "Fúria" e ouvir a pausa; (3) ouvir os golpes sobre a música, em
+  especial os compassos 25 a 30, onde 5 golpes ficam com folga menor que 3 dB (aviso, não reprovação; a 0,4 dB o mais
+  fraco). **O que responder:** "a grade está certa, a fúria e os golpes soam bem" ou o que mudar.
+- **REVISAR ANTES DE LANÇAR: resposta do suporte sobre C2PA e leitura dos termos de stableaudio.com** (D13): a M.2 e qualquer faixa do Stable Audio no jogo esperam a resposta do suporte
+  e a leitura dos termos próprios do stableaudio.com (lista em [`licencas.md`](licencas.md#verificação-antes-do-lançamento-faixas-do-stable-audio)).
+  A L.5c pode seguir com faixa sintetizada.
 - **M.ia, os quatro estilos aprovados na escuta do usuário (2026-12-15):** rock, rap, funk e dubstep do Stable Audio ("gostei muito"). Falta: conferir a grade do funk (clipa, 30 ms) e do dubstep (140 em meio tempo) antes da pauta; ler os termos completos do site antes do lançamento.
 - **M.ia, 3 faixas novas medidas (2026-12-15):** rap 92,0 BPM, funk 131,9 (deriva 30 ms, clipa), dubstep 70,0 = meio tempo de 140; escuta por gênero pendente do usuário (`docs/ia-teste-musica.md`).
 - **M.ia ouvida (2026-12-15): Stable Audio aprovado no rock** (parece rock, sente o tempo, ouviria a luta inteira; BPM 126,0 fixo). **Falta só** o usuário confirmar se o plano Free do stableaudio.com permite uso comercial em jogo (`docs/licencas.md`); sem isso nada entra no jogo.
@@ -656,6 +669,7 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
 
 ## Histórico
 
+- 2026-12-15 — M.1 feita: `prepara_faixa.py` (corte em compassos inteiros, normalização, medida de BPM e 1º tempo, pauta, conferências da seção 5, página de escuta com clique, Fúria e golpes, servidor só em 127.0.0.1) e `faixa_medidas.py`, 23 testes passando; rock do Pião (126 BPM, 31 compassos) fora do jogo, originais intactos; gasto 0,00 €; aceite pendente: o usuário ouvir.
 - 2026-12-15 — M.ia: usuário aprovou na escuta os quatro gêneros do Stable Audio; servidor de escuta encerrado.
 - 2026-12-15 — M.ia ouvida: `stableaudio_1` aprovada pelo usuário no rock (BPM 126,0, deriva 7 ms); licença do plano Free a confirmar; servidor de escuta encerrado.
 - 2026-12-15 — M.ia (teste de música por IA, D13 reaberta): termos oficiais de Stable Audio e Suno lidos e registrados, `gasto-ia.md`
@@ -717,6 +731,9 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
 ---
 
 ## Prompt da próxima sessão
+
+(Alternativa, se o suporte da Stability já respondeu e o usuário aprovou a página da M.1: **M.2 — a primeira faixa numa luta** do
+[estudo](estudo-faixas-ia-no-jogo.md), seção 8; antes, marcar a lista de `licencas.md` e ler os termos do stableaudio.com.)
 
 Faça a entrega **L.5c — o adversário 4, o malandro** deste repositório (molde: o Pião; a finta pede juiz, pauta, ensaio e
 cartão; vermelho e branco estão reservados para o golpe pesado e a finta). Leia antes o `CLAUDE.md`, o Painel e o `docs/decisoes.md`

@@ -1,0 +1,28 @@
+{
+ "name": "PiaoRock",
+ "source": {
+  "file": "stableaudio_1.wav",
+  "sha256": "d507ff80e60f5b7a4965d7e8313ec2e44f054d9fbfda569518506b100131cfea"
+ },
+ "bpm": 126,
+ "backbeatSteps": [4, 12],
+ "tonic": 40,
+ "parts": [
+  {"name": "Gongo e contagem", "role": "count", "bars": 1, "count": ["x...x...x...X..."]},
+  {"name": "Entrada", "role": "intro", "bars": 1},
+  {"name": "A", "role": "fight", "bars": 8,
+   "phrases": ["0...0...4...0...", "2...3...0...0...", "4...0...2...3...", "0...2...3...4..."]},
+  {"name": "B", "role": "fight", "bars": 8,
+   "phrases": ["2...3...2...0...", "0...4...0...4...", "3...2...3...0...", "2...3...4...0..."]},
+  {"name": "Pausa", "role": "pause", "bars": 4},
+  {"name": "Final", "role": "fight", "bars": 8,
+   "phrases": ["2...3...2...3...", "4...0...2...3...", "3...2...3...2...", "2...3...4...0..."]},
+  {"name": "Fim", "role": "end", "bars": 1}
+ ],
+ "offsetAdjustMs": 0,
+ "endFadeBars": 1,
+ "pause": {"gainDb": -9, "lowpassHz": 900, "rampMs": 120},
+ "duck": {"depth": 0.7, "tauS": 0.09},
+ "levels": {"targetRmsDbfs": -20.5, "musicPeakDbfs": -4.5, "mixPeakDbfs": -4, "strikePeakDbfs": -5, "furyLevel": 0.8},
+ "checks": {"maxBpmError": 0.05, "maxQuarterMedianMs": 10, "maxOffsetMs": 15, "minStrikeMarginDb": 3}
+}
