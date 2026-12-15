@@ -13,7 +13,8 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
 - **Próxima entrega: L.5c — o adversário 4, o malandro** (molde: o Pião). A L.4g (cores e formas por gesto, D11), a L.4h
   (trilha de batidas, D10), a L.4k (sem anel), a L.4i (fúria em toque livre, D12 B) e a L.4j (bateria dobrada na pausa,
   D12 B etapa 2) foram feitas em 2026-12-15. O chefe está escolhido (D5: C); o mapa de andamento no kit só o bloqueia. Prompt no fim deste arquivo.
-- **ACEITE PENDENTE DA M.ia (teste de música por IA, 2026-12-15, para o usuário):** licenças lidas nas páginas oficiais
+- **M.ia ouvida (2026-12-15): Stable Audio aprovado no rock** (parece rock, sente o tempo, ouviria a luta inteira; BPM 126,0 fixo). **Falta só** o usuário confirmar se o plano Free do stableaudio.com permite uso comercial em jogo (`docs/licencas.md`); sem isso nada entra no jogo.
+- **(antes da escuta) ACEITE DA M.ia (teste de música por IA, 2026-12-15):** licenças lidas nas páginas oficiais
   (Stable Audio e Suno, em `docs/licencas.md`), registro de gasto criado (`docs/gasto-ia.md`, acumulado 0,00 €), prompt de rock
   126 BPM e passos exatos em [`docs/ia-teste-musica.md`](ia-teste-musica.md). **Falta o usuário:** gerar as faixas (grátis primeiro:
   Stable Audio; pago: Suno Pro, só com o ok dele com valor) e pôr os WAV em `C:\temp\lutador\ia-teste\`; depois rodar
@@ -653,6 +654,7 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
 
 ## Histórico
 
+- 2026-12-15 — M.ia ouvida: `stableaudio_1` aprovada pelo usuário no rock (BPM 126,0, deriva 7 ms); licença do plano Free a confirmar; servidor de escuta encerrado.
 - 2026-12-15 — M.ia (teste de música por IA, D13 reaberta): termos oficiais de Stable Audio e Suno lidos e registrados, `gasto-ia.md`
   criado (0,00 €), prompt e passos do usuário, script de medida e escuta às cegas (autoteste a 126 BPM ok); nenhuma faixa gerada
   (exige conta/pagamento do usuário); aceite pendente: gerar os arquivos e ouvir.

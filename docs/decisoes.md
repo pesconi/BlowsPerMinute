@@ -446,6 +446,13 @@ com um chefe (rock, 126 BPM) em Stable Audio (grátis, licença comunitária com
 a ferramenta ouvindo às cegas. Termos lidos: [`licencas.md`](licencas.md); gasto: [`gasto-ia.md`](gasto-ia.md). O "som gravado de
 terceiros só CC0" da decisão anterior deixa de ser o limite; vale licença lida e registrada. Pendente do usuário: escolha da ferramenta.
 
+#### D13 — resultado da escuta do teste M.ia (2026-12-15)
+
+Stable Audio (site stableaudio.com, plano Free, prompt de `ia-teste-musica.md`, 1:00) **aprovado no teste de rock** pelo usuário:
+"parece rock, dá para sentir o tempo, ouviria a luta inteira". Medidas: BPM 126,0 fixo, deriva da grade 7 ms, pico −3,2 dBFS
+(a pauta pode ser marcada sobre a faixa). **Pendente:** a licença do plano Free para uso comercial em jogo não está confirmada
+(o usuário confere os termos do site; senão, plano pago, com o ok do valor, ou Suno). Nada entra no jogo antes disso. Gasto: 0,00 €.
+
 ### 2026-12-06 — P1 — Quem é o adversário — A (robôs do universo Bibopzi, Rei Sucata de chefe) — usuário
 
 Registrada no plano do kit ([`plano.md`](../../studiokit/docs/jogos/lutador/plano.md), seção 7, decisão 1; o usuário
