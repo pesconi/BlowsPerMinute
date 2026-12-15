@@ -42,7 +42,7 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
 - **REVISAR ANTES DE LANÇAR: prova do uso comercial** (D13; C2PA fechada e termos de stableaudio.com lidos pelo usuário em 2026-12-15, informado em chat): a M.2 e qualquer faixa do Stable Audio no jogo esperam essa prova
   (lista em [`licencas.md`](licencas.md#verificação-antes-do-lançamento-faixas-do-stable-audio)).
   A L.5c pode seguir com faixa sintetizada.
-- **M.ia, os quatro estilos aprovados na escuta do usuário (2026-12-15):** rock, rap, funk e dubstep do Stable Audio ("gostei muito"). Falta: conferir a grade do funk (clipa, 30 ms) e do dubstep (140 em meio tempo) antes da pauta; ler os termos completos do site antes do lançamento.
+- **M.ia, os quatro estilos aprovados na escuta do usuário (2026-12-15):** rock, rap, funk e dubstep do Stable Audio ("gostei muito"). Falta: conferir a grade do funk (clipa, 30 ms) e do dubstep (140 em meio tempo) antes da pauta; os termos do site já foram lidos pelo usuário (2026-12-15, informado em chat), falta só a prova do uso comercial.
 - **M.ia, 3 faixas novas medidas (2026-12-15):** rap 92,0 BPM, funk 131,9 (deriva 30 ms, clipa), dubstep 70,0 = meio tempo de 140; escuta por gênero pendente do usuário (`docs/ia-teste-musica.md`).
 - **M.ia ouvida (2026-12-15): Stable Audio aprovado no rock** (parece rock, sente o tempo, ouviria a luta inteira; BPM 126,0 fixo). **Falta só** o usuário confirmar se o plano Free do stableaudio.com permite uso comercial em jogo (`docs/licencas.md`); sem isso nada entra no jogo.
 - **(antes da escuta) ACEITE DA M.ia (teste de música por IA, 2026-12-15):** licenças lidas nas páginas oficiais
