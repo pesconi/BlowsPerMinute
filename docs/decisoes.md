@@ -19,7 +19,7 @@ de ritmo, T71 gesto com hora e calibração, T72 música em partes e robôs de p
 | D10 | Indicador visual da hora certa e das próximas notas (trilha, relógio ou no robô) | **decidida pelo usuário em 2026-12-15: A com ajuste (A + C)** | nada |
 | D11 | Uma cor e uma forma por resposta (aparar, lado, abaixar, pular) | **decidida pelo usuário em 2026-12-15: A** (quatro cores com forma) | nada |
 | D12 | Fúria: como bater mais sem largar a música | **decidida pelo usuário em 2026-12-15: B** (toque livre, em duas etapas) | nada |
-| D13 | Música por gênero, uma por adversário: como fazer as faixas virarem músicas (só síntese, amostras de domínio público ou em etapas) | agora (pedido do usuário em 2026-12-15); antes da faixa do malandro (L.5) | as faixas dos adversários 4 e 5 nascerem no gênero |
+| D13 | Música por gênero, uma por adversário: como fazer as faixas virarem músicas (só síntese, amostras de domínio público ou em etapas) | **decidida pelo usuário em 2026-12-15: C** (piloto de 4 trechos de 30 s, depois música inteira) | nada (a L.5c espera o piloto) |
 
 Também em aberto, sem ficha ainda (GDD seção 12; entram como fichas quando a entrega que depende delas chegar): direção
 da esquiva, aparar por toque ou por segurar, decisão por pontos como vitória, vidas do jogador, ordem das 18 lutas,
@@ -428,6 +428,15 @@ Responda: A, B, C, D, ou "explica melhor".
 ```
 
 ## Decididas
+
+### 2026-12-15 — D13 — Música por gênero, uma por adversário — C (em etapas, piloto antes) — usuário
+
+Texto aprovado: o caminho para cada adversário ter uma música de verdade, no gênero dele; primeiro um piloto de quatro
+trechos de 30 s (rap, rock, funk, dubstep), feitos por código, para o usuário ouvir no celular ao lado da faixa de hoje;
+só depois do sim dele começa o trabalho grande; som gravado de terceiros só com licença de domínio público registrada,
+num gênero recusado duas vezes por causa do timbre. Gêneros iniciais (a confirmar após o piloto): Rebite rap, Pistão
+rock, Pião eletrônica de pista, Malandro funk brasileiro, Martelo dubstep; o chefe fica para decisão própria. Ficha
+completa e estudo: acima e em [`estudo-musica-por-genero.md`](estudo-musica-por-genero.md). Sem ajustes do usuário.
 
 ### 2026-12-06 — P1 — Quem é o adversário — A (robôs do universo Bibopzi, Rei Sucata de chefe) — usuário
 
