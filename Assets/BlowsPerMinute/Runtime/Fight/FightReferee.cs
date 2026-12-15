@@ -29,6 +29,12 @@ namespace JungleDegree.BlowsPerMinute
         /// late, or none when the strike was already spent by an earlier attempt. Nothing changes in the fight.
         /// </summary>
         Uncounted = 6,
+
+        /// <summary>
+        /// An answer to a feint (the malandro's wind-up that comes undone): the player fell for it and is open to the next
+        /// strike. <see cref="FightReply.EventIndex"/> is the feint.
+        /// </summary>
+        Bitten = 7,
     }
 
     public readonly struct FightReply
@@ -78,6 +84,12 @@ namespace JungleDegree.BlowsPerMinute
 
         /// <summary>The fight is over (<see cref="FightScore.End"/> says how).</summary>
         Ended = 5,
+
+        /// <summary>A feint reached its beat and was left alone: the opponent tires.</summary>
+        Resisted = 6,
+
+        /// <summary>A feint reached its beat after the player fell for it (the strike it opened is the next <see cref="Taken"/>).</summary>
+        Bitten = 7,
     }
 
     public readonly struct FightNote
@@ -402,6 +414,12 @@ namespace JungleDegree.BlowsPerMinute
             }
 
             int kind = rules.KindOf(gesture);
+            if (kind == (int)FightKind.Feint)
+            {
+                // The feint's chart gesture (the hold) is never asked of the player; it only keeps the kit's rules whole.
+                kind = -1;
+            }
+
             if (gesture.Kind == GestureKind.Swipe)
             {
                 songSeconds += answerRules.SwipeLeadSeconds;
@@ -432,6 +450,12 @@ namespace JungleDegree.BlowsPerMinute
             if (Score.IsOver)
             {
                 return default;
+            }
+
+            if (kind == (int)FightKind.Feint)
+            {
+                // There is no answer to a feint: any gesture on one is falling for it.
+                return Wrong(songSeconds);
             }
 
             if (Score.Lethargic && kind == (int)FightKind.Straight && InPause(songSeconds / secondsPerBeat))
@@ -473,7 +497,7 @@ namespace JungleDegree.BlowsPerMinute
             for (int i = 0; i < outcomes.Length; i++)
             {
                 double distance = Math.Abs(songSeconds - map.Seconds(i));
-                if (distance <= bestDistance)
+                if (distance <= bestDistance && map.Kind(i) != (byte)FightKind.Feint)
                 {
                     best = i;
                     bestDistance = distance;
@@ -550,7 +574,13 @@ namespace JungleDegree.BlowsPerMinute
             {
                 if (outcomes[miss.EventIndex] == Outcome.Pending)
                 {
-                    outcomes[miss.EventIndex] = Outcome.Taken;
+                    // A strike left unanswered lands; a feint left alone is resisted.
+                    bool feint = KindOf(miss.EventIndex) == FightKind.Feint;
+                    outcomes[miss.EventIndex] = feint ? Outcome.Defended : Outcome.Taken;
+                    if (feint)
+                    {
+                        verdicts[miss.EventIndex] = HitVerdict.Good;
+                    }
                 }
             }
 
@@ -613,9 +643,22 @@ namespace JungleDegree.BlowsPerMinute
 
         private void Apply(int index)
         {
-            if (outcomes[index] == Outcome.Defended)
+            FightKind kind = KindOf(index);
+            if (kind == FightKind.Feint)
             {
-                FightKind kind = KindOf(index);
+                // Left alone it tires the opponent like a dodge; bitten it costs no heart, only the strike it opens.
+                if (outcomes[index] == Outcome.Defended)
+                {
+                    Score.Defend(kind, false);
+                    Note(FightNews.Resisted, index, HitVerdict.Good, 0);
+                }
+                else
+                {
+                    Note(FightNews.Bitten, index, HitVerdict.Miss, 0);
+                }
+            }
+            else if (outcomes[index] == Outcome.Defended)
+            {
                 Score.Defend(kind, verdicts[index] == HitVerdict.Perfect);
                 if (FightKinds.IsParry(kind))
                 {
@@ -659,7 +702,31 @@ namespace JungleDegree.BlowsPerMinute
             }
 
             outcomes[best] = Outcome.Taken;
+            if (KindOf(best) == FightKind.Feint)
+            {
+                OpenNextStrike(best);
+                return new FightReply(ReplyKind.Bitten, HitVerdict.None, best, songSeconds - map.Seconds(best), 0);
+            }
+
             return new FightReply(ReplyKind.Wrong, HitVerdict.None, best, songSeconds - map.Seconds(best), 0);
+        }
+
+        // Whoever fell for a feint is open: the next strike within FightKinds.OpenBeats lands whatever the player does.
+        private void OpenNextStrike(int feint)
+        {
+            double limit = map.Beat(feint) + FightKinds.OpenBeats;
+            for (int i = feint + 1; i < outcomes.Length && map.Beat(i) <= limit; i++)
+            {
+                if (KindOf(i) != FightKind.Feint)
+                {
+                    if (outcomes[i] == Outcome.Pending)
+                    {
+                        outcomes[i] = Outcome.Taken;
+                    }
+
+                    return;
+                }
+            }
         }
 
         /// <summary>

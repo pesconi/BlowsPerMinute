@@ -34,6 +34,12 @@ usuário na página de escuta da L.3 antes de serem dados como aprovados. Licen�
 | `Assets/BlowsPerMinute/Audio/PiaoRock_Strike.wav`, `PiaoRock_Fury.wav` | sintetizadas pelo kit na mesma execução da `prepara_faixa.py` (nenhum áudio da IA; golpes e fúria), SHA-256 `ebb46b9f…` e `6428de87…` | M.2: próprias; aguardam a escuta no aparelho (regra 5). |
 | (removidos na M.2) `Faixa3_Piao_*.wav` e `faixa_piao.py` | a faixa sintetizada de 124 BPM do Pião, trocada pelo rock gravado (D13, opção 1) | sem uso; fica só no histórico do git. |
 | `Assets/BlowsPerMinute/Audio/Efeito_EnsaioBaixo.wav` | `py -3 -X utf8 Tools/audio/faixa_rebite.py` | L.5b: ensaio do golpe rasteiro, mesma receita dos outros ensaios. |
+| `Assets/BlowsPerMinute/Audio/Faixa4_Malandro_Drums.wav` | `py -3 -X utf8 Tools/audio/faixa_malandro.py` (funk a 132 BPM, síntese do kit, determinístico; nenhuma amostra nem IA) | L.5c, 2026-12-15: feito pelo script; aguarda a escuta do usuário (regra 5). Provisória até o funk de IA da M.3. |
+| `Assets/BlowsPerMinute/Audio/Faixa4_Malandro_Harmony.wav` | idem | idem |
+| `Assets/BlowsPerMinute/Audio/Faixa4_Malandro_Lead.wav` | idem | idem |
+| `Assets/BlowsPerMinute/Audio/Faixa4_Malandro_Strike.wav` | idem | idem |
+| `Assets/BlowsPerMinute/Audio/Faixa4_Malandro_Fury.wav` | idem (camada da fúria, `Tools/audio/camada_furia.py`; determinística) | idem |
+| `Assets/BlowsPerMinute/Audio/Efeito_EnsaioFinta.wav` | `py -3 -X utf8 Tools/audio/faixa_malandro.py` | L.5c: ensaio da finta (um golpe que se desfaz), mesma receita dos outros ensaios. |
 | `Assets/BlowsPerMinute/Audio/Aquecimento_Drums.wav` | idem | idem |
 | `Assets/BlowsPerMinute/Audio/Aquecimento_Harmony.wav` | idem | idem |
 | `Assets/BlowsPerMinute/Audio/Aquecimento_Lead.wav` | idem | idem |

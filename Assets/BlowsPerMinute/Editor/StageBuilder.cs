@@ -167,7 +167,7 @@ namespace JungleDegree.BlowsPerMinute.Editor
         }
 
         /// <summary>The rehearsal's effect of each kind, in the order of <see cref="FightKind"/> (D9).</summary>
-        private static readonly string[] RehearsalSounds = { "EnsaioReto", "EnsaioCima", "EnsaioEsquerda", "EnsaioDireita", "EnsaioBaixo" };
+        private static readonly string[] RehearsalSounds = { "EnsaioReto", "EnsaioCima", "EnsaioEsquerda", "EnsaioDireita", "EnsaioBaixo", "EnsaioFinta" };
 
         private static void SetSounds(FightDirector director, FightSounds sounds)
         {

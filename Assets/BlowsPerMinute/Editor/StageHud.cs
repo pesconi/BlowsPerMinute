@@ -33,6 +33,7 @@ namespace JungleDegree.BlowsPerMinute.Editor
         public const string StarPath = "Assets/BlowsPerMinute/UI/Star.png";
         public const string ArrowPath = "Assets/BlowsPerMinute/UI/Arrow.png";
         public const string TapPath = "Assets/BlowsPerMinute/UI/Tap.png";
+        public const string CrossPath = "Assets/BlowsPerMinute/UI/Cross.png";
         public const string RingPath = "Assets/BlowsPerMinute/UI/Ring.png";
         public const string HeroName = "BIBOPZI";
         public const int HeroHearts = 4;
@@ -596,11 +597,16 @@ namespace JungleDegree.BlowsPerMinute.Editor
                 Color.white);
             ClayUi.AddInkLine(arrow, StageArt.Ink, Mathf.Max(3f, size / 60f));
             arrow.raycastTarget = false;
+            Image cross = UiBuilder.Image("Cross", disc.transform, Cross(), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(size, size) * 0.7f,
+                Color.white);
+            ClayUi.AddInkLine(cross, StageArt.Ink, Mathf.Max(3f, size / 60f));
+            cross.raycastTarget = false;
             var badge = disc.gameObject.AddComponent<SignalBadge>();
             var serialized = new SerializedObject(badge);
             serialized.FindProperty("disc").objectReferenceValue = disc;
             serialized.FindProperty("tap").objectReferenceValue = tap;
             serialized.FindProperty("arrow").objectReferenceValue = arrow;
+            serialized.FindProperty("cross").objectReferenceValue = cross;
             serialized.ApplyModifiedPropertiesWithoutUndo();
             badge.Show(sign);
             return badge;
@@ -711,6 +717,18 @@ namespace JungleDegree.BlowsPerMinute.Editor
                 bool head = x >= 0.48f && x <= 0.92f && dy <= 0.34f * (0.92f - x) / 0.44f;
                 bool cap = (new Vector2(x, y) - new Vector2(0.1f, 0.5f)).magnitude <= 0.12f;
                 return shaft || head || cap;
+            }));
+        }
+
+        /// <summary>The feint's cross: two thick rounded bars (written once).</summary>
+        private static Sprite Cross()
+        {
+            return GeneratedSprite(CrossPath, 256, (u, v) => Supersampled(u, v, 256, (x, y) =>
+            {
+                float a = Mathf.Abs(x - y) * 0.7071f;
+                float b = Mathf.Abs(x + y - 1f) * 0.7071f;
+                bool inside = x >= 0.12f && x <= 0.88f && y >= 0.12f && y <= 0.88f;
+                return inside && (a <= 0.085f || b <= 0.085f);
             }));
         }
 

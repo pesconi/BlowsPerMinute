@@ -129,6 +129,48 @@ namespace JungleDegree.BlowsPerMinute.Tests
             Assert.AreEqual(0, referee.ErrorCount, "only timed touches are measured");
         }
 
+        // The feint chart: a feint on beat 3 and a jab on 4, a feint on 6 and a jab on 8 (a beat from every neighbour).
+        private const string FeintChart = "B1|120|4|12:5;16:0;24:5;32:0;56:0";
+
+        private static FightReferee FeintReferee()
+        {
+            Assert.IsTrue(BeatMap.TryRead(FeintChart, out BeatMap map), FeintChart);
+            return new FightReferee(map, Rules(), Tuning(), PauseFirst, PauseEnd, End);
+        }
+
+        [Test]
+        public void AFeintLeftAloneIsResistedAndCostsNothing()
+        {
+            FightReferee referee = FeintReferee();
+            PlayTo(referee, 3.6d);
+            Assert.IsTrue(referee.TryTakeNote(out FightNote note));
+            Assert.AreEqual(FightNews.Resisted, note.News);
+            Assert.AreEqual(0, referee.Score.StrikesTaken);
+            Assert.IsFalse(referee.Landed(0));
+        }
+
+        [Test]
+        public void FallingForAFeintOpensTheNextStrike()
+        {
+            FightReferee referee = FeintReferee();
+            FightReply reply = referee.Answer((int)FightKind.Straight, 1.5d);
+            Assert.AreEqual(ReplyKind.Bitten, reply.Kind);
+            Assert.AreEqual(0, reply.EventIndex);
+            PlayTo(referee, 4.2d);
+            Assert.IsTrue(referee.Landed(0), "the feint is spent");
+            Assert.IsTrue(referee.Landed(1), "the jab that followed lands: the one who answered is open");
+            Assert.AreEqual(1, referee.Score.StrikesTaken, "the feint itself costs no heart");
+        }
+
+        [Test]
+        public void AParryOnTheJabAfterAFeintStillWorks()
+        {
+            FightReferee referee = FeintReferee();
+            PlayTo(referee, 3.6d);
+            Assert.AreEqual(ReplyKind.Defence, referee.Answer((int)FightKind.Straight, 2.0d).Kind);
+            Assert.AreEqual(0, referee.Score.StrikesTaken);
+        }
+
         [Test]
         public void EarlyAndLateAreTakenAndMissesLand()
         {
@@ -285,7 +327,7 @@ namespace JungleDegree.BlowsPerMinute.Tests
         [Test]
         public void TheSongsAreTheScriptsAndValid()
         {
-            foreach (string name in new[] { Opponents.Rebite.Song, Opponents.Pistao.Song, Opponents.Piao.Song, SongImport.WarmUpSong })
+            foreach (string name in new[] { Opponents.Rebite.Song, Opponents.Pistao.Song, Opponents.Piao.Song, Opponents.Malandro.Song, SongImport.WarmUpSong })
             {
                 var song = AssetDatabase.LoadAssetAtPath<SongDefinition>(SongImport.AssetPath(name));
                 Assert.IsNotNull(song, name);
@@ -305,6 +347,7 @@ namespace JungleDegree.BlowsPerMinute.Tests
         [TestCase("Rebite")]
         [TestCase("Pistao")]
         [TestCase("Piao")]
+        [TestCase("Malandro")]
         public void ThePerfectFightKnocksTheOpponentOutInThePause(string id)
         {
             var opponent = FightCharts.Load(Opponents.Named(id));
@@ -322,7 +365,11 @@ namespace JungleDegree.BlowsPerMinute.Tests
                 double seconds = beat * referee.SecondsPerBeat;
                 while (next < map.EventCount && map.Seconds(next) <= seconds)
                 {
-                    referee.Answer(map.Kind(next), map.Seconds(next));
+                    if (map.Kind(next) != (byte)FightKind.Feint) // a feint is left alone
+                    {
+                        referee.Answer(map.Kind(next), map.Seconds(next));
+                    }
+
                     next++;
                 }
 

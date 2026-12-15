@@ -44,15 +44,16 @@ namespace JungleDegree.BlowsPerMinute
         private static readonly string[] PartNames = { "ROUND 1", "ROUND 2", "PAUSA", "FINAL", "FIM", "SOQUE!" };
 
         // The new strike cards, by StrikeCards group: title and two lines (GDD 3.4: each new strike presented once).
-        private static readonly string[] CardTitles = { "GOLPE NOVO: DIRETO", "GOLPE NOVO: GANCHO", "GOLPE NOVO: POR CIMA", "GOLPE NOVO: RASTEIRO" };
+        private static readonly string[] CardTitles = { "GOLPE NOVO: DIRETO", "GOLPE NOVO: GANCHO", "GOLPE NOVO: POR CIMA", "GOLPE NOVO: RASTEIRO", "FINTA: NÃO RESPONDA" };
         private static readonly string[] CardLines =
         {
             "TOQUE quando o soco chegar.\nO contra-ataque sai sozinho.",
             "DESLIZE para o lado da seta\nquando o gancho chegar.",
             "DESLIZE para baixo\nquando o golpe chegar.",
             "DESLIZE para cima\npara pular o golpe baixo.",
+            "O soco que se desfaz é blefe:\nnão faça nada, ou fica aberto.",
         };
-        private static readonly StrikeSign[] CardSigns = { StrikeSign.Tap, StrikeSign.SwipeRight, StrikeSign.SwipeDown, StrikeSign.SwipeUp };
+        private static readonly StrikeSign[] CardSigns = { StrikeSign.Tap, StrikeSign.SwipeRight, StrikeSign.SwipeDown, StrikeSign.SwipeUp, StrikeSign.Feint };
         private readonly char[] popupText = new char[24];
         private FloatingLabelPool pool;
         private float lifeWidth;

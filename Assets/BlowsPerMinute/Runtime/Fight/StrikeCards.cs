@@ -13,6 +13,9 @@ namespace JungleDegree.BlowsPerMinute
         SwipeRight = 3,
         SwipeDown = 4,
         SwipeUp = 5,
+
+        /// <summary>The feint: a cross, nothing to answer.</summary>
+        Feint = 6,
     }
 
     /// <summary>
@@ -28,7 +31,8 @@ namespace JungleDegree.BlowsPerMinute
         public const int Hook = 1;
         public const int Overhead = 2;
         public const int Low = 3;
-        public const int Count = 4;
+        public const int Feint = 4;
+        public const int Count = 5;
 
         public const double LeadBeats = 6d;
         public const double StayBeats = 1d;
@@ -39,12 +43,17 @@ namespace JungleDegree.BlowsPerMinute
         public static int GroupOf(FightKind kind)
         {
             return FightKinds.IsParry(kind) ? Parry : FightKinds.IsHook(kind) ? Hook
-                : kind == FightKind.Low ? Low : Overhead;
+                : kind == FightKind.Low ? Low : kind == FightKind.Feint ? Feint : Overhead;
         }
 
         /// <summary>The sign of a kind: tap for the straight, the swipe away from a hook, down for the overhead, up for the low sweep.</summary>
         public static StrikeSign SignOf(FightKind kind)
         {
+            if (kind == FightKind.Feint)
+            {
+                return StrikeSign.Feint;
+            }
+
             if (FightKinds.IsParry(kind))
             {
                 return StrikeSign.Tap;

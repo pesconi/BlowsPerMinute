@@ -13,6 +13,7 @@ namespace JungleDegree.BlowsPerMinute
         [SerializeField] private Image disc;
         [SerializeField] private Image tap;
         [SerializeField] private Image arrow;
+        [SerializeField] private Image cross;
         private RectTransform arrowRect;
 
         private void Awake()
@@ -29,9 +30,11 @@ namespace JungleDegree.BlowsPerMinute
             }
 
             bool isTap = sign == StrikeSign.Tap;
+            bool isCross = sign == StrikeSign.Feint;
             disc.color = AnswerLook.ColorOf(AnswerLook.Of(sign));
             tap.enabled = isTap;
-            arrow.enabled = !isTap;
+            arrow.enabled = !isTap && !isCross;
+            cross.enabled = isCross;
             (arrowRect != null ? arrowRect : arrow.rectTransform).localEulerAngles = new Vector3(0f, 0f, AnswerLook.ArrowDegrees(sign));
         }
 
@@ -43,9 +46,10 @@ namespace JungleDegree.BlowsPerMinute
         {
             tap.enabled = true;
             arrow.enabled = true;
+            cross.enabled = true;
         }
 
         /// <summary>True when every piece is wired.</summary>
-        public bool IsWired => disc != null && tap != null && arrow != null;
+        public bool IsWired => disc != null && tap != null && arrow != null && cross != null;
     }
 }

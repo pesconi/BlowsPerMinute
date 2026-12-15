@@ -97,6 +97,9 @@ namespace JungleDegree.BlowsPerMinute
                     return OpponentPose.Overhead;
                 case FightKind.Low:
                     return OpponentPose.Low;
+                case FightKind.Feint:
+                    // The feint never lands: the arm goes back to the guard where a strike would snap out.
+                    return OpponentPose.Guard;
                 default:
                     return OpponentPose.Strike;
             }

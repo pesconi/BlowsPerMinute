@@ -1209,3 +1209,18 @@ menos de 5% de quadros acima de 50 ms), e o uso de memória pode variar por faix
   revisão (C2PA, termos do stableaudio.com): a faixa **não** está liberada para a loja (`licencas.md`).
 - **Pendente:** luta inteira no OPPO (quadro, PSS, capturas) e o aceite de ouvido do usuário. `Tools/audio/piloto_generos/pagina.py`
   é histórico e ainda cita a referência `Faixa3_Piao` removida; não é usado pelo jogo.
+
+### 2026-12-15 — T37 — A finta: um golpe que se desfaz, e quem responde fica aberto (L.5c, GDD 3.4) — técnica — decidida pelo maestro
+
+- **O que:** `FightKind.Feint = 5` (letra `F`; vista: cartão "FINTA: NÃO RESPONDA", sinal com cruz branca, guarda do adversário). Para os
+  robôs de pauta do kit ele tem o gesto `ChartGesture.Hold` (único livre; o jogo nunca produz `Hold`) e as janelas da esquiva; só existe
+  para a pauta valer. No juiz: finta deixada em paz = `Defended` (`FightNews.Resisted`, "NÃO CAIU!"); qualquer gesto na janela dela =
+  **mordeu** (`ReplyKind.Bitten`, "CAIU NA FINTA!"): não custa coração, mas o próximo golpe de verdade em até `OpenBeats = 2` batidas
+  vira `Taken` ("aberto"). A pauta deixa ≥ 1 batida entre finta e vizinhos; toque que não conta pula fintas; o robô de luta perfeita
+  não responde a elas. Branco e vermelho seguem reservados ao golpe pesado e à finta (D11).
+- **Malandro (dado, regra 11):** funk sintetizado a 132 BPM, sol menor, 31 compassos = 56,364 s, 44 eventos (13 fintas), pior desvio
+  evento-ataque 0,146 ms; janelas aparar 50/120/150, esquivar 70/130/170, vida 100, stamina 22. A faixa troca pelo funk de IA na M.3
+  sem mexer no resto (BPM e pauta vêm do arquivo da faixa).
+- **Medido [OPPO CPH2791, `-bpmOpponent malandro` + `devicerun`]:** quadro p95 16,538 ms, máximo 33,07 ms, 0 quadros > 50 ms,
+  1 perdido (0,05%), `alloc_frames` 0, CPU main p95 4,78 ms, GPU p95 3,30 ms. Não é o gate da fazenda (só nos marcos).
+- **Pendente (usuário):** escutar a faixa, aprovar nome e desenho, jogar a finta e dizer se "não responder" se entende sem texto.

@@ -1,0 +1,171 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 533af92262c4a65448168e58a551bc17, type: 3}
+  m_Name: Malandro
+  m_EditorClassIdentifier: JungleDegree.BlowsPerMinute::JungleDegree.BlowsPerMinute.OpponentDefinition
+  displayName: MALANDRO
+  eyeIdle: {r: 0.49803922, g: 0.827451, b: 0.93333334, a: 1}
+  eyeHot: {r: 1, g: 0.78431374, b: 0.22745098, a: 1}
+  eyeAngry: {r: 1, g: 0.3529412, b: 0.18039216, a: 1}
+  movingPieces:
+  - MalandroTorso
+  - MalandroUpperArmRight
+  - MalandroForearmRight
+  - MalandroUpperArmLeft
+  - MalandroForearmLeft
+  poses:
+  - standAt: 1.2
+    sink: 0
+    rotations:
+    - {x: 0, y: 0, z: 0, w: 1}
+    - {x: 0, y: 0, z: 0, w: 1}
+    - {x: 0, y: 0, z: 0, w: 1}
+    - {x: 0, y: 0, z: 0, w: 1}
+    - {x: 0, y: 0, z: 0, w: 1}
+  - standAt: 1.2
+    sink: 0
+    rotations:
+    - {x: 0.024448, y: -0.208395, z: 0.005211, w: 0.977725}
+    - {x: 0.369354, y: 0.204565, z: 0.272754, w: 0.864486}
+    - {x: -0.752112, y: 0.122254, z: -0.491399, w: 0.421793}
+    - {x: -0.245331, y: 0.105681, z: 0.075486, w: 0.960701}
+    - {x: 0.034758, y: 0.042269, z: -0.04224, w: 0.997608}
+  - standAt: 0.55
+    sink: 0
+    rotations:
+    - {x: -0.029659, y: 0.149371, z: 0.004482, w: 0.988326}
+    - {x: -0.430594, y: -0.209526, z: -0.216629, w: 0.850741}
+    - {x: 0.710338, y: 0.207257, z: 0.291988, w: 0.605977}
+    - {x: -0.20318, y: 0.092882, z: 0.081272, w: 0.971332}
+    - {x: 0.023553, y: 0.041822, z: -0.035651, w: 0.998211}
+  - standAt: 1.2
+    sink: 0
+    rotations:
+    - {x: 0.019377, y: -0.247354, z: 0.004948, w: 0.968719}
+    - {x: 0.087738, y: 0.179525, z: 0.523052, w: 0.828547}
+    - {x: -0.029792, y: 0.18308, z: -0.114525, w: 0.97595}
+    - {x: -0.232119, y: 0.10169, z: 0.077373, w: 0.964258}
+    - {x: 0.031874, y: 0.030977, z: -0.034583, w: 0.998413}
+  - standAt: 0.62
+    sink: 0
+    rotations:
+    - {x: -0.019495, y: 0.223062, z: 0.004462, w: 0.974599}
+    - {x: -0.54855, y: -0.208035, z: -0.069862, w: 0.806805}
+    - {x: 0.410928, y: -0.185756, z: 0.331929, w: 0.828526}
+    - {x: -0.127738, y: 0.059043, z: 0.053366, w: 0.98861}
+    - {x: -0.03423, y: 0.056853, z: -0.010925, w: 0.997736}
+  - standAt: 1.2
+    sink: 0
+    rotations:
+    - {x: 0.019377, y: 0.247354, z: -0.004948, w: 0.968719}
+    - {x: -0.232119, y: -0.10169, z: -0.077373, w: 0.964258}
+    - {x: 0.031874, y: -0.030977, z: 0.034583, w: 0.998413}
+    - {x: 0.087738, y: -0.179525, z: -0.523052, w: 0.828547}
+    - {x: -0.029792, y: -0.18308, z: 0.114525, w: 0.97595}
+  - standAt: 0.62
+    sink: 0
+    rotations:
+    - {x: -0.019495, y: -0.223062, z: -0.004462, w: 0.974599}
+    - {x: -0.127738, y: -0.059043, z: -0.053366, w: 0.98861}
+    - {x: -0.03423, y: -0.056853, z: 0.010925, w: 0.997736}
+    - {x: -0.54855, y: 0.208035, z: 0.069862, w: 0.806805}
+    - {x: 0.410928, y: 0.185756, z: -0.331929, w: 0.828526}
+  - standAt: 1.45
+    sink: 0
+    rotations:
+    - {x: -0.119497, y: -0.059533, z: -0.007178, w: 0.991022}
+    - {x: 0.007948, y: 0.004239, z: 0.005298, w: 0.999945}
+    - {x: -0.0592, y: -0.009221, z: -0.028629, w: 0.997793}
+    - {x: 0.007948, y: -0.004239, z: -0.005298, w: 0.999945}
+    - {x: -0.0592, y: 0.009221, z: 0.028629, w: 0.997793}
+  - standAt: 1.3
+    sink: 0
+    rotations:
+    - {x: 0.089807, y: -0.039827, z: 0.003594, w: 0.995156}
+    - {x: 0.130498, y: 0.02047, z: -0.084952, w: 0.98759}
+    - {x: 0.600819, y: 0.105524, z: 0.284184, w: 0.739676}
+    - {x: 0.130498, y: -0.02047, z: 0.084952, w: 0.98759}
+    - {x: 0.600819, y: -0.105524, z: -0.284184, w: 0.739676}
+  - standAt: 1.2
+    sink: 0
+    rotations:
+    - {x: -0.06966, y: -0.089658, z: -0.006286, w: 0.993514}
+    - {x: -0.175879, y: 0.17137, z: 0.810848, w: 0.531247}
+    - {x: 0.229796, y: 0.728713, z: -0.258429, w: 0.591088}
+    - {x: -0.232119, y: 0.10169, z: 0.077373, w: 0.964258}
+    - {x: 0.031874, y: 0.030977, z: -0.034583, w: 0.998413}
+  - standAt: 0.6
+    sink: 0
+    rotations:
+    - {x: 0.099589, y: 0.069593, z: -0.006983, w: 0.992567}
+    - {x: -0.844661, y: -0.226725, z: 0.220056, w: 0.432111}
+    - {x: 0.180178, y: -0.608626, z: 0.426701, w: 0.644233}
+    - {x: -0.20318, y: 0.092882, z: 0.081272, w: 0.971332}
+    - {x: 0.023553, y: 0.041822, z: -0.035651, w: 0.998211}
+  - standAt: 1.2
+    sink: 0.22
+    rotations:
+    - {x: 0.125604, y: -0.245316, z: 0.032072, w: 0.960737}
+    - {x: 0.094576, y: 0.096588, z: 0.224568, w: 0.965037}
+    - {x: 0.507406, y: 0.177771, z: 0.192719, w: 0.82085}
+    - {x: -0.232119, y: 0.10169, z: 0.077373, w: 0.964258}
+    - {x: 0.031874, y: 0.030977, z: -0.034583, w: 0.998413}
+  - standAt: 0.62
+    sink: 0.2
+    rotations:
+    - {x: 0.145671, y: 0.220601, z: -0.033341, w: 0.963848}
+    - {x: -0.262311, y: -0.132002, z: -0.147233, w: 0.944506}
+    - {x: 0.475584, y: -0.113496, z: 0.330028, w: 0.807478}
+    - {x: -0.127738, y: 0.059043, z: 0.053366, w: 0.98861}
+    - {x: -0.03423, y: 0.056853, z: -0.010925, w: 0.997736}
+  damageStages:
+  - lifeBelow: 0.8
+    pieces:
+    - MalandroDamageDent
+    - MalandroDamageDentHead
+    angry: 0
+  - lifeBelow: 0.6
+    pieces:
+    - MalandroDamageAngry
+    angry: 1
+  - lifeBelow: 0.35
+    pieces:
+    - MalandroDamageTorn
+    - MalandroSparks
+    angry: 1
+  song: {fileID: 11400000, guid: d629e9ad7cdcf8d44872f7ac52cc37c6, type: 2}
+  windUpBeats: 1
+  rehearsal:
+    wholePhrases: 999
+    strikesAfter: 0
+    fewerEachPhrase: 0
+  parry:
+    perfectMs: 50
+    goodMs: 120
+    outerMs: 150
+  dodge:
+    perfectMs: 70
+    goodMs: 130
+    outerMs: 170
+  dodgeEitherSide: 1
+  swipeLeadMs: 40
+  strikeDamage: 1
+  life: 100
+  stamina: 22
+  staminaPerDodge: 1
+  staminaPerParry: 1
+  counterDamage: 3
+  counterDamagePerfect: 4
+  furyDamage: 1
+  furyDamagePerfect: 2
+  furyTightMs: 60
+  furyMaxBlowsPerBeat: 4

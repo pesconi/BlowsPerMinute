@@ -10,6 +10,9 @@ namespace JungleDegree.BlowsPerMinute
         Side = 1,
         Duck = 2,
         Hop = 3,
+
+        /// <summary>The feint: white, and the only "answer" is to leave it alone.</summary>
+        Feint = 4,
     }
 
     /// <summary>
@@ -20,7 +23,7 @@ namespace JungleDegree.BlowsPerMinute
     /// </summary>
     public static class AnswerLook
     {
-        public const int Count = 4;
+        public const int Count = 5;
 
         private static readonly Color[] Colors =
         {
@@ -28,6 +31,7 @@ namespace JungleDegree.BlowsPerMinute
             new Color32(0x8A, 0x3F, 0xF0, 0xFF), // side: purple
             new Color32(0x35, 0xC8, 0xFF, 0xFF), // duck: light blue
             new Color32(0xFF, 0x5F, 0xA8, 0xFF), // hop: pink
+            new Color32(0xF4, 0xF4, 0xF4, 0xFF), // feint: white
         };
 
         public static Color ColorOf(Answer answer) => Colors[(int)answer];
@@ -48,6 +52,8 @@ namespace JungleDegree.BlowsPerMinute
                     return Answer.Duck;
                 case StrikeSign.SwipeUp:
                     return Answer.Hop;
+                case StrikeSign.Feint:
+                    return Answer.Feint;
                 default:
                     throw new ArgumentOutOfRangeException(nameof(sign));
             }

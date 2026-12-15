@@ -57,7 +57,15 @@ namespace JungleDegree.BlowsPerMinute.Editor
         public static readonly OpponentSpec Piao = new OpponentSpec("Piao", "PIÃO", "PiaoRock",
             new OpponentDefinition.Windows(50, 120, 150), new OpponentDefinition.Windows(70, 130, 170), 105, 22);
 
-        public static readonly OpponentSpec[] All = { Rebite, Pistao, Piao };
+        /// <summary>
+        /// L.5c (T37): funk at 132 BPM, synthesized by the kit until the AI funk of M.3 replaces it (the song file carries the
+        /// tempo). The feint is a strike's wind-up that comes undone: its events keep a beat from every neighbour (454 ms), so
+        /// the dodge's outer window (170 ms) stays under half of the gap.
+        /// </summary>
+        public static readonly OpponentSpec Malandro = new OpponentSpec("Malandro", "MALANDRO", "Faixa4_Malandro",
+            new OpponentDefinition.Windows(50, 120, 150), new OpponentDefinition.Windows(70, 130, 170), 100, 22);
+
+        public static readonly OpponentSpec[] All = { Rebite, Pistao, Piao, Malandro };
 
         public static OpponentSpec Named(string id) => Array.Find(All, spec => spec.Id == id);
     }

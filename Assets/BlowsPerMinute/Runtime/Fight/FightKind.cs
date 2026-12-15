@@ -24,11 +24,24 @@ namespace JungleDegree.BlowsPerMinute
 
         /// <summary>A low sweep: swipe up to hop over it (from the third opponent).</summary>
         Low = 4,
+
+        /// <summary>
+        /// The feint (the malandro, GDD 3.4): a wind-up that comes undone. There is nothing to answer, and whoever answers is
+        /// open to the next strike. The kit's chart wants a gesture for every kind, so the chart gives it the hold, which the
+        /// game never asks; the referee judges the feint by it being left alone.
+        /// </summary>
+        Feint = 5,
     }
 
     public static class FightKinds
     {
-        public const int Count = 5;
+        public const int Count = 6;
+
+        /// <summary>An answer to a feint leaves open the next strike that comes within this many beats of it.</summary>
+        public const double OpenBeats = 2d;
+
+        /// <summary>True for the feint: nothing to answer.</summary>
+        public static bool IsFeint(FightKind kind) => kind == FightKind.Feint;
 
         /// <summary>True for the strike that is parried (a tap); every other kind is dodged.</summary>
         public static bool IsParry(FightKind kind) => kind == FightKind.Straight;
@@ -55,6 +68,8 @@ namespace JungleDegree.BlowsPerMinute
                     return 'C';
                 case FightKind.Low:
                     return 'B';
+                case FightKind.Feint:
+                    return 'F';
                 default:
                     return 'R';
             }
@@ -75,6 +90,8 @@ namespace JungleDegree.BlowsPerMinute
                     return ChartGesture.SwipeLeft;
                 case FightKind.Low:
                     return ChartGesture.SwipeUp;
+                case FightKind.Feint:
+                    return ChartGesture.Hold;
                 default:
                     throw new ArgumentOutOfRangeException(nameof(kind));
             }

@@ -585,6 +585,12 @@ namespace JungleDegree.BlowsPerMinute
                 }
 
                 int kind = map.Kind(autoNext);
+                if (kind == (int)FightKind.Feint)
+                {
+                    autoNext++; // the robot never falls for a feint: it leaves it alone
+                    continue;
+                }
+
                 double at = map.Seconds(autoNext);
                 Answered(referee.Answer(kind, at), MoveOf((FightKind)kind), at / referee.SecondsPerBeat, FightKinds.IsParry((FightKind)kind));
                 autoNext++;
@@ -718,6 +724,9 @@ namespace JungleDegree.BlowsPerMinute
                     // Say what the strike wanted, so the next one is read right.
                     hud.Pop(FightKinds.IsParry(referee.KindOf(reply.EventIndex)) ? "ERA TOQUE!" : "ERA DESLIZE!", 0, missColor);
                     break;
+                case ReplyKind.Bitten:
+                    hud.Pop("CAIU NA FINTA!", 0, missColor);
+                    break;
                 case ReplyKind.Stray:
                 case ReplyKind.Uncounted:
                     SayUncounted(reply, touchBeat);
@@ -757,6 +766,9 @@ namespace JungleDegree.BlowsPerMinute
                         beat.PlayAt(sounds.counter, hit + 1d);
                     }
 
+                    break;
+                case FightNews.Resisted:
+                    hud.Pop("NÃO CAIU!", 0, goodColor);
                     break;
                 case FightNews.Taken:
                     motion.Recoil(songBeat);

@@ -75,6 +75,8 @@ namespace JungleDegree.BlowsPerMinute
                     return 'F';
                 case ReplyKind.Uncounted:
                     return 'N';
+                case ReplyKind.Bitten:
+                    return 'B';
                 default:
                     return 'M';
             }
