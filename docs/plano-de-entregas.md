@@ -50,7 +50,13 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
 - **Kit em uso:** `studiokit` 0.36.1 (K.29, executor da fazenda; L.4a-f compilada com o kit em c75d018) e `studiocast` 0.5.0 (pasta ao lado). Nada do jogo espera entrega nova do kit.
 - **Pedido ao kit, junto da próxima entrega K:** pôr os termos deste jogo na lista de isolamento do `TestProject` do
   kit (T1; a lista do jogo é `Assets/Editor/StudioKitIsolationTerms.txt`). Este repositório não escreve no kit.
-- **Decisões pendentes do usuário:** D1 nome na loja e application ID definitivo
+- **ESTUDO DE 2026-12-15 (para o usuário, no celular):** depois de jogar, o usuário pediu um sinal visual da hora certa
+  com as próximas notas, uma cor por golpe e uma fúria mais livre. O estudo está em
+  [`estudo-ritmo-visual.md`](estudo-ritmo-visual.md) e as opções, animadas e tocáveis, na página privada
+  https://claude.ai/artifact/4nnt8qtDSWbD48b1HHCnix. **O que responder:** uma letra para cada ficha (D10 indicador,
+  D11 cores, D12 fúria). Com as respostas, entram as entregas sugeridas L.4g (cores), L.4h (trilha, primeira etapa) e L.4i e L.4j
+  (fúria, em duas etapas), de preferência antes da L.5c. Nada foi implementado.
+- **Decisões pendentes do usuário:** **D10, D11 e D12** (estudo acima) e D1 nome na loja e application ID definitivo
   ([`decisoes.md`](decisoes.md#pendentes)). Já decididas: D2 (direção de arte), D3 (Brasil e Portugal em foco, loja
   traduzida e aberta ao mundo), D4 (gate no OPPO com folga), D5 (chefe em duas fases), D7 (gate enxuto na fazenda, só
   nos marcos), D9 (ensaio do robô e anel de tempo); a D6 foi encerrada pela D7 e a D8 pela T26.
@@ -498,6 +504,8 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
 
 ## Histórico
 
+- 2026-12-15 — Estudo de desenho (sem código): indicador visual de ritmo, cores por golpe e fúria; documento
+  `estudo-ritmo-visual.md`, página privada e fichas D10, D11 e D12 esperando o usuário.
 - 2026-12-14 — L.5b feita: o Pião (adversário 3) com modelo, faixa 3 e golpe rasteiro (T28); APK no OPPO; aceite
   pendente: nome, desenho, escuta e jogo.
 - 2026-12-14 — L.5a feita: o Pistão (adversário 2) com modelo, faixa 2 e golpes por cima; escolha do adversário na tela

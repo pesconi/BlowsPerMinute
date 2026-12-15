@@ -9,18 +9,214 @@ de ritmo, T71 gesto com hora e calibração, T72 música em partes e robôs de p
 
 ## Pendentes
 
-**A D2, a D3 e a D7 foram decididas pelo usuário** (a D7 substitui a D4 e encerra a D6 sem resposta) e estão em Decididas. A D5 foi decidida em 2026-12-14 (C); a ficha fica abaixo como registro. As outras vão ao usuário cada uma na sua hora:
+**A D2, a D3 e a D7 foram decididas pelo usuário** (a D7 substitui a D4 e encerra a D6 sem resposta) e estão em Decididas. A D5 foi decidida em 2026-12-14 (C); a ficha fica abaixo como registro. **D10, D11 e D12 (estudo de 2026-12-15) esperam o usuário agora; as fichas estão logo abaixo da tabela.** As outras vão ao usuário cada uma na sua hora:
 
 | Id | Assunto | Quando | Bloqueia |
 |---|---|---|---|
 | D1 | Nome na loja (o atual, "jogo lutador" / BlowsPerMinute, é de trabalho; busca de marca e na loja antes) e application ID definitivo | antes da entrega de loja | a publicação (L.9) |
 | D5 | Qual chefe sobe ao ringue | **decidida pelo usuário em 2026-12-14: C** (os dois, em duas fases) | nada |
 | D8 | O celular fraco (Galaxy A06) roda a luta a ~57 quadros por segundo | **encerrada pela T26** (2026-12-14): a cena vazia no A06 deu os mesmos 17,6 ms, é a tela do aparelho | nada |
+| D10 | Indicador visual da hora certa e das próximas notas (trilha, relógio ou no robô) | agora (estudo de 2026-12-15) | a entrega da trilha; convém sair antes da L.5c |
+| D11 | Uma cor e uma forma por resposta (aparar, lado, abaixar, pular) | agora | a entrega das cores; convém sair antes da L.5c |
+| D12 | Fúria: como bater mais sem largar a música | agora | a entrega da fúria; não bloqueia a L.5c |
 
 Também em aberto, sem ficha ainda (GDD seção 12; entram como fichas quando a entrega que depende delas chegar): direção
 da esquiva, aparar por toque ou por segurar, decisão por pontos como vitória, vidas do jogador, ordem das 18 lutas,
 história dos capangas, combos, o que a moeda compra, tamanho das faixas, jogar sem som,
 canhotos e acessibilidade, vitrine da loja.
+
+### Fichas D10, D11 e D12 — ritmo à vista, cores e fúria (2026-12-15, estudo)
+
+As três nasceram do retorno do usuário depois de jogar os três adversários no OPPO. O estudo completo está em
+[`estudo-ritmo-visual.md`](estudo-ritmo-visual.md); as opções estão desenhadas e animadas, para tocar no celular, em
+https://claude.ai/artifact/4nnt8qtDSWbD48b1HHCnix (página privada). Cada ficha se lê sozinha. A segunda opinião
+(Fable, somente leitura) já foi incorporada: ela mudou a recomendação das três (trilha em etapas, azul-claro no lugar
+do âmbar, som do soco na hora).
+
+```text
+DECISÃO D10 — Onde o jogador olha para saber a hora certa
+
+O que você está aprovando: o jogo ganha uma trilha horizontal de batidas na altura dos punhos do robô: um alvo fixo à
+esquerda e os próximos golpes chegando pela direita, quatro batidas à frente, com um risco mais alto no começo de cada
+compasso (grupo de quatro batidas). Ela entra primeiro em dois lugares: no aquecimento no saco e na luta do primeiro
+adversário, onde substitui o sinal que hoje surge no meio da tela. Você joga no OPPO e então diz se a trilha vai para
+os outros adversários e para a fúria. O ensaio do robô e o anel sobre o punho continuam.
+
+Por que agora: você pediu depois de jogar ("faltou alguma informação a mais que indique visualmente o tempo certo").
+Os adversários 4 e 5 ainda vão ser feitos; decidir antes evita refazer os sinais deles.
+
+Contexto que você precisa saber:
+- Hoje o jogo avisa de três jeitos: o robô ensaia a sequência de golpes quatro batidas antes, um anel fecha sobre o
+  punho em duas batidas, e um sinal no meio da tela aparece só na última batida (fato, lido no código).
+- No aquecimento no saco não existe nenhum sinal de batida na tela, só a frase "toque junto com cada batida" (fato,
+  lido no código). É o trecho em que você disse que é difícil saber qual batida seguir.
+- A trilha e o ensaio mostram a mesma coisa quase ao mesmo tempo (os dois avisam quatro batidas antes). O ensaio e o
+  anel foram decisão sua (D9, 2026-12-09) e ficam; mas com a trilha o ensaio pode sobrar, e isso só se sabe jogando
+  (inferência nossa e da segunda opinião).
+- Nenhuma das opções muda a regra do jogo nem a dificuldade: mudam só o que se vê. Tudo sai da mesma lista de golpes
+  e do mesmo relógio da música que o jogo já usa (fato).
+- A página tem as quatro situações para tocar: como está hoje, A, B e C. Ela não tem a calibração do aparelho, então
+  o acerto lá é mais folgado que no jogo.
+
+Opções:
+A) Trilha de batidas, em etapas — a sua ideia: fila horizontal até um alvo, com as próximas notas à vista; primeiro
+   no aquecimento e na primeira luta, depois você decide o resto.
+   + mostra a distância até a hora certa e o que vem depois; dá ao aquecimento o sinal que falta
+   - Riscos: o olho ficar só na trilha e o robô virar enfeite (chance: alta; impacto: médio). Mitigação: a trilha
+     fica colada aos punhos do robô, a nota pisca quando ele ensaia, os adversários mais fortes podem mostrar menos
+     batidas à frente, e a etapa de teste existe para você ver isso antes de espalhar. Mais uma peça na tela (chance:
+     alta; impacto: baixo): o sinal do meio sai para dar lugar.
+   Custo: nenhum dinheiro; 1 a 2 sessões de trabalho na primeira etapa. Dá para voltar atrás? Sim, fácil (é só
+   imagem).
+B) Relógio do compasso — um mostrador redondo no centro; o ponteiro dá uma volta a cada quatro batidas e os golpes
+   esperam na borda.
+   + pequeno; ensina a contar 1, 2, 3, 4
+   - Riscos: ler um círculo é menos direto que ler uma fila, e os golpes em par ficam apertados (chance: média;
+     impacto: médio). Pode não resolver a queixa.
+   Custo: nenhum dinheiro; 1 a 2 sessões. Dá para voltar atrás? Sim, fácil.
+C) No robô e nas mãos — sem painel novo: uma fila com os próximos golpes sobre a cabeça do robô, o anel de hoje com a
+   cor e a forma do golpe, e quatro luzes nos punhos das faixas contando as batidas.
+   + o olho fica no robô; é a mais barata
+   - Riscos: mostra a ordem dos golpes, mas a hora certa continua só no anel (chance: alta; impacto: médio): resolve
+     menos o problema do treino.
+   Custo: nenhum dinheiro; 1 sessão. Dá para voltar atrás? Sim, fácil.
+D) Deixar como está — nada muda.
+   - Riscos: a queixa do treino continua, e ela pesa mais em quem nunca viu o jogo (chance: alta; impacto: médio).
+   Custo: zero.
+
+Recomendação: A — é a única que responde às duas partes do seu pedido (hora certa e próximas notas) e a única que dá
+um sinal de batida ao aquecimento. Em etapas porque o risco de o robô virar enfeite só se mede jogando.
+Segunda opinião (Fable): concorda com A, em etapas: primeiro no aquecimento e na primeira luta. A trilha repete o que
+o ensaio do robô já mostra e pode tirar o olho dele; vale jogar antes de levar para todos.
+Se você não responder: o trabalho segue com o adversário 4 do jeito de hoje; a trilha entra depois, e os sinais dele
+são ajustados junto.
+
+Responda: A, B, C ou D, ou a letra + ajuste (ex.: "A, já em todas as lutas"), ou "explica melhor".
+```
+
+```text
+DECISÃO D11 — Uma cor e uma forma para cada tipo de resposta
+
+O que você está aprovando: cada gesto do jogador passa a ter a sua cor e a sua forma em todos os sinais (ensaio, anel,
+trilha e cartões): aparar (toque) = verde com círculo; esquivar para o lado = roxo com seta para o lado; abaixar =
+azul-claro com seta para baixo; pular = rosa com seta para cima. Golpes em par e em sequência não ganham cor nova:
+ganham uma ligação entre eles. Vermelho e branco ficam guardados para o golpe pesado e a finta, que ainda não
+existem. As cores exatas são conferidas no OPPO na entrega e podem ser afinadas sem nova decisão, mantendo uma cor por
+gesto.
+
+Por que agora: você pediu ("golpes novos devem ter cor diferentes... agachar para esquivar tem que ter outra cor").
+Vale decidir antes dos adversários 4 e 5.
+
+Contexto que você precisa saber:
+- Hoje são duas cores: verde para aparar e azul-escuro para toda esquiva, seja para o lado, para baixo ou para cima
+  (fato, lido no código). Elas foram escolhidas frias de propósito, para não se confundir com o amarelo e o laranja
+  dos olhos do robô quando ele prepara o golpe (decisão técnica T23, 2026-12-09).
+- Você sugeriu roxo para a esquiva lateral; a proposta usa roxo. O azul-escuro de hoje sai.
+- A primeira ideia para o abaixar era âmbar (amarelo-alaranjado). A conta mostrou que ele fica quase igual aos olhos
+  do robô no preparo e ao "PERFEITO!"; por isso a proposta usa azul-claro. A página deixa comparar os dois (fato:
+  conferência feita neste estudo).
+- Par rápido e golpe encadeado pedem o mesmo gesto dos outros; por isso a proposta marca com ligação (barra grossa no
+  par, fio fino na sequência) e não com cor (inferência nossa: cor nova ali faria pensar em gesto novo).
+- Daltonismo (não distinguir certas cores): as quatro cores foram conferidas por simulação dos três tipos; continuam
+  distinguíveis, mas menos que as duas de hoje. Por isso a forma (círculo ou seta que aponta o gesto) vai sempre
+  junto (fato: conferência feita neste estudo; não testado com uma pessoa daltônica).
+- Na página, a seção 2 mostra as cores, deixa trocar entre as propostas, a versão com âmbar e as de hoje, e simular
+  cada tipo de daltonismo.
+
+Opções:
+A) Quatro cores com forma — verde, roxo, azul-claro e rosa, como descrito acima.
+   + atende o pedido; quem aprende a cor reage mais rápido; quem não vê cor lê a forma
+   - Riscos: o rosa do pular parecer com o vermelho de erro e com o vermelho guardado para o golpe pesado (chance:
+     média; impacto: baixo): confere-se no aparelho e troca-se a cor, que é um dado. Mais cores na tela (chance:
+     média; impacto: baixo): só o golpe mais próximo aparece forte.
+   Custo: nenhum dinheiro; 1 sessão. Dá para voltar atrás? Sim, fácil.
+B) Quatro cores, com o abaixar em âmbar — verde, roxo, âmbar e rosa.
+   + as quatro ficam um pouco mais separadas entre si para daltônicos
+   - Riscos: o âmbar se confundir com os olhos do robô no preparo e com o "PERFEITO!" (chance: alta; impacto: médio).
+   Custo: 1 sessão. Dá para voltar atrás? Sim, fácil.
+C) Três cores — verde aparar, roxo para o lado, e uma só cor (azul-claro) para abaixar e pular, que se distinguem
+   pela seta.
+   + menos cores para decorar
+   - Riscos: abaixar e pular ficam iguais na cor, que é justamente o que você estranhou no azul de hoje (chance:
+     média; impacto: médio).
+   Custo: 1 sessão. Dá para voltar atrás? Sim, fácil.
+D) Manter as duas de hoje — só acrescentar a forma.
+   - Riscos: não atende o pedido (chance: alta; impacto: médio).
+   Custo: menos de 1 sessão.
+
+Recomendação: A — é o que você pediu, fica longe das cores quentes do robô, e a forma cobre quem não distingue as
+cores.
+Segunda opinião (Fable): concorda com uma cor e uma forma por gesto e com a ligação nos pares; discordou do âmbar no
+abaixar (quase a cor dos olhos do robô e do "PERFEITO!"), o que levou à troca por azul-claro. Pede conferir as cores
+no aparelho antes dos adversários 4 e 5, em especial o rosa perto do vermelho de erro.
+Se você não responder: o adversário 4 nasce com as duas cores de hoje; a troca é feita depois em todos de uma vez.
+
+Responda: A, B, C ou D, ou a letra + ajuste (ex.: "A, mas pular em outra cor"), ou "explica melhor".
+```
+
+```text
+DECISÃO D12 — Fúria: bater à vontade sem sair da música
+
+O que você está aprovando: na fúria, todo toque vira um soco, com o som na hora (hoje só vale um por batida e o resto
+conta como erro). O toque que cai na batida ou no meio dela sai "em cheio" e tira o dobro. O robô reage a cada soco. O
+dano de cada soco diminui para a luta continuar durando o mesmo. Isso entra em duas etapas: primeiro só a regra, sem
+mexer nas músicas; depois, a bateria da parte calma passa a dobrar a batida quando há fúria (a velocidade da música
+não muda) e as três faixas voltam para você ouvir.
+
+Por que agora: você pediu ("no momento de fúria queria... atacar mais à vontade, o robô tá travado, pelo menos o bpm
+deve aumentar"). Não bloqueia o adversário 4.
+
+Contexto que você precisa saber:
+- A fúria só acontece se você cansou o robô (zerou a barra amarela dele) antes da parte calma da música; isso não
+  muda. Ela dura essa parte inteira: 16 batidas, de 8 a 10 segundos (fato, lido no código).
+- Hoje vale um toque por batida; o segundo toque na mesma batida, ou o toque fora dela, mostra "NA BATIDA!" e não
+  bate (fato, lido no código). É isso que dá a sensação de robô travado.
+- Aumentar o BPM (a velocidade da música) rende pouco: nos mesmos 10 segundos, acelerar de 96 até perto de 170 dá uns
+  22 socos, contra 16 de hoje. Dobrar a batida sem acelerar dá até 36 (conta deste estudo).
+- Acelerar também exige uma peça nova no motor do estúdio (música com velocidade que muda), que hoje não existe e
+  mexe na calibração de atraso do aparelho (fato: o motor só aceita uma velocidade por faixa). O chefe, que você
+  escolheu em 2026-12-14 (D5), já vai precisar dessa peça.
+- Regra do projeto: "a música manda". O que é da música continua agendado com ela; o som do soco é resposta ao seu
+  toque e já toca na hora hoje (fato, lido no código). Nenhuma das opções A e B pede peça nova do motor.
+- Em qualquer mudança nas músicas, as faixas voltam para você ouvir antes de entrar no jogo (regra do projeto).
+- O jogo lê um dedo só e o desenho do jogo é "um dedo, uma mão": a opção B é pensada para render com um dedo. Ler
+  dois dedos é um pedido já aberto ao motor e seria só um bônus (fato).
+- Na página, a seção 3 deixa bater nas quatro situações e mostra quantos socos você deu em cada uma.
+
+Opções:
+A) Batida dobrada — a música fica na mesma velocidade e a bateria dobra: quatro batidas com um soco cada, oito com
+   dois, e as quatro últimas com quatro. Até 36 socos. Ainda é preciso acertar o tempo.
+   + continua um jogo de ritmo; cresce até o fim
+   - Riscos: a parte final pede dedo rápido e ainda pune o erro; pode continuar parecendo travado para quem só quer
+     bater (chance: média; impacto: médio).
+   Custo: nenhum dinheiro; 2 sessões e uma escuta sua. Dá para voltar atrás? Sim, com o custo de refazer as faixas.
+B) Toque livre, em duas etapas — todo toque bate; no tempo certo bate em dobro; a bateria dobrada vem na segunda
+   etapa.
+   + é o "à vontade" que você pediu, e ainda premia o ritmo; a primeira etapa não mexe nas músicas
+   - Riscos: virar só apertar depressa (chance: média; impacto: médio): o "em cheio" terá margem apertada e haverá
+     um teto de socos por batida. Os toques soltos atrapalharem o ajuste automático de atraso que o jogo faz durante
+     a luta (chance: média; impacto: baixo): só os toques "em cheio" contam para esse ajuste. O dano precisa ser
+     reajustado nas três lutas (chance: certa; impacto: baixo).
+   Custo: nenhum dinheiro; 1 sessão na primeira etapa, 1 sessão e uma escuta sua na segunda. Dá para voltar atrás?
+   Sim, fácil na primeira etapa; na segunda, com o custo de refazer as faixas.
+C) Acelerando — a música acelera durante a fúria, um soco por batida.
+   + é o que você descreveu ("o bpm deve aumentar")
+   - Riscos: poucos socos a mais (cerca de 22 contra 16); espera a peça nova do motor, que mexe na calibração
+     (chance: alta; impacto: médio).
+   Custo: nenhum dinheiro; a peça do motor (várias sessões) mais 2 sessões aqui. Dá para voltar atrás? Com custo.
+D) Deixar como está.
+   - Riscos: a queixa continua (chance: alta; impacto: médio).
+   Custo: zero.
+
+Recomendação: B — dá a liberdade que você pediu sem tirar a música do comando, e não espera peça nova do motor. A
+aceleração fica melhor guardada para o chefe.
+Segunda opinião (Fable): concorda com B contra A e C (as contas de 36 e 22 socos conferem), com ajustes já
+incorporados: o som do soco sai na hora do toque (encaixá-lo na batida atrasaria até 0,15 s e pareceria travado), o
+"em cheio" precisa de margem apertada, e deve render bem com um dedo só.
+Se você não responder: a fúria fica como está e o trabalho segue com o adversário 4.
+
+Responda: A, B, C ou D, ou a letra + ajuste (ex.: "B, e no chefe acelera"), ou "explica melhor".
+```
 
 ### Ficha D8 — o celular fraco a ~57 quadros por segundo (2026-12-09, L.4a-f)
 
