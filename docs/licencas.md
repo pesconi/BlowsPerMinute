@@ -24,14 +24,17 @@ usuário na página de escuta da L.3 antes de serem dados como aprovados. Licen�
 | `Assets/BlowsPerMinute/Audio/Faixa1_Rebite_Harmony.wav` | idem | idem |
 | `Assets/BlowsPerMinute/Audio/Faixa1_Rebite_Lead.wav` | idem | idem |
 | `Assets/BlowsPerMinute/Audio/Faixa1_Rebite_Strike.wav` | idem | idem |
+| `Assets/BlowsPerMinute/Audio/Faixa1_Rebite_Fury.wav` | `py -3 -X utf8 Tools/audio/faixa_rebite.py` (camada da fúria, `Tools/audio/camada_furia.py`; determinística) | L.4j, 2026-12-15: feito pelo script; aguarda a escuta do usuário (regra 5). |
 | `Assets/BlowsPerMinute/Audio/Faixa2_Pistao_Drums.wav` | `py -3 -X utf8 Tools/audio/faixa_pistao.py` (determinístico, como a faixa 1) | L.5a, 2026-12-14: feito pelo script; aguarda a escuta do usuário (regra 5). |
 | `Assets/BlowsPerMinute/Audio/Faixa2_Pistao_Harmony.wav` | idem | idem |
 | `Assets/BlowsPerMinute/Audio/Faixa2_Pistao_Lead.wav` | idem | idem |
 | `Assets/BlowsPerMinute/Audio/Faixa2_Pistao_Strike.wav` | idem | idem |
+| `Assets/BlowsPerMinute/Audio/Faixa2_Pistao_Fury.wav` | `py -3 -X utf8 Tools/audio/faixa_pistao.py` (camada da fúria, `Tools/audio/camada_furia.py`; determinística) | L.4j, 2026-12-15: feito pelo script; aguarda a escuta do usuário (regra 5). |
 | `Assets/BlowsPerMinute/Audio/Faixa3_Piao_Drums.wav` | `py -3 -X utf8 Tools/audio/faixa_piao.py` (determinístico, como a faixa 1) | L.5b, 2026-12-14: feito pelo script; aguarda a escuta do usuário (regra 5). |
 | `Assets/BlowsPerMinute/Audio/Faixa3_Piao_Harmony.wav` | idem | idem |
 | `Assets/BlowsPerMinute/Audio/Faixa3_Piao_Lead.wav` | idem | idem |
 | `Assets/BlowsPerMinute/Audio/Faixa3_Piao_Strike.wav` | idem | idem |
+| `Assets/BlowsPerMinute/Audio/Faixa3_Piao_Fury.wav` | `py -3 -X utf8 Tools/audio/faixa_piao.py` (camada da fúria, `Tools/audio/camada_furia.py`; determinística) | L.4j, 2026-12-15: feito pelo script; aguarda a escuta do usuário (regra 5). |
 | `Assets/BlowsPerMinute/Audio/Efeito_EnsaioBaixo.wav` | `py -3 -X utf8 Tools/audio/faixa_rebite.py` | L.5b: ensaio do golpe rasteiro, mesma receita dos outros ensaios. |
 | `Assets/BlowsPerMinute/Audio/Aquecimento_Drums.wav` | idem | idem |
 | `Assets/BlowsPerMinute/Audio/Aquecimento_Harmony.wav` | idem | idem |

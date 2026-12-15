@@ -129,6 +129,29 @@ namespace JungleDegree.BlowsPerMinute.Tests
             }
         }
 
+        [Test]
+        public void ASongRefusesAFuryLayerThatIsNotOneOfItsLayers()
+        {
+            var song = ScriptableObject.CreateInstance<SongDefinition>();
+            try
+            {
+                var clip = AudioClip.Create("silence", 4410, 1, 44100, false);
+                var parts = new[] { new SongDefinition.Part { name = "A", role = SongRole.Fight, firstBar = 0, bars = 3 } };
+                song.Set("test", new[] { clip }, 96000, 4, Phrase, parts, OneRehearsal, 0);
+                Assert.IsNull(song.Validate());
+                Assert.AreEqual(0, song.FuryLayer);
+                song.Set("test", new[] { clip }, 96000, 4, Phrase, parts, OneRehearsal, 1);
+                Assert.AreEqual("the fury layer is not one of the layers", song.Validate());
+                song.Set("test", new[] { clip }, 96000, 4, Phrase, parts, OneRehearsal);
+                Assert.AreEqual(-1, song.FuryLayer);
+                Object.DestroyImmediate(clip);
+            }
+            finally
+            {
+                Object.DestroyImmediate(song);
+            }
+        }
+
         private static SongDefinition.Rehearsal[] Rehearsals(SongDefinition song)
         {
             var all = new SongDefinition.Rehearsal[song.RehearsalCount];

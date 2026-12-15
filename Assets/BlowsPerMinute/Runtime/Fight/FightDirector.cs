@@ -809,11 +809,28 @@ namespace JungleDegree.BlowsPerMinute
         }
 
         // ---- the stage ------------------------------------------------------------------------------------------------
+        /// <summary>
+        /// D12 B stage 2: the fury layer (the pause's drums, doubled; silent outside the pause) is heard while the opponent
+        /// is lethargic, and from one beat before the pause when the stamina is already gone, so the pause's first hit is
+        /// not cut by the frame that starts the pause.
+        /// </summary>
+        private bool FuryMusicWanted(double songBeat, bool fury)
+        {
+            if (fury)
+            {
+                return true;
+            }
+
+            return phase == Phase.Fight && !frozen && referee.Score.OpponentStamina == 0
+                && songBeat >= referee.PauseFirstBeat - 1 && songBeat < referee.PauseFirstBeat;
+        }
+
         private void ShowStage(double now)
         {
             double songBeat = beat.Beat;
             float pulse = beat.Pulse;
             bool fury = phase == Phase.Fight && referee.Score.Lethargic;
+            beat.SetFuryMusic(FuryMusicWanted(songBeat, fury));
             lights.Show(pulse);
             crowd.Show(songBeat, beat.BeatsPerBar, fury);
             if (phase == Phase.Guide)

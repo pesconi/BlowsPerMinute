@@ -31,6 +31,7 @@ namespace JungleDegree.BlowsPerMinute
         private SongDefinition song;
         private bool frozen;
         private double frozenBeat;
+        private bool furyMusic;
 
         /// <summary>Song position heard now, in beats from the song's start (negative before it starts or when stopped).</summary>
         public double Beat { get; private set; } = -1d;
@@ -92,9 +93,30 @@ namespace JungleDegree.BlowsPerMinute
             song = next;
             frozen = false;
             scheduledAudio.Load(next.Layers, next.BeatsPerMinute, next.BeatsPerBar);
+            furyMusic = false;
+            if (next.FuryLayer >= 0)
+            {
+                scheduledAudio.SetLayerVolume(next.FuryLayer, 0f);
+            }
+
             latency.SetCurrent(scheduledAudio.Output);
             scheduledAudio.Play();
             Show(-1d);
+        }
+
+        /// <summary>
+        /// Raises (or silences) the song's fury layer, the pause's drums doubled (D12 B stage 2). Does nothing when the song
+        /// has none or the state is the same: it is safe to call every frame.
+        /// </summary>
+        public void SetFuryMusic(bool on)
+        {
+            if (on == furyMusic || song == null || song.FuryLayer < 0 || scheduledAudio == null)
+            {
+                return;
+            }
+
+            furyMusic = on;
+            scheduledAudio.SetLayerVolume(song.FuryLayer, on ? 1f : 0f);
         }
 
         /// <summary>Stops the song and every scheduled sound.</summary>

@@ -1003,3 +1003,20 @@ Executa a D12 (opção B), etapa 1. Resposta ao `FightReferee.FuryTap` de antes 
 - **Texto:** pop "EM CHEIO!" só no soco em cheio (os soltos só soam e batem); dica "TOQUE! NA BATIDA, DOBRO!"; regra em
   "COMO LUTAR": "Toque à vontade; na batida vale dobro."
 - **Não mexe** nas faixas, na escuta nem no `studiokit`. Um dedo basta (é toque). A L.4j (bateria dobrada) segue separada.
+
+### 2026-12-15 — T33 — Bateria dobrada na pausa: quinta camada "Fúria" ligada pela letargia (L.4j, D12 B etapa 2) — técnica — decidida pelo maestro
+
+Executa a etapa 2 da D12 (B): a pausa fica mais cheia quando o jogador martela, sem mexer na pausa que é só descanso.
+- **Faixa:** `Tools/audio/camada_furia.py` renderiza, com o mesmo `synth.song` (sons, tom e andamento da faixa), uma camada
+  `<Faixa>_Fury.wav` que só tem bateria nas partes de papel `pause`: chute entre as batidas, chimbal em semicolcheias, palma
+  no contra-tempo e "clank" em toda colcheia. Fora da pausa é silêncio; o tamanho é o das outras camadas (compassos inteiros,
+  mesma amostra de início), o pico é 0,8 do da bateria da faixa. O mesmo script que faz a música faz a camada (regra 8) e o
+  `_Song.json` a lista com o SHA-256 (a configuração recusa bytes diferentes). Faixas sem pausa (o aquecimento) não têm a camada.
+- **Jogo:** `SongDefinition.FuryLayer` (índice da camada `*_Fury.wav`, −1 sem camada; `Validate` recusa índice fora do
+  intervalo), importado por `SongImport`. `StageBeat.SetFuryMusic(bool)` troca o volume da camada (0/1, o `SetLayerVolume`
+  do kit, imediato) só quando o estado muda e a zera em `Play`. `FightDirector.FuryMusicWanted` liga com
+  `Score.Lethargic` (decidido no começo da pausa: energia zerada) e **um tempo antes da pausa** se a energia já está zerada, para a
+  primeira batida da pausa não ser cortada pelo quadro que inicia a pausa; como a camada é muda fora da pausa, ligar antes não
+  se ouve. Desliga ao fim da pausa, no nocaute e fora da luta. Sem alocação (um `if` por quadro).
+- **Não mexe** no kit, na pauta, nas outras camadas nem nos dados da luta. Escuta: ninguém na sessão ouve; as três camadas foram
+  à página de escuta do kit (privada) e o aceite é do usuário.

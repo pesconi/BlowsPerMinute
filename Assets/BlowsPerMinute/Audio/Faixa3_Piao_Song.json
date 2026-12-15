@@ -114,12 +114,14 @@
   "Faixa3_Piao_Drums.wav",
   "Faixa3_Piao_Harmony.wav",
   "Faixa3_Piao_Lead.wav",
-  "Faixa3_Piao_Strike.wav"
+  "Faixa3_Piao_Strike.wav",
+  "Faixa3_Piao_Fury.wav"
  ],
  "sha256": [
   "1b89a7722258091dff918b2d1f650c856560b7dd3da7848d706dd8b42ea98ece",
   "679973268f2741c6ab2e56852e639213b166250b084efa2f7aa561b3fc299190",
   "e6aa0546dde7d1c4533359058c6987024fa97c0c9dc2765e18d65ef18241f6ab",
-  "961b3b569b6d8e3c7fc6608b7f707ea0bd129f3910e1ffe14cc9fdcd702b5db6"
+  "961b3b569b6d8e3c7fc6608b7f707ea0bd129f3910e1ffe14cc9fdcd702b5db6",
+  "fd7a71b84ed4d92d137a35494d37bb6b2e7ec214849dcc1df2914f7a24b2f7db"
  ]
 }

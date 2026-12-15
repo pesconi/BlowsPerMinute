@@ -10,17 +10,23 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
 
 ## Painel
 
-- **Próxima entrega: L.4j — bateria dobrada na pausa das faixas** (depois, a L.5c, o adversário 4). A L.4g (cores e
-  formas por gesto, D11), a L.4h (trilha de batidas, D10), a L.4k (sem anel) e a L.4i (fúria em toque livre, D12 B) foram
-  feitas em 2026-12-15. O chefe está escolhido (D5: C); o mapa de andamento no kit só o bloqueia. Prompt no fim deste arquivo.
+- **Próxima entrega: L.5c — o adversário 4, o malandro** (molde: o Pião). A L.4g (cores e formas por gesto, D11), a L.4h
+  (trilha de batidas, D10), a L.4k (sem anel), a L.4i (fúria em toque livre, D12 B) e a L.4j (bateria dobrada na pausa,
+  D12 B etapa 2) foram feitas em 2026-12-15. O chefe está escolhido (D5: C); o mapa de andamento no kit só o bloqueia. Prompt no fim deste arquivo.
+- **ACEITE PENDENTE DA L.4j (para o usuário, no PC, só de ouvido), 2026-12-15:** cada faixa ganhou uma quinta camada,
+  **"Fúria"** (`<Faixa>_Fury.wav`), a bateria da pausa dobrada (chute entre as batidas, chimbal em semicolcheias, palma no
+  contra-tempo, "clank" em toda colcheia); ela fica muda fora da pausa e só soa no jogo quando o robô está cansado e o jogador
+  soca à vontade. **Ninguém na sessão ouve:** as páginas de escuta (privadas, no seu computador) estão em
+  `C:\temp\lutador\escuta-l4j\rebite\listen.html`, `...\pistao\listen.html` e `...\piao\listen.html`; marque a camada
+  "Fúria" junto com as outras e escute a pausa. **O que responder:** "a fúria soa bem" ou o que faltou (enche sem atropelar a
+  faixa? dobra demais ou de menos? o volume está certo? vale para as três faixas?). O mesmo vale para o APK novo no OPPO.
 - **ACEITE PENDENTE DA L.4i (para o usuário, no celular), 2026-12-15:** o APK novo foi instalado no OPPO como
-  "BlowsPerMinute" (o seu salvamento ficou; o aparelho foi desconectado no meio da validação, então o app **não** foi
-  removido). **Na fúria (o robô cansado na pausa) todo toque agora é um soco**, com som e tranco de cabeça alternado e
+  "BlowsPerMinute" (o seu salvamento ficou; o app foi removido do aparelho ao fim da L.4j). **Na fúria (o robô cansado na pausa) todo toque agora é um soco**, com som e tranco de cabeça alternado e
   faísca; o toque que cai na batida **ou na meia batida** (janela de 60 ms) sai **"EM CHEIO!"** e vale o dobro; o teto
   é de 4 socos por batida que tiram vida. **O que fazer:** jogar uma luta até a fúria com cada um dos três adversários,
   com um dedo só, e tentar tanto tocar no tempo quanto martelar. **O que responder:** "a fúria está boa" ou o que
   faltou (martelar ganha demais? o "em cheio" é claro? o tranco da cabeça e a faísca ajudam? a dica "TOQUE! NA BATIDA,
-  DOBRO!" se lê?). Pendente do lado da sessão: Rebite do robô no aparelho e captura da fúria (ver o resultado da L.4i).
+  DOBRO!" se lê?).
 - **L.4k, conferida por captura no OPPO em 2026-12-15 (sessão da L.4i):** nos três adversários a luta segue legível sem o
   anel (trilha, ensaio laranja do punho e cor do golpe). Ressalva: no Pistão a luva dele cobre parte da trilha e do HUD
   em alguns quadros. **Falta o usuário jogar** e dizer "legível" ou o que faltou.
@@ -120,7 +126,7 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
   (2026-12-09). ~~L.4b~~ ensaio do robô e anel de tempo (D9, T22; EditMode 49/49, robôs de pauta e isolamento PASS,
   60 fps no OPPO; 2026-12-09). ~~L.4c~~ cor do ensaio por ação (verde aparar, azul esquivar; EditMode 50/50;
   2026-12-09). ~~L.4d~~ aquecimento obrigatório e explicação na tela (T24; EditMode 55/55; 2026-12-09). ~~L.4~~ playtest: o usuário decidiu seguir com o projeto (2026-12-14). ~~L.4e~~ toques que não contam (T25; EditMode 72/72; 2026-12-14). ~~L.4f~~ gate da D7 antes da L.5: alocação zerada e os três
-  aparelhos aprovados na fazenda (T26; 2026-12-14). ~~L.5a~~ o adversário 2, Pistão: modelo, faixa 2, golpe por cima e escolha do adversário (T27; EditMode 76/76, robôs de pauta e isolamento PASS; 2026-12-14). ~~L.5b~~ o adversário 3, Pião: modelo, faixa 3 e golpe rasteiro (T28; EditMode 79/79 e isolamento PASS; 2026-12-14). ~~L.4g~~ cores e formas por gesto (D11, T29; EditMode 91/91, isolamento PASS, OPPO p95 16,54 ms e alocação 0; 2026-12-15). ~~L.4h~~ trilha de batidas nos três adversários e no aquecimento, no lugar do sinal do meio e dos selos dos punhos (D10 com ajuste, T30; EditMode 98/98, isolamento PASS, OPPO p95 16,54 ms nos três e alocação 0; 2026-12-15). ~~L.4k~~ sem o anel sobre o punho (T31; 2026-12-15). ~~L.4i~~ fúria em toque livre, "em cheio" na meia batida (D12 B, T32; EditMode 101/101, isolamento PASS, OPPO p95 16,54 ms em Pistão e Pião, alocação 0; Rebite por medir; 2026-12-15).
+  aparelhos aprovados na fazenda (T26; 2026-12-14). ~~L.5a~~ o adversário 2, Pistão: modelo, faixa 2, golpe por cima e escolha do adversário (T27; EditMode 76/76, robôs de pauta e isolamento PASS; 2026-12-14). ~~L.5b~~ o adversário 3, Pião: modelo, faixa 3 e golpe rasteiro (T28; EditMode 79/79 e isolamento PASS; 2026-12-14). ~~L.4g~~ cores e formas por gesto (D11, T29; EditMode 91/91, isolamento PASS, OPPO p95 16,54 ms e alocação 0; 2026-12-15). ~~L.4h~~ trilha de batidas nos três adversários e no aquecimento, no lugar do sinal do meio e dos selos dos punhos (D10 com ajuste, T30; EditMode 98/98, isolamento PASS, OPPO p95 16,54 ms nos três e alocação 0; 2026-12-15). ~~L.4k~~ sem o anel sobre o punho (T31; 2026-12-15). ~~L.4i~~ fúria em toque livre, "em cheio" na meia batida (D12 B, T32; EditMode 101/101, isolamento PASS, OPPO p95 16,54 ms em Pistão e Pião, alocação 0; Rebite e captura na L.4j; 2026-12-15). ~~L.4j~~ bateria dobrada na pausa, quinta camada "Fúria" nas três faixas (D12 B etapa 2, T33; EditMode 102/102, isolamento PASS, OPPO p95 16,54 ms nas três e alocação 0; escuta pendente; 2026-12-15).
 - **Pedido ao kit (K.x), junto da próxima entrega K:** o `scene-measure-run.sh` amostrar também depois do impulso de
   abertura do Android (espera ≥ 40 s) e dizer em que núcleos o Unity rodou; hoje a espera padrão de 8 s mede só o
   aparelho acelerado (T14).
@@ -561,11 +567,29 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
   PASS engine isolation; PASS android build. **OPPO CPH2791** (`lutar.sh <adv>`, extras `devicerun`, luta inteira pelo
   robô, nocaute): Pistão 2 423 quadros, p95 16,54 ms, máx 49,6 ms, 2 perdidos (0,08%), 0 acima de 50 ms, CPU p95 4,5 ms,
   GPU p95 3,4 ms, **alocação 0**; Pião 2 087 quadros, p95 16,54, máx 16,56, 0 perdidos, CPU p95 4,0, GPU p95 3,4, **alocação 0**;
-  nenhuma exceção. **Rebite não foi medido nesta versão:** a primeira corrida caiu no arranque do Unity
-  (`UnityFoldingFeaturesWrapper.init() should be called only once`, corrida de reinício depois do `force-stop`, não do
-  jogo) e o aparelho foi desconectado durante a segunda; a captura do momento de fúria também ficou por fazer. **Reaberto
-  para a próxima vez com o aparelho conectado:** `lutar.sh Rebite` e `capturar.sh cap/furia.png 10 "-bpmMoment furia"`.
-  O app ficou instalado no OPPO (não deu para removê-lo).
+  nenhuma exceção. **Rebite, medido na L.4j** (`lutar.sh Rebite`, nocaute): 2 556 quadros, p50 16,54 ms, p95 16,54 ms, máx
+  33,1 ms, 0 acima de 50 ms, 1 perdido (0,039%), CPU p95 4,4 ms, GPU p95 3,3 ms, **alocação 0**, nenhuma exceção. A captura da fúria
+  (`capturar.sh cap/furia.png 60 "-bpmOpponent Rebite -bpmMoment furia"`, em `C:\temp\lutador\cap\furia.png`) mostra
+  "FÚRIA!", a tela laranja, o robô guardando com faíscas, o pop "EM CHEIO! −2", a dica "TOQUE! NA BATIDA, DOBRO!" e a vida do
+  Rebite quase no fim. O erro de arranque `UnityFoldingFeaturesWrapper.init()` **não** voltou nas cerca de 8 partidas da L.4j
+  (frequência 0; segue sendo corrida do reinício do Unity no aparelho, sem investigar).
+
+### L.4j — Bateria dobrada na pausa, fúria etapa 2 (feita em 2026-12-15)
+
+- **Repositório:** este. **Sessões:** 1. **Depende de:** L.4i, D12 (B). **Origem:** [`estudo-ritmo-visual.md`](estudo-ritmo-visual.md), seção 5.
+- **Escopo:** cada faixa de luta ganha a camada "Fúria" (`<Faixa>_Fury.wav`: a bateria da pausa dobrada, muda fora dela, mesmo
+  tamanho e mesma amostra de início); o jogo a liga só enquanto o adversário está letárgico (`FightScore.Lethargic`); a pausa que é
+  só descanso continua calma.
+- **Aceite:** configuração, EditMode, isolamento e APK passando; faixas conferidas pelo `song_check` do kit; no OPPO as
+  três lutas pelo robô com p95 ≤ 16,7 ms, sem perdidos acima de 5% e alocação 0; escuta do usuário (regra 5).
+- **Feito:** ver T33. `Tools/audio/camada_furia.py` (usada pelos três `faixa_*.py`), `SongDefinition.FuryLayer` (índice, −1 sem
+  camada; validado), `SongImport` (camada `*_Fury.wav` do JSON), `StageBeat.SetFuryMusic` (volume 0/1 só na troca de estado),
+  `FightDirector.FuryMusicWanted` (letárgico, ou um tempo antes da pausa com a energia zerada), `docs/licencas.md` e testes.
+- **Resultado:** PASS configure; EditMode 102/102; PASS engine isolation; PASS android build. `song_check` PASS nas três
+  faixas (camadas Drums, Fury, Harmony, Lead, Strike do mesmo tamanho). **OPPO CPH2791** (`lutar.sh <adv>`, luta inteira pelo
+  robô, nocaute, 0 exceções): Rebite 2 556 quadros, p95 16,54 ms, máx 16,56 ms, 0 perdidos, alocação 0; Pistão 2 423 quadros,
+  p95 16,54, máx 16,56, 0 perdidos, alocação 0; Pião 2 087 quadros, p95 16,54, máx 16,56, 0 perdidos, alocação 0; GPU p95
+  3,3 a 3,4 ms. Não se ouviu nada na sessão: **escuta pendente** (aceite acima). O app foi removido do OPPO.
 
 ### L.5 — Adversários 2 a 5 e o chefe
 
@@ -613,6 +637,9 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
 
 ## Histórico
 
+- 2026-12-15 — L.4j feita: quinta camada "Fúria" (bateria dobrada, só na pausa) nas três faixas, ligada só com o
+  adversário letárgico (D12 B etapa 2, T33); EditMode 102/102, isolamento PASS, OPPO p95 16,54 ms nas três lutas, alocação 0;
+  números da L.4i (Rebite e captura) fechados; aceite pendente: o usuário ouvir as três camadas.
 - 2026-12-15 — L.4k feita: o anel que fecha sobre o punho saiu dos três adversários e do aquecimento (T31), com pool, dado,
   modelo e testes; ficam o ensaio, a cor do punho, a trilha e o cartão; EditMode PASS, isolamento PASS, APK gerado; aceite
   pendente no OPPO.
@@ -662,10 +689,8 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
 
 ## Prompt da próxima sessão
 
-Faça a entrega **L.4j — bateria dobrada na pausa das faixas** deste repositório (decisão D12 e `docs/estudo-ritmo-visual.md`,
-seção 5; leia a T32, que fecha a etapa 1 da fúria). Leia antes o `CLAUDE.md`, o Painel e a ficha D12. Se o OPPO estiver
-conectado: primeiro `lutar.sh Rebite` e a captura do momento `furia` da L.4i (ficaram por fazer) e registre os números na
-L.4i. Antes de rodar o Unity, confira `git -C ../studiokit status --short`; não escreva no `studiokit`. Pergunte pela
-resposta aos aceites da L.4i (fúria), L.4k, L.4h, L.4g, L.5a, L.5b e L.4e; se o usuário pediu mudança, faça-a primeiro.
-Depois dela: a L.5c (o adversário 4, o malandro; molde: o Pião; a finta pede juiz, pauta, ensaio e cartão; vermelho e
-branco estão reservados para o golpe pesado e a finta).
+Faça a entrega **L.5c — o adversário 4, o malandro** deste repositório (molde: o Pião; a finta pede juiz, pauta, ensaio e
+cartão; vermelho e branco estão reservados para o golpe pesado e a finta). Leia antes o `CLAUDE.md`, o Painel e o `docs/decisoes.md`
+(T33 fecha a fúria). Antes de rodar o Unity, confira `git -C ../studiokit status --short`; não escreva no `studiokit`. Pergunte
+pela resposta aos aceites da L.4j (escuta da camada "Fúria" nas três faixas), L.4i, L.4k, L.4h, L.4g, L.5a, L.5b e L.4e; se o
+usuário pediu mudança, faça-a primeiro. Faixas novas vão ao usuário pela página de escuta do kit (ninguém na sessão ouve).

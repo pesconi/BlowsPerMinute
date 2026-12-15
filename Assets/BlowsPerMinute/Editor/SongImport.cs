@@ -53,6 +53,9 @@ namespace JungleDegree.BlowsPerMinute.Editor
             public int bars;
         }
 
+        /// <summary>The layer file that holds a song's fury drums (<c>&lt;Song&gt;_Fury.wav</c>).</summary>
+        private const string FurySuffix = "_Fury.wav";
+
         public static string AssetPath(string name) => DataFolder + "/" + name + ".asset";
 
         /// <summary>Imports (or refreshes) the song called <paramref name="name"/> and returns its asset.</summary>
@@ -73,12 +76,23 @@ namespace JungleDegree.BlowsPerMinute.Editor
             }
 
             var clips = new AudioClip[json.layers.Length];
+            int furyLayer = -1;
             for (int i = 0; i < clips.Length; i++)
             {
                 string file = json.layers[i];
                 if (string.IsNullOrEmpty(file) || file != Path.GetFileName(file) || !file.EndsWith(".wav", StringComparison.Ordinal))
                 {
                     throw new InvalidOperationException(jsonPath + ": bad layer name " + file);
+                }
+
+                if (file.EndsWith(FurySuffix, StringComparison.Ordinal))
+                {
+                    if (furyLayer >= 0)
+                    {
+                        throw new InvalidOperationException(jsonPath + ": two fury layers");
+                    }
+
+                    furyLayer = i;
                 }
 
                 string path = StageBuilder.AudioFolder + "/" + file;
@@ -114,7 +128,7 @@ namespace JungleDegree.BlowsPerMinute.Editor
                 AssetDatabase.CreateAsset(song, assetPath);
             }
 
-            song.Set(name, clips, json.milliBpm, json.beatsPerBar, json.chart, parts, rehearsals);
+            song.Set(name, clips, json.milliBpm, json.beatsPerBar, json.chart, parts, rehearsals, furyLayer);
             string problem = song.Validate();
             if (problem != null)
             {

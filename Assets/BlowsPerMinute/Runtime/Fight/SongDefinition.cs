@@ -52,6 +52,7 @@ namespace JungleDegree.BlowsPerMinute
 
         [SerializeField] private string songName = "";
         [SerializeField] private AudioClip[] layers = Array.Empty<AudioClip>();
+        [SerializeField] private int furyLayer = -1;
         [SerializeField] private int milliBeatsPerMinute = 96000;
         [SerializeField] private int beatsPerBar = 4;
         [SerializeField, TextArea] private string chart = "";
@@ -60,6 +61,13 @@ namespace JungleDegree.BlowsPerMinute
 
         public string SongName => songName;
         public AudioClip[] Layers => layers;
+
+        /// <summary>
+        /// The index in <see cref="Layers"/> of the fury layer (D12 B, stage 2: the pause's drums, doubled; silent outside
+        /// the pause), or −1 when the song has none. The game raises its volume only while the opponent is lethargic.
+        /// </summary>
+        public int FuryLayer => furyLayer;
+
         public double BeatsPerMinute => milliBeatsPerMinute / 1000d;
         public int BeatsPerBar => beatsPerBar;
         public string Chart => chart;
@@ -73,8 +81,9 @@ namespace JungleDegree.BlowsPerMinute
 
         /// <summary>Fills the asset (the Editor's importer; nothing calls it at run time).</summary>
         public void Set(string name, AudioClip[] clips, int milliBpm, int barBeats, string chartText, Part[] songParts,
-            Rehearsal[] songRehearsals)
+            Rehearsal[] songRehearsals, int songFuryLayer = -1)
         {
+            furyLayer = songFuryLayer;
             songName = name;
             layers = clips;
             milliBeatsPerMinute = milliBpm;
@@ -143,6 +152,11 @@ namespace JungleDegree.BlowsPerMinute
             if (beatsPerBar < SongTransport.MinBeatsPerBar || beatsPerBar > SongTransport.MaxBeatsPerBar)
             {
                 return "beats per bar out of range";
+            }
+
+            if (furyLayer < -1 || furyLayer >= layers.Length)
+            {
+                return "the fury layer is not one of the layers";
             }
 
             BeatMap map = ReadChart();

@@ -28,6 +28,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import trechos_ficha  # noqa: E402  (puts the kit's audio tools on the path)
+import camada_furia  # noqa: E402
 import synth  # noqa: E402
 import sound_metrics  # noqa: E402
 from synth import phrase  # noqa: E402
@@ -173,13 +174,15 @@ def sha256(path):
 def write_song(name, spec, folder):
     made = synth.song(spec)
     synth.write_song(folder, name, made)
+    fury = camada_furia.write(folder, name, spec, made) if camada_furia.has_pause(spec) else None
+    made["fury"] = fury
     check = sound_metrics.song_check(folder, name)
     chart_path = os.path.join(folder, f"{name}_Chart.txt")
     with open(chart_path, encoding="ascii") as f:
         chart = f.read()
     os.remove(chart_path)  # the chart lives in the JSON, next to its parts
     roles = {p["name"]: p["role"] for p in spec["parts"]}
-    layers = [f"{name}_{layer}.wav" for layer in synth.SONG_LAYERS]
+    layers = [f"{name}_{layer}.wav" for layer in synth.SONG_LAYERS] + ([fury] if fury else [])
     data = {
         "format": FORMAT, "name": name, "milliBpm": made["milli"], "beatsPerBar": 4, "chart": chart,
         "parts": [{"name": n, "role": roles[n], "firstBar": first, "bars": bars} for n, first, bars in made["parts"]],
@@ -201,7 +204,8 @@ def page_entry(entry_id, name, about, made, check):
         id=entry_id, name=name, seconds=check["seconds"], about=f"{about} {len(events)} golpes na pauta.",
         parts=[(n, first * bar, (first + bars) * bar) for n, first, bars in made["parts"]],
         strikes=[t * tick for t, _, _ in events],
-        layers=[(layer, trechos_ficha.LAYER_LABELS[layer], f"{name}_{layer}.wav") for layer in synth.SONG_LAYERS],
+        layers=[(layer, trechos_ficha.LAYER_LABELS[layer], f"{name}_{layer}.wav") for layer in synth.SONG_LAYERS]
+        + ([(camada_furia.LAYER, camada_furia.LABEL, f"{name}_{camada_furia.LAYER}.wav")] if made.get("fury") else []),
         check=(f"Medido nos bytes: {check['seconds']:.3f} s = {check['bars']} compassos exatos; {check['attacks']} ataques "
                f"da camada de golpes, o pior a {check['worst_grid_ms']:.3f} ms da grade; {check['events']} golpes da "
                f"pauta, o pior a {check['worst_event_ms']:.3f} ms do seu ataque."))
@@ -229,8 +233,10 @@ def main(listen_folder):
     if listen_folder:
         os.makedirs(listen_folder, exist_ok=True)
         for name, _, _ in SONGS:
-            for layer in synth.SONG_LAYERS:
-                shutil.copyfile(os.path.join(AUDIO, f"{name}_{layer}.wav"), os.path.join(listen_folder, f"{name}_{layer}.wav"))
+            for layer in synth.SONG_LAYERS + (camada_furia.LAYER,):
+                source = os.path.join(AUDIO, f"{name}_{layer}.wav")
+                if os.path.exists(source):
+                    shutil.copyfile(source, os.path.join(listen_folder, f"{name}_{layer}.wav"))
         synth.write_wav(os.path.join(listen_folder, "Efeitos.wav"), np.concatenate(reel))
         page.append(dict(id="ef", name="Efeitos da luta", seconds=at, about="Ensaio do reto, de cima, da esquerda e da direita; "
                          "aparada, esquiva, golpe levado, contra-ataque, fúria, gongo, nocaute, vitória e derrota, um depois do outro (toque no nome para pular).",
@@ -244,6 +250,7 @@ def main(listen_folder):
              "Novo: antes de cada frase de golpes vem um compasso de ensaio, sem golpe: o robô mostra a combinação "
              "com um som curto por tipo de golpe (na mesma nota do aviso), e no compasso seguinte ataca na mesma ordem. "
              "Os quatro sons de ensaio abrem a lista de efeitos.",
+             "Novo (L.4j): a camada \"Fúria\" é a bateria da pausa dobrada (um som em toda meia batida). No jogo ela só soa quando o robô cansa e você soca à vontade; marque-a e escute a pausa (compassos 18 a 21, o trecho \"Pausa\" do mapa) para ver se enche sem atropelar.",
              "O que decidir de ouvido: dá para acompanhar a combinação pelo ensaio? a luta inteira tem o mesmo tom do trecho? A pausa soa calma o bastante? O "
              "aquecimento deixa claro onde tocar? Algum efeito soa infantil ou de biblioteca?"],
             page,

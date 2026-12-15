@@ -64,7 +64,7 @@ def main(listen_folder):
     print(f"[faixa] {NAME}: {check['seconds']:.3f} s, ok={check['ok']}")
     if listen_folder:
         os.makedirs(listen_folder, exist_ok=True)
-        for layer in synth.SONG_LAYERS:
+        for layer in synth.SONG_LAYERS + ("Fury",):
             shutil.copyfile(os.path.join(AUDIO, f"{NAME}_{layer}.wav"), os.path.join(listen_folder, f"{NAME}_{layer}.wav"))
         sound_metrics.write_song_page(
             os.path.join(listen_folder, "listen.html"), "Faixa 2", "Faixa 2: o Pistão",
@@ -72,6 +72,7 @@ def main(listen_folder):
              "Pistão). As camadas tocam juntas; desmarque uma para ouvir sem ela. Os traços no mapa são os golpes; antes "
              "de cada frase vem o compasso de ensaio. Novidades dele: golpes por cima (deslize para baixo) e pares de "
              "golpes com meia batida de distância.",
+             "Novo (L.4j): a camada \"Fúria\" é a bateria da pausa dobrada (um som em toda meia batida); no jogo só soa quando o robô cansa e você soca à vontade. Marque-a e escute a pausa do mapa: enche sem atropelar?",
              "O que decidir de ouvido: soa como outro adversário, mais insistente que o Rebite? Dá para acompanhar os "
              "pares rápidos pelo ensaio? A batida de pistão cansa?"],
             [faixa_rebite.page_entry("s1", NAME, ABOUT, made, check)],

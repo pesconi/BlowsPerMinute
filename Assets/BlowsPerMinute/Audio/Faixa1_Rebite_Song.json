@@ -114,12 +114,14 @@
   "Faixa1_Rebite_Drums.wav",
   "Faixa1_Rebite_Harmony.wav",
   "Faixa1_Rebite_Lead.wav",
-  "Faixa1_Rebite_Strike.wav"
+  "Faixa1_Rebite_Strike.wav",
+  "Faixa1_Rebite_Fury.wav"
  ],
  "sha256": [
   "6b4581a94c9ea4b3f9d6a989218fcd23a78e2b000a2a8cbe498921937908a981",
   "4c2547da478749ef21cd32c327d82aff26d5277f20913a6742401472b908de86",
   "5c030c7363377da380de178fe2f6748456d6bd9947ea6223d9b7540b120c99c4",
-  "91a2bf84e7e1e1758adce0548a728e2956c9d93fe9ffb0e86348986aa34d22f5"
+  "91a2bf84e7e1e1758adce0548a728e2956c9d93fe9ffb0e86348986aa34d22f5",
+  "2a7da51489b21a03e3d87df3d956ed9416ac1e1de59aaa42df8048851eb0a0d2"
  ]
 }

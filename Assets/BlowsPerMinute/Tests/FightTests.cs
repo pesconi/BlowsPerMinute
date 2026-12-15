@@ -290,7 +290,14 @@ namespace JungleDegree.BlowsPerMinute.Tests
                 var song = AssetDatabase.LoadAssetAtPath<SongDefinition>(SongImport.AssetPath(name));
                 Assert.IsNotNull(song, name);
                 Assert.IsNull(song.Validate(), name);
-                Assert.AreEqual(4, song.Layers.Length, name);
+                bool track = name != SongImport.WarmUpSong;
+                Assert.AreEqual(track ? 5 : 4, song.Layers.Length, name);
+                Assert.AreEqual(track ? 4 : -1, song.FuryLayer, name);
+                if (track)
+                {
+                    Assert.IsTrue(song.Layers[song.FuryLayer].name.EndsWith("_Fury"), name);
+                    Assert.AreEqual(song.Layers[0].samples, song.Layers[song.FuryLayer].samples, name);
+                }
             }
         }
 
