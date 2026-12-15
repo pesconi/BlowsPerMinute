@@ -97,4 +97,14 @@ da tabela de Sons.
 
 | Arquivo (fora do repo, `C:\temp\lutador\ia-teste\`) | Origem | Medidas (2026-12-15) | Situação de licença |
 | --- | --- | --- | --- |
-| `stableaudio_1.wav` | stableaudio.com, **plano Free**, conta do usuário, prompt de `docs/ia-teste-musica.md`, 1:00, gerado em 2026-12-15 | 60,0 s, 44,1 kHz, pico −3,2 dBFS, BPM 126,0 (deriva da grade 7 ms) | **Uso comercial no plano Free NÃO confirmado** (termos do site não lidos; a Stability diz que a saída é do usuário, mas o plano pode ter restrição). Não entra no jogo antes de o usuário confirmar o plano/termos do site. |
+| `stableaudio_1.wav` | stableaudio.com, **plano Free**, conta do usuário, prompt de `docs/ia-teste-musica.md`, 1:00, gerado em 2026-12-15 | 60,0 s, 44,1 kHz, pico −3,2 dBFS, BPM 126,0 (deriva da grade 7 ms) | **Uso comercial confirmado na página de planos** (ver abaixo); termos completos do site a ler antes do lançamento. Tratada como liberada para entrar no jogo, sujeita a essa ressalva. |
+
+### Plano Free do stableaudio.com (confirmação do usuário, 2026-12-15)
+
+| Fonte | Plano | Data | O que lista |
+| --- | --- | --- | --- |
+| `stableaudio.com/workspace-next/plans`, relatada pelo usuário (captura/leitura dele; **não lida por mim**) | Free ("Your plan") | 2026-12-15 | 50 créditos/mês (~12 gerações de mix completo ou 8 multipista), **"Commercial license"**, **"Unlimited downloads"**. Os planos pagos (Solo US$ 12, Session US$ 30, Producer US$ 90, Studio US$ 199 por mês) listam a mesma licença comercial. |
+
+**Situação:** confirmado na página de planos; **termos completos do site a ler antes do lançamento** (o texto dos Termos do
+stableaudio.com não foi lido; `/terms-of-use` deu 404 e os Termos gerais da Stability, lidos, dizem que a saída é do usuário).
+Pendente também o registro comunitário em stability.ai/community-license, se aplicável ao uso do site. Gasto: 0,00 €.
