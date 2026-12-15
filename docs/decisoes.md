@@ -9,7 +9,7 @@ de ritmo, T71 gesto com hora e calibração, T72 música em partes e robôs de p
 
 ## Pendentes
 
-**A D2, a D3 e a D7 foram decididas pelo usuário** (a D7 substitui a D4 e encerra a D6 sem resposta) e estão em Decididas. A D5 foi decidida em 2026-12-14 (C); a ficha fica abaixo como registro. **D10, D11 e D12 (estudo de 2026-12-15) esperam o usuário agora; as fichas estão logo abaixo da tabela.** As outras vão ao usuário cada uma na sua hora:
+**A D2, a D3 e a D7 foram decididas pelo usuário** (a D7 substitui a D4 e encerra a D6 sem resposta) e estão em Decididas. A D5 foi decidida em 2026-12-14 (C); a ficha fica abaixo como registro. **A D11 (A) e a D12 (B) foram decididas pelo usuário em 2026-12-15; a D10 espera o usuário. As fichas estão logo abaixo da tabela.** As outras vão ao usuário cada uma na sua hora:
 
 | Id | Assunto | Quando | Bloqueia |
 |---|---|---|---|
@@ -17,8 +17,8 @@ de ritmo, T71 gesto com hora e calibração, T72 música em partes e robôs de p
 | D5 | Qual chefe sobe ao ringue | **decidida pelo usuário em 2026-12-14: C** (os dois, em duas fases) | nada |
 | D8 | O celular fraco (Galaxy A06) roda a luta a ~57 quadros por segundo | **encerrada pela T26** (2026-12-14): a cena vazia no A06 deu os mesmos 17,6 ms, é a tela do aparelho | nada |
 | D10 | Indicador visual da hora certa e das próximas notas (trilha, relógio ou no robô) | agora (estudo de 2026-12-15) | a entrega da trilha; convém sair antes da L.5c |
-| D11 | Uma cor e uma forma por resposta (aparar, lado, abaixar, pular) | agora | a entrega das cores; convém sair antes da L.5c |
-| D12 | Fúria: como bater mais sem largar a música | agora | a entrega da fúria; não bloqueia a L.5c |
+| D11 | Uma cor e uma forma por resposta (aparar, lado, abaixar, pular) | **decidida pelo usuário em 2026-12-15: A** (quatro cores com forma) | nada |
+| D12 | Fúria: como bater mais sem largar a música | **decidida pelo usuário em 2026-12-15: B** (toque livre, em duas etapas) | nada |
 
 Também em aberto, sem ficha ainda (GDD seção 12; entram como fichas quando a entrega que depende delas chegar): direção
 da esquiva, aparar por toque ou por segurar, decisão por pontos como vitória, vidas do jogador, ordem das 18 lutas,
@@ -893,3 +893,15 @@ critério da D7 nos outros aparelhos não mudam.
 - **Golpe rasteiro:** `FightKind.Low` = 4 na pauta (letra `B` no `lutas.csv`), quarto cartão de golpe novo, poses
   `low_wind` e `low` em todos os rigs (13 no total) e um campo `sink` na pose (quanto o corpo abaixa); som de ensaio
   próprio (`EnsaioBaixo`).
+
+### 2026-12-15 — D11 — Uma cor e uma forma por resposta — A — usuário
+
+Aparar (toque) = verde com círculo; esquivar para o lado = roxo com seta lateral; abaixar = azul-claro com seta para
+baixo; pular = rosa com seta para cima. Par e sequência ganham ligação entre os sinais, não cor nova. Vermelho e branco
+ficam para o golpe pesado e a finta. Tons conferidos no OPPO na entrega, mantendo uma cor por gesto.
+
+### 2026-12-15 — D12 — Fúria: bater à vontade sem sair da música — B — usuário
+
+Na fúria todo toque vira soco, com o som na hora; no tempo certo sai em cheio e tira o dobro; o robô reage a cada soco;
+o dano por soco diminui para a luta durar o mesmo. Duas etapas: primeiro só a regra; depois a bateria dobra na parte
+calma quando há fúria (o BPM não muda) e as três faixas voltam para o usuário ouvir.
