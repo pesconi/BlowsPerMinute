@@ -19,11 +19,94 @@ de ritmo, T71 gesto com hora e calibração, T72 música em partes e robôs de p
 | D10 | Indicador visual da hora certa e das próximas notas (trilha, relógio ou no robô) | **decidida pelo usuário em 2026-12-15: A com ajuste (A + C)** | nada |
 | D11 | Uma cor e uma forma por resposta (aparar, lado, abaixar, pular) | **decidida pelo usuário em 2026-12-15: A** (quatro cores com forma) | nada |
 | D12 | Fúria: como bater mais sem largar a música | **decidida pelo usuário em 2026-12-15: B** (toque livre, em duas etapas) | nada |
+| D13 | Música por gênero, uma por adversário: como fazer as faixas virarem músicas (só síntese, amostras de domínio público ou em etapas) | agora (pedido do usuário em 2026-12-15); antes da faixa do malandro (L.5) | as faixas dos adversários 4 e 5 nascerem no gênero |
 
 Também em aberto, sem ficha ainda (GDD seção 12; entram como fichas quando a entrega que depende delas chegar): direção
 da esquiva, aparar por toque ou por segurar, decisão por pontos como vitória, vidas do jogador, ordem das 18 lutas,
 história dos capangas, combos, o que a moeda compra, tamanho das faixas, jogar sem som,
 canhotos e acessibilidade, vitrine da loja.
+
+### Ficha D13 — música por gênero, uma por adversário (2026-12-15, estudo)
+
+Nasceu do pedido do usuário em 2026-12-15 (as faixas são só "beats"). O estudo completo está em
+[`estudo-musica-por-genero.md`](estudo-musica-por-genero.md). A ficha se lê sozinha. A segunda opinião (Fable, somente
+leitura) já foi incorporada: ela trouxe o piloto barato antes do trabalho grande, tirou o chefe da decisão e fez a ficha
+assumir o risco das duas primeiras lutas.
+
+```text
+DECISÃO D13 — Como fazer as faixas virarem músicas, uma por gênero
+
+O que você está aprovando: o caminho para cada adversário ter uma música de verdade, no gênero dele. No caminho
+recomendado (C), o primeiro passo é um piloto: quatro trechos de 30 segundos, um por gênero (rap, rock, funk, dubstep),
+feitos por código, para você ouvir no celular ao lado da faixa de hoje. Só depois do seu sim começa o trabalho grande.
+Som gravado por terceiros só entraria, com licença de domínio público registrada, num gênero que você recusar duas
+vezes por causa do som dos instrumentos.
+Proposta inicial de quem toca o quê (você pode trocar, e ela só se confirma depois do piloto): Rebite = rap, Pistão =
+rock, Pião = eletrônica de pista (um quinto gênero, que você não pediu), Malandro = funk brasileiro, Martelo = dubstep.
+O chefe fica para uma decisão própria, quando chegar a vez dele.
+
+Por que agora: você pediu em 2026-12-15 ("hoje são só beats, não músicas"). Faltam o malandro, o martelo e o chefe:
+decidir antes evita fazer as faixas deles duas vezes.
+
+Contexto que você precisa saber:
+- Hoje as três faixas usam os mesmos instrumentos e a mesma forma; só mudam o tom, a velocidade e o desenho do bumbo
+  (fato, lido nos roteiros das faixas). Por isso soam como a mesma batida em três velocidades.
+- O programa do estúdio que faz o som (o sintetizador) não tem caixa de bateria, pratos, guitarra, o grave longo do
+  rap e do funk, balanço nem viradas (fato, lido no código). Sem isso nenhum gênero é reconhecível.
+- Ninguém na sessão de trabalho ouve o que produz. As conferências automáticas provam que a faixa está certa (no
+  tempo, no tom, com o golpe audível), não que ela é boa. Quem aprova é o seu ouvido (fato, regra do estúdio).
+- Feitos só por código, dubstep, funk e o rap atual têm chance boa de convencer, porque são gêneros de sintetizador.
+  Rock e rap antigo (o de batida lenta com balanço) dependem de bateria e guitarra gravadas: por código o teto é
+  "rock de videogame", não banda (inferência; só o piloto confirma).
+- As velocidades já definidas para o Rebite e o Pistão são as do rap antigo e do rock. Ou seja: as duas primeiras
+  lutas, as que todo jogador ouve, ficam com os dois gêneros mais difíceis de fazer por código (inferência).
+- Não temos cantor nem rapper, e voz por IA é proibida pela regra do estúdio. Rap e funk ficam instrumentais, com uma
+  "voz de robô" feita por código, sem palavras, que pode ou não convencer (inferência).
+- O jogo não muda: mesmas velocidades, mesmos golpes, mesma dificuldade (inferência, pela forma como a lista de golpes
+  é gerada hoje).
+- Nenhuma opção custa dinheiro. Comprar ou encomendar música pronta custaria, e a lista de golpes teria de ser marcada
+  à mão em cima dela; por isso não está entre as opções.
+
+Opções:
+A) Só por código — ampliar o sintetizador e fazer as músicas inteiras, sem som de terceiros e sem piloto.
+   + nenhuma licença; tudo continua feito pelo estúdio
+   - Riscos: rock e rap antigo com cara de imitação, logo nas duas primeiras lutas (chance: alta; impacto: alto).
+     Descobrir isso só com as faixas prontas (chance: alta; impacto: médio, em tempo).
+   Custo: 5 a 7 sessões de trabalho no sintetizador, 1 a 2 por faixa, e de 2 a 3 escutas suas por faixa. Dá para
+   voltar atrás? Sim (as faixas de hoje continuam guardadas).
+B) Som gravado de domínio público desde já — bateria e baixo gravados por terceiros, com licença livre (CC0, que
+   permite uso comercial sem crédito) registrada; o resto por código.
+   + bateria e baixo com som de instrumento de verdade no rock e no rap
+   - Riscos: um som não ser de quem diz que o publicou (chance: baixa; impacto: alto, na loja). O jogo deixa de ser
+     "todo feito por código", que é o que o desenho do jogo diz hoje (chance: certa; impacto: baixo a médio). Não
+     resolve a composição: quase todo o trabalho da opção A continua necessário. Guitarra nessa licença não foi
+     encontrada.
+   Custo: o da opção A mais 3 a 5 sessões. Dá para voltar atrás? Sim, refazendo as faixas sem os sons gravados.
+C) Em etapas — você cita uma ou duas músicas por gênero para descrever o clima; piloto de quatro trechos de 30 s por
+   código; o que você aprovar vira música inteira; o que recusar duas vezes volta a você (som gravado de domínio
+   público, se a queixa for o som; outro gênero ou o eletrônico de hoje, se a queixa for a música).
+   + você ouve antes de o trabalho grande começar; nada muda no desenho do jogo sem você ter ouvido
+   - Riscos: o piloto reprovar rock ou rap antigo (chance: média a alta; impacto: baixo, 2 a 3 sessões a mais). A "voz
+     de robô" soar ridícula (chance: média; impacto: médio; ela entra no piloto para ser julgada cedo).
+   Custo: 2 a 3 sessões até você ouvir o piloto; 14 a 22 no total; de 12 a 18 escutas curtas suas ao longo do caminho.
+   Dá para voltar atrás? Sim, em qualquer etapa.
+D) Adiar — terminar os adversários que faltam com as batidas de hoje e cuidar da música depois.
+   + nada para decidir nem ouvir agora
+   - Riscos: duas ou três faixas feitas duas vezes (chance: certa; impacto: médio). Você segue testando o jogo com o
+     som que já disse que não é o que quer.
+   Custo: nenhum agora; maior depois. Dá para voltar atrás? Sim.
+
+Recomendação: C, porque em 2 a 3 sessões você ouve os quatro gêneros e decide com o ouvido, não no escuro, inclusive
+sobre usar som de terceiros.
+
+Segunda opinião (Fable): concorda com C, desde que o piloto seja feito barato antes de ampliar o sintetizador e a
+ficha assuma que as duas primeiras lutas ficam com os gêneros de teto mais baixo e que rap e funk sem voz podem não
+convencer; achou otimista o prazo até o piloto e pediu o chefe fora desta decisão. Tudo isso foi incorporado.
+
+Se você não responder: nada muda; o trabalho segue como na opção D (os próximos adversários com as batidas de hoje).
+
+Responda: A, B, C ou D. Se quiser, troque o gênero de algum adversário (por exemplo: "C, mas o Martelo é rock").
+```
 
 ### Fichas D10, D11 e D12 — ritmo à vista, cores e fúria (2026-12-15, estudo)
 
