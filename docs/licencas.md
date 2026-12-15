@@ -122,7 +122,7 @@ Os quatro WAVs do teste M.ia têm um bloco `C2PA` de 17.966 bytes. Cortar ou con
 
 ### Arquivos derivados da M.1 (2026-12-15)
 
-**REVISAR ANTES DE LANÇAR: leitura dos termos de stableaudio.com e prova de uso comercial** (a questão do C2PA está fechada: ver abaixo). O usuário autorizou, **só para desenvolvimento**, cortar, converter e alterar os arquivos; a questão da credencial
+**REVISAR ANTES DE LANÇAR: anexar a prova do uso comercial** (os termos de stableaudio.com já foram lidos pelo usuário em 2026-12-15, informado em chat) (a questão do C2PA está fechada: ver abaixo). O usuário autorizou, **só para desenvolvimento**, cortar, converter e alterar os arquivos; a questão da credencial
 C2PA (ao cortar e regravar, o bloco `C2PA` se perde) é de **lançamento** e está com o suporte da Stability. Os originais
 ficam **intactos**: a ferramenta [`Tools/audio/prepara_faixa.py`](../Tools/audio/prepara_faixa.py) confere o SHA-256 antes e
 depois e recusa gravar na pasta de origem. Gerado em `C:\temp\lutador\faixas\PiaoRock\` (fora do repo). **Desde a M.2 (2026-12-15) os quatro arquivos do jogo (`_Music`, `_Strike`, `_Fury`, `_Song.json`) estão em `Assets/BlowsPerMinute/Audio/` com os mesmos SHA-256 abaixo, só para desenvolvimento**; a escuta e o `_Origem.json` seguem fora do repo.
@@ -159,11 +159,11 @@ Original de `funk_1.wav` clipa (307 amostras) e o de `dubstep_1.wav` tem o 1º q
 
 Até tudo estar marcado, a ferramenta de preparo (M.1, feita) pode ser usada, mas **nada com essas faixas é lançado**.
 
-**REVISAR ANTES DE LANÇAR: leitura dos termos de stableaudio.com e prova de uso comercial** (a questão do C2PA está fechada: ver abaixo).
+**REVISAR ANTES DE LANÇAR: anexar a prova do uso comercial** (os termos de stableaudio.com já foram lidos pelo usuário em 2026-12-15, informado em chat) (a questão do C2PA está fechada: ver abaixo).
 
 - [x] Pergunta enviada pelo usuário ao suporte: cortar, misturar e converter as faixas para um jogo comercial, perdendo a
       credencial C2PA, é permitido? Enviada em 2026-12-15.
 - [x] Resposta do suporte guardada aqui. Data: 2026-12-15 19:58 (Joshua Lopez, stability.ai; relatada ao maestro pelo usuário via maestro do IdleRecycling, texto original no e-mail dele). Texto: "Our terms of service prohibit intentional removal of the C2PA watermark. Editing your audio does not constitute intentional removal."
 - [x] A resposta permite o uso: cortar, fazer laço, converter (Vorbis/OGG) e normalizar são permitidos; **remover o bloco C2PA de propósito segue proibido** (nenhuma ferramenta nossa pode ter esse objetivo). Fechado em 2026-12-15, confirmado pelo usuário em chat.
-- [ ] Termos próprios do stableaudio.com lidos (`www.stableaudio.com/terms`, no navegador do usuário). Data: ____
+- [x] Termos próprios do stableaudio.com lidos (`www.stableaudio.com/terms`, no navegador do usuário). Data: 2026-12-15. Fonte: informado pelo usuário em chat.
 - [ ] WAVs originais guardados intactos, com a credencial.
