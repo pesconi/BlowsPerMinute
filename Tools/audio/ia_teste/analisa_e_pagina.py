@@ -10,7 +10,6 @@ por autocorrelação do fluxo de onsets e deriva da grade (BPM fixo é obrigató
 """
 import html
 import json
-import random
 import sys
 from pathlib import Path
 
@@ -18,7 +17,29 @@ import numpy as np
 from scipy.io import wavfile
 from scipy.signal import butter, sosfilt, stft
 
-BPM_ALVO = 126.0
+# Alvo por arquivo: palavra no nome -> (rótulo do gênero, BPM alvo). Padrão: rock 126 (stableaudio_1).
+GENEROS = (("rap_", "Rap boom bap", 92.0), ("funk_", "Funk carioca", 132.0), ("dubstep_", "Dubstep (meio tempo)", 140.0),
+           ("stableaudio_", "Rock", 126.0))
+
+
+def alvo_de(nome):
+    for chave, rotulo, bpm in GENEROS:
+        if nome.startswith(chave):
+            return rotulo, bpm
+    return nome, 126.0
+
+
+def coerencia(f, dt, bpm):
+    """0..1: quanto o fluxo de onsets se alinha a uma grade desse BPM (melhor fase, +-0,6 BPM)."""
+    f = np.maximum(f, 0)
+    t = np.arange(len(f)) * dt
+    melhor = 0.0
+    for b in np.arange(bpm - 0.6, bpm + 0.61, 0.03):
+        per = 60.0 / b
+        ang = 2 * np.pi * (t % per) / per
+        r = np.hypot((f * np.cos(ang)).sum(), (f * np.sin(ang)).sum()) / max(f.sum(), 1e-9)
+        melhor = max(melhor, r)
+    return float(melhor)
 
 
 def carregar(caminho):
@@ -84,27 +105,49 @@ def deriva_da_grade(f, dt, bpm):
     return float((fases.max() - fases.min()) * 1000.0)
 
 
+def refinar_bpm(f, dt, bpm):
+    """BPM fino (passo 0,01, +-0,6) pelo alinhamento do fluxo a uma grade."""
+    f = np.maximum(f, 0)
+    t = np.arange(len(f)) * dt
+    melhor, melhor_b = -1.0, bpm
+    for b in np.arange(bpm - 0.6, bpm + 0.601, 0.01):
+        per = 60.0 / b
+        ang = 2 * np.pi * (t % per) / per
+        r = np.hypot((f * np.cos(ang)).sum(), (f * np.sin(ang)).sum())
+        if r > melhor:
+            melhor, melhor_b = r, float(b)
+    return melhor_b
+
+
 def medir(caminho):
+    genero, alvo = alvo_de(caminho.name)
     taxa, x = carregar(caminho)
     sos = butter(2, 40.0, "highpass", fs=taxa, output="sos")
     xf = sosfilt(sos, x)
     dur = len(x) / taxa
     bpm, f, dt = estimar_bpm(xf, taxa)
-    deriva = deriva_da_grade(f, dt, bpm)
-    compasso = 4 * 60.0 / bpm
+    bpm_fino = refinar_bpm(f, dt, bpm)
+    deriva = deriva_da_grade(f, dt, bpm_fino)
+    coer = {"no_alvo": coerencia(f, dt, alvo), "na_metade": coerencia(f, dt, alvo / 2), "no_dobro": coerencia(f, dt, alvo * 2)}
+    compasso = 4 * 60.0 / alvo
     return {
         "arquivo": caminho.name,
+        "genero": genero,
         "taxa_hz": int(taxa),
         "duracao_s": round(dur, 2),
         "pico_dbfs": round(db(np.abs(x).max()), 2),
         "rms_dbfs": round(db(np.sqrt(np.mean(xf ** 2))), 2),
         "bpm_estimado": round(bpm, 2),
-        "bpm_alvo": BPM_ALVO,
-        "diferenca_do_alvo_bpm": round(bpm - BPM_ALVO, 2),
+        "bpm_fino": round(bpm_fino, 2),
+        "bpm_alvo": alvo,
+        "diferenca_do_alvo_bpm": round(bpm - alvo, 2),
+        "coerencia_da_grade": {k: round(v, 3) for k, v in coer.items()},
         "deriva_da_grade_ms": round(deriva, 1),
-        "compassos_no_bpm_estimado": round(dur / compasso, 2),
+        "compassos_no_alvo": round(dur / compasso, 2),
         "aviso": [m for m, c in (
-            ("BPM longe do alvo", abs(bpm - BPM_ALVO) > 1.5),
+            ("BPM longe do alvo", abs(bpm_fino - alvo) > 1.5 and abs(bpm - alvo / 2) > 1.5),
+            ("a medida pegou o meio tempo (metade do alvo)", abs(bpm - alvo / 2) <= 1.5),
+            ("a medida pegou o dobro do alvo", abs(bpm - alvo * 2) <= 1.5),
             ("grade deriva > 30 ms: andamento provavelmente não é fixo", deriva > 30),
             ("pico acima de -0,5 dBFS", db(np.abs(x).max()) > -0.5),
             ("duração curta (< 20 s)", dur < 20),
@@ -116,16 +159,16 @@ def pagina(pasta, itens):
     cartoes = "\n".join(
         f'<section><h2>{html.escape(i["rotulo"])}</h2><audio controls preload="metadata" '
         f'src="{html.escape(i["arquivo"])}"></audio>'
-        f'<p>{i["duracao_s"]} s · pico {i["pico_dbfs"]} dBFS · BPM medido {i["bpm_estimado"]}</p></section>'
+        f'<p>{i["duracao_s"]} s · pico {i["pico_dbfs"]} dBFS · BPM medido {i["bpm_estimado"]} (alvo {i["bpm_alvo"]:g})</p></section>'
         for i in itens
     )
     return f"""<!doctype html><html lang="pt-br"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
-<title>Escuta às cegas: rock 126 BPM</title>
+<title>Escuta por gênero (teste Stable Audio)</title>
 <style>body{{font-family:system-ui;max-width:640px;margin:1rem auto;padding:0 1rem}}section{{border:1px solid #888;
 border-radius:8px;padding:.6rem 1rem;margin:.8rem 0}}audio{{width:100%}}</style>
-<h1>Chefe de rock, 126 BPM: faixas às cegas</h1>
-<p>Rótulos neutros, ordem embaralhada. Volumes <b>não</b> igualados: ajuste o volume do aparelho, não compare só pela altura.
-Para cada faixa responda: parece rock? dá para sentir o tempo? ouviria a luta inteira com isso? Depois peça a revelação.</p>
+<h1>Stable Audio: uma faixa por gênero</h1>
+<p>Volumes <b>não</b> igualados: ajuste o volume do aparelho, não compare só pela altura.
+Para cada faixa responda: parece o gênero? dá para sentir o tempo? ouviria a luta inteira com isso? Depois peça a revelação.</p>
 {cartoes}</html>"""
 
 
@@ -135,11 +178,9 @@ def main():
     if not arquivos:
         sys.exit(f"nenhum .wav em {pasta}")
     medidas = [medir(p) for p in arquivos]
-    ordem = list(range(len(medidas)))
-    random.Random().shuffle(ordem)
-    for rotulo_n, idx in enumerate(ordem, 1):
-        medidas[idx]["rotulo"] = f"X{rotulo_n}"
-    vistas = sorted(medidas, key=lambda m: m["rotulo"])
+    for m in medidas:
+        m["rotulo"] = m["genero"]
+    vistas = medidas
     (pasta / "checks.json").write_text(json.dumps(medidas, indent=2, ensure_ascii=False), encoding="utf-8")
     (pasta / "listen.html").write_text(pagina(pasta, vistas), encoding="utf-8")
     for m in vistas:

@@ -53,3 +53,19 @@ Mede duração, pico, volume, BPM e deriva da grade (aviso se o BPM não for 126
 mapa em `checks.json`). Servir por http local numa porta livre, só durante a escuta, e encerrar o servidor depois.
 MP3 não é lido (a máquina não tem ffmpeg): preferir WAV, ou o usuário instala ffmpeg por sua conta.
 Autoteste do script em WAV sintético de 126 BPM: BPM medido 126,0 (2026-12-15).
+
+## Resultado das medidas, quatro gêneros (2026-12-15, plano Free, 60 s cada, 44,1 kHz, estéreo)
+
+Todas pelo `analisa_e_pagina.py` (arquivos em `C:\temp\lutador\ia-teste\`: `stableaudio_1` = rock, `rap_1`, `funk_1`, `dubstep_1`).
+Ninguém aqui ouviu; a escuta por gênero é do usuário. O BPM é estimado pelo fluxo de onsets (passo fino de 0,01).
+
+| Gênero | Alvo | BPM medido | Deriva da grade | Pico (dBFS) | RMS (dBFS) | Aviso |
+| --- | --- | --- | --- | --- | --- | --- |
+| Rock | 126 | 126,0 | 7 ms | −3,2 | −17,1 | nenhum; 31,5 compassos |
+| Rap boom bap | 92 | 92,0 | 10 ms | −4,9 | −16,1 | nenhum; 23 compassos |
+| Funk carioca | 132 | 131,9 | 30 ms (no limite do aviso) | 0,0 (313 amostras no fundo de escala: **clipe**) | −15,9 | grade menos firme; 33 compassos |
+| Dubstep, meio tempo | 140 | 70,0 | 14,5 ms | −4,9 | −17,6 | a medida pegou o **meio tempo** (70 = 140/2), esperado em half-time; a pauta conta a 140 |
+
+Leitura: o andamento ficou fixo e no alvo nos quatro; o funk é o menos firme (30 ms de deriva, e clipa: normalizar ou
+regerar); o dubstep só prova o 70 por onset, então a grade de 140 precisa ser conferida de ouvido. Marcar batidas para a pauta é
+viável em rock, rap e dubstep; no funk, só depois de conferir a grade na escuta.

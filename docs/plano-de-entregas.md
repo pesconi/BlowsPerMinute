@@ -13,6 +13,7 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
 - **Próxima entrega: L.5c — o adversário 4, o malandro** (molde: o Pião). A L.4g (cores e formas por gesto, D11), a L.4h
   (trilha de batidas, D10), a L.4k (sem anel), a L.4i (fúria em toque livre, D12 B) e a L.4j (bateria dobrada na pausa,
   D12 B etapa 2) foram feitas em 2026-12-15. O chefe está escolhido (D5: C); o mapa de andamento no kit só o bloqueia. Prompt no fim deste arquivo.
+- **M.ia, 3 faixas novas medidas (2026-12-15):** rap 92,0 BPM, funk 131,9 (deriva 30 ms, clipa), dubstep 70,0 = meio tempo de 140; escuta por gênero pendente do usuário (`docs/ia-teste-musica.md`).
 - **M.ia ouvida (2026-12-15): Stable Audio aprovado no rock** (parece rock, sente o tempo, ouviria a luta inteira; BPM 126,0 fixo). **Falta só** o usuário confirmar se o plano Free do stableaudio.com permite uso comercial em jogo (`docs/licencas.md`); sem isso nada entra no jogo.
 - **(antes da escuta) ACEITE DA M.ia (teste de música por IA, 2026-12-15):** licenças lidas nas páginas oficiais
   (Stable Audio e Suno, em `docs/licencas.md`), registro de gasto criado (`docs/gasto-ia.md`, acumulado 0,00 €), prompt de rock
