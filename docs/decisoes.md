@@ -1199,3 +1199,13 @@ menos de 5% de quadros acima de 50 ms), e o uso de memória pode variar por faix
   falta de memória continua reprovando (`crashed==1`). Build final com anúncios reais: medido no OPPO por orientação, não bloqueio.
 - **Textos atualizados:** `CLAUDE.md` (regra 3), `.claude/sessao.md`, aceites e comandos da L.4a/L.4f em `plano-de-entregas.md`,
   nota do `estudo-faixas-ia-no-jogo.md`. As decisões e medições antigas (D7, T-anteriores, tabelas) ficam como registro histórico.
+
+### 2026-12-15 — T36 — O Pião luta ao rock de IA a 126 BPM; a sintetizada sai (M.2, D13 opção 1) — técnica — decidida pelo maestro
+
+- **O que:** `OpponentSpec` do Pião aponta para `PiaoRock` (3 camadas: Música, Golpe, Fúria; o importador já aceitava número livre de
+  camadas e o `StageBuilder` usa o máximo). Janelas, vida e stamina intactas. `Faixa3_Piao_*` e `faixa_piao.py` removidos, sem código
+  morto; o teste das camadas passa a ser por faixa (3 no rock, 5 nas sintetizadas).
+- **Por quê:** estudo de faixas de IA, seção 8; uso em desenvolvimento liberado pelo usuário. A licença de lançamento segue em
+  revisão (C2PA, termos do stableaudio.com): a faixa **não** está liberada para a loja (`licencas.md`).
+- **Pendente:** luta inteira no OPPO (quadro, PSS, capturas) e o aceite de ouvido do usuário. `Tools/audio/piloto_generos/pagina.py`
+  é histórico e ainda cita a referência `Faixa3_Piao` removida; não é usado pelo jogo.

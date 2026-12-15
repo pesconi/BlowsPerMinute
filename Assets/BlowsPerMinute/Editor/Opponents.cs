@@ -50,8 +50,11 @@ namespace JungleDegree.BlowsPerMinute.Editor
         public static readonly OpponentSpec Pistao = new OpponentSpec("Pistao", "PISTÃO", "Faixa2_Pistao",
             new OpponentDefinition.Windows(50, 120, 136), new OpponentDefinition.Windows(70, 130, 136), 115, 21);
 
-        /// <summary>L.5b (T28). Hooks chained beat after beat (484 ms) and the low sweep; no pair closer than a beat.</summary>
-        public static readonly OpponentSpec Piao = new OpponentSpec("Piao", "PIÃO", "Faixa3_Piao",
+        /// <summary>
+        /// L.5b (T28), to the AI-made rock at 126 BPM since M.2 (D13, option 1; the song and its tempo come from the song
+        /// file). Hooks chained beat after beat (476 ms) and the low sweep; no pair closer than a beat.
+        /// </summary>
+        public static readonly OpponentSpec Piao = new OpponentSpec("Piao", "PIÃO", "PiaoRock",
             new OpponentDefinition.Windows(50, 120, 150), new OpponentDefinition.Windows(70, 130, 170), 105, 22);
 
         public static readonly OpponentSpec[] All = { Rebite, Pistao, Piao };

@@ -291,8 +291,9 @@ namespace JungleDegree.BlowsPerMinute.Tests
                 Assert.IsNotNull(song, name);
                 Assert.IsNull(song.Validate(), name);
                 bool track = name != SongImport.WarmUpSong;
-                Assert.AreEqual(track ? 5 : 4, song.Layers.Length, name);
-                Assert.AreEqual(track ? 4 : -1, song.FuryLayer, name);
+                int layers = !track ? 4 : name == Opponents.Piao.Song ? 3 : 5; // the recorded rock: music, strikes, fury
+                Assert.AreEqual(layers, song.Layers.Length, name);
+                Assert.AreEqual(track ? layers - 1 : -1, song.FuryLayer, name);
                 if (track)
                 {
                     Assert.IsTrue(song.Layers[song.FuryLayer].name.EndsWith("_Fury"), name);

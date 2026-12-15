@@ -10,19 +10,17 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 43000b16e7c886a49b493c591bbd68bd, type: 3}
-  m_Name: Faixa3_Piao
+  m_Name: PiaoRock
   m_EditorClassIdentifier: JungleDegree.BlowsPerMinute::JungleDegree.BlowsPerMinute.SongDefinition
-  songName: Faixa3_Piao
+  songName: PiaoRock
   layers:
-  - {fileID: 8300000, guid: 177d0c1d7fe90e04bb7eeffea29f636b, type: 3}
-  - {fileID: 8300000, guid: cccd48ce000ae24408e92540c0265868, type: 3}
-  - {fileID: 8300000, guid: 6252b601e053128469d77c90d3769563, type: 3}
-  - {fileID: 8300000, guid: 06c86790031c5b84ca9983528388d2b5, type: 3}
-  - {fileID: 8300000, guid: 501a9acfc9569c4408faa1075ec8f5c2, type: 3}
-  furyLayer: 4
-  milliBeatsPerMinute: 124000
+  - {fileID: 8300000, guid: c1ddbd8b18f2b984e9187de7860c171c, type: 3}
+  - {fileID: 8300000, guid: 73e6abccc32d58f4a869437452c22dff, type: 3}
+  - {fileID: 8300000, guid: 3ee27e95aead7504e86090fe25f04473, type: 3}
+  furyLayer: 2
+  milliBeatsPerMinute: 126000
   beatsPerBar: 4
-  chart: B1|124|4|48:0;52:0;56:4;60:0;80:2;84:3;88:0;92:0;112:4;116:0;120:2;124:3;144:0;148:2;152:3;156:4;176:2;180:3;184:2;188:0;208:0;212:4;216:0;220:4;240:3;244:2;248:3;252:0;272:2;276:3;280:4;284:0;368:2;372:3;376:2;380:3;400:4;404:0;408:2;412:3;432:3;436:2;440:3;444:2;464:2;468:3;472:4;476:0
+  chart: B1|126|4|48:0;52:0;56:4;60:0;80:2;84:3;88:0;92:0;112:4;116:0;120:2;124:3;144:0;148:2;152:3;156:4;176:2;180:3;184:2;188:0;208:0;212:4;216:0;220:4;240:3;244:2;248:3;252:0;272:2;276:3;280:4;284:0;368:2;372:3;376:2;380:3;400:4;404:0;408:2;412:3;432:3;436:2;440:3;444:2;464:2;468:3;472:4;476:0
   parts:
   - name: Gongo e contagem
     role: 0

@@ -17,12 +17,22 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
   [`Tools/audio/prepara_faixa.py`](../Tools/audio/prepara_faixa.py) (corta em compassos inteiros, normaliza com folga de pico,
   mede BPM e 1º tempo, gera a pauta `blowsperminute.song/2`, roda as conferências da seção 5 do
   [estudo](estudo-faixas-ia-no-jogo.md) e a `song_check` do kit; 23 testes) e o rock do Pião pronto
-  (126 BPM, 31 compassos = 59,048 s, 100 ataques, pior desvio de grade 0,045 ms, camadas Música/Golpe/Fúria). **Nada entrou no
-  jogo.** **Para ouvir:** com o servidor parado, rode `py -3 -X utf8 Tools/audio/prepara_faixa.py serve C:\temp\lutador\faixas\PiaoRock\escuta`
+  (126 BPM, 31 compassos = 59,048 s, 100 ataques, pior desvio de grade 0,045 ms, camadas Música/Golpe/Fúria). **(Na M.1 nada entrou no
+  jogo; a M.2 o pôs na luta do Pião.)** **Para ouvir:** com o servidor parado, rode `py -3 -X utf8 Tools/audio/prepara_faixa.py serve C:\temp\lutador\faixas\PiaoRock\escuta`
   e abra <http://127.0.0.1:8765/listen.html> (só este computador). **O que fazer:** (1) ligar o "Clique" e ouvir se ele cai em
   cima de bumbo e caixa, do começo ao fim; (2) ligar a "Fúria" e ouvir a pausa; (3) ouvir os golpes sobre a música, em
   especial os compassos 25 a 30, onde 5 golpes ficam com folga menor que 3 dB (aviso, não reprovação; a 0,4 dB o mais
   fraco). **O que responder:** "a grade está certa, a fúria e os golpes soam bem" ou o que mudar.
+- **M.2 feita (2026-12-15) — ACEITE PENDENTE (para o usuário, no OPPO) e REVISAR ANTES DE LANÇAR:** o Pião luta ao rock de IA a 126 BPM
+  (`PiaoRock`, camadas Música/Golpe/Fúria, pauta `blowsperminute.song/2` pelo importador de sempre; janelas e vida do Pião
+  intactas, como dado). A faixa sintetizada antiga (`Faixa3_Piao_*`, `faixa_piao.py`) saiu. PASS configure; EditMode 102/102;
+  isolamento PASS; robôs de pauta PASS (4 pautas, 20 sementes, 0 falhas); PASS android build (APK de desenvolvimento
+  184.949.950 bytes, contra cerca de 196 MB antes [I: valor do estudo, não remedido]). **Não feito:** a luta inteira no OPPO
+  (medidas de quadro e PSS, capturas): o aparelho estava no `adb`, mas o usuário não disse que estava liberado. **Comando:**
+  instalar o APK em `C:\temp\lutador\BlowsPerMinuteDev.apk`, abrir a luta do Pião e rodar `am start -n
+  com.jungledegree.blowsperminute.dev/com.unity3d.player.UnityPlayerGameActivity --es devicerun 1 --es devicerun.warmup 10 --es
+  devicerun.seconds 60` (alarme de PSS 450 MB), depois desinstalar. **Aceite do usuário:** jogar uma luta inteira com o Pião no
+  OPPO e aprovar a música, os golpes audíveis e a sincronia. A faixa só vale para desenvolvimento; ver a pendência C2PA abaixo.
 - **REVISAR ANTES DE LANÇAR: resposta do suporte sobre C2PA e leitura dos termos de stableaudio.com** (D13): a M.2 e qualquer faixa do Stable Audio no jogo esperam a resposta do suporte
   e a leitura dos termos próprios do stableaudio.com (lista em [`licencas.md`](licencas.md#verificação-antes-do-lançamento-faixas-do-stable-audio)).
   A L.5c pode seguir com faixa sintetizada.

@@ -12,3 +12,4 @@ Teto desta entrega (M.ia, teste de música): no máximo 10 euros, e só com o ok
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 2026-12-15 | (nenhum gasto) | M.ia: só pesquisa de termos em páginas oficiais; nenhuma chamada paga | 0,00 | 0,00 | 0,00 | 15,00 | Suno Pro (US$ 8 a 10/mês) **não assinado**: depende do ok do usuário com valor |
 | 2026-12-15 | (nenhum gasto) | M.1: ferramenta de preparo `prepara_faixa.py` e o rock do Pião cortado, normalizado e medido, tudo local (Python, numpy, scipy); nenhuma chamada paga | 0,00 | 0,00 | 0,00 | 15,00 | faixa de origem gerada antes, no plano Free (0,00 €) |
+| 2026-12-15 | (nenhum gasto) | M.2: a faixa de rock do Pião entra na luta pelo importador; tudo local | 0,00 | 0,00 | 0,00 | 15,00 | nenhuma chamada paga |

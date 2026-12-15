@@ -30,11 +30,9 @@ usuário na página de escuta da L.3 antes de serem dados como aprovados. Licen�
 | `Assets/BlowsPerMinute/Audio/Faixa2_Pistao_Lead.wav` | idem | idem |
 | `Assets/BlowsPerMinute/Audio/Faixa2_Pistao_Strike.wav` | idem | idem |
 | `Assets/BlowsPerMinute/Audio/Faixa2_Pistao_Fury.wav` | `py -3 -X utf8 Tools/audio/faixa_pistao.py` (camada da fúria, `Tools/audio/camada_furia.py`; determinística) | L.4j, 2026-12-15: feito pelo script; aguarda a escuta do usuário (regra 5). |
-| `Assets/BlowsPerMinute/Audio/Faixa3_Piao_Drums.wav` | `py -3 -X utf8 Tools/audio/faixa_piao.py` (determinístico, como a faixa 1) | L.5b, 2026-12-14: feito pelo script; aguarda a escuta do usuário (regra 5). |
-| `Assets/BlowsPerMinute/Audio/Faixa3_Piao_Harmony.wav` | idem | idem |
-| `Assets/BlowsPerMinute/Audio/Faixa3_Piao_Lead.wav` | idem | idem |
-| `Assets/BlowsPerMinute/Audio/Faixa3_Piao_Strike.wav` | idem | idem |
-| `Assets/BlowsPerMinute/Audio/Faixa3_Piao_Fury.wav` | `py -3 -X utf8 Tools/audio/faixa_piao.py` (camada da fúria, `Tools/audio/camada_furia.py`; determinística) | L.4j, 2026-12-15: feito pelo script; aguarda a escuta do usuário (regra 5). |
+| `Assets/BlowsPerMinute/Audio/PiaoRock_Music.wav` | **música gravada por IA (Stable Audio, plano Free, 2026-12-15)**, cortada e normalizada pela `Tools/audio/prepara_faixa.py` (registro completo na seção "Arquivos derivados da M.1" abaixo; SHA-256 `ab88dc67…`) | M.2, 2026-12-15: entrou no jogo **só para desenvolvimento**. **REVISAR ANTES DE LANÇAR** (C2PA e termos de stableaudio.com): não está liberada para a loja. |
+| `Assets/BlowsPerMinute/Audio/PiaoRock_Strike.wav`, `PiaoRock_Fury.wav` | sintetizadas pelo kit na mesma execução da `prepara_faixa.py` (nenhum áudio da IA; golpes e fúria), SHA-256 `ebb46b9f…` e `6428de87…` | M.2: próprias; aguardam a escuta no aparelho (regra 5). |
+| (removidos na M.2) `Faixa3_Piao_*.wav` e `faixa_piao.py` | a faixa sintetizada de 124 BPM do Pião, trocada pelo rock gravado (D13, opção 1) | sem uso; fica só no histórico do git. |
 | `Assets/BlowsPerMinute/Audio/Efeito_EnsaioBaixo.wav` | `py -3 -X utf8 Tools/audio/faixa_rebite.py` | L.5b: ensaio do golpe rasteiro, mesma receita dos outros ensaios. |
 | `Assets/BlowsPerMinute/Audio/Aquecimento_Drums.wav` | idem | idem |
 | `Assets/BlowsPerMinute/Audio/Aquecimento_Harmony.wav` | idem | idem |
@@ -123,7 +121,7 @@ Os quatro WAVs do teste M.ia têm um bloco `C2PA` de 17.966 bytes. Cortar ou con
 **REVISAR ANTES DE LANÇAR: resposta do suporte sobre C2PA e leitura dos termos de stableaudio.com**. O usuário autorizou, **só para desenvolvimento**, cortar, converter e alterar os arquivos; a questão da credencial
 C2PA (ao cortar e regravar, o bloco `C2PA` se perde) é de **lançamento** e está com o suporte da Stability. Os originais
 ficam **intactos**: a ferramenta [`Tools/audio/prepara_faixa.py`](../Tools/audio/prepara_faixa.py) confere o SHA-256 antes e
-depois e recusa gravar na pasta de origem. Tudo em `C:\temp\lutador\faixas\PiaoRock\` (fora do repo); nada disso está no jogo.
+depois e recusa gravar na pasta de origem. Gerado em `C:\temp\lutador\faixas\PiaoRock\` (fora do repo). **Desde a M.2 (2026-12-15) os quatro arquivos do jogo (`_Music`, `_Strike`, `_Fury`, `_Song.json`) estão em `Assets/BlowsPerMinute/Audio/` com os mesmos SHA-256 abaixo, só para desenvolvimento**; a escuta e o `_Origem.json` seguem fora do repo.
 
 | Arquivo derivado | Origem | Gerado por | SHA-256 | Situação |
 | --- | --- | --- | --- | --- |

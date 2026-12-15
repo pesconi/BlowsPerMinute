@@ -142,7 +142,7 @@ MonoBehaviour:
     - PiaoDamageTorn
     - PiaoSparks
     angry: 1
-  song: {fileID: 11400000, guid: 44c4b7ed4a2ee344bbfb4d8f896b2178, type: 2}
+  song: {fileID: 11400000, guid: a06dcdaf9e2092d49a4eb35ce94b0acc, type: 2}
   windUpBeats: 1
   rehearsal:
     wholePhrases: 999
