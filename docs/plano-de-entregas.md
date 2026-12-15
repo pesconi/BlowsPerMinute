@@ -28,11 +28,14 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
   (`PiaoRock`, camadas Música/Golpe/Fúria, pauta `blowsperminute.song/2` pelo importador de sempre; janelas e vida do Pião
   intactas, como dado). A faixa sintetizada antiga (`Faixa3_Piao_*`, `faixa_piao.py`) saiu. PASS configure; EditMode 102/102;
   isolamento PASS; robôs de pauta PASS (4 pautas, 20 sementes, 0 falhas); PASS android build (APK de desenvolvimento
-  184.949.950 bytes, contra cerca de 196 MB antes [I: valor do estudo, não remedido]). **Não feito:** a luta inteira no OPPO
-  (medidas de quadro e PSS, capturas): o aparelho estava no `adb`, mas o usuário não disse que estava liberado. **Comando:**
-  instalar o APK em `C:\temp\lutador\BlowsPerMinuteDev.apk`, abrir a luta do Pião e rodar `am start -n
+  184.949.950 bytes, contra cerca de 196 MB antes [I: valor do estudo, não remedido]). **Medida no OPPO CPH2791 (2026-12-15, liberado pelo
+  usuário; luta inteira do Pião pelo robô, APK de desenvolvimento de 209.808.151 bytes, sem arquivo de `Assets` mais novo que ele):**
+  duas rodadas, quadro p95 16,536 e 16,537 ms, máximo 49,6 e 33,1 ms, 0 quadros > 50 ms, perdidos 3 (0,15%) e 2 (0,10%),
+  `alloc_frames` 0, CPU main p95 6,09 e 6,75 ms, GPU p95 3,36 e 3,33 ms; a luta termina em nocaute aos ~44 s. **PSS 471 a 488 MB:
+  acima do alarme de 450 MB (só avisa, não reprova; D24b)**, anotado para a qualidade adaptativa. Captura em
+  [`luta/m2-piao-oppo.png`](luta/m2-piao-oppo.png); app removido do aparelho. Comando: `am start -n
   com.jungledegree.blowsperminute.dev/com.unity3d.player.UnityPlayerGameActivity --es devicerun 1 --es devicerun.warmup 10 --es
-  devicerun.seconds 60` (alarme de PSS 450 MB), depois desinstalar. **Aceite do usuário:** jogar uma luta inteira com o Pião no
+  devicerun.seconds 60 --es unity "'-bpmOpponent piao'"`. **Aceite do usuário:** jogar uma luta inteira com o Pião no
   OPPO e aprovar a música, os golpes audíveis e a sincronia. A faixa só vale para desenvolvimento; ver a pendência C2PA abaixo.
 - **REVISAR ANTES DE LANÇAR: resposta do suporte sobre C2PA e leitura dos termos de stableaudio.com** (D13): a M.2 e qualquer faixa do Stable Audio no jogo esperam a resposta do suporte
   e a leitura dos termos próprios do stableaudio.com (lista em [`licencas.md`](licencas.md#verificação-antes-do-lançamento-faixas-do-stable-audio)).

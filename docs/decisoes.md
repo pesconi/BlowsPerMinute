@@ -1207,7 +1207,10 @@ menos de 5% de quadros acima de 50 ms), e o uso de memória pode variar por faix
   morto; o teste das camadas passa a ser por faixa (3 no rock, 5 nas sintetizadas).
 - **Por quê:** estudo de faixas de IA, seção 8; uso em desenvolvimento liberado pelo usuário. A licença de lançamento segue em
   revisão (C2PA, termos do stableaudio.com): a faixa **não** está liberada para a loja (`licencas.md`).
-- **Pendente:** luta inteira no OPPO (quadro, PSS, capturas) e o aceite de ouvido do usuário. `Tools/audio/piloto_generos/pagina.py`
+- **Medido [OPPO CPH2791, `-bpmOpponent piao` + `devicerun`, 2 rodadas, 2026-12-15]:** quadro p95 16,536/16,537 ms, máximo 49,6/33,1 ms,
+  0 quadros > 50 ms, perdidos 0,15%/0,10%, `alloc_frames` 0, CPU main p95 6,09/6,75 ms, GPU p95 3,36/3,33 ms; PSS 471–488 MB (`dumpsys
+  meminfo`, acima do alarme de 450 MB, que só avisa); APK de desenvolvimento 209.808.151 bytes. Não é o gate da fazenda.
+- **Pendente:** o aceite de ouvido do usuário. `Tools/audio/piloto_generos/pagina.py`
   é histórico e ainda cita a referência `Faixa3_Piao` removida; não é usado pelo jogo.
 
 ### 2026-12-15 — T37 — A finta: um golpe que se desfaz, e quem responde fica aberto (L.5c, GDD 3.4) — técnica — decidida pelo maestro
