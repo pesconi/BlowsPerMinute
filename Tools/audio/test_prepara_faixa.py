@@ -96,7 +96,9 @@ class SheetTests(unittest.TestCase):
                sheet_dict(levels={"strikePeakDbfs": 3}), sheet_dict(levels={"strikePeakDbfs": -90}),
                sheet_dict(levels={"clickPeakDbfs": 0}), sheet_dict(checks={"hitFloorDb": -40}),
                sheet_dict(parts=sheet_dict()["parts"][1:]), sheet_dict(parts=sheet_dict()["parts"][:-1]),
-               sheet_dict(parts=[dict(sheet_dict()["parts"][0], bars=2)] + sheet_dict()["parts"][1:]), "text"]
+               sheet_dict(parts=[dict(sheet_dict()["parts"][0], bars=2)] + sheet_dict()["parts"][1:]), "text",
+               sheet_dict(music=[[0, 6]]), sheet_dict(music=[[0, 3], [-1, 4]]), sheet_dict(music="all"),
+               sheet_dict(impact="loud"), sheet_dict(measureFromBar=-1)]
         sheet = sheet_dict()
         sheet["parts"][1]["phrases"] = ["0...0..."]
         bad.append(sheet)
@@ -116,6 +118,50 @@ class SheetTests(unittest.TestCase):
     def test_rehearsed_phrases_come_in_pairs(self):
         rows = P.rehearsed(["0...0...0...0..."])
         self.assertEqual(rows, [P.REST, "0...0...0...0..."])
+
+
+class SegmentTests(unittest.TestCase):
+    """M.3: the music as segments (a repeated block, a skipped intro), the feint in a chart and the strike sound as data."""
+
+    def test_the_default_is_one_segment_and_the_feint_is_a_kind(self):
+        sheet = P.validate_sheet(sheet_dict())
+        self.assertEqual(sheet["music"], [[0, 7]])
+        self.assertEqual(sheet["impact"], "default")
+        P.validate_sheet(sheet_dict(parts=[dict(p, phrases=["0...5...4...0...", "2...3...0...0..."]) if p["role"] == "fight" else p
+                                           for p in sheet_dict()["parts"]]))
+
+    def test_segments_lay_back_to_back_and_a_repeat_plays_the_source_again(self):
+        source = click_track(bars=20, offset_ms=5.0)
+        milli = P.synth.milli_bpm(BPM)
+        total = P.synth.song_sample(8 * 4.0, milli)
+        start = P.synth.song_sample(4.0, milli)
+        once = P.cut_segments(source, SR, 5.0, milli, start, total, [[0, 7]])
+        twice = P.cut_segments(source, SR, 5.0, milli, start, total, [[0, 3], [0, 4]])
+        bar = P.synth.song_sample(4.0, milli)
+        self.assertEqual(once.shape, (total, 1))
+        self.assertTrue(np.allclose(once[start:start + 2 * bar], twice[start:start + 2 * bar]))  # before the splice
+        # the repeat starts the source over at its bar line (the splice is crossfaded: compare past the fade)
+        a, b = start + 3 * bar + 2000, start + 4 * bar
+        self.assertTrue(np.allclose(twice[a:b], once[start + 2000:start + bar]))
+
+    def test_a_segment_past_the_source_is_refused(self):
+        milli = P.synth.milli_bpm(BPM)
+        total = P.synth.song_sample(8 * 4.0, milli)
+        with self.assertRaises(P.SheetError):
+            P.cut_segments(click_track(bars=4), SR, 5.0, milli, 0, total, [[0, 3], [10, 4]])
+
+    def test_the_measurement_starts_where_the_sheet_says(self):
+        sheet = P.validate_sheet(sheet_dict(measureFromBar=2))
+        source = click_track(bars=8)
+        self.assertEqual(len(P.from_bar(source, SR, sheet)), len(source) - P.synth.song_sample(8.0, P.synth.milli_bpm(BPM)))
+
+    def test_the_strike_sound_is_a_sheet_choice(self):
+        sheet = sheet_dict()
+        loud = P.validate_sheet(dict(sheet, impact="heavy"))
+        base = P.build_track(click_track(offset_ms=5.0), SR, P.validate_sheet(sheet), 5.0)
+        heavy = P.build_track(click_track(offset_ms=5.0), SR, loud, 5.0)
+        self.assertEqual(base["chart"], heavy["chart"])
+        self.assertFalse(np.allclose(base["strike"], heavy["strike"]))
 
 
 class BuildTests(unittest.TestCase):

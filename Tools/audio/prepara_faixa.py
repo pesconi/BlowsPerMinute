@@ -41,12 +41,15 @@ sys.path.insert(0, HERE)
 import synth  # noqa: E402
 import sound_metrics  # noqa: E402
 import faixa_medidas as medidas  # noqa: E402
+from impactos import IMPACTS  # noqa: E402
 
 FORMAT = "blowsperminute.song/2"
 DEFAULT_SOURCE_DIR = r"C:\temp\lutador\ia-teste"
 DEFAULT_OUT = r"C:\temp\lutador\faixas"
 ROLES = ("count", "intro", "fight", "pause", "end")
 REST = "." * 16
+STRIKE_ALPHABET = "012345.-"  # 5 is the Malandro's feint
+XFADE_MS = 20.0  # the equal-power crossfade at each splice of the music
 STRIKE_BAND = (1000.0, 4000.0)
 MARGIN_WINDOW_S = 0.06
 # Allowed range of every level and check a sheet can set (dB unless said): a typo cannot make a track painfully loud.
@@ -121,9 +124,9 @@ def validate_sheet(sheet):
         if "strike" in p and "phrases" in p:
             raise SheetError(f"parts[{i}]: `strike` and `phrases` are alternatives")
         if "strike" in p:
-            _rows(p["strike"], f"parts[{i}].strike", "01234.-")
+            _rows(p["strike"], f"parts[{i}].strike", STRIKE_ALPHABET)
         if "phrases" in p:
-            _rows(p["phrases"], f"parts[{i}].phrases", "01234.-")
+            _rows(p["phrases"], f"parts[{i}].phrases", STRIKE_ALPHABET)
     if parts[0]["role"] != "count" or parts[0]["bars"] != 1 or any(p["role"] == "count" for p in parts[1:]):
         raise SheetError("the first part is the one-bar count-in, and the only one")
     if parts[-1]["role"] != "end" or any(p["role"] == "end" for p in parts[:-1]):
@@ -131,6 +134,22 @@ def validate_sheet(sheet):
     if not any(p["role"] == "fight" and ("strike" in p or "phrases" in p) for p in parts):
         raise SheetError("a fight part with strikes is required")
     out = dict(sheet)
+    out["impact"] = sheet.get("impact", "default")
+    if out["impact"] not in IMPACTS:
+        raise SheetError(f"impact: one of {sorted(IMPACTS)}")
+    out["genre"] = sheet.get("genre", "música")
+    if not isinstance(out["genre"], str) or not 0 < len(out["genre"]) <= 40:
+        raise SheetError("genre: a short text")
+    out["measureFromBar"] = int(_number(sheet.get("measureFromBar", 0), "measureFromBar", 0, 200))
+    music_bars = int(sum(p["bars"] for p in parts)) - 1
+    out["music"] = sheet.get("music", [[0, music_bars]])
+    segments = out["music"]
+    if not isinstance(segments, list) or not segments or any(
+            not isinstance(g, list) or len(g) != 2 or any(isinstance(v, bool) or not isinstance(v, int) for v in g)
+            or g[0] < 0 or g[1] < 1 for g in segments):
+        raise SheetError("music: a list of [first source bar, bars] segments")
+    if sum(g[1] for g in segments) != music_bars:
+        raise SheetError(f"music: the segments add up to {sum(g[1] for g in segments)} bars; the parts need {music_bars}")
     out["offsetAdjustMs"] = _number(sheet.get("offsetAdjustMs", 0), "offsetAdjustMs", -20, 20)
     out["endFadeBars"] = _number(sheet.get("endFadeBars", 1), "endFadeBars", 0, 4)
     for key, defaults in (("pause", dict(gainDb=-9.0, lowpassHz=900.0, rampMs=120.0)),
@@ -187,6 +206,44 @@ def cut_music(source, rate, offset_ms, start, total):
     return out
 
 
+def cut_segments(source, rate, offset_ms, milli, start, total, segments):
+    """The music as `segments` ([first source bar, bars], bars counted from the source's first beat), laid back to back
+    from sample `start`. Each splice is an equal-power crossfade of XFADE_MS centred on the bar line, both sides playing
+    the source in its own time (the bars are whole, so the beat does not move)."""
+    shift = int(round(offset_ms * rate / 1000.0))
+    out = np.zeros((total, source.shape[1]))
+    half = int(round(XFADE_MS * rate / 2000.0))
+
+    def piece(first_sample, length):  # source from sample `first_sample` (grid origin), zeros outside the file
+        a = shift + first_sample
+        got = np.zeros((length, source.shape[1]))
+        lo, hi = max(a, 0), min(a + length, len(source))
+        if hi > lo:
+            got[lo - a:hi - a] = source[lo:hi]
+        return got
+
+    dest = 0  # music bars already laid
+    for k, (first, bars) in enumerate(segments):
+        src_a = synth.song_sample(first * 4.0, milli)
+        src_b = synth.song_sample((first + bars) * 4.0, milli)
+        at = start + synth.song_sample(dest * 4.0, milli)
+        length = src_b - src_a
+        if shift + src_b > len(source) or shift + src_a < 0:
+            raise SheetError(f"the source has {len(source)} samples; segment {first}+{bars} needs {shift + src_b}")
+        if at + length > total:
+            raise SheetError("the segments are longer than the song")
+        out[at:at + length] = piece(src_a, length)
+        if k:  # splice with the segment before it: its own continuation fades out, this one's lead-in fades in
+            prev_first, prev_bars = segments[k - 1]
+            prev_end = synth.song_sample((prev_first + prev_bars) * 4.0, milli)
+            tail = piece(prev_end - half, 2 * half)
+            head = piece(src_a - half, 2 * half)
+            t = np.linspace(0.0, np.pi / 2, 2 * half)[:, None]
+            out[at - half:at + half] = tail * np.cos(t) + head * np.sin(t)
+        dest += bars
+    return out
+
+
 def raised(length, rising):
     ramp = 0.5 - 0.5 * np.cos(np.linspace(0.0, np.pi, max(length, 2)))
     return ramp if rising else ramp[::-1]
@@ -236,11 +293,12 @@ def script_layers(sheet, parts, milli, total):
     drums doubled (every half beat), silent elsewhere. Both in the studio kit's own sounds, at this track's tempo."""
     base = dict(tonic=int(sheet["tonic"]), bpm=sheet["bpm"], prog=[0], duck=0.0, room=0.0)
     strike_parts = [dict(name=p["name"], bars=p["bars"], strike=p.get("strike"), count=p.get("count")) for p in parts]
-    made = synth.song(dict(base, parts=strike_parts))
+    impact = IMPACTS[sheet.get("impact", "default")]
+    made = synth.song(dict(base, parts=strike_parts, **({"strike_impact": impact} if impact else {})))
     fury_parts = [dict(name=p["name"], bars=p["bars"], strike=p.get("strike"),
                        **(dict(kick=["..x...x...x...x."], hat=["xxxxxxxxxxxxxxxx"], clap=["....x.......x..."],
                                clank=["x.x.x.x.x.x.x.x."]) if p["role"] == "pause" else {})) for p in parts]
-    fury = synth.song(dict(base, drive=1.6, parts=fury_parts))["layers"]["Drums"]
+    fury = synth.song(dict(base, drive=1.6, parts=fury_parts))["layers"]["Drums"]  # the pause has no strikes: no impact here
     if len(made["layers"]["Strike"]) != total or len(fury) != total:
         raise SheetError("the script layers do not have the song's length")
     return made, fury
@@ -277,7 +335,10 @@ def build_track(source, rate, sheet, offset_ms):
     bars = sum(p["bars"] for p in parts)
     total = synth.song_sample(bars * 4.0, milli)
     spans = part_samples(parts, milli)
-    music = cut_music(source, rate, offset_ms, spans[1][1], total)
+    if "music" in sheet and sheet["music"] != [[0, bars - 1]]:
+        music = cut_segments(source, rate, offset_ms, milli, spans[1][1], total, sheet["music"])
+    else:
+        music = cut_music(source, rate, offset_ms, spans[1][1], total)
     fade_in = int(0.002 * rate)  # 2 ms: the cut starts inside the source's signal, never on a step
     music[spans[1][1]:spans[1][1] + fade_in] *= np.linspace(0.0, 1.0, fade_in)[:, None]
     music = shape_pause(music, rate, [(a, b) for p, a, b in spans if p["role"] == "pause"], sheet["pause"])
@@ -308,6 +369,13 @@ def build_track(source, rate, sheet, offset_ms):
 # ---- checks -----------------------------------------------------------------------------------------------------------
 def check(name, ok, detail, warn=False):
     return dict(name=name, ok=bool(ok), detail=detail, warn=bool(warn))
+
+
+def from_bar(samples, rate, sheet):
+    """The source from the sheet's `measureFromBar` (a whole bar at the declared tempo): a recording with a free intro is
+    measured where its grid is. The phase is the same, bars being whole."""
+    first = synth.song_sample(sheet["measureFromBar"] * 4.0, synth.milli_bpm(sheet["bpm"]))
+    return samples[first:]
 
 
 def source_checks(m, sheet):
@@ -463,7 +531,7 @@ def listening_page(folder, sheet, built, rate, seconds_check):
     _, per_beat, events = sound_metrics.read_chart(built["chart"])
     tick = bar / 16
     entry = dict(
-        id="s1", name=f"{name}: rock a {sheet['bpm']:g} BPM, a luta inteira", seconds=built["total"] / rate,
+        id="s1", name=f"{name}: {sheet['genre']} a {sheet['bpm']:g} BPM, a luta inteira", seconds=built["total"] / rate,
         about=f"{built['bars']} compassos ({built['bars'] - 1} da música mais o de contagem), {len(events)} golpes na pauta. "
               "Música em estéreo e mono (o jogo toca mono), golpes e Fúria por síntese própria.",
         parts=spans, strikes=[t * tick for t, _, _ in events],
@@ -482,12 +550,12 @@ def listening_page(folder, sheet, built, rate, seconds_check):
          "é o tempo 1 de cada compasso. Ele cai junto com o bumbo e a caixa da música, do começo ao fim? Ouça o começo, o meio e os "
          "últimos compassos. Se o clique estiver adiantado ou atrasado, diga quanto (em ms, mais ou menos) e para que lado.",
          "<b>2. Os golpes.</b> Desligue o clique e ligue \"Golpes e contagem\". O aviso (meia batida antes) e a batida metálica "
-         "aparecem por cima do rock, inclusive nos 7 últimos compassos, onde a música é mais densa? Antes de cada frase vem um "
+         "aparecem por cima da música, inclusive nos últimos compassos, onde ela é mais densa? Antes de cada frase vem um "
          "compasso de ensaio sem golpe.",
          "<b>3. A Fúria.</b> Ligue \"Fúria\" e vá à parte \"Pausa\": a bateria dobrada soa como parte desta música ou como outra "
          "faixa colada? A pausa está calma e vazia o bastante para ela entrar? E as emendas: o final some de forma natural?",
          "Decida: a grade, os golpes e a Fúria estão bons? Se a Fúria \"não é da mesma música\", o plano B é gerar a faixa em multipista."],
-        [entry], STYLE_NOTE, search="Página privada de escuta de uma faixa de rock para um jogo de ritmo de luta entre robôs.")
+        [entry], STYLE_NOTE, search=f"Página privada de escuta de uma faixa de {sheet['genre']} para um jogo de ritmo de luta entre robôs.")
     with open(path, encoding="utf-8") as f:
         page = f.read()
     start_on = "s.layers.forEach(l => on[l.name] = true);"
@@ -565,7 +633,7 @@ def build(sheet_path, source_dir, out_root):
     print(f"[prepara] {name}: source {sheet['source']['file']} sha256 ok")
     samples, rate = medidas.read_wav(source_path)
     try:
-        m = medidas.measure_track(samples, rate, sheet["bpm"], sheet["backbeatSteps"])
+        m = medidas.measure_track(from_bar(samples, rate, sheet), rate, sheet["bpm"], sheet["backbeatSteps"])
     except ValueError as e:  # no grid at all near the declared tempo, or a track too short to measure
         print(f"  FAIL  grid: {e}\n[prepara] FAIL: the track does not fit its sheet; nothing was cut")
         return 1

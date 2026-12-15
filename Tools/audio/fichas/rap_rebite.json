@@ -1,0 +1,109 @@
+{
+ "name": "RapRebite",
+ "source": {
+  "file": "rap_1.wav",
+  "sha256": "787e567a5b70f50bf286739968f8c734fa00efd109ce17329dd2418e38932cbf"
+ },
+ "bpm": 92,
+ "backbeatSteps": [
+  4,
+  12
+ ],
+ "tonic": 31,
+ "parts": [
+  {
+   "name": "Contagem",
+   "role": "count",
+   "bars": 1,
+   "count": [
+    "x...x...x...X..."
+   ]
+  },
+  {
+   "name": "Entrada",
+   "role": "intro",
+   "bars": 1
+  },
+  {
+   "name": "A",
+   "role": "fight",
+   "bars": 8,
+   "phrases": [
+    "0...0...0.......",
+    "0...0...2.......",
+    "0.......3...0...",
+    "2...0...0...3..."
+   ]
+  },
+  {
+   "name": "B",
+   "role": "fight",
+   "bars": 8,
+   "phrases": [
+    "0...0...2...0...",
+    "3...0...0...2...",
+    "0...2...0...3...",
+    "0...0...0...0..."
+   ]
+  },
+  {
+   "name": "Pausa",
+   "role": "pause",
+   "bars": 4
+  },
+  {
+   "name": "Final",
+   "role": "fight",
+   "bars": 8,
+   "phrases": [
+    "2...0...3...0...",
+    "0...0...2...3...",
+    "3...2...0...0...",
+    "0...3...0...2..."
+   ]
+  },
+  {
+   "name": "Fim",
+   "role": "end",
+   "bars": 1
+  }
+ ],
+ "offsetAdjustMs": 0,
+ "endFadeBars": 1,
+ "pause": {
+  "gainDb": -9,
+  "lowpassHz": 900,
+  "rampMs": 120
+ },
+ "duck": {
+  "depth": 0.7,
+  "tauS": 0.09
+ },
+ "levels": {
+  "targetRmsDbfs": -20.5,
+  "musicPeakDbfs": -4.5,
+  "mixPeakDbfs": -4,
+  "strikePeakDbfs": -5.5,
+  "clickPeakDbfs": -12,
+  "furyLevel": 0.8
+ },
+ "checks": {
+  "maxBpmError": 0.05,
+  "maxQuarterMedianMs": 10,
+  "maxOffsetMs": 15,
+  "minStrikeMarginDb": 0,
+  "buriedBelowDb": 0,
+  "hitFloorDb": -6
+ },
+ "genre": "rap",
+ "music": [
+  [
+   0,
+   22
+  ],
+  [
+   14,
+   8
+  ]
+ ]
+}

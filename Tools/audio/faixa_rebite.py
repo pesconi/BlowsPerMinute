@@ -1,21 +1,17 @@
-"""Track 1 of the game (the first opponent, Rebite), the warm-up and the fight's effects (L.3).
+"""The warm-up, the fight's effects and the helpers the synthesized songs share (L.3; the first track left in M.3).
 
     py -3 -X utf8 Tools/audio/faixa_rebite.py [listening folder]
 
 Writes into Assets/BlowsPerMinute/Audio, with the studio kit's song synthesis (`synth.song`, ../studiokit or
 STUDIOKIT_AUDIO):
-- Faixa1_Rebite_Drums/Harmony/Lead/Strike.wav and Faixa1_Rebite_Song.json: the whole fight. The sounds, key and tempo are
-  the approved excerpt's (Trecho1_Novato, decision D2: the same ROOKIE spec of trechos_ficha.py); its parts are the GDD's
-  (3.2): count-in, entry, A (the excerpt's own eight bars of strikes), B, the pause (no strikes: lethargy or rest) and the
-  final, then one bar to end on. Rebite strikes only on the beats (GDD 4.3): kinds 0 straight (tap), 2 from the player's
-  left (swipe right), 3 from the right (swipe left).
 - Aquecimento_Drums/Harmony/Lead/Strike.wav and Aquecimento_Song.json: the warm-up (GDD 9.4): one bar of count-in and six
   bars with the punching bag's thump on every beat (the calibration's sixteen beats start on the second bar).
 - Efeito_<name>.wav: the fight's effects (parry, dodge, hit taken, counter, fury, gong, knockout, victory, defeat).
-The JSON is what the game's Editor reads: the B1 chart (the same strike pattern made the strike layer), the parts with
-their role, the layer files and their SHA-256 (the Editor refuses layers that are not these bytes). Every song passes
-`sound_metrics.song_check`; same input, same bytes. With a listening folder, also writes the kit's listening page there
-(listen.html with the WAV files): nobody in a session listens, the user does (rule 5).
+The fights' tracks are the recorded ones (prepara_faixa.py); the Pistão's is still synthesized (faixa_pistao.py, which uses
+this file's helpers). The JSON is what the game's Editor reads: the B1 chart (the same strike pattern made the strike
+layer), the parts with their role, the layer files and their SHA-256 (the Editor refuses layers that are not these bytes).
+Every song passes `sound_metrics.song_check`; same input, same bytes. With a listening folder, also writes the kit's
+listening page there (listen.html with the WAV files): nobody in a session listens, the user does (rule 5).
 """
 import hashlib
 import json
@@ -52,30 +48,6 @@ def rehearsed(*phrases):
     return [line for phrase in phrases for line in (REST, phrase)]
 
 
-TRACK_PARTS = [
-    dict(ROOKIE["parts"][0], role="count"),
-    dict(name="Entrada", role="intro", bars=1, kick=[FOUR], hat=[OFF_HATS], bass=["0-..0-.07-..5-.."], pad_gain=0.2),
-    dict(ROUND, name="A", role="fight", strike=rehearsed("0...0...0.......", "0...0...2.......", "0.......3...0...",
-                                                         "2...0...0...3...")),
-    dict(name="B", role="fight", bars=8, kick=[FOUR], clap=["....x.......x..."], clank=["....X.......X..."],
-         hat=["..x...x...x.x.x.", "..x.x.x...x.x.x."], bass=["0-..0-.07-..5-..", "0-..0-..3-..2-.."],
-         arp=["0...1...2...1...", "0.1.2.1.0.1.2.1."],
-         lead=phrase([[(0, 7, 1), (1, 10, 1), (2, 7, 2)], [(0, 5, 2), (2, 3, 2)], [(0, 7, 1.5), (1.5, 5, 0.5), (2, 3, 2)],
-                      [(0, 2, 3), (3, 3, 1)], [(0, 12, 2), (2, 10, 1), (3, 7, 1)], [(0, 7, 4)],
-                      [(0, 7, 1), (1, 10, 1), (2, 12, 2)], [(0, 14, 2), (2, 12, 2)]]),
-         strike=rehearsed("0...0...2...0...", "3...0...0...2...", "0...2...0...3...", "0...0...0...0...")),
-    dict(name="Pausa", role="pause", bars=4, kick=["x.......x......."], hat=[OFF_HATS], bass=["0-------3-------"],
-         pad_gain=0.3, clank=["............X..."]),
-    dict(name="Final", role="fight", bars=8, kick=[FOUR, FOUR, FOUR, "x...x...x...x.x."], clap=["....x.......x..."],
-         clank=["....X.......X...", "....X...X...X..."], hat=["xxoxxxoxxxoxxxox"],
-         bass=["0-.00-.07-.05-.3", "0-.00-..3-.02-.."], stab=["x.....x.....x..."], arp=["0.1.2.1.0.1.2.1."],
-         lead=phrase([[(0, 12, 1.5), (1.5, 10, 0.5), (2, 7, 2)], [(0, 10, 1), (1, 7, 1), (2, 5, 2)],
-                      [(0, 7, 1), (1, 10, 1), (2, 12, 1), (3, 14, 1)], [(0, 12, 4)]] * 2),
-         strike=rehearsed("2...0...3...0...", "0...0...2...3...", "3...2...0...0...", "0...3...0...2...")),
-    dict(name="Fim", role="end", bars=1, pad_gain=0.28, hat=[OFF_HATS]),
-]
-
-
 def silent_warning(kind, seconds, tonic):
     """The warm-up's bag gives no warning: only its thump on the beat (a one-sample zero, which the gate keeps silent)."""
     return np.zeros(1)
@@ -95,8 +67,6 @@ WARMUP_PARTS = [
 ]
 
 SONGS = (
-    ("Faixa1_Rebite", dict(ROOKIE, parts=TRACK_PARTS),
-     "A luta inteira contra o Rebite: contagem, entrada, A (os oito compassos do trecho aprovado), B, pausa, final e fim."),
     ("Aquecimento", dict(ROOKIE, parts=WARMUP_PARTS, strike_warning=silent_warning, strike_impact=bag_thump),
      "O aquecimento da primeira abertura: um compasso de contagem e seis com a pancada do saco em toda batida."),
 )
@@ -243,20 +213,14 @@ def main(listen_folder):
                          parts=parts, strikes=[], layers=[("Efeitos", "Efeitos", "Efeitos.wav")],
                          check="Cada efeito sai do mesmo código toda vez; nada de amostra nem de biblioteca."))
         sound_metrics.write_song_page(
-            os.path.join(listen_folder, "listen.html"), "Faixa 1 e efeitos", "Faixa 1 (Rebite), aquecimento e efeitos",
-            ["Ouça no celular, de preferência com fone. É a luta inteira contra o Rebite, feita com os sons e o andamento "
-             "do primeiro trecho que você aprovou (o trecho virou a parte A). As camadas tocam juntas; desmarque uma "
-             "para ouvir sem ela. Os traços no mapa são os golpes: aviso meia batida antes e a batida metálica no tempo.",
-             "Novo: antes de cada frase de golpes vem um compasso de ensaio, sem golpe: o robô mostra a combinação "
-             "com um som curto por tipo de golpe (na mesma nota do aviso), e no compasso seguinte ataca na mesma ordem. "
-             "Os quatro sons de ensaio abrem a lista de efeitos.",
-             "Novo (L.4j): a camada \"Fúria\" é a bateria da pausa dobrada (um som em toda meia batida). No jogo ela só soa quando o robô cansa e você soca à vontade; marque-a e escute a pausa (compassos 18 a 21, o trecho \"Pausa\" do mapa) para ver se enche sem atropelar.",
-             "O que decidir de ouvido: dá para acompanhar a combinação pelo ensaio? a luta inteira tem o mesmo tom do trecho? A pausa soa calma o bastante? O "
-             "aquecimento deixa claro onde tocar? Algum efeito soa infantil ou de biblioteca?"],
+            os.path.join(listen_folder, "listen.html"), "Aquecimento e efeitos", "Aquecimento e efeitos da luta",
+            ["Ouça no celular, de preferência com fone. Aqui estão o aquecimento (um compasso de contagem e seis com a pancada "
+             "do saco em toda batida) e os efeitos da luta, um depois do outro (toque no nome para pular).",
+             "O que decidir de ouvido: o aquecimento deixa claro onde tocar? Algum efeito soa infantil ou de biblioteca?"],
             page,
             "Feito por síntese própria (só matemática, sem amostras, sem IA): a mesma entrada dá os mesmos bytes.",
-            search="Página de escuta da faixa 1 de um jogo de ritmo de luta entre robôs (96 BPM, 31 compassos), do "
-                   "aquecimento e dos efeitos da luta, todos feitos por síntese.")
+            search="Página de escuta do aquecimento e dos efeitos da luta de um jogo de ritmo de luta entre robôs, "
+                   "todos feitos por síntese.")
         print(f"[faixa] listening page: {os.path.join(listen_folder, 'listen.html')}")
     return ok
 

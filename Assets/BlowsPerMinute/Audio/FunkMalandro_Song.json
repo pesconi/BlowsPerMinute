@@ -1,12 +1,12 @@
 {
  "format": "blowsperminute.song/2",
- "name": "Faixa1_Rebite",
- "milliBpm": 96000,
+ "name": "FunkMalandro",
+ "milliBpm": 132000,
  "beatsPerBar": 4,
- "chart": "B1|96|4|48:0;52:0;56:0;80:0;84:0;88:2;112:0;120:3;124:0;144:2;148:0;152:0;156:3;176:0;180:0;184:2;188:0;208:3;212:0;216:0;220:2;240:0;244:2;248:0;252:3;272:0;276:0;280:0;284:0;368:2;372:0;376:3;380:0;400:0;404:0;408:2;412:3;432:3;436:2;440:0;444:0;464:0;468:3;472:0;476:2",
+ "chart": "B1|132|4|48:0;52:0;56:2;80:0;84:5;88:0;112:2;116:5;120:3;124:0;144:0;152:5;156:0;176:0;180:5;184:1;188:0;208:2;212:5;216:3;220:4;240:1;248:5;252:0;272:5;276:0;280:2;284:5;368:0;372:1;376:5;380:2;400:5;404:3;408:0;412:5;432:4;436:5;440:0;444:1;464:0;468:5;472:2;476:3",
  "parts": [
   {
-   "name": "Gongo e contagem",
+   "name": "Contagem",
    "role": "count",
    "firstBar": 0,
    "bars": 1
@@ -111,17 +111,13 @@
   }
  ],
  "layers": [
-  "Faixa1_Rebite_Drums.wav",
-  "Faixa1_Rebite_Harmony.wav",
-  "Faixa1_Rebite_Lead.wav",
-  "Faixa1_Rebite_Strike.wav",
-  "Faixa1_Rebite_Fury.wav"
+  "FunkMalandro_Music.wav",
+  "FunkMalandro_Strike.wav",
+  "FunkMalandro_Fury.wav"
  ],
  "sha256": [
-  "6b4581a94c9ea4b3f9d6a989218fcd23a78e2b000a2a8cbe498921937908a981",
-  "4c2547da478749ef21cd32c327d82aff26d5277f20913a6742401472b908de86",
-  "5c030c7363377da380de178fe2f6748456d6bd9947ea6223d9b7540b120c99c4",
-  "91a2bf84e7e1e1758adce0548a728e2956c9d93fe9ffb0e86348986aa34d22f5",
-  "2a7da51489b21a03e3d87df3d956ed9416ac1e1de59aaa42df8048851eb0a0d2"
+  "d82eab5901fdd978d53aa0d6f1f86661333501700063055b1bb39728431bf675",
+  "3d55789387bf1a9e54dfb444da1d522c70b8334708a7daf8e40025ee769683f5",
+  "3a91f5d9bc78d1871d531388130542c17284173b13bd840a04c8bb9bc4cf90bb"
  ]
 }

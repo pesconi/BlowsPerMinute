@@ -46,7 +46,7 @@ namespace JungleDegree.BlowsPerMinute
             "regras",
         };
 
-        // The song beat each moment stops on (Faixa1_Rebite since L.4b: bar 2, beats 8 to 11, rehearses the first phrase;
+        // The song beat each moment stops on (RapRebite, with the structure of the first track since L.4b: bar 2, beats 8 to 11, rehearses the first phrase;
         // its first strike, a jab, on beat 12; the first hook, from the left, on beat 22; the pause on beats 72 to 87; the
         // warm-up's taps from beat 4). The counter and the hit stop when their words have popped; the hit's strike lands
         // when its window closes (a quarter beat late). The result has no beat: it waits for the end of the fight. The card

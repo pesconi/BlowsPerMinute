@@ -1,0 +1,105 @@
+{
+ "name": "DubstepMartelo",
+ "source": {
+  "file": "dubstep_1.wav",
+  "sha256": "83f35763ce6604cc0adeb8d0c46e2b3cbbe49ae37d74a8247ae7385c2d701508"
+ },
+ "bpm": 140,
+ "backbeatSteps": [
+  8
+ ],
+ "tonic": 28,
+ "parts": [
+  {
+   "name": "Contagem",
+   "role": "count",
+   "bars": 1,
+   "count": [
+    "x...x...x...X..."
+   ]
+  },
+  {
+   "name": "Entrada",
+   "role": "intro",
+   "bars": 1
+  },
+  {
+   "name": "A",
+   "role": "fight",
+   "bars": 8,
+   "phrases": [
+    "1.......2.......",
+    "3.......1.......",
+    "2.......4.......",
+    "1.......3......."
+   ]
+  },
+  {
+   "name": "B",
+   "role": "fight",
+   "bars": 8,
+   "phrases": [
+    "2.......1.......",
+    "4.......3.......",
+    "1.......2.......",
+    "3.......4......."
+   ]
+  },
+  {
+   "name": "Pausa",
+   "role": "pause",
+   "bars": 4
+  },
+  {
+   "name": "Final",
+   "role": "fight",
+   "bars": 6,
+   "phrases": [
+    "4.......1.......",
+    "2.......3.......",
+    "3.......2......."
+   ]
+  },
+  {
+   "name": "Fim",
+   "role": "end",
+   "bars": 1
+  }
+ ],
+ "offsetAdjustMs": 0,
+ "endFadeBars": 1,
+ "pause": {
+  "gainDb": -9,
+  "lowpassHz": 900,
+  "rampMs": 120
+ },
+ "duck": {
+  "depth": 0.7,
+  "tauS": 0.09
+ },
+ "levels": {
+  "targetRmsDbfs": -20.5,
+  "musicPeakDbfs": -4.5,
+  "mixPeakDbfs": -4,
+  "strikePeakDbfs": -8,
+  "clickPeakDbfs": -12,
+  "furyLevel": 0.8
+ },
+ "checks": {
+  "maxBpmError": 0.05,
+  "maxQuarterMedianMs": 10,
+  "maxOffsetMs": 15,
+  "minStrikeMarginDb": 0,
+  "buriedBelowDb": 0,
+  "hitFloorDb": -6
+ },
+ "genre": "dubstep",
+ "impact": "heavy",
+ "measureFromBar": 7,
+ "music": [
+  [
+   7,
+   28
+  ]
+ ]
+}

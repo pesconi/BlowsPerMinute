@@ -56,7 +56,8 @@ namespace JungleDegree.BlowsPerMinute.Editor
     /// <summary>The roster, in the order the player meets them (the first is the default).</summary>
     public static class Opponents
     {
-        public static readonly OpponentSpec Rebite = new OpponentSpec("Rebite", "REBITE", "Faixa1_Rebite",
+        /// <summary>The first opponent, to the AI-made rap at 92 BPM since M.3 (the song file carries the tempo).</summary>
+        public static readonly OpponentSpec Rebite = new OpponentSpec("Rebite", "REBITE", "RapRebite",
             new OpponentDefinition.Windows(50, 135, 160), new OpponentDefinition.Windows(70, 150, 200), 110, 20);
 
         /// <summary>L.5a (T27). Its pairs are half a beat apart (273 ms): the outer windows stay under half of two of them.</summary>
@@ -71,20 +72,19 @@ namespace JungleDegree.BlowsPerMinute.Editor
             new OpponentDefinition.Windows(50, 120, 150), new OpponentDefinition.Windows(70, 130, 170), 105, 22);
 
         /// <summary>
-        /// L.5c (T37): funk at 132 BPM, synthesized by the kit until the AI funk of M.3 replaces it (the song file carries the
-        /// tempo). The feint is a strike's wind-up that comes undone: its events keep a beat from every neighbour (454 ms), so
+        /// L.5c (T37): funk at 132 BPM, the AI-made funk since M.3 (the song file carries the tempo). The feint is a strike's wind-up that comes undone: its events keep a beat from every neighbour (454 ms), so
         /// the dodge's outer window (170 ms) stays under half of the gap.
         /// </summary>
-        public static readonly OpponentSpec Malandro = new OpponentSpec("Malandro", "MALANDRO", "Faixa4_Malandro",
+        public static readonly OpponentSpec Malandro = new OpponentSpec("Malandro", "MALANDRO", "FunkMalandro",
             new OpponentDefinition.Windows(50, 120, 150), new OpponentDefinition.Windows(70, 130, 170), 100, 22);
 
         /// <summary>
-        /// L.5d (T38): dubstep at 140 BPM, synthesized by the kit until the AI dubstep of M.3 replaces it (the song file carries
-        /// the tempo). The heavy one (GDD 3.4): the hammer is raised for two beats (857 ms), is only dodged, takes a whole
+        /// L.5d (T38): dubstep at 140 BPM, the AI-made dubstep since M.3 (the song file carries the tempo; the chart is on its
+        /// 140 grid, the half-time feel being the kick on the one and the clap on the three). The heavy one (GDD 3.4): the hammer is raised for two beats (857 ms), is only dodged, takes a whole
         /// heart (2 half hearts) and drains 2 stamina a dodge; 22 stamina is 11 of the 16 strikes before the pause (about
         /// 70%, GDD 3.5). Life 50: with no parry there is no counter, so the fury of the pause (16 beats) is the only damage a perfect fight deals. Its strikes are at least two beats apart, so the dodge's outer window (160 ms) is far under half the gap.
         /// </summary>
-        public static readonly OpponentSpec Martelo = new OpponentSpec("Martelo", "MARTELO", "Faixa5_Martelo",
+        public static readonly OpponentSpec Martelo = new OpponentSpec("Martelo", "MARTELO", "DubstepMartelo",
             new OpponentDefinition.Windows(50, 120, 150), new OpponentDefinition.Windows(60, 125, 160), 50, 22, 2f, 2, 2);
 
         public static readonly OpponentSpec[] All = { Rebite, Pistao, Piao, Malandro, Martelo };

@@ -1,12 +1,12 @@
 {
  "format": "blowsperminute.song/2",
- "name": "Faixa5_Martelo",
- "milliBpm": 140000,
+ "name": "RapRebite",
+ "milliBpm": 92000,
  "beatsPerBar": 4,
- "chart": "B1|140|4|48:1;56:2;80:3;88:1;112:2;120:4;144:1;152:3;176:2;184:1;208:4;216:3;240:1;248:2;272:3;280:4;368:4;376:1;400:2;408:3;432:3;440:2;464:1;472:4",
+ "chart": "B1|92|4|48:0;52:0;56:0;80:0;84:0;88:2;112:0;120:3;124:0;144:2;148:0;152:0;156:3;176:0;180:0;184:2;188:0;208:3;212:0;216:0;220:2;240:0;244:2;248:0;252:3;272:0;276:0;280:0;284:0;368:2;372:0;376:3;380:0;400:0;404:0;408:2;412:3;432:3;436:2;440:0;444:0;464:0;468:3;472:0;476:2",
  "parts": [
   {
-   "name": "Gongo e contagem",
+   "name": "Contagem",
    "role": "count",
    "firstBar": 0,
    "bars": 1
@@ -111,17 +111,13 @@
   }
  ],
  "layers": [
-  "Faixa5_Martelo_Drums.wav",
-  "Faixa5_Martelo_Harmony.wav",
-  "Faixa5_Martelo_Lead.wav",
-  "Faixa5_Martelo_Strike.wav",
-  "Faixa5_Martelo_Fury.wav"
+  "RapRebite_Music.wav",
+  "RapRebite_Strike.wav",
+  "RapRebite_Fury.wav"
  ],
  "sha256": [
-  "0b9f14a73e1e085f2eb70811f13bfe69ac8a2dcb7b3168c7336429239d28a932",
-  "5b19e9ec45021bdddae15664f0d11e2bc32cb8408f5e7034ad57869190316b41",
-  "64cfd9bff332ed24b5f08b6c9dbfa5f19308ab073d58cca452e6bc5b2c2e5191",
-  "02a9e829624535fde48145bdcd31019bfd2b048cd27c44f47b5060a6d59fa7d5",
-  "88320d89927237688d4b3c8c18bb403aa9a69aa8b9409ad59ae53bc3523016cd"
+  "48d1088440a5770e9ae9dc594fc4d538f3bef9187972a5fc4fbddf7268a2e9b3",
+  "08a447c1f5474f86e890464600aa2ce8215b1c7b6177066dc808b601a16a6295",
+  "58d41605b7bb8b017498d3eb4c446cad0d1ec3dd087de20956d3cbce8236525c"
  ]
 }

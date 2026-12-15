@@ -10,21 +10,19 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 43000b16e7c886a49b493c591bbd68bd, type: 3}
-  m_Name: Faixa4_Malandro
+  m_Name: Faixa5_Martelo
   m_EditorClassIdentifier: JungleDegree.BlowsPerMinute::JungleDegree.BlowsPerMinute.SongDefinition
-  songName: Faixa4_Malandro
+  songName: DubstepMartelo
   layers:
-  - {fileID: 8300000, guid: 235690c430c345d4a99b0d44b9f09834, type: 3}
-  - {fileID: 8300000, guid: edd347abf01643143a6f60e5520be76d, type: 3}
-  - {fileID: 8300000, guid: 55abb32ef2807c64198f0b4fb6c71902, type: 3}
-  - {fileID: 8300000, guid: 574975b75aab4104aa3e388b8ce009ce, type: 3}
-  - {fileID: 8300000, guid: 35a60496b764db54f989d7adff71295e, type: 3}
-  furyLayer: 4
-  milliBeatsPerMinute: 132000
+  - {fileID: 8300000, guid: a779283a4d9347b45b6025aeb7a5fcf4, type: 3}
+  - {fileID: 8300000, guid: c0e5bddb83daa9c44bb3c1774df23637, type: 3}
+  - {fileID: 8300000, guid: ba9d18ed09999df46af2770232c099b7, type: 3}
+  furyLayer: 2
+  milliBeatsPerMinute: 140000
   beatsPerBar: 4
-  chart: B1|132|4|48:0;52:0;56:2;80:0;84:5;88:0;112:2;116:5;120:3;124:0;144:0;152:5;156:0;176:0;180:5;184:1;188:0;208:2;212:5;216:3;220:4;240:1;248:5;252:0;272:5;276:0;280:2;284:5;368:0;372:1;376:5;380:2;400:5;404:3;408:0;412:5;432:4;436:5;440:0;444:1;464:0;468:5;472:2;476:3
+  chart: B1|140|4|48:1;56:2;80:3;88:1;112:2;120:4;144:1;152:3;176:2;184:1;208:4;216:3;240:1;248:2;272:3;280:4;368:4;376:1;400:2;408:3;432:3;440:2
   parts:
-  - name: Gongo e contagem
+  - name: Contagem
     role: 0
     firstBar: 0
     bars: 1
@@ -47,10 +45,10 @@ MonoBehaviour:
   - name: Final
     role: 2
     firstBar: 22
-    bars: 8
+    bars: 6
   - name: Fim
     role: 4
-    firstBar: 30
+    firstBar: 28
     bars: 1
   rehearsals:
   - bar: 2
@@ -85,7 +83,4 @@ MonoBehaviour:
     bars: 1
   - bar: 26
     phraseBar: 27
-    bars: 1
-  - bar: 28
-    phraseBar: 29
     bars: 1

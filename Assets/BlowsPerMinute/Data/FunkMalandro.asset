@@ -10,21 +10,19 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 43000b16e7c886a49b493c591bbd68bd, type: 3}
-  m_Name: Faixa1_Rebite
+  m_Name: Faixa4_Malandro
   m_EditorClassIdentifier: JungleDegree.BlowsPerMinute::JungleDegree.BlowsPerMinute.SongDefinition
-  songName: Faixa1_Rebite
+  songName: FunkMalandro
   layers:
-  - {fileID: 8300000, guid: c61cdead3c38d6346a634be0414595f3, type: 3}
-  - {fileID: 8300000, guid: 2b889fa68342bbe418ee373e7e6c7e08, type: 3}
-  - {fileID: 8300000, guid: 2e2a1d8fe2ade4f4ba6bf3a4447a0ad8, type: 3}
-  - {fileID: 8300000, guid: 7264a401b322ca0468a256c9c0983d66, type: 3}
-  - {fileID: 8300000, guid: f54cbfd43854cac4984972d36a8c61a8, type: 3}
-  furyLayer: 4
-  milliBeatsPerMinute: 96000
+  - {fileID: 8300000, guid: 235690c430c345d4a99b0d44b9f09834, type: 3}
+  - {fileID: 8300000, guid: 574975b75aab4104aa3e388b8ce009ce, type: 3}
+  - {fileID: 8300000, guid: 35a60496b764db54f989d7adff71295e, type: 3}
+  furyLayer: 2
+  milliBeatsPerMinute: 132000
   beatsPerBar: 4
-  chart: B1|96|4|48:0;52:0;56:0;80:0;84:0;88:2;112:0;120:3;124:0;144:2;148:0;152:0;156:3;176:0;180:0;184:2;188:0;208:3;212:0;216:0;220:2;240:0;244:2;248:0;252:3;272:0;276:0;280:0;284:0;368:2;372:0;376:3;380:0;400:0;404:0;408:2;412:3;432:3;436:2;440:0;444:0;464:0;468:3;472:0;476:2
+  chart: B1|132|4|48:0;52:0;56:2;80:0;84:5;88:0;112:2;116:5;120:3;124:0;144:0;152:5;156:0;176:0;180:5;184:1;188:0;208:2;212:5;216:3;220:4;240:1;248:5;252:0;272:5;276:0;280:2;284:5;368:0;372:1;376:5;380:2;400:5;404:3;408:0;412:5;432:4;436:5;440:0;444:1;464:0;468:5;472:2;476:3
   parts:
-  - name: Gongo e contagem
+  - name: Contagem
     role: 0
     firstBar: 0
     bars: 1

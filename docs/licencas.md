@@ -20,11 +20,6 @@ usuário na página de escuta da L.3 antes de serem dados como aprovados. Licen�
 
 | Arquivo | Como refazer | Conferido |
 | --- | --- | --- |
-| `Assets/BlowsPerMinute/Audio/Faixa1_Rebite_Drums.wav` | `py -3 -X utf8 Tools/audio/faixa_rebite.py` (determinístico; o SHA-256 das camadas fica no `_Song.json` ao lado e a configuração recusa bytes diferentes) | L.3, 2026-12-09: feito pelo script; aguarda a escuta do usuário (regra 5, aceite pendente da L.3). |
-| `Assets/BlowsPerMinute/Audio/Faixa1_Rebite_Harmony.wav` | idem | idem |
-| `Assets/BlowsPerMinute/Audio/Faixa1_Rebite_Lead.wav` | idem | idem |
-| `Assets/BlowsPerMinute/Audio/Faixa1_Rebite_Strike.wav` | idem | idem |
-| `Assets/BlowsPerMinute/Audio/Faixa1_Rebite_Fury.wav` | `py -3 -X utf8 Tools/audio/faixa_rebite.py` (camada da fúria, `Tools/audio/camada_furia.py`; determinística) | L.4j, 2026-12-15: feito pelo script; aguarda a escuta do usuário (regra 5). |
 | `Assets/BlowsPerMinute/Audio/Faixa2_Pistao_Drums.wav` | `py -3 -X utf8 Tools/audio/faixa_pistao.py` (determinístico, como a faixa 1) | L.5a, 2026-12-14: feito pelo script; aguarda a escuta do usuário (regra 5). |
 | `Assets/BlowsPerMinute/Audio/Faixa2_Pistao_Harmony.wav` | idem | idem |
 | `Assets/BlowsPerMinute/Audio/Faixa2_Pistao_Lead.wav` | idem | idem |
@@ -32,19 +27,15 @@ usuário na página de escuta da L.3 antes de serem dados como aprovados. Licen�
 | `Assets/BlowsPerMinute/Audio/Faixa2_Pistao_Fury.wav` | `py -3 -X utf8 Tools/audio/faixa_pistao.py` (camada da fúria, `Tools/audio/camada_furia.py`; determinística) | L.4j, 2026-12-15: feito pelo script; aguarda a escuta do usuário (regra 5). |
 | `Assets/BlowsPerMinute/Audio/PiaoRock_Music.wav` | **música gravada por IA (Stable Audio, plano Free, 2026-12-15)**, cortada e normalizada pela `Tools/audio/prepara_faixa.py` (registro completo na seção "Arquivos derivados da M.1" abaixo; SHA-256 `ab88dc67…`) | M.2, 2026-12-15: entrou no jogo **só para desenvolvimento**. **REVISAR ANTES DE LANÇAR** (C2PA e termos de stableaudio.com): não está liberada para a loja. |
 | `Assets/BlowsPerMinute/Audio/PiaoRock_Strike.wav`, `PiaoRock_Fury.wav` | sintetizadas pelo kit na mesma execução da `prepara_faixa.py` (nenhum áudio da IA; golpes e fúria), SHA-256 `ebb46b9f…` e `6428de87…` | M.2: próprias; aguardam a escuta no aparelho (regra 5). |
+| `Assets/BlowsPerMinute/Audio/RapRebite_Music.wav` | **música gravada por IA (Stable Audio, plano Free, 2026-12-15)**: `rap_1.wav` (SHA-256 `787e567a…`), rap a 92 BPM, cortada e normalizada pela `Tools/audio/prepara_faixa.py build fichas/rap_rebite.json` (registro na seção "Arquivos derivados da M.3"; SHA-256 `48d10884…`) | M.3, 2026-12-15: entrou no jogo **só para desenvolvimento**, no lugar da faixa sintetizada de Rebite. **REVISAR ANTES DE LANÇAR** (termos de stableaudio.com e prova de uso comercial). |
+| `Assets/BlowsPerMinute/Audio/RapRebite_Strike.wav`, `RapRebite_Fury.wav` | sintetizadas pelo kit na mesma execução da `prepara_faixa.py` (nenhum áudio da IA), SHA-256 `08a447c1…` e `58d41605…` | M.3: próprias; aguardam a escuta do usuário (regra 5). |
+| `Assets/BlowsPerMinute/Audio/FunkMalandro_Music.wav` | **música gravada por IA (Stable Audio, plano Free, 2026-12-15)**: `funk_1.wav` (SHA-256 `c3db7ff7…`), funk a 132 BPM, cortada e normalizada pela `Tools/audio/prepara_faixa.py build fichas/funk_malandro.json` (registro na seção "Arquivos derivados da M.3"; SHA-256 `d82eab59…`) | M.3, 2026-12-15: entrou no jogo **só para desenvolvimento**, no lugar da faixa sintetizada de Malandro. **REVISAR ANTES DE LANÇAR** (termos de stableaudio.com e prova de uso comercial). |
+| `Assets/BlowsPerMinute/Audio/FunkMalandro_Strike.wav`, `FunkMalandro_Fury.wav` | sintetizadas pelo kit na mesma execução da `prepara_faixa.py` (nenhum áudio da IA), SHA-256 `3d557893…` e `3a91f5d9…` | M.3: próprias; aguardam a escuta do usuário (regra 5). |
+| `Assets/BlowsPerMinute/Audio/DubstepMartelo_Music.wav` | **música gravada por IA (Stable Audio, plano Free, 2026-12-15)**: `dubstep_1.wav` (SHA-256 `83f35763…`), dubstep a 140 BPM, cortada e normalizada pela `Tools/audio/prepara_faixa.py build fichas/dubstep_martelo.json` (registro na seção "Arquivos derivados da M.3"; SHA-256 `9e629bc2…`) | M.3, 2026-12-15: entrou no jogo **só para desenvolvimento**, no lugar da faixa sintetizada de Martelo. **REVISAR ANTES DE LANÇAR** (termos de stableaudio.com e prova de uso comercial). |
+| `Assets/BlowsPerMinute/Audio/DubstepMartelo_Strike.wav`, `DubstepMartelo_Fury.wav` | sintetizadas pelo kit na mesma execução da `prepara_faixa.py` (nenhum áudio da IA), SHA-256 `2203d0b1…` e `62d3cf9e…` | M.3: próprias; aguardam a escuta do usuário (regra 5). |
 | (removidos na M.2) `Faixa3_Piao_*.wav` e `faixa_piao.py` | a faixa sintetizada de 124 BPM do Pião, trocada pelo rock gravado (D13, opção 1) | sem uso; fica só no histórico do git. |
 | `Assets/BlowsPerMinute/Audio/Efeito_EnsaioBaixo.wav` | `py -3 -X utf8 Tools/audio/faixa_rebite.py` | L.5b: ensaio do golpe rasteiro, mesma receita dos outros ensaios. |
-| `Assets/BlowsPerMinute/Audio/Faixa4_Malandro_Drums.wav` | `py -3 -X utf8 Tools/audio/faixa_malandro.py` (funk a 132 BPM, síntese do kit, determinístico; nenhuma amostra nem IA) | L.5c, 2026-12-15: feito pelo script; aguarda a escuta do usuário (regra 5). Provisória até o funk de IA da M.3. |
-| `Assets/BlowsPerMinute/Audio/Faixa4_Malandro_Harmony.wav` | idem | idem |
-| `Assets/BlowsPerMinute/Audio/Faixa4_Malandro_Lead.wav` | idem | idem |
-| `Assets/BlowsPerMinute/Audio/Faixa4_Malandro_Strike.wav` | idem | idem |
-| `Assets/BlowsPerMinute/Audio/Faixa4_Malandro_Fury.wav` | idem (camada da fúria, `Tools/audio/camada_furia.py`; determinística) | idem |
-| `Assets/BlowsPerMinute/Audio/Efeito_EnsaioFinta.wav` | `py -3 -X utf8 Tools/audio/faixa_malandro.py` | L.5c: ensaio da finta (um golpe que se desfaz), mesma receita dos outros ensaios. |
-| `Assets/BlowsPerMinute/Audio/Faixa5_Martelo_Drums.wav` | `py -3 -X utf8 Tools/audio/faixa_martelo.py` (dubstep a 140 BPM, síntese do kit, determinístico; nenhuma amostra nem IA) | L.5d, 2026-12-15: feito pelo script; aguarda a escuta do usuário (regra 5). Provisória até o dubstep de IA da M.3. |
-| `Assets/BlowsPerMinute/Audio/Faixa5_Martelo_Harmony.wav` | idem | idem |
-| `Assets/BlowsPerMinute/Audio/Faixa5_Martelo_Lead.wav` | idem | idem |
-| `Assets/BlowsPerMinute/Audio/Faixa5_Martelo_Strike.wav` | idem | idem |
-| `Assets/BlowsPerMinute/Audio/Faixa5_Martelo_Fury.wav` | idem (camada da fúria, `Tools/audio/camada_furia.py`; determinística) | idem |
+| `Assets/BlowsPerMinute/Audio/Efeito_EnsaioFinta.wav` | `py -3 -X utf8 Tools/audio/impactos.py` (determinístico) | L.5c (receita movida para `impactos.py` na M.3): ensaio da finta (um golpe que se desfaz), mesma receita dos outros ensaios. |
 | `Assets/BlowsPerMinute/Audio/Aquecimento_Drums.wav` | idem | idem |
 | `Assets/BlowsPerMinute/Audio/Aquecimento_Harmony.wav` | idem | idem |
 | `Assets/BlowsPerMinute/Audio/Aquecimento_Lead.wav` | idem | idem |
@@ -131,7 +122,7 @@ Os quatro WAVs do teste M.ia têm um bloco `C2PA` de 17.966 bytes. Cortar ou con
 
 ### Arquivos derivados da M.1 (2026-12-15)
 
-**REVISAR ANTES DE LANÇAR: resposta do suporte sobre C2PA e leitura dos termos de stableaudio.com**. O usuário autorizou, **só para desenvolvimento**, cortar, converter e alterar os arquivos; a questão da credencial
+**REVISAR ANTES DE LANÇAR: leitura dos termos de stableaudio.com e prova de uso comercial** (a questão do C2PA está fechada: ver abaixo). O usuário autorizou, **só para desenvolvimento**, cortar, converter e alterar os arquivos; a questão da credencial
 C2PA (ao cortar e regravar, o bloco `C2PA` se perde) é de **lançamento** e está com o suporte da Stability. Os originais
 ficam **intactos**: a ferramenta [`Tools/audio/prepara_faixa.py`](../Tools/audio/prepara_faixa.py) confere o SHA-256 antes e
 depois e recusa gravar na pasta de origem. Gerado em `C:\temp\lutador\faixas\PiaoRock\` (fora do repo). **Desde a M.2 (2026-12-15) os quatro arquivos do jogo (`_Music`, `_Strike`, `_Fury`, `_Song.json`) estão em `Assets/BlowsPerMinute/Audio/` com os mesmos SHA-256 abaixo, só para desenvolvimento**; a escuta e o `_Origem.json` seguem fora do repo.
@@ -146,16 +137,29 @@ depois e recusa gravar na pasta de origem. Gerado em `C:\temp\lutador\faixas\Pia
 
 M.1b (2026-12-15): golpes 3 dB mais baixos na ficha (`levels.strikePeakDbfs` -5 para -8; relativo à música, cerca de -3,8 dB) a pedido do usuário; os hashes acima são os da versão M.1b.
 
-Os outros três originais do teste, sem derivados até agora (todos stableaudio.com, plano Free, 2026-12-15, mesma situação do
-rock): `rap_1.wav` SHA-256 `787e567a5b70f50bf286739968f8c734fa00efd109ce17329dd2418e38932cbf`; `funk_1.wav`
-`c3db7ff785e71d05aea7ab14217d3d440e161213de44de584c7ff09dfc715838` (clipa, 307 amostras); `dubstep_1.wav`
-`83f35763ce6604cc0adeb8d0c46e2b3cbbe49ae37d74a8247ae7385c2d701508` (grade do 1º quarto 12,6 ms: reprovaria a regra de 10 ms).
+### Arquivos derivados da M.3 (2026-12-15)
+
+Mesmo processo da M.1/M.2 (originais intactos, conferidos por SHA-256 antes e depois; nada gerado remove a credencial de propósito). Gerado em `C:\temp\lutador\faixas\<nome>\`; os quatro arquivos do jogo (`_Music`, `_Strike`, `_Fury`, `_Song.json`) estão em `Assets/BlowsPerMinute/Audio/`, só para desenvolvimento. Os SHA-256 dos `_Song.json` são `06280bd3…` (Rap), `3b07ee95…` (Funk) e `c580e15f…` (Dubstep). Gasto: 0,00 €.
+
+| Arquivo derivado | Origem | Gerado por | SHA-256 | Situação |
+| --- | --- | --- | --- | --- |
+| `RapRebite_Music.wav` | `rap_1.wav` (SHA-256 `787e567a…`), rap a 92 BPM, normalizada | `prepara_faixa.py build fichas/rap_rebite.json` | `48d1088440a5770e9ae9dc594fc4d538f3bef9187972a5fc4fbddf7268a2e9b3` | só desenvolvimento |
+| `RapRebite_Strike.wav` | sintetizada pelo kit; nenhum áudio da IA | idem | `08a447c1f5474f86e890464600aa2ce8215b1c7b6177066dc808b601a16a6295` | próprio |
+| `RapRebite_Fury.wav` | sintetizada pelo kit; nenhum áudio da IA | idem | `58d41605b7bb8b017498d3eb4c446cad0d1ec3dd087de20956d3cbce8236525c` | próprio |
+| `FunkMalandro_Music.wav` | `funk_1.wav` (SHA-256 `c3db7ff7…`), funk a 132 BPM, normalizada | `prepara_faixa.py build fichas/funk_malandro.json` | `d82eab5901fdd978d53aa0d6f1f86661333501700063055b1bb39728431bf675` | só desenvolvimento |
+| `FunkMalandro_Strike.wav` | sintetizada pelo kit; nenhum áudio da IA | idem | `3d55789387bf1a9e54dfb444da1d522c70b8334708a7daf8e40025ee769683f5` | próprio |
+| `FunkMalandro_Fury.wav` | sintetizada pelo kit; nenhum áudio da IA | idem | `3a91f5d9bc78d1871d531388130542c17284173b13bd840a04c8bb9bc4cf90bb` | próprio |
+| `DubstepMartelo_Music.wav` | `dubstep_1.wav` (SHA-256 `83f35763…`), dubstep a 140 BPM, normalizada | `prepara_faixa.py build fichas/dubstep_martelo.json` | `9e629bc2f2bb0fbf3ee62028a109c453762cad6047f9afcecb964916e86f7318` | só desenvolvimento |
+| `DubstepMartelo_Strike.wav` | sintetizada pelo kit; nenhum áudio da IA | idem | `2203d0b1d924ee39f5aa8b9df4b5275cb4192c52d6f58f6b3bd1dbd772c8fa4a` | próprio |
+| `DubstepMartelo_Fury.wav` | sintetizada pelo kit; nenhum áudio da IA | idem | `62d3cf9e4093909f135e7aa25a453ee973083b37aa9db1765152e41f65dba589` | próprio |
+
+Original de `funk_1.wav` clipa (307 amostras) e o de `dubstep_1.wav` tem o 1º quarto a 12,6 ms da grade quando medido inteiro; o preparo trata os dois (normalização; medida a partir do compasso 7 do dubstep, `measureFromBar`). Os originais seguem intactos.
 
 ### Verificação antes do lançamento (faixas do Stable Audio)
 
 Até tudo estar marcado, a ferramenta de preparo (M.1, feita) pode ser usada, mas **nada com essas faixas é lançado**.
 
-**REVISAR ANTES DE LANÇAR: resposta do suporte sobre C2PA e leitura dos termos de stableaudio.com**.
+**REVISAR ANTES DE LANÇAR: leitura dos termos de stableaudio.com e prova de uso comercial** (a questão do C2PA está fechada: ver abaixo).
 
 - [x] Pergunta enviada pelo usuário ao suporte: cortar, misturar e converter as faixas para um jogo comercial, perdendo a
       credencial C2PA, é permitido? Enviada em 2026-12-15.

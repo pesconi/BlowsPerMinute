@@ -1,0 +1,100 @@
+{
+ "name": "FunkMalandro",
+ "source": {
+  "file": "funk_1.wav",
+  "sha256": "c3db7ff785e71d05aea7ab14217d3d440e161213de44de584c7ff09dfc715838"
+ },
+ "bpm": 132,
+ "backbeatSteps": [
+  4,
+  12
+ ],
+ "tonic": 31,
+ "parts": [
+  {
+   "name": "Contagem",
+   "role": "count",
+   "bars": 1,
+   "count": [
+    "x...x...x...X..."
+   ]
+  },
+  {
+   "name": "Entrada",
+   "role": "intro",
+   "bars": 1
+  },
+  {
+   "name": "A",
+   "role": "fight",
+   "bars": 8,
+   "phrases": [
+    "0...0...2.......",
+    "0...5...0.......",
+    "2...5...3...0...",
+    "0.......5...0..."
+   ]
+  },
+  {
+   "name": "B",
+   "role": "fight",
+   "bars": 8,
+   "phrases": [
+    "0...5...1...0...",
+    "2...5...3...4...",
+    "1.......5...0...",
+    "5...0...2...5..."
+   ]
+  },
+  {
+   "name": "Pausa",
+   "role": "pause",
+   "bars": 4
+  },
+  {
+   "name": "Final",
+   "role": "fight",
+   "bars": 8,
+   "phrases": [
+    "0...1...5...2...",
+    "5...3...0...5...",
+    "4...5...0...1...",
+    "0...5...2...3..."
+   ]
+  },
+  {
+   "name": "Fim",
+   "role": "end",
+   "bars": 1
+  }
+ ],
+ "offsetAdjustMs": 0,
+ "endFadeBars": 1,
+ "pause": {
+  "gainDb": -9,
+  "lowpassHz": 900,
+  "rampMs": 120
+ },
+ "duck": {
+  "depth": 0.7,
+  "tauS": 0.09
+ },
+ "levels": {
+  "targetRmsDbfs": -20.5,
+  "musicPeakDbfs": -4.5,
+  "mixPeakDbfs": -4,
+  "strikePeakDbfs": -8,
+  "clickPeakDbfs": -12,
+  "furyLevel": 0.8
+ },
+ "checks": {
+  "maxBpmError": 0.05,
+  "maxQuarterMedianMs": 10,
+  "maxOffsetMs": 15,
+  "minStrikeMarginDb": 0,
+  "buriedBelowDb": 0,
+  "hitFloorDb": -6
+ },
+ "genre": "funk",
+ "impact": "feint"
+}

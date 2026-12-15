@@ -10,21 +10,19 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 43000b16e7c886a49b493c591bbd68bd, type: 3}
-  m_Name: Faixa5_Martelo
+  m_Name: Faixa1_Rebite
   m_EditorClassIdentifier: JungleDegree.BlowsPerMinute::JungleDegree.BlowsPerMinute.SongDefinition
-  songName: Faixa5_Martelo
+  songName: RapRebite
   layers:
-  - {fileID: 8300000, guid: a779283a4d9347b45b6025aeb7a5fcf4, type: 3}
-  - {fileID: 8300000, guid: 516cc51a84e08e2408d4abe3b5d785cc, type: 3}
-  - {fileID: 8300000, guid: 4911193ed71b4a445aa4209bd91d9293, type: 3}
-  - {fileID: 8300000, guid: c0e5bddb83daa9c44bb3c1774df23637, type: 3}
-  - {fileID: 8300000, guid: ba9d18ed09999df46af2770232c099b7, type: 3}
-  furyLayer: 4
-  milliBeatsPerMinute: 140000
+  - {fileID: 8300000, guid: c61cdead3c38d6346a634be0414595f3, type: 3}
+  - {fileID: 8300000, guid: 7264a401b322ca0468a256c9c0983d66, type: 3}
+  - {fileID: 8300000, guid: f54cbfd43854cac4984972d36a8c61a8, type: 3}
+  furyLayer: 2
+  milliBeatsPerMinute: 92000
   beatsPerBar: 4
-  chart: B1|140|4|48:1;56:2;80:3;88:1;112:2;120:4;144:1;152:3;176:2;184:1;208:4;216:3;240:1;248:2;272:3;280:4;368:4;376:1;400:2;408:3;432:3;440:2;464:1;472:4
+  chart: B1|92|4|48:0;52:0;56:0;80:0;84:0;88:2;112:0;120:3;124:0;144:2;148:0;152:0;156:3;176:0;180:0;184:2;188:0;208:3;212:0;216:0;220:2;240:0;244:2;248:0;252:3;272:0;276:0;280:0;284:0;368:2;372:0;376:3;380:0;400:0;404:0;408:2;412:3;432:3;436:2;440:0;444:0;464:0;468:3;472:0;476:2
   parts:
-  - name: Gongo e contagem
+  - name: Contagem
     role: 0
     firstBar: 0
     bars: 1
