@@ -460,6 +460,30 @@ O usuário ouviu rock, rap boom bap, funk carioca e dubstep (Stable Audio, plano
 não de gosto: o funk clipa (313 amostras no fundo de escala) e tem a grade menos firme (30 ms); a grade do dubstep a 140 e a do
 funk precisam ser conferidas antes de marcar a pauta. Pendente: termos completos do site a ler antes do lançamento. Gasto: 0,00 €.
 
+#### D13 — gênero por adversário — Opção 1 — usuário (2026-12-15)
+
+Escolha do usuário, repassada pela sessão do maestro, entre as três opções da seção 8 de
+[`estudo-faixas-ia-no-jogo.md`](estudo-faixas-ia-no-jogo.md):
+
+| Adversário | Música |
+| --- | --- |
+| Rebite (1º) | rap, 92 BPM |
+| Pistão (2º) | a sintetizada de hoje (110 BPM), até ganhar faixa nova |
+| Pião (3º) | rock, 126 BPM |
+| Malandro (4º) | funk, 132 BPM |
+| 5º | dubstep, 140 BPM (caixa em meio tempo) |
+| Chefe | faixa nova |
+
+**Consequência:** a M.1 (ferramenta de preparo) começa pelo rock do Pião, que não precisa de emenda e só muda de 124 para
+126 BPM. As faixas sintetizadas saem uma a uma, quando a substituta for aprovada na escuta.
+
+#### D13 — credencial C2PA: construir agora, lançar só com a resposta do suporte — usuário (2026-12-15)
+
+Os WAVs do Stable Audio trazem uma credencial de conteúdo (C2PA) que se perde ao cortar ou converter, e os termos da
+Stability proíbem removê-la de propósito sem permissão. O usuário vai pedir confirmação por escrito ao suporte. Enquanto
+isso a M.1 é construída; **nenhuma versão com essas faixas é lançada antes da resposta**. Fontes e lista de verificação em
+[`licencas.md`](licencas.md#verificação-antes-do-lançamento-faixas-do-stable-audio). Gasto: 0,00 €.
+
 ### 2026-12-06 — P1 — Quem é o adversário — A (robôs do universo Bibopzi, Rei Sucata de chefe) — usuário
 
 Registrada no plano do kit ([`plano.md`](../../studiokit/docs/jogos/lutador/plano.md), seção 7, decisão 1; o usuário

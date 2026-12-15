@@ -97,7 +97,7 @@ da tabela de Sons.
 
 | Arquivo (fora do repo, `C:\temp\lutador\ia-teste\`) | Origem | Medidas (2026-12-15) | Situação de licença |
 | --- | --- | --- | --- |
-| `stableaudio_1.wav` | stableaudio.com, **plano Free**, conta do usuário, prompt de `docs/ia-teste-musica.md`, 1:00, gerado em 2026-12-15 | 60,0 s, 44,1 kHz, pico −3,2 dBFS, BPM 126,0 (deriva da grade 7 ms) | **Uso comercial confirmado na página de planos** (ver abaixo); termos completos do site a ler antes do lançamento. Tratada como liberada para entrar no jogo, sujeita a essa ressalva. |
+| `stableaudio_1.wav` | stableaudio.com, **plano Free**, conta do usuário, prompt de `docs/ia-teste-musica.md`, 1:00, gerado em 2026-12-15 | 60,0 s, 44,1 kHz, pico −3,2 dBFS, BPM 126,0 (deriva da grade 7 ms) | **Uso comercial confirmado na página de planos** (ver abaixo); termos completos do site a ler antes do lançamento. **Não lançar** antes da [verificação](#verificação-antes-do-lançamento-faixas-do-stable-audio) (credencial C2PA). |
 
 ### Plano Free do stableaudio.com (confirmação do usuário, 2026-12-15)
 
@@ -108,3 +108,23 @@ da tabela de Sons.
 **Situação:** confirmado na página de planos; **termos completos do site a ler antes do lançamento** (o texto dos Termos do
 stableaudio.com não foi lido; `/terms-of-use` deu 404 e os Termos gerais da Stability, lidos, dizem que a saída é do usuário).
 Pendente também o registro comunitário em stability.ai/community-license, se aplicável ao uso do site. Gasto: 0,00 €.
+
+### Credencial de conteúdo (C2PA) nas faixas do Stable Audio (2026-12-15)
+
+Os quatro WAVs do teste M.ia têm um bloco `C2PA` de 17.966 bytes. Cortar ou converter o arquivo gera um som sem ele.
+
+| Fonte | O que diz |
+| --- | --- |
+| <https://stability.ai/terms-of-service>, seção 3(b)(10) (vigente desde 2026-09-30) | Proíbe remover "knowingly" marca d'água, credencial de conteúdo ou informação de origem, salvo permissão da Stability, da documentação aplicável ou da lei. Não traz exceção escrita para edição ou conversão. |
+| <https://stability.ai/explainers/stable-audio-vs-competitors-licensing-export-rights-and-self-hosting-compared> (2026-09-09; lido pela sessão do maestro, não por quem escreve esta linha) | Sobre o Stable Audio 3.0: o usuário é dono das saídas, sem limite de download, e jogos aparecem como caso de uso. Pelo relato, não trata da credencial; falta confirmar que o plano Free do site usa essa versão. |
+
+### Verificação antes do lançamento (faixas do Stable Audio)
+
+Até tudo estar marcado, a ferramenta de preparo (M.1) pode ser feita, mas **nada com essas faixas é lançado**.
+
+- [ ] Pergunta enviada pelo usuário ao suporte: cortar, misturar e converter as faixas para um jogo comercial, perdendo a
+      credencial C2PA, é permitido? Data do envio: ____
+- [ ] Resposta do suporte guardada aqui. Data: ____ Texto: ____
+- [ ] A resposta permite o uso. Se negar ou não vier, o jogo sai com as faixas sintetizadas ou com outra fonte.
+- [ ] Termos próprios do stableaudio.com lidos (`www.stableaudio.com/terms`, no navegador do usuário). Data: ____
+- [ ] WAVs originais guardados intactos, com a credencial.
