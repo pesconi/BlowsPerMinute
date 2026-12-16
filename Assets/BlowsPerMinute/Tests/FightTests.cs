@@ -68,6 +68,57 @@ namespace JungleDegree.BlowsPerMinute.Tests
             Assert.AreEqual(0, score.Stars(10));
         }
 
+        // ---- the continue after a defeat (L.7) ----------------------------------------------------------------------------
+        [Test]
+        public void AContinueRestoresTheLifeOnlyAfterADefeat()
+        {
+            var score = new FightScore(Tuning());
+            score.Take();
+            score.Revive();
+            Assert.AreEqual(FightScore.HeroHalfHearts - 1, score.HeroLife, "a hurt hero that did not lose is left as he is");
+            for (int i = 0; i < FightScore.HeroHalfHearts; i++)
+            {
+                score.Take();
+            }
+
+            Assert.AreEqual(FightEnd.Defeat, score.End);
+            score.Revive();
+            Assert.AreEqual(FightEnd.None, score.End);
+            Assert.IsFalse(score.IsOver);
+            Assert.AreEqual(FightScore.HeroHalfHearts, score.HeroLife);
+            Assert.AreEqual(FightScore.HeroHalfHearts, score.StrikesTaken, "what the fight counted stays (the strikes that took life)");
+        }
+
+        [Test]
+        public void TheContinueTakesTheStrikesFromTheBarOnAsPendingAgain()
+        {
+            FightReferee referee = Referee(Tuning());
+            Assert.IsFalse(referee.ContinueFrom(2d), "no continue while the fight is not lost");
+            PlayTo(referee, 5d); // the jab on beat 2 and the hook on 4 land: nothing was answered
+            Assert.IsTrue(referee.Landed(0) && referee.Landed(1));
+            while (!referee.Score.IsOver)
+            {
+                referee.Score.Take();
+            }
+
+            Assert.AreEqual(FightEnd.Defeat, referee.Score.End);
+            Assert.IsFalse(referee.ContinueFrom(double.NaN));
+            Assert.IsFalse(referee.ContinueFrom(-1d));
+            Assert.IsTrue(referee.ContinueFrom(2d), "back to beat 4 (half a second a beat)");
+            Assert.AreEqual(FightEnd.None, referee.Score.End);
+            Assert.AreEqual(FightScore.HeroHalfHearts, referee.Score.HeroLife);
+            Assert.IsTrue(referee.Landed(0), "before the bar: decided already");
+            Assert.IsFalse(referee.Landed(1), "from the bar: pending again");
+            for (int i = 0; i <= 40; i++)
+            {
+                referee.Update(2d + i / 20d);
+            }
+
+            Assert.IsTrue(referee.Landed(1), "an unanswered strike lands again");
+            Assert.Less(referee.Score.HeroLife, FightScore.HeroHalfHearts);
+            Assert.AreEqual(FightEnd.None, referee.Score.End, "the fight goes on");
+        }
+
         [Test]
         public void TheStarsFollowTheEnd()
         {

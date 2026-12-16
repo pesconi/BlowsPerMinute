@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using JungleDegree.StudioCast;
 using JungleDegree.StudioCast.Editor;
+using JungleDegree.StudioKit.Ads;
 using JungleDegree.StudioKit.DeviceRun;
 using JungleDegree.StudioKit.Editor;
 using JungleDegree.StudioKit.RhythmAudio;
@@ -130,13 +131,15 @@ namespace JungleDegree.BlowsPerMinute.Editor
             var input = new GameObject("Gestures", typeof(GestureInput));
             var deviceRun = new GameObject("Device Run", typeof(DeviceRunRecorder)); // the farm's measure; off on a normal launch
 
+            AdsFlow adsFlow = Ads(beat);
+
             var director = new GameObject("Fight", typeof(FightDirector));
             var fight = director.GetComponent<FightDirector>();
             Set(fight, ("beat", beat), ("gestures", input.GetComponent<GestureInput>()), ("hands", hands),
                 ("bag", bag), ("lights", lights), ("crowd", crowd), ("trailView", screens.Trail), ("flash", flash), ("eyeCamera", eyeCamera),
                 ("wideCamera", wideCamera), ("hud", screens.Hud), ("result", screens.Result), ("guide", screens.Guide),
                 ("uiInput", screens.UiInput), ("warmUpSong", warmUpSong),
-                ("deviceRun", deviceRun.GetComponent<DeviceRunRecorder>()));
+                ("deviceRun", deviceRun.GetComponent<DeviceRunRecorder>()), ("ads", adsFlow));
             SetSounds(fight, sounds);
             var fighters = new SerializedObject(fight);
             Fill(fighters.FindProperty("roster"), roster);
@@ -146,6 +149,31 @@ namespace JungleDegree.BlowsPerMinute.Editor
 
             EditorSceneManager.SaveScene(scene, ProjectSetup.ScenePath);
             AssetDatabase.SaveAssets();
+        }
+
+        // ---- ads (L.7) ----------------------------------------------------------------------------------------------------
+        // The ad units asset stays empty on purpose: empty means Google's public test units, so no AdMob unit id of ours (real
+        // or another game's) is ever in the build. The real ids come with the store release, from the user's own account.
+        private const string AdUnitsPath = SongImport.DataFolder + "/AdUnits.asset";
+
+        private static AdsFlow Ads(StageBeat beat)
+        {
+            ProjectSetup.EnsureFolder(SongImport.DataFolder);
+            var units = AssetDatabase.LoadAssetAtPath<AdUnitSettings>(AdUnitsPath);
+            if (units == null)
+            {
+                units = ScriptableObject.CreateInstance<AdUnitSettings>();
+                AssetDatabase.CreateAsset(units, AdUnitsPath);
+            }
+
+            var go = new GameObject("Ads", typeof(RewardedAdService), typeof(InterstitialAdService), typeof(AdsFlow));
+            var rewarded = go.GetComponent<RewardedAdService>();
+            var interstitial = go.GetComponent<InterstitialAdService>();
+            var flow = go.GetComponent<AdsFlow>();
+            Set(rewarded, ("units", units));
+            Set(interstitial, ("units", units));
+            Set(flow, ("beat", beat), ("rewarded", rewarded), ("interstitial", interstitial));
+            return flow;
         }
 
         // ---- sound --------------------------------------------------------------------------------------------------------

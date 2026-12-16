@@ -395,6 +395,38 @@ namespace JungleDegree.BlowsPerMinute
             pauseBegun = pauseEnded = endNoted = false;
         }
 
+        /// <summary>
+        /// The continue after a defeat (L.7): the hero is back at full life and the fight goes on from
+        /// <paramref name="songSeconds"/> (the start of the bar the music comes back from). The strikes from there on are
+        /// pending again; what was decided before stays. False (nothing changes) when the fight did not end in a defeat.
+        /// </summary>
+        public bool ContinueFrom(double songSeconds)
+        {
+            if (Score.End != FightEnd.Defeat || double.IsNaN(songSeconds) || songSeconds < 0d)
+            {
+                return false;
+            }
+
+            Score.Revive();
+            judge.Restart(songSeconds);
+            int first = map.FirstAtOrAfter(songSeconds);
+            for (int i = first; i < outcomes.Length; i++)
+            {
+                outcomes[i] = Outcome.Pending;
+                verdicts[i] = HitVerdict.None;
+            }
+
+            Array.Clear(furyUsed, 0, furyUsed.Length);
+            Array.Clear(furyBlows, 0, furyBlows.Length);
+            applyNext = first;
+            counterHead = counterCount = 0;
+            endNoted = false;
+            double beat = songSeconds / secondsPerBeat;
+            pauseBegun = pauseEndBeat > pauseFirstBeat && beat >= pauseFirstBeat;
+            pauseEnded = beat >= pauseEndBeat;
+            return true;
+        }
+
         /// <summary>How far from a strike a touch that counted for nothing is still told why, beats.</summary>
         public const double UncountedReachBeats = 1d;
 

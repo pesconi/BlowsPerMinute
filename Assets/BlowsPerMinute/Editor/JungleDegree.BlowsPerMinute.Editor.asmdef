@@ -7,6 +7,7 @@
         "Unity.RenderPipelines.Core.Runtime",
         "JungleDegree.StudioKit.Editor",
         "JungleDegree.StudioKit.Rhythm",
+        "JungleDegree.StudioKit.Ads",
         "JungleDegree.StudioKit.RhythmAudio",
         "JungleDegree.StudioKit.Toon",
         "JungleDegree.StudioKit.UI",

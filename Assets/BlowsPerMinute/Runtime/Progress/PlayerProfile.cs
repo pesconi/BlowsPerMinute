@@ -106,6 +106,17 @@ namespace JungleDegree.BlowsPerMinute
             return new FightPayout(coins, stars, won, Fights.UnlockedCount > before, FrontierRung);
         }
 
+        /// <summary>
+        /// The rewarded ad's doubling after the payout was already written (L.7): the fight's coins once more, never more
+        /// than the purse holds. Returns what was added.
+        /// </summary>
+        public int AddDoubling(FightPayout paid)
+        {
+            int added = Math.Max(0, Math.Min(paid.Coins, MaxCoins - Coins));
+            Coins += added;
+            return added;
+        }
+
         public BuyResult TryBuy(ShopKind kind, int item)
         {
             ShopItem[] items = ShopCatalog.Of(kind);

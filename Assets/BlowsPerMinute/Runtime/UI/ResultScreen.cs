@@ -24,12 +24,19 @@ namespace JungleDegree.BlowsPerMinute
         [SerializeField] private Button fightButton;
         [SerializeField] private Button warmUpButton;
         [SerializeField] private Button opponentButton;
+        [Tooltip("The rewarded ad's continue after a defeat (L.7): shown only when an ad is loaded and the fight still has it.")]
+        [SerializeField] private Button continueButton;
+        [Tooltip("The rewarded ad's doubling of the coins (L.7): shown only on a win paid to the player, with an ad loaded.")]
+        [SerializeField] private Button doubleButton;
+        [Tooltip("The privacy options (UMP): shown only where the player's region asks for it.")]
+        [SerializeField] private Button privacyButton;
         [SerializeField] private Color starOn = Color.yellow;
         [SerializeField] private Color starOff = Color.gray;
         [Tooltip("The tallest bar (canvas units).")]
         [SerializeField] private float barHeight = 220f;
 
         private bool ready;
+        private string countsText = string.Empty;
 
         public event Action FightAgain;
 
@@ -37,12 +44,19 @@ namespace JungleDegree.BlowsPerMinute
 
         public event Action OpponentChange;
 
+        public event Action ContinueRequested;
+
+        public event Action DoubleRequested;
+
+        public event Action PrivacyRequested;
+
         public bool IsShowing => page != null && page.activeSelf;
 
         private void Awake()
         {
             ready = page != null && title != null && stars.Length == 3 && counts != null && bars.Length > 0 && timing != null
-                && fightButton != null && warmUpButton != null && opponentButton != null;
+                && fightButton != null && warmUpButton != null && opponentButton != null && continueButton != null && doubleButton != null
+                && privacyButton != null;
             if (!ready)
             {
                 Debug.LogError("[Fight] result screen: missing pieces", this);
@@ -53,7 +67,32 @@ namespace JungleDegree.BlowsPerMinute
             fightButton.onClick.AddListener(() => FightAgain?.Invoke());
             warmUpButton.onClick.AddListener(() => WarmUpAgain?.Invoke());
             opponentButton.onClick.AddListener(() => OpponentChange?.Invoke());
+            continueButton.onClick.AddListener(() => ContinueRequested?.Invoke());
+            doubleButton.onClick.AddListener(() => DoubleRequested?.Invoke());
+            privacyButton.onClick.AddListener(() => PrivacyRequested?.Invoke());
             page.SetActive(false);
+        }
+
+        /// <summary>Which of the ad buttons the result offers (the director decides from the ads flow and the fight).</summary>
+        public void SetOffers(bool offerContinue, bool offerDouble, bool offerPrivacy)
+        {
+            if (!ready)
+            {
+                return;
+            }
+
+            continueButton.gameObject.SetActive(offerContinue);
+            doubleButton.gameObject.SetActive(offerDouble);
+            privacyButton.gameObject.SetActive(offerPrivacy);
+        }
+
+        /// <summary>Writes the payout line again (the doubling changed it).</summary>
+        public void SetPayout(string payout)
+        {
+            if (ready)
+            {
+                counts.text = countsText + (payout.Length == 0 ? string.Empty : "\n" + payout);
+            }
         }
 
         public void ShowOpponent(string opponentName)
@@ -91,6 +130,7 @@ namespace JungleDegree.BlowsPerMinute
             CultureInfo invariant = CultureInfo.InvariantCulture;
             counts.text = string.Format(invariant, "Defesas {0} ({1} perfeitas)\nGolpes levados {2}\nContra-ataques {3}   Fúria {4}",
                 score.Defences, score.PerfectDefences, score.StrikesTaken, score.Counters, score.FuryBlows);
+            countsText = counts.text;
             counts.text += payout.Length == 0 ? string.Empty : "\n" + payout;
 
             ErrorHistogram histogram = referee.Histogram;

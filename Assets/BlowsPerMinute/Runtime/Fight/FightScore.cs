@@ -175,6 +175,21 @@ namespace JungleDegree.BlowsPerMinute
             OpponentStamina = Math.Max(0, OpponentStamina - cost);
         }
 
+        /// <summary>
+        /// The rewarded ad's continue (L.7): a defeat is undone and the hero is back at full life; everything else the
+        /// fight counted stays. Nothing changes for a fight that did not end in a defeat.
+        /// </summary>
+        public void Revive()
+        {
+            if (End != FightEnd.Defeat)
+            {
+                return;
+            }
+
+            HeroLife = HeroHalfHearts;
+            End = FightEnd.None;
+        }
+
         /// <summary>A strike landed on the hero; returns the half hearts it took.</summary>
         public int Take()
         {

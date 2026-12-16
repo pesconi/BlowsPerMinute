@@ -98,6 +98,8 @@ namespace JungleDegree.BlowsPerMinute
         [SerializeField] private StageMoment moment = StageMoment.Live;
         [Tooltip("The kit's device-run recorder: when the farm opens the app with its extras, one fight plays by itself and is measured.")]
         [SerializeField] private DeviceRunRecorder deviceRun;
+        [Tooltip("The rewarded ad's continue and doubling and the interstitial between fights (L.7); empty: no ads.")]
+        [SerializeField] private AdsFlow ads;
         [Tooltip("The opponent the farm fights (its definition's name): the farm cannot pass launch arguments, and the boss is the heaviest fight.")]
         [SerializeField] private string deviceRunOpponent = "Rei";
 
@@ -119,6 +121,10 @@ namespace JungleDegree.BlowsPerMinute
         private BeatMap map;
         private int[] hudParts;
         private Phase phase;
+        private bool defeatHeld;
+        private double defeatBeat;
+        private FightPayout lastPaid;
+        private string lastPayoutText = string.Empty;
         private bool autoplay;
         private bool farmRun;
         private int autoNext;
@@ -174,9 +180,12 @@ namespace JungleDegree.BlowsPerMinute
             int warmUpBeats = warmUpSong.Bars * warmUpSong.BeatsPerBar - WarmUpFirstBeat;
             warmUpTrail = BeatTrail.Taps(WarmUpFirstBeat, Math.Max(warmUpBeats, 0));
             flashScale = flash.transform.localScale;
-            result.FightAgain += StartFight;
-            result.WarmUpAgain += RedoWarmUp;
-            result.OpponentChange += NextOpponent;
+            result.FightAgain += FightAgainRequested;
+            result.WarmUpAgain += WarmUpAgainRequested;
+            result.OpponentChange += OpponentChangeRequested;
+            result.ContinueRequested += ContinueRequested;
+            result.DoubleRequested += DoubleRequested;
+            result.PrivacyRequested += PrivacyRequested;
             guide.Started += StartRound;
             guide.Retried += StartRound;
             guide.FightChosen += ChooseFight;
@@ -285,9 +294,12 @@ namespace JungleDegree.BlowsPerMinute
         {
             if (result != null)
             {
-                result.FightAgain -= StartFight;
-                result.WarmUpAgain -= RedoWarmUp;
-                result.OpponentChange -= NextOpponent;
+                result.FightAgain -= FightAgainRequested;
+                result.WarmUpAgain -= WarmUpAgainRequested;
+                result.OpponentChange -= OpponentChangeRequested;
+                result.ContinueRequested -= ContinueRequested;
+                result.DoubleRequested -= DoubleRequested;
+                result.PrivacyRequested -= PrivacyRequested;
             }
 
             if (guide != null)
@@ -389,6 +401,12 @@ namespace JungleDegree.BlowsPerMinute
             phase = Phase.Fight;
             phaseSince = Now;
             frozen = false;
+            defeatHeld = false;
+            if (!autoplay && ads != null)
+            {
+                ads.FightStarted(song.SongName, rung);
+            }
+
             referee.Restart();
             motion.Clear();
             autoNext = 0;
@@ -436,25 +454,179 @@ namespace JungleDegree.BlowsPerMinute
             }
 
             FightLog.Write(FightLog.Line(DateTime.UtcNow, song.SongName, referee, stars, profile, lastRecentreMs));
-            string payout = string.Empty;
-            if (!autoplay)
+            // A defeat that may be continued (L.7) is paid only when the player gives it up (SettleDefeat).
+            defeatHeld = defeatHeld && ads != null && ads.ContinueReady;
+            if (!defeatHeld && beat.IsHeld)
             {
-                // The autoplay's fights (captures, the farm) are not the player's: they pay nothing and open nothing.
-                FightPayout paid = save.Record(rung, score, map.EventCount, false);
-                ProfileStore.Save(save);
-                payout = GuideWords.Payout(paid, save.Coins);
+                beat.Freeze(defeatBeat); // the ad went away meanwhile: the held song stops for good
             }
 
+            lastPaid = default;
+            lastPayoutText = defeatHeld ? string.Empty : Settle(score, stars);
             hud.ShowPlates(false);
             uiInput.SetActive(true);
             DrawStage(false);
-            result.Show(referee, stars, profile.LatencyMs(profile.Current), payout);
-            beat.PlayNow(score.End == FightEnd.Defeat ? sounds.defeat : sounds.victory);
+            result.Show(referee, stars, profile.LatencyMs(profile.Current), lastPayoutText);
+            RefreshOffers();
+            if (!defeatHeld)
+            {
+                beat.PlayNow(score.End == FightEnd.Defeat ? sounds.defeat : sounds.victory);
+            }
+
             if (farmRun)
             {
                 farmRun = false; // one fight per run: the result screen stays, the measure ends here
                 deviceRun.Finish();
             }
+        }
+
+        // The fight is over for good: what it paid (the player's own fights only; the autoplay's captures and the farm pay
+        // nothing and open nothing) and what the measure notes. Returns the coin line.
+        private string Settle(FightScore score, int stars)
+        {
+            if (autoplay)
+            {
+                return string.Empty;
+            }
+
+            lastPaid = save.Record(rung, score, map.EventCount, false);
+            ProfileStore.Save(save);
+            if (ads != null)
+            {
+                ads.FightEnded(song.SongName, rung, score.End != FightEnd.Defeat);
+            }
+
+            return GuideWords.Payout(lastPaid, save.Coins);
+        }
+
+        // The player gave the held defeat up (any button but the continue): it is paid now and the music stops for good.
+        private void SettleDefeat()
+        {
+            if (!defeatHeld)
+            {
+                return;
+            }
+
+            defeatHeld = false;
+            beat.Freeze(defeatBeat);
+            Settle(referee.Score, referee.Score.Stars(map.EventCount));
+        }
+
+        private void RefreshOffers()
+        {
+            bool paid = !autoplay && !defeatHeld && lastPaid.Coins > 0;
+            result.SetOffers(defeatHeld && ads != null && ads.ContinueReady, paid && ads != null && ads.DoubleReady,
+                ads != null && ads.PrivacyOptionsRequired);
+            if (defeatHeld)
+            {
+                ads.Offered(AdsFlow.ContinuePlacement);
+            }
+            else if (paid && ads != null && ads.DoubleReady)
+            {
+                ads.Offered(AdsFlow.DoublePlacement);
+            }
+        }
+
+        private void FightAgainRequested()
+        {
+            SettleDefeat();
+            if (ads == null || autoplay)
+            {
+                StartFight();
+                return;
+            }
+
+            ads.ShowBetweenFights(StartFight); // between fights, never over the music; it always calls back
+        }
+
+        private void WarmUpAgainRequested()
+        {
+            SettleDefeat();
+            RedoWarmUp();
+        }
+
+        private void OpponentChangeRequested()
+        {
+            SettleDefeat();
+            NextOpponent();
+        }
+
+        private void ContinueRequested()
+        {
+            if (!defeatHeld || ads == null)
+            {
+                return;
+            }
+
+            ads.Ask(AdsFlow.ContinuePlacement, earned =>
+            {
+                if (!earned || !defeatHeld)
+                {
+                    RefreshOffers();
+                    return;
+                }
+
+                ResumeFight();
+            });
+        }
+
+        // The ad was watched: the hero is back at full life and the music comes back from the start of the bar it stopped in,
+        // after its lead, with the strikes from there pending again (the part's count-in is that lead).
+        private void ResumeFight()
+        {
+            double from = beat.HeldBarStartSeconds;
+            if (double.IsNaN(from) || !referee.ContinueFrom(from))
+            {
+                defeatHeld = false;
+                beat.Freeze(defeatBeat);
+                Settle(referee.Score, referee.Score.Stars(map.EventCount));
+                RefreshOffers();
+                return;
+            }
+
+            defeatHeld = false;
+            phase = Phase.Fight;
+            phaseSince = Now;
+            frozen = false;
+            motion.Clear();
+            autoNext = map.FirstAtOrAfter(from);
+            furyNext = Math.Max(2 * referee.PauseFirstBeat, (int)Math.Ceiling(2d * from / referee.SecondsPerBeat));
+            lastWindEvent = -1;
+            cueNext = 0;
+            gongScheduled = false;
+            openTouch.Clear();
+            ShowFighters(true);
+            uiInput.SetActive(false);
+            result.Hide();
+            hud.ShowPlates(true);
+            beat.Continue();
+        }
+
+        private void DoubleRequested()
+        {
+            if (ads == null || defeatHeld || lastPaid.Coins <= 0)
+            {
+                return;
+            }
+
+            ads.Ask(AdsFlow.DoublePlacement, earned =>
+            {
+                if (earned)
+                {
+                    int added = save.AddDoubling(lastPaid);
+                    ProfileStore.Save(save);
+                    lastPaid = default; // doubled once
+                    lastPayoutText += "\nDOBRO: +" + added + " moedas (total " + save.Coins + ")";
+                    result.SetPayout(lastPayoutText);
+                }
+
+                RefreshOffers();
+            });
+        }
+
+        private void PrivacyRequested()
+        {
+            ads?.ShowPrivacyOptions();
         }
 
         // Behind the result card the eye only clears to its background color: the stage under the veil costs the GPU
@@ -831,7 +1003,16 @@ namespace JungleDegree.BlowsPerMinute
                     }
                     else if (referee.Score.End == FightEnd.Defeat)
                     {
-                        beat.Freeze(songBeat);
+                        defeatBeat = songBeat;
+                        if (!autoplay && ads != null && ads.ContinueReady)
+                        {
+                            defeatHeld = true;
+                            beat.Hold(songBeat); // held, not stopped: the continue brings it back from the start of the bar
+                        }
+                        else
+                        {
+                            beat.Freeze(songBeat);
+                        }
                     }
 
                     break;

@@ -93,6 +93,25 @@ namespace JungleDegree.BlowsPerMinute.Tests
         }
 
         [Test]
+        public void TheDoublingAddsTheFightsCoinsOnceMoreAndNeverPastThePurse()
+        {
+            var profile = new PlayerProfile();
+            FightPayout paid = profile.Record(0, Knockout(), 10, false);
+            int before = profile.Coins;
+            Assert.AreEqual(paid.Coins, profile.AddDoubling(paid));
+            Assert.AreEqual(before + paid.Coins, profile.Coins);
+            while (profile.Coins < PlayerProfile.MaxCoins - paid.Coins / 2)
+            {
+                profile.AddDoubling(paid);
+            }
+
+            int room = PlayerProfile.MaxCoins - profile.Coins;
+            Assert.AreEqual(room, profile.AddDoubling(paid), "the purse is capped");
+            Assert.AreEqual(PlayerProfile.MaxCoins, profile.Coins);
+            Assert.AreEqual(0, profile.AddDoubling(default));
+        }
+
+        [Test]
         public void ABuyNeedsTheCoinsAndHappensOnce()
         {
             var profile = new PlayerProfile();

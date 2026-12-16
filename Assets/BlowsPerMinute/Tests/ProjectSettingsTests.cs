@@ -19,6 +19,28 @@ namespace JungleDegree.BlowsPerMinute.Tests
             Assert.That(PlayerSettings.productName, Is.EqualTo(GameIdentity.ProductName));
         }
 
+        // L.7: the only AdMob ids the game's own files may hold are Google's public test ones (an own unit id comes with the
+        // store release, from the user's account, never from this repository).
+        [Test]
+        public void TheGameHoldsNoAdMobIdButGooglesTestOnes()
+        {
+            var adId = new Regex(@"ca-app-pub-(\d{16})");
+            foreach (string guid in AssetDatabase.FindAssets(string.Empty, new[] { "Assets/BlowsPerMinute", "Assets/GoogleMobileAds" }))
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guid);
+                if (!(path.EndsWith(".asset") || path.EndsWith(".cs") || path.EndsWith(".unity") || path.EndsWith(".json"))
+                    || path.EndsWith("ProjectSettingsTests.cs"))
+                {
+                    continue;
+                }
+
+                foreach (Match found in adId.Matches(System.IO.File.ReadAllText(path)))
+                {
+                    Assert.That(found.Groups[1].Value, Is.EqualTo("3940256099942544"), path + " holds an AdMob id that is not Google's test one");
+                }
+            }
+        }
+
         [Test]
         public void AndroidPortraitArm64WithIl2Cpp()
         {
