@@ -125,11 +125,12 @@ namespace JungleDegree.BlowsPerMinute
 
         /// <summary>
         /// Draws the trail at <paramref name="songBeat"/> (the picture's beat); <paramref name="pulse"/> (0..1) is the beat's
-        /// pulse, swelling the target. Only the notes from <paramref name="fromBeat"/> up to <paramref name="untilBeat"/> are drawn
-        /// (the fury's stretch of the song's beats); <paramref name="wanted"/> leaves out the notes it refuses (<see cref="BeatTrail.Collect"/>).
+        /// pulse, swelling the target. <paramref name="wanted"/> leaves out the notes it refuses (<see cref="BeatTrail.Collect"/>).
+        /// <paramref name="blows"/> (when given) adds the fury's blows from <paramref name="blowsFrom"/> up to <paramref name="blowsUntil"/>
+        /// to the same trail: they are seen coming in while the last strikes leave it, and the other way round (T51).
         /// </summary>
         public void Show(BeatTrail trail, double songBeat, int beatsPerBar, float pulse,
-            double fromBeat = double.NegativeInfinity, double untilBeat = double.PositiveInfinity, Func<int, bool> wanted = null)
+            Func<int, bool> wanted = null, BeatTrail blows = null, double blowsFrom = 0d, double blowsUntil = 0d)
         {
             if (!ready)
             {
@@ -152,7 +153,12 @@ namespace JungleDegree.BlowsPerMinute
             targetRect.localScale = new Vector3(swell, swell, 1f);
             ShowLights(BeatTrail.LightAt(songBeat, beatsPerBar));
 
-            int count = trail.Collect(songBeat, collected, fromBeat, untilBeat, wanted);
+            int count = trail.Collect(songBeat, collected, wanted: wanted);
+            if (blows != null)
+            {
+                count = blows.Collect(songBeat, collected, blowsFrom, blowsUntil, start: count);
+            }
+
             float goodBeats = windowGood.sizeDelta.x * 0.5f / pixelsPerBeat;
             for (int i = 0; i < count; i++)
             {

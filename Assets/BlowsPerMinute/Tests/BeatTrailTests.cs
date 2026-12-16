@@ -118,7 +118,7 @@ namespace JungleDegree.BlowsPerMinute.Tests
             Assert.Throws<System.ArgumentException>(() => new BeatTrail(new[] { 1d }, new[] { StrikeSign.None }));
             Assert.Throws<System.ArgumentException>(() => new BeatTrail(new[] { 1d, 2d }, new[] { StrikeSign.Tap }));
         }
-    
+
         [Test]
         public void TheFuryShowsOnlyTheBeatsOfItsOwnStretchOnTheTrailOfTheWholeSong()
         {
@@ -131,5 +131,30 @@ namespace JungleDegree.BlowsPerMinute.Tests
             Assert.AreEqual(2, taps.Collect(5d, notes, 8d, 12d), "beats 8 and 9 are the ones within the four beats ahead");
             Assert.AreEqual(3f, notes[0].Offset, 1e-6);
         }
-}
+
+        [Test]
+        public void TheFurysBlowsComeInBehindTheLastStrikesAndAreNotTiedToThem()
+        {
+            BeatTrail trail = Trail();
+            var notes = new TrailNote[BeatTrail.Capacity];
+            double at = 0d;
+            int strikes;
+            while ((strikes = trail.Collect(at, notes)) == 0)
+            {
+                at += 1d;
+            }
+
+            float last = notes[strikes - 1].Offset;
+            double fury = System.Math.Ceiling(at + last);
+            int count = BeatTrail.Taps(0, 200).Collect(at, notes, fury, fury + 8d, null, strikes);
+            Assert.Greater(count, strikes);
+            Assert.AreEqual(last, notes[strikes - 1].Offset, "the strikes stay");
+            Assert.AreEqual(StrikeLink.None, notes[strikes - 1].LinkNext);
+            for (int i = strikes; i < count; i++)
+            {
+                Assert.AreEqual(StrikeSign.Tap, notes[i].Sign);
+                Assert.AreEqual(fury + (i - strikes) - at, notes[i].Offset, 1e-4d);
+            }
+        }
+    }
 }

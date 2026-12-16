@@ -170,3 +170,5 @@ MonoBehaviour:
   furyTightMs: 60
   furyMaxBlowsPerBeat: 4
   furyExhaustion: 6
+  slumpBeats: 4
+  recoveryBeats: 4

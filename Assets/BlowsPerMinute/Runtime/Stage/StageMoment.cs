@@ -7,9 +7,10 @@ namespace JungleDegree.BlowsPerMinute
     /// The fixed shots the captures stop on (the same framing from delivery to delivery), each a beat of the first fight
     /// played by the autoplay (or of the warm-up): the guard before the first strike, the opponent's wind-up, the parry on
     /// the hit, the counter on the next beat, the dodge of the first hook, the first strike taken (the autoplay lets it
-    /// through), the lethargy of the pause, the result screen, the warm-up on the bag and the ring seen wide; since L.4a
+    /// through), the opponent open as the fury begins, the result screen, the warm-up on the bag and the ring seen wide; since L.4a
     /// also the new strike's card before the first jab, the first hook's wind-up with its card and its arrow, the opponent
-    /// damaged before the pause and the fury in it. Live is the game as the player gets it.
+    /// with all its damage and the fury's blows; since L.7f the rest of the cycle: the exhaustion, the recovery and the return
+    /// to the attack. Live is the game as the player gets it.
     /// </summary>
     public enum StageMoment
     {
@@ -35,6 +36,9 @@ namespace JungleDegree.BlowsPerMinute
         Menu,
         Settings,
         Shop,
+        Exhaustion,
+        Recovery,
+        Return,
     }
 
     public static class StageMoments
@@ -46,19 +50,21 @@ namespace JungleDegree.BlowsPerMinute
         {
             "ao-vivo", "guarda", "preparo", "aparada", "contra", "esquiva", "golpe", "letargia", "resultado", "aquecimento", "ringue",
             "cartao", "sinal-esquiva", "dano", "furia", "ensaio", "ensaio-esquiva", "explicacao",
-            "regras", "menu", "ajustes", "loja",
+            "regras", "menu", "ajustes", "loja", "exaustao", "recuperacao", "volta",
         };
 
         // The song beat each moment stops on (RapRebite, with the structure of the first track since L.4b: bar 2, beats 8 to 11, rehearses the first phrase;
-        // its first strike, a jab, on beat 12; the first hook, from the left, on beat 22; the pause on beats 72 to 87; the
+        // its first strike, a jab, on beat 12; the first hook, from the left, on beat 22; the
         // warm-up's taps from beat 4). The counter and the hit stop when their words have popped; the hit's strike lands
         // when its window closes (a quarter beat late). The result has no beat: it waits for the end of the fight. The card
-        // of the jab shows from beat 6, the hook's from beat 16 (its wind-up from 21); the perfect fight has brought Rebite
-        // under 35% of its life by beat 70 and the fury beats from 72. The rehearsal stops on its first cue (beat 8, the
+        // of the jab shows from beat 6, the hook's from beat 16 (its wind-up from 21). The cycle of the
+        // perfect fight (L.7f, measured by the fight's robot): the stamina ends on beat 56, the fury goes from 60 to 76, Rebite
+        // is under 35% of its life by beat 64 and knocked out before the fury ends, so the shots after it spare the opponent
+        // (the recovery goes from 76 to 80). The rehearsal stops on its first cue (beat 8, the
         // fist lit) (the first cue); the dodge's rehearsal (L.4c) on beat 18, the cue of the hook on 22.
         // The guide's pages (L.4d) are pages, not beats.
         private static readonly double[] Beats =
-            { -1d, 5.5d, 11.5d, 12.05d, 13.2d, 22.05d, 12.45d, 75.5d, -1d, 8.05d, 4d, 6.5d, 21.6d, 70.5d, 78.1d, 8d, 18.2d, -1d, -1d, -1d, -1d, -1d };
+            { -1d, 5.5d, 11.5d, 12.05d, 13.2d, 22.05d, 12.45d, 60.5d, -1d, 8.05d, 4d, 6.5d, 21.6d, 70.5d, 66.1d, 8d, 18.2d, -1d, -1d, -1d, -1d, -1d, 58d, 78d, 84d };
 
         /// <summary>The name of a moment (as the captures and the argument call it).</summary>
         public static string NameOf(StageMoment moment) => Names[(int)moment];
@@ -68,6 +74,9 @@ namespace JungleDegree.BlowsPerMinute
 
         /// <summary>True for the moments taken in the warm-up rather than the fight.</summary>
         public static bool InWarmUp(StageMoment moment) => moment == StageMoment.WarmUp;
+
+        /// <summary>True for the moments after a fury: the autoplay does not hit in it, or there would be no fight left.</summary>
+        public static bool SparesTheOpponent(StageMoment moment) => moment == StageMoment.Recovery || moment == StageMoment.Return;
 
         /// <summary>The moment named <paramref name="name"/>; false (and Live) for anything else.</summary>
         public static bool TryParse(string name, out StageMoment moment)

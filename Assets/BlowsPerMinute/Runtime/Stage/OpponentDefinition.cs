@@ -167,6 +167,11 @@ namespace JungleDegree.BlowsPerMinute
         [Tooltip("Life it loses when its fury ends, whatever the player did: bounds a fight that only defends (T46).")]
         [SerializeField, Range(1, 100)] private int furyExhaustion = FightTuning.DefaultFuryExhaustion;
 
+        [Tooltip("Beats it takes to fall from its guard into the fury (T51): time to read the blows coming up the trail.")]
+        [SerializeField, Range(1, FightTuning.MaxTransitionBeats)] private int slumpBeats = FightTuning.DefaultSlumpBeats;
+        [Tooltip("Beats it takes to get its breath back after the fury, before the first warning of a strike (T51).")]
+        [SerializeField, Range(1, FightTuning.MaxTransitionBeats)] private int recoveryBeats = FightTuning.DefaultRecoveryBeats;
+
         public string DisplayName => displayName;
         public Color EyeIdle => eyeIdle;
         public Color EyeHot => eyeHot;
@@ -210,7 +215,8 @@ namespace JungleDegree.BlowsPerMinute
 
         /// <summary>The fight's numbers, for the referee (pure logic).</summary>
         public FightTuning Tuning => new FightTuning(strikeDamage, life, stamina, staminaPerDodge, staminaPerParry, counterDamage,
-            counterDamagePerfect, furyDamage, furyDamagePerfect, furyTightMs, furyMaxBlowsPerBeat, furyExhaustion);
+            counterDamagePerfect, furyDamage, furyDamagePerfect, furyTightMs, furyMaxBlowsPerBeat, furyExhaustion,
+            slumpBeats, recoveryBeats);
 
         /// <summary>Fills the look (the Editor's builder; nothing calls it at run time).</summary>
         public void SetLook(string name, string[] pieces, Pose[] posesInOrder, DamageStage[] damage)

@@ -38,10 +38,16 @@ namespace JungleDegree.BlowsPerMinute.Editor
         public static readonly Vector3 WidePosition = new Vector3(-2.2f, 2.2f, -3.6f);
         public static readonly Vector3 WideTarget = new Vector3(0f, 0.5f, 1.0f);
         public const float EyeFieldOfView = 62f;
+
+        /// <summary>How far (degrees) the eye looks up on a 9:16 screen, so the tallest opponent's head clears the panels.</summary>
+        public const float EyeShortLift = 4f;
         public const float WideFieldOfView = 40f;
         public const float SheetAspect = 9f / 16f;
 
         public const float OpponentOutline = 0.02f;
+
+        /// <summary>How much of the rehearsing fist's colour ignores the light: bright enough to warn, shaded enough to have volume.</summary>
+        private const float FistGlowEmission = 0.5f;
         public const float RingOutline = 0.01f;
         public const float HandOutline = 0.004f;
 
@@ -277,7 +283,7 @@ namespace JungleDegree.BlowsPerMinute.Editor
             return light;
         }
 
-        private static Camera Camera(string name, float fieldOfView)
+        private static Camera Camera(string name, float fieldOfView, float shortLift = 0f)
         {
             var go = new GameObject(name, typeof(Camera));
             var camera = go.GetComponent<Camera>();
@@ -290,7 +296,7 @@ namespace JungleDegree.BlowsPerMinute.Editor
             camera.allowMSAA = false;
             // The art sheet framed its shots at 9:16 with this vertical angle; phones keep its width (taller shows more).
             var width = go.AddComponent<ConstantWidthCamera>();
-            width.SetHorizontal(ConstantWidthCamera.HorizontalFor(fieldOfView, SheetAspect));
+            width.Set(ConstantWidthCamera.HorizontalFor(fieldOfView, SheetAspect), shortLift);
             return camera;
         }
 
@@ -420,7 +426,8 @@ namespace JungleDegree.BlowsPerMinute.Editor
             Material body = StageArt.Vinyl(id, Color.white, false, 0.15f);
             Material glow = StageArt.Vinyl(id + "Glow", Color.white, true);
             Material eyes = StageArt.Vinyl(id + "Eyes", definition.EyeIdle, true);
-            Material fistGlow = StageArt.Vinyl(id + "FistGlow", AnswerLook.ColorOf(Answer.Parry), true);
+            Material fistGlow = StageArt.Vinyl(id + "FistGlow", AnswerLook.ColorOf(Answer.Parry), false);
+            fistGlow.SetFloat("_ToonEmission", FistGlowEmission); // bright, with the volume of a lit glove
             Material ink = StageArt.Outline(id + "Ink", OpponentOutline);
             var made = new Dictionary<string, Transform>();
             foreach (StageArt.Piece piece in rig.pieces)
@@ -520,7 +527,7 @@ namespace JungleDegree.BlowsPerMinute.Editor
             hero.transform.position = Eyes;
             var head = new GameObject("Head");
             head.transform.SetParent(hero.transform, false);
-            Camera camera = Camera("Eye Camera", EyeFieldOfView);
+            Camera camera = Camera("Eye Camera", EyeFieldOfView, EyeShortLift);
             camera.transform.SetParent(head.transform, false);
             camera.tag = "MainCamera";
 

@@ -77,10 +77,10 @@ namespace JungleDegree.BlowsPerMinute
         /// <summary>A parry's counter landed on the next beat (<see cref="FightNote.Amount"/> life).</summary>
         Counter = 2,
 
-        /// <summary>The opponent's stamina ran out: the fury begins and the strikes of its beats are not thrown.</summary>
+        /// <summary>The player's window opened: every tap is a blow.</summary>
         FuryBegan = 3,
 
-        /// <summary>The fury ended: the opponent is back on its feet with its stamina, less <see cref="FightNote.Amount"/> life of exhaustion.</summary>
+        /// <summary>The fury ended: the opponent gets its breath back, less <see cref="FightNote.Amount"/> life of exhaustion.</summary>
         FuryEnded = 4,
 
         /// <summary>The fight is over: a knock-out or a defeat (<see cref="FightScore.End"/> says which).</summary>
@@ -91,6 +91,12 @@ namespace JungleDegree.BlowsPerMinute
 
         /// <summary>A feint reached its beat after the player fell for it (the strike it opened is the next <see cref="Taken"/>).</summary>
         Bitten = 7,
+
+        /// <summary>The stamina ran out and every strike already warned was thrown: the opponent staggers and its guard falls.</summary>
+        Exhausted = 8,
+
+        /// <summary>The opponent has its breath and its stamina back: it attacks again.</summary>
+        Recovered = 9,
     }
 
     public readonly struct FightNote
@@ -169,8 +175,8 @@ namespace JungleDegree.BlowsPerMinute
     /// at the song time of the touch (the touch-down event, rule 8), each strike's outcome is settled once and takes effect
     /// on its beat (or as soon as it is known, if later): a defence tires the opponent and a parry's counter lands on the
     /// next beat; a wrong answer, an early or late one, or none lets the strike land. When a defence spends the opponent's
-    /// last stamina it falls into a fury for a few beats (data): its strikes are not thrown and every tap is a blow, the big
-    /// ones on the beat. The song loops (<see cref="BeginPass"/>) and only a knock-out or a defeat ends the fight. The errors of every timed touch go to a histogram and a fixed list (the
+    /// last stamina a cycle of the fight is planned on the beats ahead (<see cref="FightFlow"/>, T51): exhaustion, the fury (every
+    /// tap is a blow, the big ones on the beat) and recovery; a strike is thrown only when its whole warning is. The song loops (<see cref="BeginPass"/>) and only a knock-out or a defeat ends the fight. The errors of every timed touch go to a histogram and a fixed list (the
     /// player's mean and spread, the acceptance of the calibration). No allocation after construction.
     /// </summary>
     public sealed class FightReferee
@@ -181,7 +187,7 @@ namespace JungleDegree.BlowsPerMinute
         public const int ErrorCapacity = 2048;
         public const int AnswerCapacity = 4096;
 
-        /// <summary>A fury shorter than this (beats left in the pass) is not started: it waits for the next pass.</summary>
+        /// <summary>The shortest fury a song may give, beats.</summary>
         public const int MinFuryBeats = 2;
 
         /// <summary>Beats of a fury when the song has no pause part to give its length (T46).</summary>
@@ -189,8 +195,6 @@ namespace JungleDegree.BlowsPerMinute
 
         /// <summary>The strike warning a referee built without one assumes (the opponents' default), beats.</summary>
         public const double DefaultWindUpBeats = 1d;
-
-        private const int Unplanned = -2;
 
         /// <summary>The histogram's bins (10 ms) and range (±100 ms): 21 bars on the result screen.</summary>
         public const double HistogramBinSeconds = 0.01d;
@@ -202,7 +206,7 @@ namespace JungleDegree.BlowsPerMinute
             Defended = 1,
             Taken = 2,
 
-            /// <summary>Not thrown: the opponent was in its fury when the strike's beat came.</summary>
+            /// <summary>Not thrown: its warning did not fit in what was left of the attack.</summary>
             Skipped = 3,
         }
 
@@ -226,13 +230,15 @@ namespace JungleDegree.BlowsPerMinute
         private readonly FightNote[] notes = new FightNote[NoteCapacity];
         private readonly double secondsPerBeat;
         private readonly int endBeat;
-        private int furyStartBeat;
-        private double openingQuietBeat;
-        private int furyEndBeat;
-        private readonly double windUpBeats;
-        private readonly double recoveryBeats;
-        private double quietEndBeat;
-        private int furyPlanned = Unplanned;
+        private readonly int loopStartBeat;
+        private readonly int loopBeats;
+        private readonly double[] warnedFrom;
+        private readonly Func<int, bool> thrown;
+        private readonly FightFlow flow = new FightFlow();
+        private double begun;
+        private double passOpening;
+        private double recoveryOpening;
+        private double recoveredOpening;
         private double maxGood;
         private int applyNext;
         private int counterHead;
@@ -248,9 +254,11 @@ namespace JungleDegree.BlowsPerMinute
         /// <param name="furyBeats">Beats a fury lasts (the song's pause part, T46); at least <see cref="MinFuryBeats"/>.</param>
         /// <param name="endBeat">The pass's last beat: the song starts over there (<see cref="PassComplete"/>).</param>
         /// <param name="answerRules">How forgiving the dodges are (default: the side matters, swipes judged at the touch).</param>
-        /// <param name="windUpBeats">The warning before a strike (the opponent's wind-up, 0.25 to 2): the fury waits for a clean beat and ends in calm by it (T49).</param>
+        /// <param name="windUpBeats">The opponent's wind-up (0.25 to 2): a strike's warning when <paramref name="warnedFrom"/> is not given.</param>
+        /// <param name="loopStartBeat">The beat every pass after the first starts on.</param>
+        /// <param name="warnedFrom">The beat each strike's warning begins on (<see cref="RehearsalPlan.WarningStarts"/>); null: its wind-up.</param>
         public FightReferee(BeatMap map, ChartRules rules, FightTuning tuning, int furyBeats, int endBeat,
-            AnswerRules answerRules = default, double windUpBeats = DefaultWindUpBeats)
+            AnswerRules answerRules = default, double windUpBeats = DefaultWindUpBeats, int loopStartBeat = 0, double[] warnedFrom = null)
         {
             this.map = map ?? throw new ArgumentNullException(nameof(map));
             this.rules = rules ?? throw new ArgumentNullException(nameof(rules));
@@ -288,16 +296,29 @@ namespace JungleDegree.BlowsPerMinute
                 throw new ArgumentOutOfRangeException(nameof(windUpBeats), "The wind-up is a quarter of a beat to two.");
             }
 
-            this.windUpBeats = windUpBeats;
-            recoveryBeats = tuning.FuryRecoveryBeats;
+            if (loopStartBeat < 0 || loopStartBeat >= endBeat)
+            {
+                throw new ArgumentOutOfRangeException(nameof(loopStartBeat), "A pass starts before it ends.");
+            }
+
+            this.warnedFrom = warnedFrom ?? FuryPlan.WarningStarts(map, windUpBeats);
+            if (this.warnedFrom.Length != map.EventCount)
+            {
+                throw new ArgumentException("One warning per strike.", nameof(warnedFrom));
+            }
+
+            this.loopStartBeat = loopStartBeat;
+            loopBeats = endBeat - loopStartBeat;
+            thrown = i => outcomes[i] != Outcome.Skipped;
             this.answerRules = answerRules;
 
             Score = new FightScore(tuning);
             Histogram = new ErrorHistogram(HistogramBinSeconds, HistogramRangeSeconds);
             outcomes = new Outcome[map.EventCount];
             verdicts = new HitVerdict[map.EventCount];
-            furyUsed = new bool[2 * furyBeats];
-            furyBlows = new byte[furyBeats];
+            int longestFury = furyBeats + FuryPlan.SlackBeats(furyBeats);
+            furyUsed = new bool[2 * longestFury];
+            furyBlows = new byte[longestFury];
             this.furyBeats = furyBeats;
             furyTight = tuning.FuryTightMs * 0.001d;
             furyMaxBlows = tuning.FuryMaxBlowsPerBeat;
@@ -323,11 +344,14 @@ namespace JungleDegree.BlowsPerMinute
         /// <summary>The pass's last beat.</summary>
         public int EndBeat => endBeat;
 
-        /// <summary>First beat of the fury in course (or of the last one); only meaningful once <see cref="FuryEpisodes"/> is above 0.</summary>
-        public int FuryStartBeat => furyStartBeat;
+        /// <summary>The phases of the fight and the weights of their transitions.</summary>
+        public FightFlow Flow => flow;
 
-        /// <summary>The beat after the fury in course (or after the last one).</summary>
-        public int FuryEndBeat => furyEndBeat;
+        /// <summary>First beat of the fury planned or in course (or of the last one), on this pass's beats.</summary>
+        public int FuryStartBeat => flow.FuryStart;
+
+        /// <summary>The beat after that fury.</summary>
+        public int FuryEndBeat => flow.FuryEnd;
 
         /// <summary>Furies the opponent has fallen into, this fight.</summary>
         public int FuryEpisodes { get; private set; }
@@ -414,17 +438,28 @@ namespace JungleDegree.BlowsPerMinute
 
         public FightKind KindOf(int eventIndex) => (FightKind)map.Kind(eventIndex);
 
-        /// <summary>True inside the beats of the fury in course.</summary>
-        public bool InFury(double beat) => Score.Lethargic && beat >= furyStartBeat && beat < furyEndBeat;
+        /// <summary>True while a tap is a fury blow: from a little before the fury's first beat to as much before its end.</summary>
+        public bool InFury(double beat) => Score.Lethargic && beat >= flow.FuryStart - FightFlow.EarlyBeats
+            && beat < flow.FuryEnd - FightFlow.EarlyBeats;
+
+        /// <summary>True when the strike is not thrown in this pass (its warning does not fit), so it is not warned or drawn either.</summary>
+        public bool HeldBack(int eventIndex) => outcomes[eventIndex] == Outcome.Skipped;
 
         /// <summary>
-        /// True where the opponent throws nothing: the fury itself and the calm after it (T49), and the opening of a pass that
-        /// starts past the first beat (the loop, whose first strike is warned a wind-up ahead), so the stage shows no wind-up, card or cue.
+        /// True when the strike belongs to the first phrase after a transition (the turn of a pass, a resume, a recovery): it is
+        /// warned in full, whatever the opponent's rule leaves out of its phrase (T51; D9 rules the others).
         /// </summary>
-        public bool Silent(double beat) => beat < openingQuietBeat || (beat >= furyStartBeat && beat < quietEndBeat);
+        public bool Opening(int eventIndex) => warnedFrom[eventIndex] == passOpening
+            || warnedFrom[eventIndex] == recoveryOpening || warnedFrom[eventIndex] == recoveredOpening;
 
-        /// <summary>True when the strike was held back by a fury (never thrown, not to be answered).</summary>
-        public bool HeldBack(int eventIndex) => outcomes[eventIndex] == Outcome.Skipped;
+        /// <summary>True when the next pass will throw this strike as far as it is known now: its warning may be scheduled before the turn.</summary>
+        public bool ThrownNextPass(int eventIndex) => warnedFrom[eventIndex] >= loopStartBeat
+            && (!flow.Planned || flow.RecoveryEnd <= warnedFrom[eventIndex] + loopBeats
+                || flow.ExhaustionStart > map.Beat(eventIndex) + loopBeats);
+
+        /// <summary>A warning of this strike was scheduled: whatever comes, the strike is thrown.</summary>
+        public void Commit(int eventIndex, bool nextPass = false) =>
+            begun = Math.Max(begun, warnedFrom[eventIndex] + (nextPass ? loopBeats : 0));
 
         /// <summary>Everything back to the start of a new fight.</summary>
         public void Restart()
@@ -435,41 +470,84 @@ namespace JungleDegree.BlowsPerMinute
             FuryEpisodes = 0;
             Passes = 0;
             endNoted = false;
-            furyStartBeat = furyEndBeat = 0;
-            BeginPass();
+            flow.Reset();
+            begun = double.NegativeInfinity;
+            StartPass(0d, double.NegativeInfinity);
         }
 
         /// <summary>
-        /// The song starts over (the next pass of the same fight): every strike is pending again and what the score, the
-        /// histogram and the log hold stays. Strikes still open from the pass that ended are settled first (<see cref="Update"/>
-        /// does it before it says <see cref="PassComplete"/>).
+        /// The song starts over on the loop's first beat (the next pass of the same fight): every strike is pending again and what
+        /// the score, the histogram and the log hold stays; a cycle that crosses the turn goes on. A strike whose warning
+        /// would start before the pass does is held back, and the first phrase is warned in full. Strikes still open from
+        /// the pass that ended are settled first (<see cref="Update"/> does it before it says <see cref="PassComplete"/>).
         /// </summary>
-        /// <param name="startBeat">
-        /// The beat the pass starts at (T49: a pass after the first goes on in the fight part, with no count-in or intro). The
-        /// strikes before it, and those whose warning would start before it, are held back, so the first one thrown is warned in
-        /// full on the music.
-        /// </param>
-        public void BeginPass(double startBeat = 0d)
+        public void BeginPass()
         {
-            Array.Clear(outcomes, 0, outcomes.Length);
-            Array.Clear(verdicts, 0, verdicts.Length);
-            Array.Clear(furyUsed, 0, furyUsed.Length);
-            Array.Clear(furyBlows, 0, furyBlows.Length);
-            applyNext = counterHead = counterCount = 0;
-            if (startBeat > 0d)
+            flow.Fold(loopBeats);
+            begun -= loopBeats;
+            StartPass(loopStartBeat, loopStartBeat > 0 ? loopStartBeat : double.NegativeInfinity);
+        }
+
+        /// <summary>
+        /// The song goes on from a beat already heard (the end of a pause): what took effect does not happen again and a strike
+        /// whose warning is not heard whole from there is held back.
+        /// </summary>
+        public void Resume(double fromBeat)
+        {
+            for (int i = 0; i < applyNext; i++)
             {
-                while (applyNext < outcomes.Length && map.Beat(applyNext) < startBeat + windUpBeats)
+                if (map.Beat(i) >= fromBeat)
                 {
-                    outcomes[applyNext++] = Outcome.Skipped;
+                    outcomes[i] = Outcome.Skipped;
                 }
             }
 
-            openingQuietBeat = startBeat <= 0d ? 0d : applyNext < map.EventCount ? Math.Max(startBeat, map.Beat(applyNext) - windUpBeats) : startBeat;
+            judge.Restart(fromBeat * secondsPerBeat);
+            Hold(fromBeat);
+            passOpening = FirstWarning(fromBeat);
+        }
+
+        private void StartPass(double startBeat, double warnedSince)
+        {
+            Array.Clear(outcomes, 0, outcomes.Length);
+            Array.Clear(verdicts, 0, verdicts.Length);
+            applyNext = counterHead = counterCount = 0;
             judge.Restart(startBeat * secondsPerBeat);
-            quietEndBeat = 0d;
-            furyPlanned = Unplanned;
+            Hold(warnedSince);
+            passOpening = Passes > 0 ? FirstWarning(warnedSince) : double.NaN;
+            recoveredOpening = double.NaN;
             PassComplete = false;
             Passes++;
+        }
+
+        // A strike is thrown only when its whole warning is: from the beat the song starts on and, when a cycle is planned,
+        // out of the exhaustion, the fury and the recovery.
+        private void Hold(double warnedSince)
+        {
+            for (int i = 0; i < outcomes.Length; i++)
+            {
+                bool cut = flow.Planned && map.Beat(i) >= flow.ExhaustionStart && warnedFrom[i] < flow.RecoveryEnd;
+                if (outcomes[i] == Outcome.Pending && (cut || warnedFrom[i] < warnedSince))
+                {
+                    outcomes[i] = Outcome.Skipped;
+                }
+            }
+
+            recoveryOpening = flow.Planned ? FirstWarning(flow.RecoveryEnd) : double.NaN;
+        }
+
+        private double FirstWarning(double since)
+        {
+            double first = double.NaN;
+            for (int i = 0; i < outcomes.Length; i++)
+            {
+                if (outcomes[i] == Outcome.Pending && warnedFrom[i] >= since && !(warnedFrom[i] >= first))
+                {
+                    first = warnedFrom[i];
+                }
+            }
+
+            return first;
         }
 
         /// <summary>How far from a strike a touch that counted for nothing is still told why, beats.</summary>
@@ -485,6 +563,7 @@ namespace JungleDegree.BlowsPerMinute
 
             bool tap = gesture.Kind == GestureKind.Tap;
             double beat = songSeconds / secondsPerBeat;
+            AdvanceFlow(beat);
             if (tap && InFury(beat))
             {
                 return Logged(FuryTap(songSeconds, beat), FightKind.Straight, true);
@@ -518,6 +597,11 @@ namespace JungleDegree.BlowsPerMinute
         /// <summary>An answer of a kind at a song time (what a gesture of that kind does; the autoplay calls it directly).</summary>
         public FightReply Answer(int kind, double songSeconds)
         {
+            if (!double.IsNaN(songSeconds) && !double.IsInfinity(songSeconds))
+            {
+                AdvanceFlow(songSeconds / secondsPerBeat);
+            }
+
             FightReply reply = Judge(kind, songSeconds);
             return Logged(reply, reply.EventIndex >= 0 ? KindOf(reply.EventIndex) : FightKind.Straight, kind == (int)FightKind.Straight);
         }
@@ -632,7 +716,7 @@ namespace JungleDegree.BlowsPerMinute
 
         /// <summary>
         /// Once per frame with the song time heard now: strikes past their window land, outcomes take effect on their beats,
-        /// counters land, the fury begins (stamina spent) and ends, the pass ends. What happened waits in <see cref="TryTakeNote"/>.
+        /// counters land, the phases follow one another, the pass ends. What happened waits in <see cref="TryTakeNote"/>.
         /// </summary>
         /// <param name="songSeconds">The song time heard now.</param>
         /// <param name="openTouchSeconds">
@@ -677,17 +761,7 @@ namespace JungleDegree.BlowsPerMinute
                 Note(FightNews.Counter, index, verdicts[index], damage);
             }
 
-            if (!Score.IsOver && !Score.Lethargic && Score.OpponentStamina == 0 && beat >= 0d)
-            {
-                TryBeginFury(beat);
-            }
-
-            if (Score.Lethargic && beat >= furyEndBeat)
-            {
-                int tired = Score.EndFury();
-                Note(FightNews.FuryEnded, -1, HitVerdict.None, tired);
-            }
-
+            AdvanceFlow(beat);
             if (Score.IsOver && !endNoted)
             {
                 endNoted = true;
@@ -700,63 +774,53 @@ namespace JungleDegree.BlowsPerMinute
             }
         }
 
-        // The stamina is spent. The fury does not cut a strike the player was already shown (T49): it waits for the first clean
-        // beat of the pass (FuryEntry), where nothing is half said, and begins there; when the pass has none left it waits for
-        // the next one (the stamina stays spent). It lasts as long as the data says or the pass does.
-        private void TryBeginFury(double beat)
+        // The stamina spent plans the cycle at once, on the beats ahead; each phase then takes effect when its beat comes.
+        private void AdvanceFlow(double beat)
         {
-            if (furyPlanned == Unplanned)
+            if (!Score.IsOver && !flow.Planned && Score.OpponentStamina == 0 && beat >= 0d)
             {
-                furyPlanned = FuryEntry.EarliestStart(map, (int)Math.Floor(beat), endBeat, windUpBeats);
+                PlanCycle(beat);
             }
 
-            if (furyPlanned >= 0 && beat >= furyPlanned)
+            while (!Score.IsOver && flow.Advance(beat))
             {
-                BeginFury(furyPlanned);
-                furyPlanned = Unplanned;
+                EnterPhase();
             }
         }
 
-        // The strikes of the fury's beats are not thrown, and neither are the ones that would land right after it: a strike
-        // is held back until its whole wind-up and the calm of the data come after the fury, and so is every strike tied to
-        // one held back (the rest of a sequence), so nothing arrives on the exit and the first strike is warned in full.
-        private void BeginFury(int start)
+        private void PlanCycle(double beat)
         {
-            int end = Math.Min(start + furyBeats, endBeat);
-            furyStartBeat = start;
-            furyEndBeat = end;
-            FuryEpisodes++;
-            Score.BeginFury();
-            Array.Clear(furyUsed, 0, furyUsed.Length);
-            Array.Clear(furyBlows, 0, furyBlows.Length);
-            double calmFrom = end + windUpBeats + recoveryBeats;
-            double lastHeld = double.NegativeInfinity;
-            int i = applyNext;
-            for (; i < outcomes.Length; i++)
+            FightTuning tuning = Score.Tuning;
+            int exhaustion = FuryPlan.EarliestStart(map, warnedFrom, thrown, beat, Math.Max(beat, begun), loopStartBeat, endBeat);
+            int fury = exhaustion + tuning.SlumpBeats;
+            int end = FuryPlan.End(warnedFrom, fury, furyBeats, tuning.RecoveryBeats, loopStartBeat, endBeat);
+            flow.Plan(exhaustion, fury, end, end + tuning.RecoveryBeats);
+            Hold(double.NegativeInfinity);
+        }
+
+        private void EnterPhase()
+        {
+            switch (flow.Phase)
             {
-                double eventBeat = map.Beat(i);
-                if (eventBeat < start)
-                {
-                    continue;
-                }
-
-                bool held = eventBeat < calmFrom || StrikeLinks.Between(eventBeat - lastHeld) != StrikeLink.None
-                    || eventBeat - windUpBeats <= lastHeld;
-                if (!held)
-                {
+                case FightPhase.Exhaustion:
+                    Note(FightNews.Exhausted, -1, HitVerdict.None, 0);
                     break;
-                }
-
-                if (outcomes[i] == Outcome.Pending)
-                {
-                    outcomes[i] = Outcome.Skipped;
-                }
-
-                lastHeld = eventBeat;
+                case FightPhase.Fury:
+                    FuryEpisodes++;
+                    Array.Clear(furyUsed, 0, furyUsed.Length);
+                    Array.Clear(furyBlows, 0, furyBlows.Length);
+                    Score.BeginFury();
+                    Note(FightNews.FuryBegan, -1, HitVerdict.None, FuryEpisodes);
+                    break;
+                case FightPhase.Recovery:
+                    Note(FightNews.FuryEnded, -1, HitVerdict.None, Score.EndFury());
+                    break;
+                default:
+                    recoveredOpening = recoveryOpening; // the next cycle may be planned before this phrase is over
+                    Score.Recover();
+                    Note(FightNews.Recovered, -1, HitVerdict.None, 0);
+                    break;
             }
-
-            quietEndBeat = i < outcomes.Length ? Math.Max(end, map.Beat(i) - windUpBeats) : endBeat;
-            Note(FightNews.FuryBegan, -1, HitVerdict.None, FuryEpisodes);
         }
 
         /// <summary>The oldest thing that happened and was not taken yet.</summary>
@@ -779,7 +843,7 @@ namespace JungleDegree.BlowsPerMinute
             FightKind kind = KindOf(index);
             if (outcomes[index] == Outcome.Skipped)
             {
-                return; // never thrown: the opponent was in its fury
+                return; // never thrown
             }
 
             if (kind == FightKind.Feint)
@@ -876,10 +940,10 @@ namespace JungleDegree.BlowsPerMinute
         {
             long half = (long)Math.Floor(beat * 2d + 0.5d);
             double error = songSeconds - half * 0.5d * secondsPerBeat;
-            long slot = half - 2L * furyStartBeat;
-            long beatSlot = (long)Math.Floor(beat) - furyStartBeat;
+            long slot = half - 2L * flow.FuryStart;
+            long beatSlot = slot >> 1;
             bool inFury = beatSlot >= 0 && beatSlot < furyBlows.Length;
-            if (inFury && slot >= 0 && slot < furyUsed.Length && !furyUsed[slot] && Math.Abs(error) <= furyTight)
+            if (inFury && !furyUsed[slot] && Math.Abs(error) <= furyTight)
             {
                 furyUsed[slot] = true;
                 if (furyBlows[beatSlot] < byte.MaxValue)

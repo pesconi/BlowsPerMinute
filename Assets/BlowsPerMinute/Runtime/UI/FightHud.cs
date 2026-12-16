@@ -8,10 +8,11 @@ namespace JungleDegree.BlowsPerMinute
 {
     /// <summary>
     /// The fight's HUD at play: the hero's hearts (half hearts fill each heart's half), the opponent's life and stamina bars,
-    /// the part of the song (ROUND 1, ROUND 2, PAUSA, FINAL), the hero's face in the portrait, the red edge of a strike
+    /// the part of the fight (ROUND 1, PREPARE!, SOQUE!, EM GUARDA!), the hero's face in the portrait, the red edge of a strike
     /// taken and the words that pop on a defence, a counter or a fury blow (the kit's floating labels). Since L.4a: the card
     /// that presents a new strike the first time it comes, and the fury's whole-screen look (the edge pulsing on the beat,
-    /// "FÚRIA!", a ring that beats where to tap and the line "toque à vontade, na batida vale dobro"). Writes only what changed; the popups'
+    /// "FÚRIA!", a ring that beats where to tap and the line "toque à vontade, na batida vale dobro"), which grows in and
+    /// out with the hero's window (L.7f). Writes only what changed; the popups'
     /// text comes from fixed character buffers and every other text is a constant, so nothing allocates per frame.
     /// </summary>
     [DisallowMultipleComponent]
@@ -49,6 +50,12 @@ namespace JungleDegree.BlowsPerMinute
         /// <summary>What <see cref="ShowPart"/> shows while the opponent is lethargic: the cue to hit him.</summary>
         public const int LethargyPart = -1;
 
+        /// <summary>What <see cref="ShowPart"/> shows while the opponent staggers into its exhaustion: the hits are coming.</summary>
+        public const int ExhaustionPart = -2;
+
+        /// <summary>What <see cref="ShowPart"/> shows while the opponent gets its breath back: the strikes are coming.</summary>
+        public const int RecoveryPart = -3;
+
         // The names of the first rounds are built once; a longer fight builds a name when its round begins.
         private static readonly string[] RoundNames = BuildRoundNames(24);
 
@@ -75,7 +82,12 @@ namespace JungleDegree.BlowsPerMinute
         private float shownEdge = -1f;
         private int shownCard = int.MinValue;
         private bool shownFury = true;
+        private const float FuryTitleSeconds = 0.9f;
+        private const float FuryTitleLeaveSeconds = 0.25f;
+        private float furyTitleAge;
         private Vector2 furyRingSize;
+        private Transform furyTitlePlace;
+        private Transform furyHintPlace;
         private bool ready;
         private bool held;
 
@@ -95,10 +107,12 @@ namespace JungleDegree.BlowsPerMinute
             staminaWidth = staminaFill.sizeDelta.x;
             pool = new FloatingLabelPool(popups, 0.9f, 1.4f);
             furyRingSize = furyRing.sizeDelta;
+            furyTitlePlace = furyTitle.transform;
+            furyHintPlace = furyHint.transform;
             Prewarm();
             ready = true;
             ShowCard(-1);
-            ShowFury(false, 0f);
+            ShowFury(0f, 0f);
             ShowEdge(0f);
         }
 
@@ -157,7 +171,7 @@ namespace JungleDegree.BlowsPerMinute
                 pool.Clear();
                 ShowEdge(0f);
                 ShowCard(-1);
-                ShowFury(false, 0f);
+                ShowFury(0f, 0f);
             }
         }
 
@@ -195,7 +209,7 @@ namespace JungleDegree.BlowsPerMinute
             }
         }
 
-        /// <summary>The round's name: n ≥ 1 is "ROUND n" (the count goes on across the song's passes), <see cref="PausePart"/> the pause, <see cref="LethargyPart"/> the lethargy's "hit him".</summary>
+        /// <summary>The round's name: n ≥ 1 is "ROUND n" (the count goes on across the song's passes), <see cref="PausePart"/> the pause, the negative parts the phases of the opponent's exhaustion.</summary>
         public void ShowPart(int part)
         {
             if (!ready || part == shownPart)
@@ -206,6 +220,8 @@ namespace JungleDegree.BlowsPerMinute
             shownPart = part;
             partText.text = part == PausePart ? "PAUSA"
                 : part == LethargyPart ? "SOQUE!"
+                : part == ExhaustionPart ? "PREPARE!"
+                : part == RecoveryPart ? "EM GUARDA!"
                 : part > 0 && part < RoundNames.Length ? RoundNames[part]
                 : part > 0 ? "ROUND " + part
                 : string.Empty;
@@ -319,17 +335,21 @@ namespace JungleDegree.BlowsPerMinute
             cardBadge.Show(CardSigns[group]);
         }
 
-        /// <summary>The fury's look: on during the lethargy, the edge and the ring beating with <paramref name="pulse"/>.</summary>
-        public void ShowFury(bool on, float pulse)
+        /// <summary>The fury's look: as present (0..1) as the hero's window is open, the edge and the ring beating with
+        /// <paramref name="pulse"/>.</summary>
+        public void ShowFury(float amount, float pulse)
         {
             if (!ready)
             {
                 return;
             }
 
+            amount = Mathf.Clamp01(amount);
+            bool on = amount > 0.01f;
             if (on != shownFury)
             {
                 shownFury = on;
+                furyTitleAge = 0f;
                 furyEdge.enabled = on;
                 furyTitle.SetActive(on);
                 furyHint.SetActive(on);
@@ -339,8 +359,18 @@ namespace JungleDegree.BlowsPerMinute
             if (on)
             {
                 float beat = Mathf.Clamp01(pulse);
-                furyEdge.canvasRenderer.SetAlpha(0.45f + 0.55f * beat);
+                furyEdge.canvasRenderer.SetAlpha(amount * (0.45f + 0.55f * beat));
                 furyRing.sizeDelta = furyRingSize * (0.8f + 0.35f * beat);
+                Vector3 grown = Vector3.one * amount;
+                if (!held)
+                {
+                    furyTitleAge += Time.unscaledDeltaTime;
+                }
+
+                // The title announces the fury and leaves: it would cover the opponent being punched.
+                furyTitlePlace.localScale = grown * (1f - Mathf.SmoothStep(0f, 1f, (furyTitleAge - FuryTitleSeconds) / FuryTitleLeaveSeconds));
+                furyHintPlace.localScale = grown;
+                furyRing.localScale = grown;
             }
         }
 

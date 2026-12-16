@@ -9,7 +9,8 @@ namespace JungleDegree.BlowsPerMinute
     /// the arm, +Y the back of the hand). The poses are data in eye space (+Z ahead, +Y up): guard, dodge (the head leaves
     /// to the left and rolls while the strike passes; mirrored for a dodge to the right), parry (the right hand crosses to
     /// meet the glove), jab (the counter and the fury blows) and recoil (a strike taken). A left arm is its right pose
-    /// mirrored. <see cref="Show"/> blends them in that order and bobs the guard on the beat; nothing allocates.
+    /// mirrored. <see cref="Show"/> blends them in that order, bobs the guard on the beat and, since L.7f, lets it sink and
+    /// heave as the hero wears out and leans in while the opponent is open; nothing allocates.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class HeroHands : MonoBehaviour
@@ -62,8 +63,15 @@ namespace JungleDegree.BlowsPerMinute
             public int DodgeSide;
             public bool Hop;
             public float Parry;
-            public float Jab;
+            public float JabRight;
+            public float JabLeft;
             public float Recoil;
+            [Tooltip("How worn out the hero is: the guard sinks and heaves with the breath.")]
+            public float Tired;
+            [Tooltip("Where the breath is (0 out, 1 in).")]
+            public float Breath;
+            [Tooltip("How far the hero leans in on an open opponent.")]
+            public float Press;
         }
 
         [SerializeField] private Transform cameraPivot;
@@ -74,6 +82,12 @@ namespace JungleDegree.BlowsPerMinute
         [SerializeField] private PoseSet poses;
         [Tooltip("How far the guard bobs down on a beat (metres).")]
         [SerializeField, Range(0f, 0.03f)] private float beatBob = 0.008f;
+        [Tooltip("How far the guard sinks when the hero is worn out (metres).")]
+        [SerializeField, Range(0f, 0.08f)] private float tiredSink = 0.03f;
+        [Tooltip("How far the worn-out guard heaves with each breath (metres).")]
+        [SerializeField, Range(0f, 0.04f)] private float tiredHeave = 0.014f;
+        [Tooltip("How far the head goes in on an open opponent (metres).")]
+        [SerializeField, Range(0f, 0.15f)] private float pressIn = 0.05f;
 
         private struct Solved
         {
@@ -93,7 +107,8 @@ namespace JungleDegree.BlowsPerMinute
         private Solved solvedDuck;
         private Solved solvedHop;
         private Solved solvedParry;
-        private Solved solvedJab;
+        private Solved solvedJabRight;
+        private Solved solvedJabLeft;
         private Solved solvedRecoil;
         private bool ready;
         private Vector3 shake;
@@ -155,7 +170,8 @@ namespace JungleDegree.BlowsPerMinute
             solvedDuck = Solve(poses.duck);
             solvedHop = Solve(poses.hop);
             solvedParry = Solve(poses.parry);
-            solvedJab = Solve(poses.jab);
+            solvedJabRight = Solve(poses.jab);
+            solvedJabLeft = Solve(MirroredPose(poses.jab));
             solvedRecoil = Solve(poses.recoil);
             ready = true;
             return true;
@@ -171,23 +187,28 @@ namespace JungleDegree.BlowsPerMinute
 
             float dodge = Mathf.Clamp01(weights.Dodge);
             float parry = Mathf.Clamp01(weights.Parry);
-            float jab = Mathf.Clamp01(weights.Jab);
+            float jabRight = Mathf.Clamp01(weights.JabRight);
+            float jabLeft = Mathf.Clamp01(weights.JabLeft);
             float recoil = Mathf.Clamp01(weights.Recoil);
             int side = weights.DodgeSide;
             Solved vertical = weights.Hop ? solvedHop : solvedDuck;
             Solved pose = Mix(solvedGuard, side > 0 ? solvedDodgeRight : side < 0 ? solvedDodgeLeft : vertical, dodge);
             pose = Mix(pose, solvedParry, parry);
-            pose = Mix(pose, solvedJab, jab);
+            pose = Mix(pose, solvedJabRight, jabRight);
+            pose = Mix(pose, solvedJabLeft, jabLeft);
             pose = Mix(pose, solvedRecoil, recoil);
 
-            float busy = Mathf.Max(Mathf.Max(dodge, parry), Mathf.Max(jab, recoil));
-            Vector3 down = new Vector3(0f, -beatBob * Mathf.Clamp01(pulse) * (1f - busy), 0f);
-            cameraPivot.localPosition = pose.Offset + shake;
+            float busy = Mathf.Max(Mathf.Max(dodge, parry), Mathf.Max(Mathf.Max(jabRight, jabLeft), recoil));
+            float tired = Mathf.Clamp01(weights.Tired);
+            float sunk = beatBob * Mathf.Clamp01(pulse) + tired * (tiredSink - tiredHeave * Mathf.Clamp01(weights.Breath));
+            Vector3 down = new Vector3(0f, -sunk * (1f - busy), 0f);
+            Vector3 eye = pose.Offset + new Vector3(0f, 0f, pressIn * Mathf.Clamp01(weights.Press));
+            cameraPivot.localPosition = eye + shake;
             cameraPivot.localRotation = pose.Roll;
-            forearmRight.localPosition = pose.Offset + down + pose.WristRight;
+            forearmRight.localPosition = eye + down + pose.WristRight;
             forearmRight.localRotation = pose.ArmRight;
             handRight.localRotation = pose.HandRight;
-            forearmLeft.localPosition = pose.Offset + down + pose.WristLeft;
+            forearmLeft.localPosition = eye + down + pose.WristLeft;
             forearmLeft.localRotation = pose.ArmLeft;
             handLeft.localRotation = pose.HandLeft;
         }

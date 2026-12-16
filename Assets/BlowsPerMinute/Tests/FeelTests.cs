@@ -236,43 +236,106 @@ namespace JungleDegree.BlowsPerMinute.Tests
         }
 
         [Test]
-        public void TheDamageAndFuryShotsShowWhatTheyAreFor()
+        public void TheShotsOfTheCycleShowWhatTheyAreFor()
         {
-            var opponent = FightCharts.Load(Opponents.Rebite);
-            SongDefinition song = opponent.Song;
-            Assert.IsTrue(song.TryGetPart(SongRole.Pause, out int pauseFirst, out int pauseEnd));
-            Assert.IsTrue(song.TryGetPart(SongRole.End, out int end, out _));
-            BeatMap map = song.ReadChart();
-            var referee = new FightReferee(map, FightCharts.RulesOf(opponent), opponent.Tuning, pauseEnd - pauseFirst, end,
-                opponent.AnswerRules);
-            double damageShot = StageMoments.BeatOf(StageMoment.Damage);
-            double furyShot = StageMoments.BeatOf(StageMoment.Fury);
-            int next = 0;
-            bool damageChecked = false;
-            for (double beat = 0d; beat <= furyShot; beat += 0.02d)
+            // As the director's autoplay: it spares the opponent in the fury of the shots that come after it.
+            void Shows(FightRobot robot, StageMoment moment, FightPhase phase)
             {
-                double seconds = beat * referee.SecondsPerBeat;
-                while (next < map.EventCount && map.Seconds(next) <= seconds)
-                {
-                    referee.Answer(map.Kind(next), map.Seconds(next));
-                    next++;
-                }
-
-                if (referee.Score.Lethargic && System.Math.Abs(beat - System.Math.Round(beat)) < 0.011d)
-                {
-                    referee.Answer((int)FightKind.Straight, System.Math.Round(beat) * referee.SecondsPerBeat);
-                }
-
-                referee.Update(seconds);
-                if (!damageChecked && beat >= damageShot)
-                {
-                    damageChecked = true;
-                    Assert.AreEqual(opponent.DamageStageCount, opponent.DamageReached(referee.Score.LifeFraction), "every stage shows");
-                }
+                Assert.AreEqual(!StageMoments.SparesTheOpponent(moment), robot.Hits, moment.ToString());
+                robot.PlayTo(StageMoments.BeatOf(moment));
+                Assert.IsFalse(robot.Referee.Score.IsOver, moment + " is in the fight");
+                Assert.AreEqual(phase, robot.Referee.Flow.Phase, moment.ToString());
             }
 
-            Assert.IsTrue(damageChecked);
-            Assert.GreaterOrEqual(referee.FuryEpisodes, 1, "the stamina has brought the fury by the fury shot (T46: no longer a fixed beat)");
+            var hitting = new FightRobot(Opponents.Rebite.Id);
+            Shows(hitting, StageMoment.Exhaustion, FightPhase.Exhaustion);
+            Shows(hitting, StageMoment.Lethargy, FightPhase.Fury);
+            Shows(hitting, StageMoment.Fury, FightPhase.Fury);
+            Shows(hitting, StageMoment.Damage, FightPhase.Fury);
+            Assert.AreEqual(hitting.Opponent.DamageStageCount, hitting.Opponent.DamageReached(hitting.Referee.Score.LifeFraction), "every stage shows");
+
+            var sparing = new FightRobot(Opponents.Rebite.Id, hits: false);
+            Shows(sparing, StageMoment.Recovery, FightPhase.Recovery);
+            Shows(sparing, StageMoment.Return, FightPhase.Attack);
+        }
+
+        [Test]
+        public void TheMovesInProgressCrossTheTurnOfTheSongUnbroken()
+        {
+            const double turn = 96d;
+            var motion = new FightMotion();
+            motion.Jab(turn - 0.1d, 0.7f);
+            motion.Recoil(turn - 0.05d, 0.6f);
+            motion.Flash(turn - 0.05d);
+            var before = new float[4];
+            void Read(double beat, float[] into)
+            {
+                into[0] = motion.JabRightAt(beat);
+                into[1] = motion.HurtAt(beat);
+                into[2] = motion.RecoilAt(beat);
+                into[3] = motion.ShakeAt(beat);
+            }
+
+            Read(turn + 0.02d, before);
+            int side = motion.BlowSide;
+            motion.Fold(turn);
+            var after = new float[4];
+            Read(0.02d, after);
+            for (int i = 0; i < before.Length; i++)
+            {
+                Assert.Greater(before[i], 0f, "move " + i + " is on");
+                Assert.AreEqual(before[i], after[i], 1e-4f, "move " + i);
+            }
+
+            Assert.AreEqual(side, motion.BlowSide);
+        }
+
+        [Test]
+        public void TheFistsTakeTurnsAndAQuickBlowCutsNeither()
+        {
+            var motion = new FightMotion();
+            motion.Jab(10d);
+            Assert.AreEqual(1f, motion.JabRightAt(10d), 1e-4f, "the first blow is the right fist's");
+            Assert.AreEqual(0f, motion.JabLeftAt(10d), 1e-4f);
+            float falling = motion.JabRightAt(10.4d);
+            Assert.Greater(falling, 0f, "still on its way back");
+            motion.Jab(10.5d);
+            Assert.AreEqual(falling, motion.JabRightAt(10.4d), 1e-4f, "the second blow does not cut the first");
+            Assert.AreEqual(1f, motion.JabLeftAt(10.5d), 1e-4f, "the second is the left fist's");
+            motion.Jab(11d);
+            Assert.AreEqual(1f, motion.JabRightAt(11d), 1e-4f);
+        }
+
+        [Test]
+        public void TheBodyNeverStandsStillNorJumps()
+        {
+            const double step = 1d / 64d;
+            foreach ((float fatigue, float slump) in new[] { (0f, 0f), (0.6f, 0f), (1f, 0.5f), (1f, 1f) })
+            {
+                float moved = 0f;
+                for (double beat = 0d; beat < 16d; beat += step) // past the turn of the sway, every eight beats
+                {
+                    OpponentBody a = OpponentBody.At(beat, fatigue, slump, 0f);
+                    OpponentBody b = OpponentBody.At(beat + step, fatigue, slump, 0f);
+                    Assert.Less(System.Math.Abs(b.Roll - a.Roll), 0.5f, "roll at " + beat);
+                    Assert.Less(System.Math.Abs(b.Lean - a.Lean), 0.5f, "lean at " + beat);
+                    Assert.Less(System.Math.Abs(b.ShiftX - a.ShiftX), 0.01f, "shift at " + beat);
+                    Assert.Less(System.Math.Abs(b.Swell - a.Swell), 0.005f, "swell at " + beat);
+                    moved += System.Math.Abs(b.Roll - a.Roll) + System.Math.Abs(b.Swell - a.Swell);
+                }
+
+                Assert.Greater(moved, 1f, $"fatigue {fatigue}, slump {slump}");
+            }
+
+            // and neither the slump nor a blow makes it jump
+            for (float level = 0f; level < 1f; level += 0.02f)
+            {
+                OpponentBody a = OpponentBody.At(3.3d, 1f, level, 0f);
+                OpponentBody b = OpponentBody.At(3.3d, 1f, level + 0.02f, 0f);
+                Assert.Less(System.Math.Abs(b.Droop - a.Droop), 0.05f);
+                Assert.Less(System.Math.Abs(b.Roll - a.Roll), 0.8f);
+                Assert.AreEqual(0f, OpponentBody.At(3.3d, 0f, 0f, 1f).Roll, 1e-5f, "still while it strikes");
+            }
         }
     }
 }

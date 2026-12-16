@@ -31,12 +31,12 @@ Material:
     m_Floats:
     - _DstBlend: 0
     - _SrcBlend: 1
-    - _ToonEmission: 1
+    - _ToonEmission: 0.5
     - _ToonFogAmount: 0
     - _VinylAlpha: 1
     - _VinylDarken: 0
-    - _VinylGloss: 0
-    - _VinylRim: 0
+    - _VinylGloss: 0.35
+    - _VinylRim: 1
     - _VinylSpecSize: 0.35
     - _VinylTopGloss: 1
     - _ZWrite: 1

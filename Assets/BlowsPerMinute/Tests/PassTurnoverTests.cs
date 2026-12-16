@@ -52,9 +52,8 @@ namespace JungleDegree.BlowsPerMinute.Tests
         {
             var opponent = FightCharts.Load(Opponents.Rebite);
             SongDefinition song = opponent.Song;
-            Assert.IsTrue(song.TryGetPart(SongRole.End, out int end, out _));
             int furyBeats = song.TryGetPart(SongRole.Pause, out int first, out int pauseEnd) ? pauseEnd - first : FightReferee.DefaultFuryBeats;
-            var referee = new FightReferee(song.ReadChart(), FightCharts.RulesOf(opponent), opponent.Tuning, furyBeats, end, opponent.AnswerRules);
+            var referee = new FightReferee(song.ReadChart(), FightCharts.RulesOf(opponent), opponent.Tuning, furyBeats, song.PassBeats, opponent.AnswerRules);
             BeatMap map = song.ReadChart();
             referee.Update((map.Beat(0) + 1d) * referee.SecondsPerBeat); // the first strike came and went undefended
             int heroLife = referee.Score.HeroLife;

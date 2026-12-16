@@ -103,16 +103,18 @@ namespace JungleDegree.BlowsPerMinute
         /// <paramref name="fromBeat"/> up to (not including) <paramref name="untilBeat"/> are shown: the fury shows the beats of
         /// its own stretch on the trail of the whole song. <paramref name="wanted"/> (when given) says which notes, by their index
         /// in the list, are on the trail at all: the fight leaves out the strikes a fury held back, which are never thrown.
+        /// <paramref name="start"/> keeps that many notes already there (another trail's): the blows of the fury come in behind the
+        /// last strikes on one trail (T51), never tied to them. The count returned is the whole trail's.
         /// </summary>
         public int Collect(double songBeat, TrailNote[] notes, double fromBeat = double.NegativeInfinity, double untilBeat = double.PositiveInfinity,
-            Func<int, bool> wanted = null)
+            Func<int, bool> wanted = null, int start = 0)
         {
             if (notes == null || notes.Length < Capacity)
             {
                 throw new ArgumentException("Room for the capacity.");
             }
 
-            int count = 0;
+            int count = start;
             int previous = -1;
             int i = FirstFrom(Math.Max(songBeat - AfterBeats, fromBeat));
             for (; i < beats.Length && count < Capacity && beats[i] <= songBeat + AheadBeats && beats[i] < untilBeat; i++)

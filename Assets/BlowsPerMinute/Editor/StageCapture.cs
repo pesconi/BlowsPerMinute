@@ -59,8 +59,7 @@ namespace JungleDegree.BlowsPerMinute.Editor
             foreach (Camera camera in UnityEngine.Object.FindObjectsByType<Camera>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {
                 var width = camera.GetComponent<ConstantWidthCamera>();
-                camera.fieldOfView = ConstantWidthCamera.VerticalFor(new SerializedObject(width).FindProperty("horizontalFieldOfView").floatValue,
-                    (float)Width / Height);
+                width.Frame(camera, camera.transform.localRotation, (float)Width / Height);
                 hud.renderMode = RenderMode.ScreenSpaceCamera;
                 hud.worldCamera = camera;
                 hud.planeDistance = 0.1f;

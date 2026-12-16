@@ -1,5 +1,6 @@
 using JungleDegree.BlowsPerMinute.Editor;
 using JungleDegree.StudioKit.Rhythm;
+using System.Linq;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -32,7 +33,7 @@ namespace JungleDegree.BlowsPerMinute.Tests
             int bpb = song.BeatsPerBar;
             int rehearsed = 0;
             Assert.IsTrue(song.TryGetPart(SongRole.Pause, out int pauseFirst, out int pauseEnd));
-            int filled = 0; // the strikes the pause borrows (T47) are cued by their own sound, not rehearsed a bar before
+            int filled = 0; // the strikes the pause borrows (T47) keep the cues of the bars they come from
             for (int i = 0; i < map.EventCount; i++)
             {
                 filled += map.Beat(i) >= pauseFirst && map.Beat(i) < pauseEnd ? 1 : 0;
@@ -53,7 +54,7 @@ namespace JungleDegree.BlowsPerMinute.Tests
 
             Assert.AreEqual(map.EventCount - filled, rehearsed, "every strike of the fight is rehearsed a bar before");
             var plan = RehearsalPlan.For(map, song, opponent.Rehearsal);
-            Assert.AreEqual(map.EventCount - filled, plan.Count);
+            Assert.AreEqual(map.EventCount, plan.Count, "and so is every strike of the filled pause (T51)");
             for (int i = 0; i < plan.Count; i++)
             {
                 Assert.AreEqual(map.Beat(plan.Event(i)) - bpb, plan.Beat(i), 1e-9, "the cue is the strike a bar earlier");
@@ -83,8 +84,8 @@ namespace JungleDegree.BlowsPerMinute.Tests
             Assert.AreEqual(1, boss.StrikesFor(2, 3));
             Assert.AreEqual(0, boss.StrikesFor(5, 3), "never under none");
             var less = new RehearsalPlan(map, rehearsals, 4, boss);
-            Assert.AreEqual(3 + 2 + 1, less.Count);
-            Assert.AreEqual(16d, less.Beat(5), 1e-9, "the third phrase shows only its first strike");
+            CollectionAssert.AreEqual(new[] { true, true, true, true, true, false, true, false }, Enumerable.Range(0, less.Count).Select(less.Shown),
+                "the third phrase shows only its first strike; what is not shown is known, for the transitions (T51)");
         }
 
         [Test]

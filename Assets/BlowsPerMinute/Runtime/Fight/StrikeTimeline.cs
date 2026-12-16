@@ -45,10 +45,11 @@ namespace JungleDegree.BlowsPerMinute
         public const float ReturnBeats = 0.6f;
 
         private readonly BeatMap map;
+        private readonly Func<int, bool> thrown;
         private int cursor;
         private double lastBeat = double.NegativeInfinity;
 
-        public StrikeTimeline(BeatMap map, float windUpBeats)
+        public StrikeTimeline(BeatMap map, float windUpBeats, Func<int, bool> thrown = null)
         {
             this.map = map ?? throw new ArgumentNullException(nameof(map));
             if (!(windUpBeats >= 0.25f && windUpBeats <= 2f))
@@ -57,6 +58,7 @@ namespace JungleDegree.BlowsPerMinute
             }
 
             WindUpBeats = windUpBeats;
+            this.thrown = thrown;
         }
 
         public float WindUpBeats { get; }
@@ -101,6 +103,11 @@ namespace JungleDegree.BlowsPerMinute
             int windEvent = -1;
             for (int i = cursor; i < map.EventCount && map.Beat(i) - WindUpBeats <= beat; i++)
             {
+                if (thrown != null && !thrown(i))
+                {
+                    continue;
+                }
+
                 double hit = map.Beat(i);
                 float s = StrikeAt(beat, hit);
                 if (s > strike)

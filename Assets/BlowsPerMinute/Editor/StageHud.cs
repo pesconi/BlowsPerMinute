@@ -273,8 +273,8 @@ namespace JungleDegree.BlowsPerMinute.Editor
             card.gameObject.SetActive(false);
 
             // The fury (L.4a): its title, the ring that beats where to tap and the line under it.
-            TextMeshProUGUI furyTitle = builder.Caption("Fury Title", safe, new Vector2(0.5f, 1f), new Vector2(0f, -(top + plateHeight + 46f + 32f + 24f + 110f)),
-                new Vector2(960f, 200f), 150f, colors.Primary, false);
+            TextMeshProUGUI furyTitle = builder.Caption("Fury Title", safe, new Vector2(0.5f, 1f), new Vector2(0f, -(top + plateHeight + 46f + 32f + 10f + TrailHeight + 80f)),
+                new Vector2(960f, 160f), 130f, colors.Primary, false);
             furyTitle.text = "FÚRIA!";
             furyTitle.gameObject.SetActive(false);
             Image furyRing = UiBuilder.Image("Fury Ring", safe, Tap(), new Vector2(0.5f, 0f), new Vector2(0f, 560f), new Vector2(230f, 230f),
@@ -293,6 +293,7 @@ namespace JungleDegree.BlowsPerMinute.Editor
             // the touch's screen point (the UI's input is off in a fight), so it is only drawn here.
             (Button pause, _) = builder.PillButton("Pause", safe, new Vector2(0f, 0f), new Vector2(ScreenFit.SideMargin + 80f, 170f),
                 new Vector2(130f, 130f), colors.Ink, "II", 56);
+            ClayUi.AddGloss(pause.GetComponent<RectTransform>(), skin.Pill, 130f);
 
             // The words that pop on a defence, a counter, a fury blow.
             var popups = new TMP_Text[6];
@@ -676,9 +677,9 @@ namespace JungleDegree.BlowsPerMinute.Editor
             var chrome = plate.gameObject.AddComponent<CanvasGroup>();
 
             // The good window and, inside it, the perfect one: sized by the fight from the opponent's windows and the tempo.
-            Image good = Strip("Window Good", plate.transform, new Vector2(TrailTargetX, TrailNoteY), new Vector2(96f, 112f), new Color(1f, 1f, 1f, 0.16f));
-            Image perfect = Strip("Window Perfect", plate.transform, new Vector2(TrailTargetX, TrailNoteY), new Vector2(40f, 112f),
-                new Color(1f, 0.85f, 0.3f, 0.55f));
+            // Rounded and as tall as the hole of the target's ring, so neither shows outside it.
+            Image good = Window(skin, "Window Good", plate.transform, new Vector2(96f, 90f), 90f, new Color(1f, 1f, 1f, 0.16f));
+            Image perfect = Window(skin, "Window Perfect", plate.transform, new Vector2(40f, 76f), 36f, new Color(1f, 0.85f, 0.3f, 0.55f));
             Image target = UiBuilder.Image("Target", plate.transform, Ring(), new Vector2(0.5f, 0.5f), new Vector2(TrailTargetX, TrailNoteY),
                 new Vector2(118f, 118f), Color.white);
             target.raycastTarget = false;
@@ -725,11 +726,12 @@ namespace JungleDegree.BlowsPerMinute.Editor
             return view;
         }
 
-        private static Image Strip(string name, Transform parent, Vector2 position, Vector2 size, Color color)
+        private static Image Window(UiBuilder.Skin skin, string name, Transform plate, Vector2 size, float roundness, Color color)
         {
-            Image strip = UiBuilder.Image(name, parent, null, new Vector2(0.5f, 0.5f), position, size, color);
-            strip.raycastTarget = false;
-            return strip;
+            Image window = UiBuilder.Image(name, plate, skin.Pill, new Vector2(0.5f, 0.5f), new Vector2(TrailTargetX, TrailNoteY), size, color);
+            ClayUi.MakePill(window, skin.Pill, roundness);
+            window.raycastTarget = false;
+            return window;
         }
 
         // ---- generated sprites --------------------------------------------------------------------------------------------
@@ -807,9 +809,9 @@ namespace JungleDegree.BlowsPerMinute.Editor
             {
                 float dx = Mathf.Abs(u - 0.5f) * 2f;
                 float dy = Mathf.Abs(v - 0.5f) * 2f;
-                float d = Mathf.Max(Mathf.Pow(dx, 3f), Mathf.Pow(dy, 3f));
-                return Mathf.SmoothStep(0f, 0.8f, (d - 0.25f) / 0.75f);
-            });
+                float d = Mathf.Pow(Mathf.Pow(dx, 4f) + Mathf.Pow(dy, 4f), 0.25f); // a rounded frame, with no corner showing inside
+                return Mathf.SmoothStep(0f, 0.8f, (d - 0.66f) / 0.34f);
+            }, smooth: true);
         }
 
         /// <summary>A five-pointed star, antialiased (written once).</summary>
@@ -828,7 +830,7 @@ namespace JungleDegree.BlowsPerMinute.Editor
             });
         }
 
-        private static Sprite GeneratedSprite(string path, int size, Func<float, float, float> alphaAt)
+        private static Sprite GeneratedSprite(string path, int size, Func<float, float, float> alphaAt, bool smooth = false)
         {
             if (!File.Exists(path))
             {
@@ -851,8 +853,11 @@ namespace JungleDegree.BlowsPerMinute.Editor
             }
 
             var importer = (TextureImporter)AssetImporter.GetAtPath(path);
-            if (importer.textureType != TextureImporterType.Sprite)
+            // Stretched over the whole screen, the blocks of a compressed texture show as steps.
+            TextureImporterCompression compression = smooth ? TextureImporterCompression.Uncompressed : TextureImporterCompression.Compressed;
+            if (importer.textureType != TextureImporterType.Sprite || importer.textureCompression != compression)
             {
+                importer.textureCompression = compression;
                 importer.textureType = TextureImporterType.Sprite;
                 importer.spriteImportMode = SpriteImportMode.Single;
                 importer.spritePixelsPerUnit = 100f;

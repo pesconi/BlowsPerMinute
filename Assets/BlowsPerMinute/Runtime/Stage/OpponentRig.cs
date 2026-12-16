@@ -5,8 +5,10 @@ namespace JungleDegree.BlowsPerMinute
     /// <summary>
     /// The opponent on the stage: rigid pieces moved by code (no skeleton). <see cref="Show"/> blends the definition's
     /// poses in a fixed order (guard, the wind-up of the kind being wound up, the strike of the kind being thrown, the hurt
-    /// recoil of a counter or a fury blow, the dazed slump of the lethargy), lights the eyes from cold to hot with the halo
-    /// behind them (dim when dazed), puffs the steam and squashes the figure a little on every beat (volume kept). Since
+    /// recoil of a counter or a fury blow), over a body that is never still (<see cref="OpponentBody"/>, L.7f: it sways on
+    /// the beat, breathes, lowers its guard as it tires, staggers into its exhaustion and out of it), lights the eyes from
+    /// cold to hot with the halo behind them (dim when dazed), puffs the steam and squashes the figure a little on every beat
+    /// (volume kept). Since
     /// L.4a it also shows the definition's damage stages for the life left (<see cref="ShowDamage"/>: extra rigid pieces,
     /// sparks crackling on the beats, angry eyes and a steady smoke). Since L.4b (D9) it rehearses
     /// (<see cref="ShowRehearsal"/>): the fist that will throw a kind lights in the rehearsal's colour and swells a little,
@@ -47,6 +49,8 @@ namespace JungleDegree.BlowsPerMinute
         [SerializeField, Range(0f, 40f)] private float blowKick = 14f;
         [Tooltip("How far the dazed head rolls side to side (degrees).")]
         [SerializeField, Range(0f, 20f)] private float dazedRoll = 8f;
+        [Tooltip("How far the armor drops before it is gone (metres).")]
+        [SerializeField, Range(0f, 3f)] private float armorFall = 1.8f;
 
         private static readonly int TintColor = Shader.PropertyToID("_TintColor");
         private Material eyeMaterial;
@@ -56,6 +60,10 @@ namespace JungleDegree.BlowsPerMinute
         // otherwise happen mid-fight, at the first rehearsal of the fist not yet touched.
         private readonly Transform[] fistTransforms = new Transform[2];
         private Vector3 fistScale;
+        private Transform[] armorTransforms;
+        private Vector3[] armorHomes;
+        private float armorFallen = -1f;
+        private Quaternion rootTurn;
         private float rehearsal;
         private FightKind rehearsalKind;
         private Vector3 haloScale;
@@ -136,6 +144,15 @@ namespace JungleDegree.BlowsPerMinute
                 fistTransforms[i] = fistGlows[i].transform;
             }
 
+            armorTransforms = new Transform[armorPieces.Length];
+            armorHomes = new Vector3[armorPieces.Length];
+            for (int i = 0; i < armorPieces.Length; i++)
+            {
+                armorTransforms[i] = armorPieces[i].transform;
+                armorHomes[i] = armorTransforms[i].localPosition;
+            }
+
+            rootTurn = root.localRotation;
             fistScale = fistTransforms[0].localScale;
             haloScale = halo.transform.localScale;
             steamScale = steam.transform.localScale;
@@ -143,8 +160,8 @@ namespace JungleDegree.BlowsPerMinute
             ready = true;
             damage = -1;
             ShowDamage(0);
-            ShowArmor(true);
-            Show(default, 0f, 0f, 0f, 0d);
+            ShowArmor(0f);
+            Show(default, 0f, 0f, 0f, 0f, 0d);
         }
 
         private void OnDestroy()
@@ -205,17 +222,30 @@ namespace JungleDegree.BlowsPerMinute
         /// <summary>Whether this opponent wears armor that falls away (the boss, T40).</summary>
         public bool HasArmor => armorPieces.Length > 0;
 
-        /// <summary>Puts the armor on or takes it off; only a change touches the renderers.</summary>
-        public void ShowArmor(bool worn)
+        /// <summary>The armor on (0), falling off piece by piece (in between) or gone (1); only a change touches the pieces.</summary>
+        public void ShowArmor(float fallen)
         {
-            if (!ready || armorPieces.Length == 0 || armorPieces[0].enabled == worn)
+            fallen = Mathf.Clamp01(fallen);
+            if (!ready || armorPieces.Length == 0 || fallen == armorFallen)
             {
                 return;
             }
 
-            for (int i = 0; i < armorPieces.Length; i++)
+            armorFallen = fallen;
+            int count = armorPieces.Length;
+            for (int i = 0; i < count; i++)
             {
-                armorPieces[i].enabled = worn;
+                // Each piece lets go a little after the one before it and they all take half of the time to drop.
+                float start = 0.5f * i / count;
+                float drop = Mathf.Clamp01((fallen - start) / 0.5f);
+                bool visible = drop < 1f;
+                if (armorPieces[i].enabled != visible)
+                {
+                    armorPieces[i].enabled = visible;
+                }
+
+                Vector3 down = armorTransforms[i].parent.InverseTransformVector(new Vector3(0f, -armorFall * drop * drop, 0f));
+                armorTransforms[i].localPosition = armorHomes[i] + down;
             }
         }
 
@@ -242,11 +272,11 @@ namespace JungleDegree.BlowsPerMinute
         }
 
         /// <summary>
-        /// The figure at a strike motion, a hurt recoil and a dazed slump (0..1 each), the beat's pulse (0..1) and the song
-        /// beat (for the dazed sway). <paramref name="blowSide"/> (−1 / +1, 0 none) is the side a fury blow kicks the head to and
-        /// makes the sparks fly while it lasts.
+        /// The figure at a strike motion, a hurt recoil, a dazed slump and its fatigue (0..1 each), the beat's pulse (0..1) and
+        /// the song beat (for its sway and its breath). <paramref name="blowSide"/> (−1 / +1, 0 none) is the side a fury blow
+        /// kicks the head to and makes the sparks fly while it lasts.
         /// </summary>
-        public void Show(StrikeMotion motion, float hurt, float dazed, float pulse, double beat, int blowSide = 0)
+        public void Show(StrikeMotion motion, float hurt, float dazed, float fatigue, float pulse, double beat, int blowSide = 0)
         {
             if (!ready)
             {
@@ -257,6 +287,7 @@ namespace JungleDegree.BlowsPerMinute
             float strike = Mathf.Clamp01(motion.Strike);
             hurt = Mathf.Clamp01(hurt);
             dazed = Mathf.Clamp01(dazed);
+            OpponentBody body = OpponentBody.At(beat, fatigue, dazed, Mathf.Max(Mathf.Max(windUp, strike), hurt));
             OpponentDefinition.Pose guard = definition.PoseOf(OpponentPose.Guard);
             OpponentDefinition.Pose wind = definition.PoseOf(WindUpOf(motion.WindKind));
             OpponentDefinition.Pose hit = definition.PoseOf(StrikeOf(motion.StrikeKind));
@@ -266,25 +297,26 @@ namespace JungleDegree.BlowsPerMinute
             float sketched = rehearsalSketch * rehearsal * (1f - windUp) * (1f - strike);
             for (int i = 0; i < movingPieces.Length; i++)
             {
-                Quaternion q = Quaternion.Slerp(guard.rotations[i], slump.rotations[i], dazed);
+                Quaternion q = Quaternion.Slerp(guard.rotations[i], slump.rotations[i], body.Droop);
                 q = Quaternion.Slerp(q, sketch.rotations[i], sketched);
                 q = Quaternion.Slerp(q, wind.rotations[i], windUp);
                 q = Quaternion.Slerp(q, hit.rotations[i], strike);
                 movingPieces[i].localRotation = Quaternion.Slerp(q, recoil.rotations[i], hurt);
             }
 
-            float standAt = Mathf.Lerp(guard.standAt, slump.standAt, dazed);
+            float standAt = Mathf.Lerp(guard.standAt, slump.standAt, body.Droop);
             standAt = Mathf.Lerp(standAt, sketch.standAt, sketched);
             standAt = Mathf.Lerp(standAt, wind.standAt, windUp);
             standAt = Mathf.Lerp(standAt, hit.standAt, strike);
             standAt = Mathf.Lerp(standAt, recoil.standAt, hurt);
-            float sink = Mathf.Lerp(guard.sink, slump.sink, dazed);
+            float sink = Mathf.Lerp(guard.sink, slump.sink, body.Droop);
             sink = Mathf.Lerp(sink, sketch.sink, sketched);
             sink = Mathf.Lerp(sink, wind.sink, windUp);
             sink = Mathf.Lerp(sink, hit.sink, strike);
             sink = Mathf.Lerp(sink, recoil.sink, hurt);
-            root.localPosition = new Vector3(0f, -sink, standAt);
-            float squashY = 1f - beatSquash * Mathf.Clamp01(pulse) * (1f - dazed);
+            root.localPosition = new Vector3(body.ShiftX, -sink, standAt);
+            root.localRotation = rootTurn * Quaternion.Euler(body.Lean, blowSide * 6f * hurt, body.Roll);
+            float squashY = (1f - beatSquash * Mathf.Clamp01(pulse) * (1f - dazed)) * (1f + body.Swell);
             float squashXZ = 1f / Mathf.Sqrt(squashY);
             root.localScale = new Vector3(squashXZ, squashY, squashXZ);
             float sway = dazed * dazedRoll * Mathf.Sin((float)(beat * System.Math.PI * 0.5d));
@@ -292,12 +324,12 @@ namespace JungleDegree.BlowsPerMinute
 
             float heat = Mathf.Max(windUp, strike) * (1f - dazed);
             Color idle = angry ? definition.EyeAngry : definition.EyeIdle;
-            Color cold = Color.Lerp(idle, idle * 0.35f, dazed);
+            Color cold = Color.Lerp(idle, idle * 0.35f, Mathf.Max(dazed, 0.4f * Mathf.Clamp01(fatigue)));
             eyeMaterial.SetColor(TintColor, Color.Lerp(cold, definition.EyeHot, heat));
             ShowScaled(halo, haloScale, angry ? Mathf.Max(heat, 0.55f * (1f - dazed)) : heat);
             // Angry, it fumes: a low puff that swells on every beat.
             float fume = angry ? 0.35f + 0.25f * Mathf.Clamp01(pulse) : 0f;
-            ShowScaled(steam, steamScale, Mathf.Max(Mathf.Max(Mathf.Clamp01(motion.Puff), 0.6f * hurt), fume));
+            ShowScaled(steam, steamScale, Mathf.Max(Mathf.Max(Mathf.Clamp01(motion.Puff), 0.6f * hurt), Mathf.Max(fume, body.Pant)));
             if (sparks != null)
             {
                 if (sparksFromDamage)

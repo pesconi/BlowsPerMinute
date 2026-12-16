@@ -79,6 +79,10 @@ namespace JungleDegree.BlowsPerMinute
         /// <summary>Bars from the first part's start to the last part's end.</summary>
         public int Bars => parts.Length == 0 ? 0 : parts[parts.Length - 1].firstBar + parts[parts.Length - 1].bars;
 
+        /// <summary>The beats of one play of the layers, the ending's bar included: the song turns over there, not where its
+        /// last part starts.</summary>
+        public int PassBeats => Bars * beatsPerBar;
+
         /// <summary>Fills the asset (the Editor's importer; nothing calls it at run time).</summary>
         public void Set(string name, AudioClip[] clips, int milliBpm, int barBeats, string chartText, Part[] songParts,
             Rehearsal[] songRehearsals, int songFuryLayer = -1)

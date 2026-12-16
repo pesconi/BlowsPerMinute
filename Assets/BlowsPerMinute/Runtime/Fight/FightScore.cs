@@ -7,7 +7,7 @@ namespace JungleDegree.BlowsPerMinute
     {
         public FightTuning(int strikeDamage, int life, int stamina, int staminaPerDodge, int staminaPerParry, int counterDamage,
             int counterDamagePerfect, int furyDamage, int furyDamagePerfect, int furyTightMs = 60, int furyMaxBlowsPerBeat = 4, int furyExhaustion = DefaultFuryExhaustion,
-            double furyRecoveryBeats = DefaultFuryRecoveryBeats)
+            int slumpBeats = DefaultSlumpBeats, int recoveryBeats = DefaultRecoveryBeats)
         {
             StrikeDamage = strikeDamage;
             Life = life;
@@ -21,14 +21,17 @@ namespace JungleDegree.BlowsPerMinute
             FuryTightMs = furyTightMs;
             FuryMaxBlowsPerBeat = furyMaxBlowsPerBeat;
             FuryExhaustion = furyExhaustion;
-            FuryRecoveryBeats = furyRecoveryBeats;
+            SlumpBeats = slumpBeats;
+            RecoveryBeats = recoveryBeats;
         }
 
         /// <summary>The exhaustion an old definition (without the number) gets, life.</summary>
         public const int DefaultFuryExhaustion = 6;
 
-        /// <summary>The calm after the fury a definition without the number gets (T49), beats.</summary>
-        public const double DefaultFuryRecoveryBeats = 1d;
+        /// <summary>The exhaustion before the fury and the recovery after it when nothing says otherwise (T51), beats: a bar each.</summary>
+        public const int DefaultSlumpBeats = 4;
+        public const int DefaultRecoveryBeats = 4;
+        public const int MaxTransitionBeats = 8;
 
         /// <summary>Half hearts a strike that lands takes from the hero.</summary>
         public int StrikeDamage { get; }
@@ -61,16 +64,16 @@ namespace JungleDegree.BlowsPerMinute
         /// </summary>
         public int FuryExhaustion { get; }
 
-        /// <summary>
-        /// Beats of calm after the fury, on top of the strike's own wind-up (T49): no strike is thrown until that long after the
-        /// fury ends, so the first one is warned in full and the player has this slack to get ready; nothing lands on the exit.
-        /// </summary>
-        public double FuryRecoveryBeats { get; }
+        /// <summary>Beats it takes to get its breath back after the fury (T51); no strike is warned or thrown until they are over.</summary>
+        public int RecoveryBeats { get; }
+
+        /// <summary>Beats the opponent takes to fall from its guard into the fury: time to see the first blows come up the trail.</summary>
+        public int SlumpBeats { get; }
 
         /// <summary>The same fight with the opponent's life at <paramref name="percent"/> of it (the ladder's tiers, T43).</summary>
         public FightTuning WithLifePercent(int percent) => new FightTuning(StrikeDamage, Math.Max(1, Life * percent / 100), Stamina,
             StaminaPerDodge, StaminaPerParry, CounterDamage, CounterDamagePerfect, FuryDamage, FuryDamagePerfect, FuryTightMs,
-            FuryMaxBlowsPerBeat, FuryExhaustion, FuryRecoveryBeats);
+            FuryMaxBlowsPerBeat, FuryExhaustion, SlumpBeats, RecoveryBeats);
 
         /// <summary>Null when the numbers make a fight, otherwise what is wrong.</summary>
         public string Validate()
@@ -91,9 +94,9 @@ namespace JungleDegree.BlowsPerMinute
                 return "costs and damages must be positive, the perfect ones at least the good ones, the fury's exhaustion at least 1";
             }
 
-            if (!(FuryRecoveryBeats >= 0.5d && FuryRecoveryBeats <= 4d))
+            if (SlumpBeats < 1 || SlumpBeats > MaxTransitionBeats || RecoveryBeats < 1 || RecoveryBeats > MaxTransitionBeats)
             {
-                return "the calm after the fury must be 0.5 to 4 beats";
+                return "the exhaustion and the recovery must be 1 to 8 beats";
             }
 
             return null;
@@ -116,7 +119,7 @@ namespace JungleDegree.BlowsPerMinute
     /// The fight's score (GDD 3.5 and 3.6, T46): the hero's hearts, the opponent's life and stamina, fury and how it ends
     /// (only a knock-out or a defeat). Every defence tires the opponent; a parry's counter and every fury blow take its life;
     /// a strike that lands takes the hero's hearts. Stamina spent makes the opponent lethargic, in its fury (the hero strikes
-    /// on every beat); the stamina comes back when it ends, and the fury's exhaustion takes some life. Pure arithmetic, no allocation.
+    /// on every beat); the stamina comes back with the recovery after it (<see cref="Recover"/>). Pure arithmetic, no allocation.
     /// </summary>
     public sealed class FightScore
     {
@@ -248,8 +251,11 @@ namespace JungleDegree.BlowsPerMinute
             Lethargic = !IsOver;
         }
 
+        /// <summary>The opponent has its breath back: the stamina is whole again.</summary>
+        public void Recover() => OpponentStamina = tuning.Stamina;
+
         /// <summary>
-        /// The fury ends: the stamina comes back and the opponent loses the exhaustion's life (it can be the knock-out).
+        /// The fury ends: the opponent loses the exhaustion's life (it can be the knock-out).
         /// Returns that life; 0 when the opponent was not in its fury.
         /// </summary>
         public int EndFury()
@@ -260,7 +266,6 @@ namespace JungleDegree.BlowsPerMinute
             }
 
             Lethargic = false;
-            OpponentStamina = tuning.Stamina;
             return IsOver ? 0 : Hurt(tuning.FuryExhaustion);
         }
 

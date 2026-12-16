@@ -26,6 +26,8 @@ namespace JungleDegree.BlowsPerMinute
     [DisallowMultipleComponent]
     public sealed class StageBeat : MonoBehaviour
     {
+        private const float FuryLevelStep = 0.02f;
+
         [SerializeField] private ScheduledAudio scheduledAudio;
         [Tooltip("The second deck of a looping song: the next pass starts on it before the first ends (see the summary).")]
         [SerializeField] private ScheduledAudio loopAudio;
@@ -39,7 +41,7 @@ namespace JungleDegree.BlowsPerMinute
         private bool frozen;
         private bool paused;
         private double frozenBeat;
-        private bool furyMusic;
+        private float furyLevel;
         private bool musicOn = true;
         private bool soundOn = true;
         private bool musicForced;
@@ -148,7 +150,7 @@ namespace JungleDegree.BlowsPerMinute
             }
 
             tailPending = false;
-            furyMusic = false;
+            furyLevel = 0f;
             musicForced = musicAlways;
             ApplyMusic();
             latency.SetCurrent(scheduledAudio.Output);
@@ -157,17 +159,20 @@ namespace JungleDegree.BlowsPerMinute
         }
 
         /// <summary>
-        /// Raises (or silences) the song's fury layer, the pause's drums doubled (D12 B stage 2). Does nothing when the song
-        /// has none or the state is the same: it is safe to call every frame.
+        /// How loud the song's fury layer plays (0..1), the pause's drums doubled (D12 B stage 2): it swells into the fury and
+        /// sinks out of it (T51). Does nothing when the song has none or the level has not moved: safe to call every frame.
         /// </summary>
-        public void SetFuryMusic(bool on)
+        public void SetFuryMusic(float level)
         {
-            if (on == furyMusic || song == null || song.FuryLayer < 0 || scheduledAudio == null)
+            level = Mathf.Clamp01(level);
+            bool settled = level <= 0f || level >= 1f;
+            if (level == furyLevel || (!settled && Mathf.Abs(level - furyLevel) < FuryLevelStep) || song == null || song.FuryLayer < 0
+                || scheduledAudio == null)
             {
                 return;
             }
 
-            furyMusic = on;
+            furyLevel = level;
             ApplyMusic();
         }
 
@@ -186,7 +191,7 @@ namespace JungleDegree.BlowsPerMinute
             }
         }
 
-        // Every layer at the music's volume; the fury layer only while the fury plays.
+        // Every layer at the music's volume; the fury layer at its own level.
         private void ApplyMusic()
         {
             if (song == null || scheduledAudio == null)
@@ -200,8 +205,8 @@ namespace JungleDegree.BlowsPerMinute
             {
                 for (int i = 0; i < layers.Length; i++)
                 {
-                    bool on = audible && (i != song.FuryLayer || furyMusic);
-                    decks[d].SetLayerVolume(i, on ? 1f : 0f);
+                    float level = i == song.FuryLayer ? furyLevel : 1f;
+                    decks[d].SetLayerVolume(i, audible ? level : 0f);
                 }
             }
         }
@@ -291,7 +296,8 @@ namespace JungleDegree.BlowsPerMinute
         /// <summary>The playing song's clock (for the calibration), or null.</summary>
         public BeatClock Clock => decks != null ? Deck.Clock : null;
 
-        /// <summary>Schedules an effect to sound at a song beat (false when it is too late to be on time).</summary>
+        /// <summary>Schedules an effect to sound at a song beat (false when it is too late to be on time); a beat past the pass's
+        /// end sounds on the next pass once that one is queued, and is false until then.</summary>
         public bool PlayAt(AudioClip clip, double beat, float volume = 1f, bool essential = false)
         {
             if (song == null)
@@ -300,7 +306,13 @@ namespace JungleDegree.BlowsPerMinute
             }
 
             double seconds = beat * 60d / song.BeatsPerMinute - LoopOffset(Pass);
-            return seconds >= 0d && Deck.PlayAt(clip, seconds, soundOn || essential ? volume : 0f);
+            float level = soundOn || essential ? volume : 0f;
+            if (looping && seconds >= passSeconds)
+            {
+                return queued && Next.PlayAt(clip, seconds - passSeconds, level);
+            }
+
+            return seconds >= 0d && Deck.PlayAt(clip, seconds, level);
         }
 
         /// <summary>Plays an effect now (a reply to a touch, or something the song does not know in advance).</summary>
