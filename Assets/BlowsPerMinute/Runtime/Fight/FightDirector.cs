@@ -119,6 +119,8 @@ namespace JungleDegree.BlowsPerMinute
         private FightReferee referee;
         private StrikeTimeline timeline;
         private RehearsalPlan rehearsal;
+        private WarningAgenda warnings;
+        private Func<int, bool> trailShown;
         private BeatTrail fightTrail;
         private BeatTrail furyTrail;
         private bool trailInFury;
@@ -312,11 +314,13 @@ namespace JungleDegree.BlowsPerMinute
             referee = new FightReferee(map, rules, definition.Tuning.WithLifePercent(fight.LifePercent), furyBeats, endBeat, definition.AnswerRules,
                 definition.WindUpBeats);
             timeline = new StrikeTimeline(map, definition.WindUpBeats);
-            rehearsal = new RehearsalPlan(map, Rehearsals(song), song.BeatsPerBar, definition.Rehearsal);
+            rehearsal = RehearsalPlan.For(map, song, definition.Rehearsal);
+            warnings = new WarningAgenda(referee, rehearsal);
             tapErrors = new double[FightReferee.ErrorCapacity];
             StrikeCards.FirstBeats(map, firstCardBeats);
             roundParts = RoundParts(song);
             fightTrail = BeatTrail.FromChart(map);
+            trailShown = index => !referee.HeldBack(index);
             furyTrail = BeatTrail.Taps(0, endBeat);
             trailInFury = false;
             ShowWindows(song);
@@ -1284,9 +1288,9 @@ namespace JungleDegree.BlowsPerMinute
             }
 
             ShowCard(songBeat, silent);
-            bool guiding = phase == Phase.Fight && !silent && songBeat >= 0d;
+            bool guiding = phase == Phase.Fight && songBeat >= 0d; // the cue and the trail are warned by their own strikes, not by the quiet now (L.7e)
             FightKind cueKind = FightKind.Straight;
-            float glow = guiding ? rehearsal.GlowAt(songBeat, out cueKind, out _) : 0f;
+            float glow = guiding ? warnings.Glow(songBeat, out cueKind) : 0f;
             opponent.ShowRehearsal(glow, cueKind);
             opponent.ShowDamage(opponent.Definition.DamageReached(referee.Score.LifeFraction));
             if (opponent.HasArmor)
@@ -1373,24 +1377,13 @@ namespace JungleDegree.BlowsPerMinute
             while (cueNext < rehearsal.Count && rehearsal.Beat(cueNext) <= songBeat + 1d && !referee.Score.IsOver)
             {
                 double cue = rehearsal.Beat(cueNext);
-                if (cue >= songBeat)
+                if (cue >= songBeat && warnings.CueWarned(cueNext))
                 {
                     beat.PlayAt(sounds.rehearsal[(int)rehearsal.Kind(cueNext)], cue, essential: true); // the cue that teaches a new strike
                 }
 
                 cueNext++;
             }
-        }
-
-        private static SongDefinition.Rehearsal[] Rehearsals(SongDefinition fightSong)
-        {
-            var all = new SongDefinition.Rehearsal[fightSong.RehearsalCount];
-            for (int i = 0; i < all.Length; i++)
-            {
-                all[i] = fightSong.RehearsalAt(i);
-            }
-
-            return all;
         }
 
         // The warm-up's trail over the bag: a tap on every counted beat, only while the bag listens.
@@ -1416,7 +1409,7 @@ namespace JungleDegree.BlowsPerMinute
             }
             else
             {
-                trailView.Show(guiding ? fightTrail : null, songBeat, beat.BeatsPerBar, pulse);
+                trailView.Show(guiding ? fightTrail : null, songBeat, beat.BeatsPerBar, pulse, wanted: trailShown);
             }
         }
 

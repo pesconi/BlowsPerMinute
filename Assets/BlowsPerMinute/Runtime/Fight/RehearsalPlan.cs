@@ -24,6 +24,23 @@ namespace JungleDegree.BlowsPerMinute
         private int cursor;
         private double lastBeat = double.NegativeInfinity;
 
+        /// <summary>The plan of a fight's song: the rehearsals written in it, on the map's strikes.</summary>
+        public static RehearsalPlan For(BeatMap map, SongDefinition song, OpponentDefinition.RehearsalRule rule)
+        {
+            if (song == null)
+            {
+                throw new ArgumentNullException(nameof(song));
+            }
+
+            var all = new SongDefinition.Rehearsal[song.RehearsalCount];
+            for (int i = 0; i < all.Length; i++)
+            {
+                all[i] = song.RehearsalAt(i);
+            }
+
+            return new RehearsalPlan(map, all, song.BeatsPerBar, rule);
+        }
+
         public RehearsalPlan(BeatMap map, SongDefinition.Rehearsal[] rehearsals, int beatsPerBar,
             OpponentDefinition.RehearsalRule rule)
         {

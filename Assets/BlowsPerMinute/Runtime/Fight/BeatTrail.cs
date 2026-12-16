@@ -101,9 +101,11 @@ namespace JungleDegree.BlowsPerMinute
         /// Fills <paramref name="notes"/> with the notes on the trail at <paramref name="songBeat"/>, the nearest to the target
         /// first, and returns how many. The ones past the target are kept for <see cref="AfterBeats"/>. Only the notes from
         /// <paramref name="fromBeat"/> up to (not including) <paramref name="untilBeat"/> are shown: the fury shows the beats of
-        /// its own stretch on the trail of the whole song.
+        /// its own stretch on the trail of the whole song. <paramref name="wanted"/> (when given) says which notes, by their index
+        /// in the list, are on the trail at all: the fight leaves out the strikes a fury held back, which are never thrown.
         /// </summary>
-        public int Collect(double songBeat, TrailNote[] notes, double fromBeat = double.NegativeInfinity, double untilBeat = double.PositiveInfinity)
+        public int Collect(double songBeat, TrailNote[] notes, double fromBeat = double.NegativeInfinity, double untilBeat = double.PositiveInfinity,
+            Func<int, bool> wanted = null)
         {
             if (notes == null || notes.Length < Capacity)
             {
@@ -111,14 +113,24 @@ namespace JungleDegree.BlowsPerMinute
             }
 
             int count = 0;
+            int previous = -1;
             int i = FirstFrom(Math.Max(songBeat - AfterBeats, fromBeat));
             for (; i < beats.Length && count < Capacity && beats[i] <= songBeat + AheadBeats && beats[i] < untilBeat; i++)
             {
+                if (wanted != null && !wanted(i))
+                {
+                    continue;
+                }
+
+                if (previous >= 0)
+                {
+                    notes[count - 1].LinkNext = StrikeLinks.Between(beats[i] - beats[previous]);
+                }
+
                 notes[count].Sign = signs[i];
                 notes[count].Offset = (float)(beats[i] - songBeat);
-                notes[count].LinkNext = i + 1 < beats.Length && count + 1 < Capacity && beats[i + 1] <= songBeat + AheadBeats && beats[i + 1] < untilBeat
-                    ? StrikeLinks.Between(beats[i + 1] - beats[i])
-                    : StrikeLink.None;
+                notes[count].LinkNext = StrikeLink.None;
+                previous = i;
                 count++;
             }
 

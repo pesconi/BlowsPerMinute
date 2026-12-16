@@ -52,7 +52,7 @@ namespace JungleDegree.BlowsPerMinute.Tests
             }
 
             Assert.AreEqual(map.EventCount - filled, rehearsed, "every strike of the fight is rehearsed a bar before");
-            var plan = new RehearsalPlan(map, Rehearsals(song), bpb, opponent.Rehearsal);
+            var plan = RehearsalPlan.For(map, song, opponent.Rehearsal);
             Assert.AreEqual(map.EventCount - filled, plan.Count);
             for (int i = 0; i < plan.Count; i++)
             {
@@ -157,17 +157,6 @@ namespace JungleDegree.BlowsPerMinute.Tests
             {
                 Object.DestroyImmediate(song);
             }
-        }
-
-        private static SongDefinition.Rehearsal[] Rehearsals(SongDefinition song)
-        {
-            var all = new SongDefinition.Rehearsal[song.RehearsalCount];
-            for (int i = 0; i < all.Length; i++)
-            {
-                all[i] = song.RehearsalAt(i);
-            }
-
-            return all;
         }
     }
 }
