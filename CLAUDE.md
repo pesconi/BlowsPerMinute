@@ -35,7 +35,7 @@ entregas: [`jogo-novo.md`](../studiokit/docs/jogo-novo.md).
    **só instalar, medir, capturar e remover o nosso app**. Execução na fazenda com tempo máximo de 10 min; nenhuma
    credencial do Google Cloud no repositório. Compilar ou rodar no Editor não aprova desempenho.
 4. **Padrão de arte do estúdio desde a primeira versão**
-   ([`padrao-de-arte.md`](../studiokit/docs/padrao-de-arte.md)): nada da lista "low-cost" em nada mostrado ao usuário.
+   ([`padrao-de-arte.md`](../studiokit/docs/padrao-de-arte.md)): nada da lista "low-cost" em nada mostrado ao usuário; vale o **padrão v2 do kit** (checklist P1–P20, alvo: acabamento de jogo mobile casual comercial atual) e a revisão visual por capturas ([`revisao-visual.md`](../studiokit/docs/revisao-visual.md)).
    Protótipo de formas simples só existe dentro de uma sessão, para medir; **nunca é mostrado nem entregue**. Antes de
    mostrar, conferir as capturas contra a lista. A cena vazia da L.0 é só a prova de que o projeto abre no aparelho:
    não é versão do jogo e não vai ao usuário.
@@ -43,7 +43,7 @@ entregas: [`jogo-novo.md`](../studiokit/docs/jogo-novo.md).
    código"): vale gerador de IA, biblioteca, banco de sons e síntese própria, o que der a qualidade que o jogo
    precisa. Condições: (a) **a licença de cada asset, com a de uso comercial em jogo, é lida e registrada** em
    `docs/licencas.md` (fonte, plano, data, termos) antes de entrar no jogo; (b) **nenhuma chave, token ou conta** vai
-   ao repositório (regra 1); (c) **teto de 15 euros no total do jogo, somando todos os usos de IA paga** (não por uso; regra do estúdio em [`ferramentas-de-ia.md`](../studiokit/docs/ferramentas-de-ia.md)): cada chamada paga é estimada antes e registrada em `docs/gasto-ia.md` (sem chaves); acima de 70% (10,50 euros) o usuário é avisado com o saldo; chamada que passaria de 15 para e pede o ok com valor, e só o usuário sobe o teto; (d) **nada copiado de obra
+   ao repositório (regra 1); (c) **gasto de IA paga e ferramentas sem teto fixo** (usuário, 2026-12-16; D-K1/T83 do kit, [`ferramentas-de-ia.md`](../studiokit/docs/ferramentas-de-ia.md) seção 3): cada gasto tem motivo (defeito P1–P20 ou entrega), previsão registrada em `docs/gasto-ia.md` antes e valor real depois (sem chaves); o usuário é avisado se o real passar 50% acima da previsão ou ficar fora de previsão; criar conta, assinar, pagar e contratar é sempre do usuário; (d) **nada copiado de obra
    existente** (regra 7): referências só orientam o estilo. **Ninguém na sessão ouve:** toda faixa vai ao usuário pela
    página de escuta antes de entrar no jogo.
 6. **Reuso só pelo pacote.** Nunca copiar C# ou assets de outro jogo (jogo de corrida, Runner vs Tower, match-3,
