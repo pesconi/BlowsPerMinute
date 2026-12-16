@@ -99,9 +99,11 @@ namespace JungleDegree.BlowsPerMinute
 
         /// <summary>
         /// Fills <paramref name="notes"/> with the notes on the trail at <paramref name="songBeat"/>, the nearest to the target
-        /// first, and returns how many. The ones past the target are kept for <see cref="AfterBeats"/>.
+        /// first, and returns how many. The ones past the target are kept for <see cref="AfterBeats"/>. Only the notes from
+        /// <paramref name="fromBeat"/> up to (not including) <paramref name="untilBeat"/> are shown: the fury shows the beats of
+        /// its own stretch on the trail of the whole song.
         /// </summary>
-        public int Collect(double songBeat, TrailNote[] notes)
+        public int Collect(double songBeat, TrailNote[] notes, double fromBeat = double.NegativeInfinity, double untilBeat = double.PositiveInfinity)
         {
             if (notes == null || notes.Length < Capacity)
             {
@@ -109,12 +111,12 @@ namespace JungleDegree.BlowsPerMinute
             }
 
             int count = 0;
-            int i = FirstFrom(songBeat - AfterBeats);
-            for (; i < beats.Length && count < Capacity && beats[i] <= songBeat + AheadBeats; i++)
+            int i = FirstFrom(Math.Max(songBeat - AfterBeats, fromBeat));
+            for (; i < beats.Length && count < Capacity && beats[i] <= songBeat + AheadBeats && beats[i] < untilBeat; i++)
             {
                 notes[count].Sign = signs[i];
                 notes[count].Offset = (float)(beats[i] - songBeat);
-                notes[count].LinkNext = i + 1 < beats.Length && count + 1 < Capacity && beats[i + 1] <= songBeat + AheadBeats
+                notes[count].LinkNext = i + 1 < beats.Length && count + 1 < Capacity && beats[i + 1] <= songBeat + AheadBeats && beats[i + 1] < untilBeat
                     ? StrikeLinks.Between(beats[i + 1] - beats[i])
                     : StrikeLink.None;
                 count++;

@@ -118,5 +118,18 @@ namespace JungleDegree.BlowsPerMinute.Tests
             Assert.Throws<System.ArgumentException>(() => new BeatTrail(new[] { 1d }, new[] { StrikeSign.None }));
             Assert.Throws<System.ArgumentException>(() => new BeatTrail(new[] { 1d, 2d }, new[] { StrikeSign.Tap }));
         }
-    }
+    
+        [Test]
+        public void TheFuryShowsOnlyTheBeatsOfItsOwnStretchOnTheTrailOfTheWholeSong()
+        {
+            BeatTrail taps = BeatTrail.Taps(0, 40);
+            var notes = new TrailNote[BeatTrail.Capacity];
+            Assert.AreEqual(1, taps.Collect(10.5d, notes, 8d, 12d), "beat 11 only: 12 is out of the stretch and 10 has left");
+            Assert.AreEqual(0.5f, notes[0].Offset, 1e-6);
+            Assert.AreEqual(StrikeLink.None, notes[0].LinkNext, "no tie to a beat outside the stretch");
+            Assert.AreEqual(0, taps.Collect(30d, notes, 8d, 12d), "after the stretch the trail is empty");
+            Assert.AreEqual(2, taps.Collect(5d, notes, 8d, 12d), "beats 8 and 9 are the ones within the four beats ahead");
+            Assert.AreEqual(3f, notes[0].Offset, 1e-6);
+        }
+}
 }

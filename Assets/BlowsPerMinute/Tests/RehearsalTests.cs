@@ -31,6 +31,13 @@ namespace JungleDegree.BlowsPerMinute.Tests
             BeatMap map = song.ReadChart();
             int bpb = song.BeatsPerBar;
             int rehearsed = 0;
+            Assert.IsTrue(song.TryGetPart(SongRole.Pause, out int pauseFirst, out int pauseEnd));
+            int filled = 0; // the strikes the pause borrows (T47) are cued by their own sound, not rehearsed a bar before
+            for (int i = 0; i < map.EventCount; i++)
+            {
+                filled += map.Beat(i) >= pauseFirst && map.Beat(i) < pauseEnd ? 1 : 0;
+            }
+
             for (int r = 0; r < song.RehearsalCount; r++)
             {
                 SongDefinition.Rehearsal rehearsal = song.RehearsalAt(r);
@@ -44,9 +51,9 @@ namespace JungleDegree.BlowsPerMinute.Tests
                 }
             }
 
-            Assert.AreEqual(map.EventCount, rehearsed, "every strike of the fight is rehearsed a bar before");
+            Assert.AreEqual(map.EventCount - filled, rehearsed, "every strike of the fight is rehearsed a bar before");
             var plan = new RehearsalPlan(map, Rehearsals(song), bpb, opponent.Rehearsal);
-            Assert.AreEqual(map.EventCount, plan.Count);
+            Assert.AreEqual(map.EventCount - filled, plan.Count);
             for (int i = 0; i < plan.Count; i++)
             {
                 Assert.AreEqual(map.Beat(plan.Event(i)) - bpb, plan.Beat(i), 1e-9, "the cue is the strike a bar earlier");

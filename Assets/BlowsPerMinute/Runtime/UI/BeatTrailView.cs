@@ -99,7 +99,7 @@ namespace JungleDegree.BlowsPerMinute
             windowPerfect.sizeDelta = new Vector2(2f * perfectBeats * pixelsPerBeat, windowPerfect.sizeDelta.y);
         }
 
-        /// <summary>Hides the whole trail (the fury, the pages).</summary>
+        /// <summary>Hides the whole trail (the pages).</summary>
         public void Hide()
         {
             if (!ready)
@@ -125,9 +125,11 @@ namespace JungleDegree.BlowsPerMinute
 
         /// <summary>
         /// Draws the trail at <paramref name="songBeat"/> (the picture's beat); <paramref name="pulse"/> (0..1) is the beat's
-        /// pulse, swelling the target.
+        /// pulse, swelling the target. Only the notes from <paramref name="fromBeat"/> up to <paramref name="untilBeat"/> are drawn
+        /// (the fury's stretch of the song's beats).
         /// </summary>
-        public void Show(BeatTrail trail, double songBeat, int beatsPerBar, float pulse)
+        public void Show(BeatTrail trail, double songBeat, int beatsPerBar, float pulse,
+            double fromBeat = double.NegativeInfinity, double untilBeat = double.PositiveInfinity)
         {
             if (!ready)
             {
@@ -150,7 +152,7 @@ namespace JungleDegree.BlowsPerMinute
             targetRect.localScale = new Vector3(swell, swell, 1f);
             ShowLights(BeatTrail.LightAt(songBeat, beatsPerBar));
 
-            int count = trail.Collect(songBeat, collected);
+            int count = trail.Collect(songBeat, collected, fromBeat, untilBeat);
             float goodBeats = windowGood.sizeDelta.x * 0.5f / pixelsPerBeat;
             for (int i = 0; i < count; i++)
             {

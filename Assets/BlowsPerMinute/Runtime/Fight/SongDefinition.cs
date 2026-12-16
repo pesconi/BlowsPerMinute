@@ -93,10 +93,18 @@ namespace JungleDegree.BlowsPerMinute
             rehearsals = songRehearsals;
         }
 
-        /// <summary>The chart, read and checked by the kit (null when it does not read).</summary>
+        /// <summary>
+        /// The chart, read and checked by the kit (null when it does not read), with the pause part filled by <see cref="PauseFill"/>
+        /// so the fury of the stamina never ends in a stretch with nothing to dodge (T47).
+        /// </summary>
         public BeatMap ReadChart()
         {
-            return BeatMap.TryRead(chart, out BeatMap map) ? map : null;
+            if (!BeatMap.TryRead(chart, out BeatMap map))
+            {
+                return null;
+            }
+
+            return TryGetPart(SongRole.Pause, out int pauseFirst, out int pauseEnd) ? PauseFill.Apply(map, pauseFirst, pauseEnd - pauseFirst) : map;
         }
 
         /// <summary>The first part with <paramref name="role"/>: its first beat and the beat after its end. False when none.</summary>

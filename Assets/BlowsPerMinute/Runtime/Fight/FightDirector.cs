@@ -120,8 +120,13 @@ namespace JungleDegree.BlowsPerMinute
         private StrikeTimeline timeline;
         private RehearsalPlan rehearsal;
         private BeatTrail fightTrail;
+        private BeatTrail furyTrail;
+        private bool trailInFury;
         private BeatTrail warmUpTrail;
         private int cueNext;
+        private int fillNext;
+        private int fillFirstBeat;
+        private int fillEndBeat;
         private readonly FightMotion motion = new FightMotion();
         private SongDefinition song;
         private BeatMap map;
@@ -290,6 +295,11 @@ namespace JungleDegree.BlowsPerMinute
             OpponentDefinition definition = opponent.Definition;
             song = definition.Song;
             map = song.ReadChart();
+            if (!song.TryGetPart(SongRole.Pause, out fillFirstBeat, out fillEndBeat))
+            {
+                fillFirstBeat = fillEndBeat = 0;
+            }
+
             GestureSettings settings = gestures.Recognizer != null ? gestures.Recognizer.Settings : GestureSettings.Default;
             ChartRules rules = FightKinds.Rules(definition.Parry.ToHitWindows(), definition.Dodge.ToHitWindows(), settings);
             int furyBeats = song.TryGetPart(SongRole.Pause, out int pauseFirst, out int pauseEnd) ? pauseEnd - pauseFirst : FightReferee.DefaultFuryBeats;
@@ -301,6 +311,8 @@ namespace JungleDegree.BlowsPerMinute
             StrikeCards.FirstBeats(map, firstCardBeats);
             hudParts = HudParts(song);
             fightTrail = BeatTrail.FromChart(map);
+            furyTrail = BeatTrail.Taps(0, endBeat);
+            trailInFury = false;
             ShowWindows(song);
             string foe = fight.Tier == 1 ? definition.DisplayName : definition.DisplayName + " " + fight.Tier;
             hud.ShowFoeName(foe);
@@ -541,6 +553,7 @@ namespace JungleDegree.BlowsPerMinute
             autoNext = 0;
             lastWindEvent = -1;
             cueNext = 0;
+            fillNext = 0;
             tickNext = 0;
             furyNext = 0;
         }
@@ -823,6 +836,7 @@ namespace JungleDegree.BlowsPerMinute
                 }
 
                 ScheduleRehearsal(songBeat);
+                ScheduleFilledStrikes(songBeat);
                 ScheduleFuryTicks(songBeat);
                 if (referee.PassComplete || beat.HasEnded) // the second: the clip ran out before the pass's end (a hold, a short song)
                 {
@@ -1151,7 +1165,7 @@ namespace JungleDegree.BlowsPerMinute
 
             opponent.Show(strike, motion.HurtAt(songBeat), motion.DazedAt(songBeat), pulse, songBeat,
                 referee.Score.Lethargic ? motion.BlowSide : 0);
-            trailView.Show(guiding ? fightTrail : null, songBeat, beat.BeatsPerBar, pulse);
+            ShowFightTrail(songBeat, pulse, fury, guiding);
             hud.ShowFury(fury, pulse);
             var weights = new HeroHands.Weights
             {
@@ -1206,6 +1220,22 @@ namespace JungleDegree.BlowsPerMinute
             }
         }
 
+        // T47: the strikes the chart borrows for the pause (PauseFill) have no sound in the song's strike layer, so each one is
+        // scheduled on the song a beat ahead with its kind's sound, as the rehearsal's cues are; one in the fury is not thrown.
+        private void ScheduleFilledStrikes(double songBeat)
+        {
+            while (fillNext < map.EventCount && map.Beat(fillNext) <= songBeat + 1d && !referee.Score.IsOver)
+            {
+                double at = map.Beat(fillNext);
+                if (at >= fillFirstBeat && at < fillEndBeat && at >= songBeat && !referee.InFury(at))
+                {
+                    beat.PlayAt(sounds.rehearsal[map.Kind(fillNext)], at, essential: true);
+                }
+
+                fillNext++;
+            }
+        }
+
         // The rehearsal's sounds (D9), scheduled on the song a beat ahead; a cue already past is skipped.
         private void ScheduleRehearsal(double songBeat)
         {
@@ -1239,11 +1269,38 @@ namespace JungleDegree.BlowsPerMinute
             trailView.Show(listening ? warmUpTrail : null, songBeat, beat.BeatsPerBar, pulse);
         }
 
+        // The trail over the opponent: the chart's strikes in the fight; in the fury a tap on every beat of the fury's stretch
+        // (the beats the tick sounds on), with the fury's tight window drawn on the target.
+        private void ShowFightTrail(double songBeat, float pulse, bool fury, bool guiding)
+        {
+            if (fury != trailInFury)
+            {
+                trailInFury = fury;
+                ShowWindows(song);
+            }
+
+            if (fury && songBeat >= 0d)
+            {
+                trailView.Show(furyTrail, songBeat, beat.BeatsPerBar, pulse, referee.FuryStartBeat, referee.FuryEndBeat);
+            }
+            else
+            {
+                trailView.Show(guiding ? fightTrail : null, songBeat, beat.BeatsPerBar, pulse);
+            }
+        }
+
         // The window on the trail's target: the parry's perfect and good half-widths, in beats of the song being played.
         private void ShowWindows(SongDefinition playing)
         {
             OpponentDefinition.Windows windows = opponent.Definition.Parry;
             double secondsPerBeat = 60d / playing.BeatsPerMinute;
+            if (trailInFury)
+            {
+                float tight = (float)(opponent.Definition.Tuning.FuryTightMs / 1000d / secondsPerBeat);
+                trailView.UseWindows(tight, tight); // the blow on the beat: one window, the tight one
+                return;
+            }
+
             trailView.UseWindows((float)(windows.perfectMs / 1000d / secondsPerBeat), (float)(windows.goodMs / 1000d / secondsPerBeat));
         }
 

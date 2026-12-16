@@ -629,7 +629,8 @@ namespace JungleDegree.BlowsPerMinute.Tests
 
             Assert.AreEqual(FightEnd.KnockOut, referee.Score.End, id + " after " + referee.Passes + " passes");
             Assert.Less(referee.Passes, PassLimit, "not infinite: it took " + referee.Passes + " passes");
-            Assert.Greater(referee.Passes, 1, "and slower than hitting");
+            PerfectFight(id, out FightReferee hitting);
+            Assert.GreaterOrEqual(referee.Passes, hitting.Passes, "and never faster than hitting");
         }
 
         [Test]
