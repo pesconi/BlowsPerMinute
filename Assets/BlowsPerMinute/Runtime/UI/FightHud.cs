@@ -35,6 +35,8 @@ namespace JungleDegree.BlowsPerMinute
         [SerializeField] private GameObject furyTitle;
         [SerializeField] private GameObject furyHint;
         [SerializeField] private RectTransform furyRing;
+        [Tooltip("The pause button (L.7d): drawn here and found by the touch's screen point, as the fight turns the UI input off.")]
+        [SerializeField] private RectTransform pauseButton;
         [Tooltip("Hide these while the warm-up or the result shows (the plates).")]
         [SerializeField] private GameObject[] plates = System.Array.Empty<GameObject>();
 
@@ -82,7 +84,7 @@ namespace JungleDegree.BlowsPerMinute
             if (heartFills.Length == 0 || lifeFill == null || staminaFill == null || partText == null || face == null
                 || hurtEdge == null || !FloatingLabelPool.Complete(popups)
                 || card == null || cardTitle == null || cardLine == null || cardBadge == null
-                || !cardBadge.IsWired || furyEdge == null || furyTitle == null || furyHint == null || furyRing == null)
+                || !cardBadge.IsWired || furyEdge == null || furyTitle == null || furyHint == null || furyRing == null || pauseButton == null)
             {
                 Debug.LogError("[Fight] HUD: missing pieces", this);
                 enabled = false;
@@ -123,6 +125,13 @@ namespace JungleDegree.BlowsPerMinute
             }
 
             Canvas.ForceUpdateCanvases();
+        }
+
+        /// <summary>True when a touch that came down at this screen point (pixels) is on the pause button, which is shown.</summary>
+        public bool HitsPause(float x, float y)
+        {
+            return ready && pauseButton.gameObject.activeInHierarchy
+                && RectTransformUtility.RectangleContainsScreenPoint(pauseButton, new Vector2(x, y), null);
         }
 
         public void ShowFoeName(string opponentName)

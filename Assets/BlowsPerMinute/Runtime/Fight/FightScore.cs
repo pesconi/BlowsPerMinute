@@ -6,7 +6,8 @@ namespace JungleDegree.BlowsPerMinute
     public readonly struct FightTuning
     {
         public FightTuning(int strikeDamage, int life, int stamina, int staminaPerDodge, int staminaPerParry, int counterDamage,
-            int counterDamagePerfect, int furyDamage, int furyDamagePerfect, int furyTightMs = 60, int furyMaxBlowsPerBeat = 4, int furyExhaustion = DefaultFuryExhaustion)
+            int counterDamagePerfect, int furyDamage, int furyDamagePerfect, int furyTightMs = 60, int furyMaxBlowsPerBeat = 4, int furyExhaustion = DefaultFuryExhaustion,
+            double furyRecoveryBeats = DefaultFuryRecoveryBeats)
         {
             StrikeDamage = strikeDamage;
             Life = life;
@@ -20,10 +21,14 @@ namespace JungleDegree.BlowsPerMinute
             FuryTightMs = furyTightMs;
             FuryMaxBlowsPerBeat = furyMaxBlowsPerBeat;
             FuryExhaustion = furyExhaustion;
+            FuryRecoveryBeats = furyRecoveryBeats;
         }
 
         /// <summary>The exhaustion an old definition (without the number) gets, life.</summary>
         public const int DefaultFuryExhaustion = 6;
+
+        /// <summary>The calm after the fury a definition without the number gets (T49), beats.</summary>
+        public const double DefaultFuryRecoveryBeats = 1d;
 
         /// <summary>Half hearts a strike that lands takes from the hero.</summary>
         public int StrikeDamage { get; }
@@ -56,10 +61,16 @@ namespace JungleDegree.BlowsPerMinute
         /// </summary>
         public int FuryExhaustion { get; }
 
+        /// <summary>
+        /// Beats of calm after the fury, on top of the strike's own wind-up (T49): no strike is thrown until that long after the
+        /// fury ends, so the first one is warned in full and the player has this slack to get ready; nothing lands on the exit.
+        /// </summary>
+        public double FuryRecoveryBeats { get; }
+
         /// <summary>The same fight with the opponent's life at <paramref name="percent"/> of it (the ladder's tiers, T43).</summary>
         public FightTuning WithLifePercent(int percent) => new FightTuning(StrikeDamage, Math.Max(1, Life * percent / 100), Stamina,
             StaminaPerDodge, StaminaPerParry, CounterDamage, CounterDamagePerfect, FuryDamage, FuryDamagePerfect, FuryTightMs,
-            FuryMaxBlowsPerBeat, FuryExhaustion);
+            FuryMaxBlowsPerBeat, FuryExhaustion, FuryRecoveryBeats);
 
         /// <summary>Null when the numbers make a fight, otherwise what is wrong.</summary>
         public string Validate()
@@ -78,6 +89,11 @@ namespace JungleDegree.BlowsPerMinute
                 || CounterDamagePerfect < CounterDamage || FuryDamagePerfect < FuryDamage || FuryTightMs < 1 || FuryMaxBlowsPerBeat < 1 || FuryExhaustion < 1)
             {
                 return "costs and damages must be positive, the perfect ones at least the good ones, the fury's exhaustion at least 1";
+            }
+
+            if (!(FuryRecoveryBeats >= 0.5d && FuryRecoveryBeats <= 4d))
+            {
+                return "the calm after the fury must be 0.5 to 4 beats";
             }
 
             return null;

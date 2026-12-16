@@ -194,20 +194,23 @@ namespace JungleDegree.BlowsPerMinute.Tests
         }
 
         [Test]
-        public void SpentStaminaStartsTheFuryOnTheBeatAndTheDataEndsIt()
+        public void SpentStaminaStartsTheFuryOnTheFirstCleanBeatAndTheDataEndsIt()
         {
             FightReferee referee = Referee(Tuning(life: 40, stamina: 2));
             var bout = new Bout(referee);
             bout.To(3.9d);
             Assert.IsFalse(referee.Score.Lethargic, "one defence only: the stamina is not spent");
             bout.To(4.05d);
-            Assert.IsTrue(referee.Score.Lethargic, "the second defence spent it");
-            Assert.AreEqual(4, referee.FuryStartBeat);
-            Assert.AreEqual(4 + FuryBeats, referee.FuryEndBeat);
+            Assert.AreEqual(0, referee.Score.OpponentStamina, "the second defence spent it");
+            Assert.IsFalse(referee.Score.Lethargic, "but the strike of beat 6 is warned from beat 5: the fury waits for beat 5, where nothing is half said");
+            bout.To(5.05d);
+            Assert.IsTrue(referee.Score.Lethargic);
+            Assert.AreEqual(5, referee.FuryStartBeat);
+            Assert.AreEqual(5 + FuryBeats, referee.FuryEndBeat);
             Assert.AreEqual(1, referee.FuryEpisodes);
-            Assert.IsTrue(referee.InFury(5d));
-            Assert.IsFalse(referee.InFury(8d));
-            bout.To(8.05d);
+            Assert.IsTrue(referee.InFury(6d));
+            Assert.IsFalse(referee.InFury(9d));
+            bout.To(9.05d);
             Assert.IsFalse(referee.Score.Lethargic);
             Assert.AreEqual(2, referee.Score.OpponentStamina, "the stamina is back");
             FightNote ended = LastNews(referee, FightNews.FuryEnded);
@@ -223,7 +226,7 @@ namespace JungleDegree.BlowsPerMinute.Tests
             bout.To(16.01d);
             Assert.AreEqual(0, referee.Score.StrikesTaken);
             Assert.IsFalse(referee.Landed(2), "the hook on beat 6 is in the fury");
-            Assert.AreEqual(4, referee.Score.Defences, "the five strikes but the one of the fury, not thrown");
+            Assert.AreEqual(3, referee.Score.Defences, "the strikes of beats 2, 4 and 14: the ones on 6 and 8 are in the fury");
         }
 
         [Test]
@@ -241,7 +244,7 @@ namespace JungleDegree.BlowsPerMinute.Tests
         {
             FightReferee referee = Referee(Tuning(life: 40, stamina: 2));
             var bout = new Bout(referee);
-            bout.To(4.05d);
+            bout.To(5.05d);
             Assert.IsTrue(referee.Score.Lethargic);
             int lifeBefore = referee.Score.OpponentLife;
             int errorsBefore = referee.ErrorCount;
@@ -263,7 +266,7 @@ namespace JungleDegree.BlowsPerMinute.Tests
         public void FuryBlowsPastTheCapOfABeatTakeNoLife()
         {
             FightReferee referee = Referee(new FightTuning(1, 99, 2, 1, 1, 3, 4, 3, 4, 60, 2));
-            new Bout(referee).To(4.05d);
+            new Bout(referee).To(5.05d);
             double onBeat = (referee.FuryStartBeat + 1) * 0.5d;
             Assert.AreEqual(4, referee.Answer((int)FightKind.Straight, onBeat).Damage);
             Assert.AreEqual(3, referee.Answer((int)FightKind.Straight, onBeat + 0.05d).Damage);
@@ -278,7 +281,7 @@ namespace JungleDegree.BlowsPerMinute.Tests
         public void ATapOutsideTheTightWindowIsALooseBlowAndATapOutsideTheFuryIsNotABlow()
         {
             FightReferee referee = Referee(new FightTuning(1, 99, 2, 1, 1, 3, 4, 3, 4, 40, 4));
-            new Bout(referee).To(4.05d);
+            new Bout(referee).To(5.05d);
             double onBeat = (referee.FuryStartBeat + 1) * 0.5d;
             Assert.AreEqual(ReplyKind.Blow, referee.Answer((int)FightKind.Straight, onBeat + 0.05d).Kind, "past 40 ms");
             Assert.AreEqual(ReplyKind.Fury, referee.Answer((int)FightKind.Straight, onBeat - 0.035d).Kind, "35 ms early still counts");
@@ -290,7 +293,7 @@ namespace JungleDegree.BlowsPerMinute.Tests
         {
             // 4 beats = 8 half beats of 4 life each; the parry of beat 2 counters for 4 more.
             FightReferee referee = Referee(Tuning(life: 32, stamina: 2));
-            new Bout(referee).To(4.05d);
+            new Bout(referee).To(5.05d);
             for (int half = 2 * referee.FuryStartBeat; half < 2 * referee.FuryEndBeat && !referee.Score.IsOver; half++)
             {
                 referee.Answer((int)FightKind.Straight, half * 0.25d);
@@ -394,12 +397,12 @@ namespace JungleDegree.BlowsPerMinute.Tests
         {
             FightReferee referee = Referee(Tuning(life: 99, stamina: 4));
             var bout = new Bout(referee);
-            bout.To(16.01d); // defences on 2, 4, 6, 8 spent the stamina: the fury ran 8 to 12 ... and the last jab, on 14, is not enough
+            bout.To(16.01d); // defences on 2, 4, 6, 8 spent the stamina: the fury ran 9 to 13 (the clean beat after the last strike) and held the jab on 14 back
             Assert.AreEqual(1, referee.FuryEpisodes);
             Assert.IsFalse(referee.Score.Lethargic);
             referee.BeginPass();
             bout.NextPass();
-            bout.To(8.05d);
+            bout.To(9.05d);
             Assert.AreEqual(2, referee.FuryEpisodes, "the next pass has its fury again");
         }
 

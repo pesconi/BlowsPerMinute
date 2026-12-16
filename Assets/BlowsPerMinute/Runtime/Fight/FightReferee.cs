@@ -187,6 +187,11 @@ namespace JungleDegree.BlowsPerMinute
         /// <summary>Beats of a fury when the song has no pause part to give its length (T46).</summary>
         public const int DefaultFuryBeats = 16;
 
+        /// <summary>The strike warning a referee built without one assumes (the opponents' default), beats.</summary>
+        public const double DefaultWindUpBeats = 1d;
+
+        private const int Unplanned = -2;
+
         /// <summary>The histogram's bins (10 ms) and range (±100 ms): 21 bars on the result screen.</summary>
         public const double HistogramBinSeconds = 0.01d;
         public const double HistogramRangeSeconds = 0.1d;
@@ -222,7 +227,12 @@ namespace JungleDegree.BlowsPerMinute
         private readonly double secondsPerBeat;
         private readonly int endBeat;
         private int furyStartBeat;
+        private double openingQuietBeat;
         private int furyEndBeat;
+        private readonly double windUpBeats;
+        private readonly double recoveryBeats;
+        private double quietEndBeat;
+        private int furyPlanned = Unplanned;
         private double maxGood;
         private int applyNext;
         private int counterHead;
@@ -238,8 +248,9 @@ namespace JungleDegree.BlowsPerMinute
         /// <param name="furyBeats">Beats a fury lasts (the song's pause part, T46); at least <see cref="MinFuryBeats"/>.</param>
         /// <param name="endBeat">The pass's last beat: the song starts over there (<see cref="PassComplete"/>).</param>
         /// <param name="answerRules">How forgiving the dodges are (default: the side matters, swipes judged at the touch).</param>
+        /// <param name="windUpBeats">The warning before a strike (the opponent's wind-up, 0.25 to 2): the fury waits for a clean beat and ends in calm by it (T49).</param>
         public FightReferee(BeatMap map, ChartRules rules, FightTuning tuning, int furyBeats, int endBeat,
-            AnswerRules answerRules = default)
+            AnswerRules answerRules = default, double windUpBeats = DefaultWindUpBeats)
         {
             this.map = map ?? throw new ArgumentNullException(nameof(map));
             this.rules = rules ?? throw new ArgumentNullException(nameof(rules));
@@ -272,6 +283,13 @@ namespace JungleDegree.BlowsPerMinute
                 }
             }
 
+            if (!(windUpBeats >= 0.25d && windUpBeats <= 2d))
+            {
+                throw new ArgumentOutOfRangeException(nameof(windUpBeats), "The wind-up is a quarter of a beat to two.");
+            }
+
+            this.windUpBeats = windUpBeats;
+            recoveryBeats = tuning.FuryRecoveryBeats;
             this.answerRules = answerRules;
 
             Score = new FightScore(tuning);
@@ -399,6 +417,15 @@ namespace JungleDegree.BlowsPerMinute
         /// <summary>True inside the beats of the fury in course.</summary>
         public bool InFury(double beat) => Score.Lethargic && beat >= furyStartBeat && beat < furyEndBeat;
 
+        /// <summary>
+        /// True where the opponent throws nothing: the fury itself and the calm after it (T49), and the opening of a pass that
+        /// starts past the first beat (the loop, whose first strike is warned a wind-up ahead), so the stage shows no wind-up, card or cue.
+        /// </summary>
+        public bool Silent(double beat) => beat < openingQuietBeat || (beat >= furyStartBeat && beat < quietEndBeat);
+
+        /// <summary>True when the strike was held back by a fury (never thrown, not to be answered).</summary>
+        public bool HeldBack(int eventIndex) => outcomes[eventIndex] == Outcome.Skipped;
+
         /// <summary>Everything back to the start of a new fight.</summary>
         public void Restart()
         {
@@ -417,14 +444,30 @@ namespace JungleDegree.BlowsPerMinute
         /// histogram and the log hold stays. Strikes still open from the pass that ended are settled first (<see cref="Update"/>
         /// does it before it says <see cref="PassComplete"/>).
         /// </summary>
-        public void BeginPass()
+        /// <param name="startBeat">
+        /// The beat the pass starts at (T49: a pass after the first goes on in the fight part, with no count-in or intro). The
+        /// strikes before it, and those whose warning would start before it, are held back, so the first one thrown is warned in
+        /// full on the music.
+        /// </param>
+        public void BeginPass(double startBeat = 0d)
         {
-            judge.Restart(0d);
             Array.Clear(outcomes, 0, outcomes.Length);
             Array.Clear(verdicts, 0, verdicts.Length);
             Array.Clear(furyUsed, 0, furyUsed.Length);
             Array.Clear(furyBlows, 0, furyBlows.Length);
             applyNext = counterHead = counterCount = 0;
+            if (startBeat > 0d)
+            {
+                while (applyNext < outcomes.Length && map.Beat(applyNext) < startBeat + windUpBeats)
+                {
+                    outcomes[applyNext++] = Outcome.Skipped;
+                }
+            }
+
+            openingQuietBeat = startBeat <= 0d ? 0d : applyNext < map.EventCount ? Math.Max(startBeat, map.Beat(applyNext) - windUpBeats) : startBeat;
+            judge.Restart(startBeat * secondsPerBeat);
+            quietEndBeat = 0d;
+            furyPlanned = Unplanned;
             PassComplete = false;
             Passes++;
         }
@@ -636,7 +679,7 @@ namespace JungleDegree.BlowsPerMinute
 
             if (!Score.IsOver && !Score.Lethargic && Score.OpponentStamina == 0 && beat >= 0d)
             {
-                BeginFury(beat);
+                TryBeginFury(beat);
             }
 
             if (Score.Lethargic && beat >= furyEndBeat)
@@ -657,38 +700,62 @@ namespace JungleDegree.BlowsPerMinute
             }
         }
 
-        // The stamina is spent: the opponent falls into its fury from this beat on, for as long as the data says or the
-        // pass lasts. The strikes of those beats are not thrown. A fury that would have fewer than MinFuryBeats beats waits
-        // for the next pass (the stamina stays spent).
-        private void BeginFury(double beat)
+        // The stamina is spent. The fury does not cut a strike the player was already shown (T49): it waits for the first clean
+        // beat of the pass (FuryEntry), where nothing is half said, and begins there; when the pass has none left it waits for
+        // the next one (the stamina stays spent). It lasts as long as the data says or the pass does.
+        private void TryBeginFury(double beat)
         {
-            int start = (int)Math.Floor(beat);
-            int end = Math.Min(start + furyBeats, endBeat);
-            if (end - start < MinFuryBeats)
+            if (furyPlanned == Unplanned)
             {
-                return;
+                furyPlanned = FuryEntry.EarliestStart(map, (int)Math.Floor(beat), endBeat, windUpBeats);
             }
 
+            if (furyPlanned >= 0 && beat >= furyPlanned)
+            {
+                BeginFury(furyPlanned);
+                furyPlanned = Unplanned;
+            }
+        }
+
+        // The strikes of the fury's beats are not thrown, and neither are the ones that would land right after it: a strike
+        // is held back until its whole wind-up and the calm of the data come after the fury, and so is every strike tied to
+        // one held back (the rest of a sequence), so nothing arrives on the exit and the first strike is warned in full.
+        private void BeginFury(int start)
+        {
+            int end = Math.Min(start + furyBeats, endBeat);
             furyStartBeat = start;
             furyEndBeat = end;
             FuryEpisodes++;
             Score.BeginFury();
             Array.Clear(furyUsed, 0, furyUsed.Length);
             Array.Clear(furyBlows, 0, furyBlows.Length);
-            for (int i = applyNext; i < outcomes.Length; i++)
+            double calmFrom = end + windUpBeats + recoveryBeats;
+            double lastHeld = double.NegativeInfinity;
+            int i = applyNext;
+            for (; i < outcomes.Length; i++)
             {
                 double eventBeat = map.Beat(i);
-                if (eventBeat >= end)
+                if (eventBeat < start)
+                {
+                    continue;
+                }
+
+                bool held = eventBeat < calmFrom || StrikeLinks.Between(eventBeat - lastHeld) != StrikeLink.None
+                    || eventBeat - windUpBeats <= lastHeld;
+                if (!held)
                 {
                     break;
                 }
 
-                if (eventBeat >= start && outcomes[i] == Outcome.Pending)
+                if (outcomes[i] == Outcome.Pending)
                 {
                     outcomes[i] = Outcome.Skipped;
                 }
+
+                lastHeld = eventBeat;
             }
 
+            quietEndBeat = i < outcomes.Length ? Math.Max(end, map.Beat(i) - windUpBeats) : endBeat;
             Note(FightNews.FuryBegan, -1, HitVerdict.None, FuryEpisodes);
         }
 

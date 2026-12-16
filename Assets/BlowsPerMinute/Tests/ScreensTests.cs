@@ -47,7 +47,8 @@ namespace JungleDegree.BlowsPerMinute.Tests
             EditorSceneManager.OpenScene(ProjectSetup.ScenePath, OpenSceneMode.Single);
             var problems = new List<string>();
             var canvases = new HashSet<Canvas>();
-            foreach (Component screen in new Component[] { Single<MenuScreen>(), Single<SettingsScreen>(), Single<ShopScreen>(), Single<ResultScreen>() })
+            Single<FightHud>().ShowPlates(false); // the HUD's plates (the pause button among them) belong to the fight alone
+            foreach (Component screen in new Component[] { Single<MenuScreen>(), Single<SettingsScreen>(), Single<ShopScreen>(), Single<ResultScreen>(), Single<PauseScreen>() })
             {
                 Canvas canvas = screen.GetComponentInParent<Canvas>();
                 Assert.IsNotNull(canvas, screen.GetType().Name);

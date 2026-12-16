@@ -67,7 +67,10 @@ namespace JungleDegree.BlowsPerMinute.Editor
             RectTransform c = card.rectTransform;
             Image portrait = HatPicture(c, hats[0], new Vector2(0f, 250f), new Vector2(480f, 600f));
             (Button fight, _) = builder.PillButton("Fight", c, Middle, new Vector2(0f, -120f), new Vector2(720f, 140f), colors.Primary, "LUTAR", 64);
-            (Button foe, _) = builder.PillButton("Opponent", c, Middle, new Vector2(0f, -280f), new Vector2(720f, 110f), colors.Ink, "-", 44);
+            // The ladder's selector (L.7d): an arrow each side of the fight shown (its name and tier; locked ones are dimmed).
+            (Button previous, _) = builder.PillButton("Previous", c, Middle, new Vector2(-304f, -280f), new Vector2(120f, 110f), colors.Ink, "<", 56);
+            (Button foe, _) = builder.PillButton("Opponent", c, Middle, new Vector2(0f, -280f), new Vector2(440f, 110f), colors.Ink, "-", 44);
+            (Button next, _) = builder.PillButton("Next", c, Middle, new Vector2(304f, -280f), new Vector2(120f, 110f), colors.Ink, ">", 56);
             (Button shop, _) = builder.PillButton("Shop", c, Middle, new Vector2(-190f, -440f), new Vector2(340f, 120f), colors.Reward, "LOJA", 48);
             (Button settings, _) = builder.PillButton("Settings", c, Middle, new Vector2(190f, -440f), new Vector2(340f, 120f), HeroPaint, "AJUSTES", 48);
 
@@ -77,9 +80,40 @@ namespace JungleDegree.BlowsPerMinute.Editor
             serialized.FindProperty("coins").objectReferenceValue = coins;
             serialized.FindProperty("portrait").objectReferenceValue = portrait;
             serialized.FindProperty("fightButton").objectReferenceValue = fight;
+            serialized.FindProperty("previousButton").objectReferenceValue = previous;
             serialized.FindProperty("opponentButton").objectReferenceValue = foe;
+            serialized.FindProperty("nextButton").objectReferenceValue = next;
+            serialized.FindProperty("openColor").colorValue = colors.Ink;
+            serialized.FindProperty("lockedColor").colorValue = colors.Unavailable;
             serialized.FindProperty("shopButton").objectReferenceValue = shop;
             serialized.FindProperty("settingsButton").objectReferenceValue = settings;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            page.gameObject.SetActive(false);
+            return screen;
+        }
+
+        // ---- the pause (L.7d): over the fight, then its "leave?" confirmation -----------------------------------------------
+        private static PauseScreen PausePage(UiBuilder builder, RectTransform root)
+        {
+            UiRoleColors colors = builder.Colors;
+            RectTransform content = builder.MenuPage("Pause", root, 0.72f, out RectTransform page);
+            Image card = builder.Card("Card", content, Middle, new Vector2(0f, 0f), new Vector2(940f, 800f));
+            RectTransform c = card.rectTransform;
+            TextMeshProUGUI title = builder.Caption("Title", c, Middle, new Vector2(0f, 260f), new Vector2(860f, 120f), 92f, colors.Primary, false);
+            TextMeshProUGUI line = builder.Caption("Line", c, Middle, new Vector2(0f, 90f), new Vector2(800f, 180f), 48f, Color.white, false);
+            line.textWrappingMode = TextWrappingModes.Normal;
+            (Button keep, TMP_Text keepLabel) = builder.PillButton("Keep", c, Middle, new Vector2(0f, -110f), new Vector2(720f, 140f), colors.Primary, "CONTINUAR", 56);
+            (Button leave, TMP_Text leaveLabel) = builder.PillButton("Leave", c, Middle, new Vector2(0f, -290f), new Vector2(520f, 110f), colors.Ink, "SAIR", 44);
+
+            var screen = root.gameObject.AddComponent<PauseScreen>();
+            var serialized = new SerializedObject(screen);
+            serialized.FindProperty("page").objectReferenceValue = page.gameObject;
+            serialized.FindProperty("title").objectReferenceValue = title;
+            serialized.FindProperty("line").objectReferenceValue = line;
+            serialized.FindProperty("keepButton").objectReferenceValue = keep;
+            serialized.FindProperty("keepLabel").objectReferenceValue = keepLabel;
+            serialized.FindProperty("leaveButton").objectReferenceValue = leave;
+            serialized.FindProperty("leaveLabel").objectReferenceValue = leaveLabel;
             serialized.ApplyModifiedPropertiesWithoutUndo();
             page.gameObject.SetActive(false);
             return screen;

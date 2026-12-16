@@ -73,6 +73,16 @@ namespace JungleDegree.BlowsPerMinute
             return (Math.Max(0, Math.Min(rung, open - 1)) + 1) % open;
         }
 
+        /// <summary>The rung one step from <paramref name="rung"/> (<paramref name="direction"/> below zero goes back), over all of them, wrapping.</summary>
+        public static int Step(int rung, int direction)
+        {
+            int at = Math.Max(0, Math.Min(rung, Order.Length - 1));
+            return (at + Math.Sign(direction) + Order.Length) % Order.Length;
+        }
+
+        /// <summary>True when <paramref name="rung"/> is among the first <paramref name="unlocked"/>: the fights already opened.</summary>
+        public static bool IsOpen(int rung, int unlocked) => rung >= 0 && rung < Math.Min(unlocked, Order.Length);
+
         /// <summary>Null when the table is a ladder of <see cref="FighterCount"/> fighters with each tier once, otherwise what is wrong.</summary>
         public static string Validate()
         {

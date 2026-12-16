@@ -157,6 +157,7 @@ namespace JungleDegree.BlowsPerMinute.Editor
             public ResultScreen Result;
             public GuideScreen Guide;
             public MenuScreen Menu;
+            public PauseScreen Pause;
             public SettingsScreen Settings;
             public ShopScreen Shop;
             public GameObject UiInput;
@@ -288,6 +289,11 @@ namespace JungleDegree.BlowsPerMinute.Editor
             furyLine.text = "TOQUE! NA BATIDA, DOBRO!";
             furyHint.gameObject.SetActive(false);
 
+            // The pause button (L.7d), low on the left, clear of the plates, the trail and the fury's ring: the director finds it by
+            // the touch's screen point (the UI's input is off in a fight), so it is only drawn here.
+            (Button pause, _) = builder.PillButton("Pause", safe, new Vector2(0f, 0f), new Vector2(ScreenFit.SideMargin + 80f, 170f),
+                new Vector2(130f, 130f), colors.Ink, "II", 56);
+
             // The words that pop on a defence, a counter, a fury blow.
             var popups = new TMP_Text[6];
             for (int i = 0; i < popups.Length; i++)
@@ -317,7 +323,8 @@ namespace JungleDegree.BlowsPerMinute.Editor
             serialized.FindProperty("furyTitle").objectReferenceValue = furyTitle.gameObject;
             serialized.FindProperty("furyHint").objectReferenceValue = furyHint.gameObject;
             serialized.FindProperty("furyRing").objectReferenceValue = furyRing.rectTransform;
-            Fill(serialized.FindProperty("plates"), new UnityEngine.Object[] { heroPlate.gameObject, foePlate.gameObject, roundPlate.gameObject });
+            serialized.FindProperty("pauseButton").objectReferenceValue = pause.GetComponent<RectTransform>();
+            Fill(serialized.FindProperty("plates"), new UnityEngine.Object[] { heroPlate.gameObject, foePlate.gameObject, roundPlate.gameObject, pause.gameObject });
             serialized.ApplyModifiedPropertiesWithoutUndo();
 
             Sprite[] hats = HatPortraits();
@@ -327,6 +334,7 @@ namespace JungleDegree.BlowsPerMinute.Editor
                 Hud = hud,
                 Guide = GuidePages(builder, skin, root),
                 Menu = MenuPage(builder, root, hats),
+                Pause = PausePage(builder, root),
                 Settings = SettingsPage(builder, root),
                 Shop = ShopPage(builder, skin, root, hats),
                 Result = ResultPage(builder, skin, root),

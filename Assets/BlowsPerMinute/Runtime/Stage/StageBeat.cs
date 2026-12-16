@@ -18,7 +18,9 @@ namespace JungleDegree.BlowsPerMinute
     /// the stage reads these values; nothing here allocates per frame. A capture can <see cref="Freeze"/> the beat.
     /// A looping song (the fight, T48) plays on two <see cref="ScheduledAudio"/> decks by turns: the kit has no gapless loop
     /// or seek, so the next pass is started on the idle deck, scheduled to begin where the playing one ends (about one frame
-    /// early at most, never late), and the song position folds back to the start while <see cref="Pass"/> counts the turn.
+    /// early at most, never late), and the song position folds back while <see cref="Pass"/> counts the turn. The count-in and the
+    /// intro play once (T49): the second deck holds a copy of the layers cut at the fight's first beat, built when the song is
+    /// chosen, and every pass after the first plays that tail, so the position folds back to the fight and not to the start.
     /// </summary>
     [DefaultExecutionOrder(100)]
     [DisallowMultipleComponent]
@@ -35,6 +37,7 @@ namespace JungleDegree.BlowsPerMinute
         private Action<AudioOutputKind> onOutputChanged;
         private SongDefinition song;
         private bool frozen;
+        private bool paused;
         private double frozenBeat;
         private bool furyMusic;
         private bool musicOn = true;
@@ -45,6 +48,10 @@ namespace JungleDegree.BlowsPerMinute
         private bool looping;
         private bool queued;
         private double passSeconds;
+        private double loopSeconds;
+        private double tailSeconds;
+        private AudioClip[] tail;
+        private bool tailPending;
 
         /// <summary>Song position heard now, in beats from the song's start (negative before it starts or when stopped).</summary>
         public double Beat { get; private set; } = -1d;
@@ -120,22 +127,27 @@ namespace JungleDegree.BlowsPerMinute
             StopDecks();
             song = next;
             frozen = false;
+            paused = false;
             active = 0;
             queued = false;
             looping = loop;
             Pass = 0;
+            ReleaseTail();
             for (int i = 0; i < decks.Length; i++)
             {
                 decks[i].Release(ScheduledAudioHold.Game | ScheduledAudioHold.Ad); // a held defeat does not hold the next song
             }
 
             scheduledAudio.Load(next.Layers, next.BeatsPerMinute, next.BeatsPerBar);
+            passSeconds = scheduledAudio.Transport.LengthSeconds;
             if (loop)
             {
-                loopAudio.Load(next.Layers, next.BeatsPerMinute, next.BeatsPerBar);
+                BuildTail(next);
+                loopAudio.Load(tail ?? next.Layers, next.BeatsPerMinute, next.BeatsPerBar);
+                tailSeconds = tail != null ? loopAudio.Transport.LengthSeconds : passSeconds;
             }
 
-            passSeconds = scheduledAudio.Transport.LengthSeconds;
+            tailPending = false;
             furyMusic = false;
             musicForced = musicAlways;
             ApplyMusic();
@@ -198,6 +210,8 @@ namespace JungleDegree.BlowsPerMinute
         public void Stop()
         {
             StopDecks();
+            paused = false;
+            ReleaseTail();
             Show(-1d);
         }
 
@@ -231,12 +245,47 @@ namespace JungleDegree.BlowsPerMinute
             }
         }
 
+        /// <summary>
+        /// The player's pause (L.7d): the music is held and the picture and the heard time stay where they were, so the fight
+        /// can be frozen under its pause page; released, the kit goes on from the start of the bar it was held in.
+        /// </summary>
+        public void Pause(bool on)
+        {
+            if (paused == on)
+            {
+                return;
+            }
+
+            paused = on;
+            if (on)
+            {
+                CancelQueued(); // the next pass is scheduled again, from where the song is back
+            }
+
+            for (int i = 0; i < decks.Length; i++)
+            {
+                if (on)
+                {
+                    decks[i].Hold(ScheduledAudioHold.Game);
+                }
+                else
+                {
+                    decks[i].Release(ScheduledAudioHold.Game);
+                }
+            }
+        }
+
         /// <summary>Song seconds heard at a system time (a touch's event time); NaN when no song is playing.</summary>
         public double SongSecondsAt(double systemSeconds)
         {
-            return TryClockFor(out BeatClock clock, out double offset)
-                ? PassFold.Fold(clock.SongSecondsAt(systemSeconds, latency.CurrentLatencySeconds) + offset, passSeconds, queued)
-                : double.NaN;
+            if (!TryClockFor(out BeatClock clock, out double offset))
+            {
+                return double.NaN;
+            }
+
+            double raw = clock.SongSecondsAt(systemSeconds, latency.CurrentLatencySeconds) + offset;
+            double folded = PassFold.Fold(raw, passSeconds, queued);
+            return folded + LoopOffset(folded != raw ? Pass + 1 : Pass);
         }
 
         /// <summary>The playing song's clock (for the calibration), or null.</summary>
@@ -245,7 +294,13 @@ namespace JungleDegree.BlowsPerMinute
         /// <summary>Schedules an effect to sound at a song beat (false when it is too late to be on time).</summary>
         public bool PlayAt(AudioClip clip, double beat, float volume = 1f, bool essential = false)
         {
-            return song != null && Deck.PlayAt(clip, beat * 60d / song.BeatsPerMinute, soundOn || essential ? volume : 0f);
+            if (song == null)
+            {
+                return false;
+            }
+
+            double seconds = beat * 60d / song.BeatsPerMinute - LoopOffset(Pass);
+            return seconds >= 0d && Deck.PlayAt(clip, seconds, soundOn || essential ? volume : 0f);
         }
 
         /// <summary>Plays an effect now (a reply to a touch, or something the song does not know in advance).</summary>
@@ -364,7 +419,12 @@ namespace JungleDegree.BlowsPerMinute
             active = 1 - active;
             queued = false;
             Pass++;
+            passSeconds = tailSeconds;
+            tailPending = tail != null && Pass == 1; // the deck that played the whole song takes the tail once it is out
         }
+
+        // What to add to a time on a pass's own timeline to have the song's: the passes after the first start in the fight.
+        private double LoopOffset(int pass) => pass >= 1 ? loopSeconds : 0d;
 
         private void Update()
         {
@@ -372,6 +432,11 @@ namespace JungleDegree.BlowsPerMinute
             {
                 Show(frozenBeat);
                 return;
+            }
+
+            if (paused)
+            {
+                return; // the last picture and the last heard time stay
             }
 
             if (looping && song != null)
@@ -385,9 +450,10 @@ namespace JungleDegree.BlowsPerMinute
                 : double.NaN;
             if (queued && heard >= passSeconds)
             {
-                Turn();
                 heard -= passSeconds;
+                Turn();
             }
+
 
             double picture = double.NaN;
             PicturePass = Pass;
@@ -399,10 +465,12 @@ namespace JungleDegree.BlowsPerMinute
                 {
                     PicturePass++; // the frame shown is already in the next pass, before the heard song is
                 }
+
+                picture += LoopOffset(PicturePass);
             }
 
             Show(double.IsNaN(picture) ? -1d : picture * song.BeatsPerMinute / 60d);
-            HeardSeconds = double.IsNaN(heard) ? -1d : heard;
+            HeardSeconds = double.IsNaN(heard) ? -1d : heard + LoopOffset(Pass);
         }
 
         // A scheduled pass the kit stopped (the app went to the background) is dropped to be scheduled again.
@@ -413,10 +481,73 @@ namespace JungleDegree.BlowsPerMinute
                 CancelQueued();
             }
 
+            if (tailPending && !queued && Next.State != SongState.Playing)
+            {
+                Next.Load(tail, song.BeatsPerMinute, song.BeatsPerBar); // once, at the first turn: the passes after it are all tail
+                tailPending = false;
+                ApplyMusic();
+            }
+
             if (!queued && Deck.State != SongState.Stopped)
             {
                 ScheduleNextPass();
             }
+        }
+
+        // The layers cut at the fight's first beat (null when the song has no intro to leave out): made once, when the song is chosen.
+        private void BuildTail(SongDefinition from)
+        {
+            AudioClip[] layers = from.Layers;
+            int cut = (int)Math.Round(from.LoopStartBeat * 60d / from.BeatsPerMinute * layers[0].frequency);
+            int length = layers[0].samples - cut;
+            if (cut <= 0 || length <= 0)
+            {
+                return;
+            }
+
+            int channels = layers[0].channels;
+            var scratch = new float[length * channels];
+            tail = new AudioClip[layers.Length];
+            for (int i = 0; i < layers.Length; i++)
+            {
+                if (!layers[i].GetData(scratch, cut))
+                {
+                    ReleaseTail();
+                    return;
+                }
+
+                tail[i] = AudioClip.Create(layers[i].name + "_Loop", length, channels, layers[i].frequency, false);
+                tail[i].SetData(scratch, 0);
+            }
+
+            loopSeconds = cut / (double)layers[0].frequency;
+            tailSeconds = length / (double)layers[0].frequency;
+        }
+
+        private void ReleaseTail()
+        {
+            if (tail == null)
+            {
+                return;
+            }
+
+            for (int i = 0; i < tail.Length; i++)
+            {
+                if (tail[i] != null)
+                {
+                    if (Application.isPlaying)
+                    {
+                        Destroy(tail[i]);
+                    }
+                    else
+                    {
+                        DestroyImmediate(tail[i]);
+                    }
+                }
+            }
+
+            tail = null;
+            loopSeconds = 0d;
         }
 
         private void Show(double beat)

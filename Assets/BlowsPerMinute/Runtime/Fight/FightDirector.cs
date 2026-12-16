@@ -87,6 +87,7 @@ namespace JungleDegree.BlowsPerMinute
         [SerializeField] private ResultScreen result;
         [SerializeField] private GuideScreen guide;
         [SerializeField] private MenuScreen menu;
+        [SerializeField] private PauseScreen pauseScreen;
         [SerializeField] private SettingsScreen settingsScreen;
         [SerializeField] private ShopScreen shop;
         [Tooltip("The UI's event system: on for the guide's and the result's buttons, off during the fight.")]
@@ -146,6 +147,8 @@ namespace JungleDegree.BlowsPerMinute
         private int tickNext;
         private int tickEpisode;
         private bool frozen;
+        private readonly PauseFlow pauseFlow = new PauseFlow();
+        private double resumeFrom;
         private double freezeBeat = -1d;
         private Vector3 flashScale;
         private double[] tapErrors;
@@ -161,7 +164,7 @@ namespace JungleDegree.BlowsPerMinute
         private void Start()
         {
             if (beat == null || gestures == null || !RosterProblemFree() || hands == null || bag == null || lights == null
-                || crowd == null || trailView == null || flash == null || hud == null || result == null || guide == null || menu == null || settingsScreen == null || shop == null || uiInput == null || warmUpSong == null
+                || crowd == null || trailView == null || flash == null || hud == null || result == null || guide == null || menu == null || pauseScreen == null || settingsScreen == null || shop == null || uiInput == null || warmUpSong == null
                 || !sounds.IsComplete)
             {
                 Debug.LogError("[Fight] director: missing pieces", this);
@@ -201,6 +204,8 @@ namespace JungleDegree.BlowsPerMinute
             guide.FightChosen += ChooseFight;
             guide.RedoChosen += RedoWarmUp;
             guide.OpponentChange += NextOpponent;
+            pauseScreen.KeepChosen += PauseKeepChosen;
+            pauseScreen.LeaveChosen += PauseLeaveChosen;
             settings = GameSettings.Load();
             beat.SetMix(settings.Music, settings.Sound);
             AttachMenus();
@@ -304,7 +309,8 @@ namespace JungleDegree.BlowsPerMinute
             ChartRules rules = FightKinds.Rules(definition.Parry.ToHitWindows(), definition.Dodge.ToHitWindows(), settings);
             int furyBeats = song.TryGetPart(SongRole.Pause, out int pauseFirst, out int pauseEnd) ? pauseEnd - pauseFirst : FightReferee.DefaultFuryBeats;
             song.TryGetPart(SongRole.End, out int endBeat, out _);
-            referee = new FightReferee(map, rules, definition.Tuning.WithLifePercent(fight.LifePercent), furyBeats, endBeat, definition.AnswerRules);
+            referee = new FightReferee(map, rules, definition.Tuning.WithLifePercent(fight.LifePercent), furyBeats, endBeat, definition.AnswerRules,
+                definition.WindUpBeats);
             timeline = new StrikeTimeline(map, definition.WindUpBeats);
             rehearsal = new RehearsalPlan(map, Rehearsals(song), song.BeatsPerBar, definition.Rehearsal);
             tapErrors = new double[FightReferee.ErrorCapacity];
@@ -314,10 +320,18 @@ namespace JungleDegree.BlowsPerMinute
             furyTrail = BeatTrail.Taps(0, endBeat);
             trailInFury = false;
             ShowWindows(song);
-            string foe = fight.Tier == 1 ? definition.DisplayName : definition.DisplayName + " " + fight.Tier;
+            string foe = OpponentLabel(ladderRung);
             hud.ShowFoeName(foe);
+            menu.ShowOpponent(foe, Ladder.IsOpen(ladderRung, save.Fights.UnlockedCount));
             guide.ShowOpponent(foe);
             result.ShowOpponent(foe);
+        }
+
+        private string OpponentLabel(int ladderRung)
+        {
+            LadderRung fight = Ladder.At(ladderRung);
+            string name = roster[fight.Fighter].Definition.DisplayName;
+            return fight.Tier == 1 ? name : name + " " + fight.Tier;
         }
 
         // The button of the rules page and of the result: the next open fight of the ladder (the first after the last), never
@@ -351,6 +365,12 @@ namespace JungleDegree.BlowsPerMinute
                 guide.FightChosen -= ChooseFight;
                 guide.RedoChosen -= RedoWarmUp;
                 guide.OpponentChange -= NextOpponent;
+            }
+
+            if (pauseScreen != null)
+            {
+                pauseScreen.KeepChosen -= PauseKeepChosen;
+                pauseScreen.LeaveChosen -= PauseLeaveChosen;
             }
         }
 
@@ -390,12 +410,23 @@ namespace JungleDegree.BlowsPerMinute
         }
 
         // ---- the menu (L.8): the menu, the shop and the settings are pages of one phase over the bag and the hands -------------
+        // The arrows of the menu (L.7d): the whole ladder is walked, the fights not yet won shown but locked.
+        private void StepOpponent(int direction)
+        {
+            if (phase != Phase.Menu)
+            {
+                return;
+            }
+
+            Prepare(Ladder.Step(rung, direction));
+        }
+
         private GameSettings settings;
 
         private void AttachMenus()
         {
             menu.FightChosen += MenuFight;
-            menu.OpponentChange += NextOpponent;
+            menu.OpponentStep += StepOpponent;
             menu.ShopChosen += OpenShop;
             menu.SettingsChosen += OpenSettings;
             shop.Changed += ShopChanged;
@@ -414,7 +445,7 @@ namespace JungleDegree.BlowsPerMinute
             }
 
             menu.FightChosen -= MenuFight;
-            menu.OpponentChange -= NextOpponent;
+            menu.OpponentStep -= StepOpponent;
             menu.ShopChosen -= OpenShop;
             menu.SettingsChosen -= OpenSettings;
             shop.Changed -= ShopChanged;
@@ -428,6 +459,8 @@ namespace JungleDegree.BlowsPerMinute
         private void EnterMenu()
         {
             phase = Phase.Menu;
+            pauseFlow.Reset();
+            pauseScreen.Hide();
             phaseSince = Now;
             frozen = false;
             ShowFighters(false);
@@ -442,6 +475,7 @@ namespace JungleDegree.BlowsPerMinute
         {
             shop.Hide();
             settingsScreen.Hide();
+            menu.ShowOpponent(OpponentLabel(rung), Ladder.IsOpen(rung, save.Fights.UnlockedCount));
             menu.Show(save.Coins, shop.HatPortrait(save.Worn(ShopKind.Hat)));
         }
 
@@ -459,7 +493,7 @@ namespace JungleDegree.BlowsPerMinute
 
         private void MenuFight()
         {
-            if (phase != Phase.Menu)
+            if (phase != Phase.Menu || !Ladder.IsOpen(rung, save.Fights.UnlockedCount))
             {
                 return;
             }
@@ -548,33 +582,112 @@ namespace JungleDegree.BlowsPerMinute
         }
 
         // What belongs to one pass of the song (the strikes' cursors, the rehearsal's, the fury's tick).
-        private void ResetPassState()
+        // from is the beat the pass starts at (the fight's first beat after the first pass, T49): the cursors skip what is before it.
+        private void ResetPassState(double from = 0d)
         {
             autoNext = 0;
+            while (autoNext < map.EventCount && map.Beat(autoNext) < from)
+            {
+                autoNext++;
+            }
+
+            fillNext = autoNext;
             lastWindEvent = -1;
             cueNext = 0;
-            fillNext = 0;
+            while (cueNext < rehearsal.Count && rehearsal.Beat(cueNext) < from)
+            {
+                cueNext++;
+            }
+
             tickNext = 0;
             furyNext = 0;
         }
 
-        // T48: the song is the fight's metronome, not its clock: it starts over with no seam (the stage's two decks take turns,
-        // the position folds back to the start) and the fight goes on until someone is knocked out. The score, the stamina,
+        // T48: the song is the fight's metronome, not its clock: it starts over with no seam (the stage's two decks take turns, the
+        // position folds back to the fight's first beat: the count-in and the intro are heard once, at the start of the fight) and the fight goes on until someone is knocked out. The score, the stamina,
         // the fury and the animations stay as they are; only what belongs to a pass starts again: the strikes, the cursors
         // and the moves of the pass that ended (all of them over by then: the last bar carries no strike), which would else
         // replay on the same beats of the next pass.
         private void TurnPass()
         {
             passSeen = beat.Pass;
-            referee.BeginPass();
-            ResetPassState();
+            double from = song.LoopStartBeat;
+            referee.BeginPass(from);
+            ResetPassState(from);
             motion.Clear();
             openTouch.Clear();
+        }
+
+        // ---- pause and leave (L.7d, T49) ---------------------------------------------------------------------------------
+        private void PauseFight()
+        {
+            if (phase != Phase.Fight || frozen || !pauseFlow.Pause())
+            {
+                return;
+            }
+
+            resumeFrom = Math.Ceiling(Math.Max(beat.HeardSeconds, 0d) / referee.SecondsPerBeat);
+            beat.Pause(true);
+            openTouch.Clear();
+            uiInput.SetActive(true);
+            pauseScreen.Show(false);
+        }
+
+        private void PauseKeepChosen()
+        {
+            if (pauseFlow.Step == PauseStep.Confirming)
+            {
+                pauseFlow.Stay();
+                pauseScreen.Show(false);
+            }
+            else if (pauseFlow.Resume())
+            {
+                ResumeFight();
+            }
+        }
+
+        private void PauseLeaveChosen()
+        {
+            if (pauseFlow.AskToLeave())
+            {
+                pauseScreen.Show(true);
+            }
+            else if (pauseFlow.Leave())
+            {
+                LeaveFight();
+            }
+        }
+
+        // The music goes on from the start of the bar it was held in, so the strikes of that bar before the held beat are
+        // skipped (they were already answered) and the rest come again on their beats, with their warnings.
+        private void ResumeFight()
+        {
+            pauseScreen.Hide();
+            uiInput.SetActive(false);
+            beat.Pause(false);
+            referee.BeginPass(resumeFrom);
+            ResetPassState(resumeFrom);
+            motion.Clear();
+            openTouch.Clear();
+        }
+
+        // The player gave the fight up: nothing is paid, scored or saved (the profile is untouched), and everything the fight
+        // held is let go before the menu is shown.
+        private void LeaveFight()
+        {
+            pauseScreen.Hide();
+            beat.Stop();
+            motion.Clear();
+            openTouch.Clear();
+            referee.Restart();
+            ResetPassState();
+            EnterMenu();
         }
 
         private void StartFight()
         {
             phase = Phase.Fight;
+            pauseFlow.Reset();
             phaseSince = Now;
             frozen = false;
             if (!autoplay && ads != null)
@@ -750,6 +863,12 @@ namespace JungleDegree.BlowsPerMinute
                     }
 
                     break;
+                case Phase.Fight when pauseFlow.IsPaused:
+                    while (gestures.TryTake(out _))
+                    {
+                    }
+
+                    break;
                 case Phase.Fight:
                 case Phase.Ending:
                 case Phase.Result:
@@ -818,6 +937,12 @@ namespace JungleDegree.BlowsPerMinute
                         continue;
                     }
 
+                    if (gesture.Kind == GestureKind.Tap && hud.HitsPause(gesture.X, gesture.Y))
+                    {
+                        PauseFight(); // the tap is the button's, not a parry
+                        return;
+                    }
+
                     double at = beat.SongSecondsAt(gesture.Time);
                     if (!double.IsNaN(at))
                     {
@@ -871,9 +996,9 @@ namespace JungleDegree.BlowsPerMinute
         {
             while (autoNext < map.EventCount && map.Seconds(autoNext) <= songSeconds)
             {
-                if (referee.InFury(map.Beat(autoNext)))
+                if (referee.HeldBack(autoNext))
                 {
-                    autoNext++; // the opponent is in its fury: this strike is not thrown
+                    autoNext++; // a fury held this strike back: it is not thrown
                     continue;
                 }
 
@@ -1150,15 +1275,16 @@ namespace JungleDegree.BlowsPerMinute
                 return;
             }
 
-            StrikeMotion strike = songBeat >= 0d && !fury ? timeline.At(songBeat) : default;
+            bool silent = phase == Phase.Fight && referee.Silent(songBeat); // the fury and the calm after it (T49): nothing is shown or thrown
+            StrikeMotion strike = songBeat >= 0d && !silent ? timeline.At(songBeat) : default;
             if (strike.WindEvent >= 0 && strike.WindEvent != lastWindEvent && phase == Phase.Fight)
             {
                 lastWindEvent = strike.WindEvent;
                 GameHaptics.Pulse(15, 60);
             }
 
-            ShowCard(songBeat, fury);
-            bool guiding = phase == Phase.Fight && !fury && songBeat >= 0d;
+            ShowCard(songBeat, silent);
+            bool guiding = phase == Phase.Fight && !silent && songBeat >= 0d;
             FightKind cueKind = FightKind.Straight;
             float glow = guiding ? rehearsal.GlowAt(songBeat, out cueKind, out _) : 0f;
             opponent.ShowRehearsal(glow, cueKind);
@@ -1232,7 +1358,7 @@ namespace JungleDegree.BlowsPerMinute
             while (fillNext < map.EventCount && map.Beat(fillNext) <= songBeat + 1d && !referee.Score.IsOver)
             {
                 double at = map.Beat(fillNext);
-                if (at >= fillFirstBeat && at < fillEndBeat && at >= songBeat && !referee.InFury(at))
+                if (at >= fillFirstBeat && at < fillEndBeat && at >= songBeat && !referee.Silent(at) && !referee.HeldBack(fillNext))
                 {
                     beat.PlayAt(sounds.rehearsal[map.Kind(fillNext)], at, essential: true);
                 }

@@ -69,7 +69,7 @@ namespace JungleDegree.BlowsPerMinute.Editor
         }
 
         /// <summary>
-        /// Stills of the menu, the settings, the shop and the result page on the four formats of <see cref="ScreenFit"/>
+        /// Stills of the menu (open and locked), the pause and its confirmation, the settings, the shop and the result page on the four formats of <see cref="ScreenFit"/>
         /// (the canvas laid flat in front of an orthographic camera), for checking the screens against the art standard:
         ///   -executeMethod JungleDegree.BlowsPerMinute.Editor.StageCapture.CapturePagesAndQuit [-bpmCaptureDir C:\temp\lutador\telas]
         /// </summary>
@@ -91,15 +91,19 @@ namespace JungleDegree.BlowsPerMinute.Editor
                 scaler.enabled = false;
             }
 
-            var pages = new (string name, Component owner)[]
+            var pause = UnityEngine.Object.FindAnyObjectByType<PauseScreen>(FindObjectsInactive.Include);
+            var pages = new (string name, Component owner, Action before)[]
             {
-                ("menu", menu),
-                ("ajustes", UnityEngine.Object.FindAnyObjectByType<SettingsScreen>(FindObjectsInactive.Include)),
-                ("loja", UnityEngine.Object.FindAnyObjectByType<ShopScreen>(FindObjectsInactive.Include)),
-                ("resultado", UnityEngine.Object.FindAnyObjectByType<ResultScreen>(FindObjectsInactive.Include)),
+                ("menu", menu, () => menu.ShowOpponent("CAPANGA 2", true)),
+                ("menu_trancado", menu, () => menu.ShowOpponent("REBITE 5", false)),
+                ("pausa", pause, () => pause.Show(false)),
+                ("pausa_sair", pause, () => pause.Show(true)),
+                ("ajustes", UnityEngine.Object.FindAnyObjectByType<SettingsScreen>(FindObjectsInactive.Include), null),
+                ("loja", UnityEngine.Object.FindAnyObjectByType<ShopScreen>(FindObjectsInactive.Include), null),
+                ("resultado", UnityEngine.Object.FindAnyObjectByType<ResultScreen>(FindObjectsInactive.Include), null),
             };
             // The screens fill themselves when shown in play; here Awake and Show are called by hand, as the director does.
-            foreach ((string _, Component owner) in pages)
+            foreach ((string _, Component owner, Action _) in pages)
             {
                 owner.GetType().GetMethod("Awake", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
                     ?.Invoke(owner, null);
@@ -107,10 +111,9 @@ namespace JungleDegree.BlowsPerMinute.Editor
 
             var profile = new PlayerProfile();
             menu.Show(profile.Coins, UnityEngine.Object.FindAnyObjectByType<ShopScreen>(FindObjectsInactive.Include).HatPortrait(0));
-            menu.ShowOpponent("CAPANGA");
             UnityEngine.Object.FindAnyObjectByType<SettingsScreen>(FindObjectsInactive.Include).Show(true, false, true, true);
             UnityEngine.Object.FindAnyObjectByType<ShopScreen>(FindObjectsInactive.Include).Show(profile);
-            foreach ((string _, Component owner) in pages)
+            foreach ((string _, Component owner, Action _) in pages)
             {
                 ((GameObject)new SerializedObject(owner).FindProperty("page").objectReferenceValue).SetActive(false);
             }
@@ -125,8 +128,9 @@ namespace JungleDegree.BlowsPerMinute.Editor
             rect.position = new Vector3(0f, 5000f, 0f);
             rect.localScale = Vector3.one * 0.001f;
             canvas.worldCamera = camera;
-            foreach ((string name, Component owner) in pages)
+            foreach ((string name, Component owner, Action before) in pages)
             {
+                before?.Invoke();
                 var page = (GameObject)new SerializedObject(owner).FindProperty("page").objectReferenceValue;
                 for (int shape = 0; shape < ScreenFit.Heights.Length; shape++)
                 {

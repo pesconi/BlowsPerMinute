@@ -107,6 +107,12 @@ namespace JungleDegree.BlowsPerMinute
             return TryGetPart(SongRole.Pause, out int pauseFirst, out int pauseEnd) ? PauseFill.Apply(map, pauseFirst, pauseEnd - pauseFirst) : map;
         }
 
+        /// <summary>
+        /// The beat a looping song starts over at (T49): the first beat of its first fight part, so the count-in and the intro
+        /// play once and every later pass goes on in the fight. 0 (the whole song loops) when it has no fight part.
+        /// </summary>
+        public int LoopStartBeat => TryGetPart(SongRole.Fight, out int first, out _) ? first : 0;
+
         /// <summary>The first part with <paramref name="role"/>: its first beat and the beat after its end. False when none.</summary>
         public bool TryGetPart(SongRole role, out int firstBeat, out int endBeat)
         {
