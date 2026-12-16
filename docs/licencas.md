@@ -172,3 +172,7 @@ A ferramenta de preparo (M.1, feita) pode ser usada; resta só o item de origina
 - [x] A resposta permite o uso: cortar, fazer laço, converter (Vorbis/OGG) e normalizar são permitidos; **remover o bloco C2PA de propósito segue proibido** (nenhuma ferramenta nossa pode ter esse objetivo). Fechado em 2026-12-15, confirmado pelo usuário em chat.
 - [x] Termos próprios do stableaudio.com lidos (`www.stableaudio.com/terms`, no navegador do usuário). Data: 2026-12-15. Fonte: informado pelo usuário em chat.
 - [ ] WAVs originais guardados intactos, com a credencial.
+
+## L.7g — camadas da fúria espalhadas pela luta (2026-12-16)
+
+As seis `*_Fury.wav` de `Assets/BlowsPerMinute/Audio/` (Rebite, Pistão, Pião, Malandro, Martelo, Rei) foram reescritas por `Tools/audio/espalha_furia.py`, que só repete, na grade de batidas, a bateria da Pausa que o kit já sintetizou (síntese própria, sem amostras e sem IA; nenhum gasto) e a reduz por um ganho. Os SHA-256 novos estão nos `_Song.json`. O usuário ouviu e aprovou esta versão pela página de escuta (regra 5), em 2026-12-16.

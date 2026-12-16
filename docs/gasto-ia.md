@@ -18,3 +18,4 @@ Teto da entrega M.ia (teste de música, encerrada): no máximo 10 euros, e só c
 | 2026-12-15 | (nenhum gasto) | M.3: as faixas de IA já geradas e aprovadas (rap, funk, dubstep) entram no lugar das sintetizadas; tudo local (Python, numpy, scipy) | 0,00 | 0,00 | 0,00 | 15,00 | nenhuma chamada paga; a faixa de IA do Pistão (~8 créditos) é do usuário, no site |
 | 2026-12-15 | (nenhum gasto) | Chefe (L.5e): faixa do Rei Sucata sintetizada por `faixa_rei.py`, tudo local | 0,00 | 0,00 | 0,00 | 15,00 | nenhuma chamada paga; a faixa de IA do chefe, se o usuário quiser, é gasto dele |
 | 2026-12-16 | (nenhum gasto) | L.7f: fluxo da luta, movimento e borda de tela; tudo em código e local | 0,00 | 0,00 | 0,00 | sem teto | nenhuma chamada paga |
+| 2026-12-16 | (nenhum gasto) | L.7g: bateria da fúria espalhada pela luta; só repetição local das baterias já sintetizadas | 0,00 | 0,00 | 0,00 | sem teto | nenhuma chamada paga |

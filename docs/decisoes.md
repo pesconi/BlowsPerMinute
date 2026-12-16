@@ -1389,3 +1389,11 @@ menos de 5% de quadros acima de 50 ms), e o uso de memória pode variar por faix
 - **Resíduos da T50:** o (2) fica resolvido (a exaustão espera os sons já agendados) e o (3) também (`StrikeTimeline` ignora golpe guardado). O (1) continua [I]: a imagem corre alguns ms à frente da batida ouvida na virada.
 - **Aberto (usuário):** a camada de bateria da fúria só soa nos compassos da Pausa (18 a 21). A versão espalhada pela fúria está pronta para escuta e **não** está no jogo (regra 5).
 - **Validação:** PASS configure; EditMode 236/236; PASS engine isolation; PASS fight capture; PASS android build. Aparelho: não usado.
+
+### 2026-12-16 — T52 — L.7g: bateria da fúria em toda a luta — técnica — decidida pela sessão
+
+- **Contexto:** o usuário ouviu a página de escuta da L.7f e disse "aprovado, pode tocar na fúria inteira" (2026-12-16). A fúria vem em qualquer compasso da luta (T46, T51), mas a camada só tinha som nos da Pausa.
+- **Decisão:** a bateria da Pausa é repetida, sobre a grade de batidas, em todos os compassos de luta (`camada_furia.spread`); `Tools/audio/espalha_furia.py` faz isso nos 6 arquivos `_Fury.wav` já gerados (não regenera nenhuma outra camada, que vêm da IA ou de ficha), com ganho para que música + fúria fiquem sob -3,95 dBFS (Golpe fica de fora: o jogo o segura na fúria), e grava o novo SHA-256 em cada `_Song.json` (o importador confere). Rodar de novo não faz nada. Contagem, introdução e fim seguem sem a camada. **Código do jogo: nenhum**; o volume continua vindo de `FuryMusic` (subida e descida de 2 batidas, relógio de áudio), sem `Instantiate` nem alocação nova.
+- **Teste:** `FuryLayerTests` (EditMode, 6 pautas) lê o WAV de cada camada e exige som em todo compasso de luta e de Pausa e silêncio (≤ 1e-3) nos de contagem, introdução e fim; `test_espalha_furia.py`.
+- **Gasto de IA:** 0,00; licença: síntese própria, ver `docs/licencas.md`.
+- **Validação:** PASS configure; EditMode 242/242 (236 + 6 de `FuryLayerTests`); PASS engine isolation; robôs de pauta PASS (dentro do EditMode); testes Python 35 OK; PASS android build (`C:\temp\lutador\BlowsPerMinuteDev.apk`). O primeiro teste pegou um erro meu: a repetição passava para o compasso do fim; `spread` ganhou `last_bar`. Aparelho: não usado (aceite pendente).
