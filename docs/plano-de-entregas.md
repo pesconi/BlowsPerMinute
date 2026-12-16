@@ -778,6 +778,7 @@ escreve** e nenhuma roda junto com outra sessão que escreva no mesmo repositór
   OPPO com a folga da D4 (GPU p95 2,4 ms, PSS ≤ 359 MB) depois de tirar o MSAA (T9).
 
 - 2026-12-16 — L.8 feita (T45): menu, ajustes (música, som, vibração, calibrar, privacidade), loja visual de faixas e chapéus com equipar, cartões de novidade conferidos; `ScreenFit` e grade nos 4 formatos; EditMode 170/170; capturas em `C:/temp/lutador/telas/`.
+- 2026-12-16 — Nota do maestro à L.8: o usuário testou a L.7 e vai mudar o desenho da luta em entrega própria depois da L.8; o botão "continuar com anúncio" será removido (não foi polido nem levado ao menu); ficam dobrar moedas e o intersticial; lógica de luta, fúria e stamina do chefe não foram mexidas além do fluxo de menu.
 - 2026-12-16 — L.6 feita (T43): escada de 18 lutas (vida 100/110/125% por nível), moedas, loja de 6 faixas e 8 chapéus, save `BPM1` com compatibilidade; relatório de economia em `docs/economia.md`.
 
 ---
