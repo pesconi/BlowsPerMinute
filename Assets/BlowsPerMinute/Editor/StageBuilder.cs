@@ -96,7 +96,7 @@ namespace JungleDegree.BlowsPerMinute.Editor
             RenderSettings.ambientMode = AmbientMode.Flat;
             RenderSettings.ambientLight = Color.black;
 
-            var boot = new GameObject("Boot", typeof(StageBoot), typeof(AudioListener));
+            var boot = new GameObject("Boot", typeof(StageBoot), typeof(DeviceQuality), typeof(AudioListener));
             Light key = KeyLight();
             var lookObject = new GameObject("Look", typeof(ToonVinylLookApplier));
             Set(lookObject.GetComponent<ToonVinylLookApplier>(), ("look", look), ("keyLight", key));
