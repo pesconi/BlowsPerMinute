@@ -96,6 +96,11 @@ repositório: `CLAUDE.md`.
 - 2026-12-09 (L.2/L.3): argumento de lançamento com espaço: aspas duplas por fora e simples por dentro
   (`adb shell am start -n $ACT -e unity "'-bpmMoment guarda'"`); `am start` num app já aberto não reaplica o
   argumento: `am force-stop` antes e confira que `pidof` está vazio.
+- 2026-12-16 (L.7f): momentos novos de `-bpmMoment`: `golpe`, `furia`, `dano`, `exaustao`, `recuperacao`, `volta`; e
+  `-bpmFreeze <batida>` para em qualquer batida. Para ver a luta em movimento no PC: `-executeMethod
+  JungleDegree.BlowsPerMinute.Editor.FightCapture.CaptureAndQuit -bpmAutoplay -bpmOpponent Rei -bpmCaptureFrom 75
+  -bpmCaptureTo 100 -bpmCaptureEvery 0.5 -bpmCaptureDir <pasta>` (sem `-quit`; `PASS fight capture` no log; 4 formatos
+  por fase e a sequência em 20:9).
 - 2026-12-09 (L.3): confira o kit também durante builds longos: uma sessão K começou a escrever no meio de um rebuild e
   a configuração falhou. O maestro combina com o maestro do IdleRecycling quem usa o kit.
 - 2026-12-09 (L.2): neste Git Bash o `python` real funciona (com PIL); o aviso herdado abaixo vale só para outras
