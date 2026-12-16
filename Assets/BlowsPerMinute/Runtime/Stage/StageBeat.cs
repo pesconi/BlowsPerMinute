@@ -178,29 +178,6 @@ namespace JungleDegree.BlowsPerMinute
             Show(beat);
         }
 
-        /// <summary>
-        /// A defeat that may still be continued (L.7): the picture stays on <paramref name="beat"/> and the music is held
-        /// where it is, not stopped, so <see cref="Continue"/> brings it back from the start of the bar.
-        /// </summary>
-        public void Hold(double beat)
-        {
-            frozen = true;
-            frozenBeat = beat;
-            scheduledAudio.Hold(ScheduledAudioHold.Game);
-            Show(beat);
-        }
-
-        /// <summary>True while a song is held by <see cref="Hold"/> (the picture frozen, the music paused in place).</summary>
-        public bool IsHeld => frozen && scheduledAudio != null && scheduledAudio.Transport != null
-            && scheduledAudio.Transport.State == SongState.Paused;
-
-        /// <summary>Brings a song held by <see cref="Hold"/> back (after the lead, from the start of the bar it was held in).</summary>
-        public void Continue()
-        {
-            frozen = false;
-            scheduledAudio.Release(ScheduledAudioHold.Game);
-        }
-
         /// <summary>The ad on the screen (L.7): the music is held for it and comes back when it closes.</summary>
         public void HoldForAd(bool on)
         {
@@ -211,21 +188,6 @@ namespace JungleDegree.BlowsPerMinute
             else
             {
                 scheduledAudio.Release(ScheduledAudioHold.Ad);
-            }
-        }
-
-        /// <summary>Song second of the first sample of the bar a held song comes back from; NaN when no song is held.</summary>
-        public double HeldBarStartSeconds
-        {
-            get
-            {
-                SongTransport transport = scheduledAudio != null ? scheduledAudio.Transport : null;
-                if (transport == null || transport.State != SongState.Paused)
-                {
-                    return double.NaN;
-                }
-
-                return (double)transport.BarStartSample(transport.BarOf(transport.PausedSample)) / transport.SampleRate;
             }
         }
 

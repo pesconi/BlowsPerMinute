@@ -521,15 +521,12 @@ namespace JungleDegree.BlowsPerMinute.Editor
             (Button foe, _) = builder.PillButton("Opponent", content, new Vector2(0.5f, 0f), new Vector2(0f, 275f),
                 new Vector2(720f, 110f), colors.Ink, "-", 44);
 
-            // The ad buttons (L.7) hide until the director offers them: a rewarded ad loaded for the continue (defeat) or the
+            // The ad buttons (L.7) hide until the director offers them: a rewarded ad loaded for the
             // doubling (a paid win), and the privacy options where the player's region asks for them.
-            (Button continueAd, _) = builder.PillButton("Continue", content, new Vector2(0.5f, 0f), new Vector2(0f, 395f),
-                new Vector2(720f, 120f), colors.Reward, "CONTINUAR (ANÚNCIO)", 48);
             (Button doubleAd, _) = builder.PillButton("Double", content, new Vector2(0.5f, 0f), new Vector2(0f, 395f),
                 new Vector2(720f, 120f), colors.Reward, "DOBRAR MOEDAS (ANÚNCIO)", 48);
             (Button privacy, _) = builder.PillButton("Privacy", content, new Vector2(0.5f, 0f), new Vector2(0f, 32f),
                 new Vector2(520f, 56f), colors.Ink, "OPÇÕES DE PRIVACIDADE", 28);
-            continueAd.gameObject.SetActive(false);
             doubleAd.gameObject.SetActive(false);
             privacy.gameObject.SetActive(false);
 
@@ -544,7 +541,6 @@ namespace JungleDegree.BlowsPerMinute.Editor
             serialized.FindProperty("fightButton").objectReferenceValue = fight;
             serialized.FindProperty("menuButton").objectReferenceValue = warmUp;
             serialized.FindProperty("opponentButton").objectReferenceValue = foe;
-            serialized.FindProperty("continueButton").objectReferenceValue = continueAd;
             serialized.FindProperty("doubleButton").objectReferenceValue = doubleAd;
             serialized.FindProperty("privacyButton").objectReferenceValue = privacy;
             serialized.FindProperty("starOn").colorValue = colors.Reward;

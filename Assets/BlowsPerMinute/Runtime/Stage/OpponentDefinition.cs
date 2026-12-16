@@ -154,7 +154,7 @@ namespace JungleDegree.BlowsPerMinute
         [Tooltip("Half hearts a strike that lands takes from the hero.")]
         [SerializeField, Range(1, 8)] private int strikeDamage = 1;
         [SerializeField, Range(1, 1000)] private int life = 160;
-        [Tooltip("Defences that bring it to lethargy if they come before the pause (GDD 3.5: about 70% of them).")]
+        [Tooltip("Stamina points: when defences spend them all it falls into its fury (T46: the threshold is the stamina itself).")]
         [SerializeField, Range(1, 200)] private int stamina = 30;
         [SerializeField, Range(0, 20)] private int staminaPerDodge = 1;
         [SerializeField, Range(0, 20)] private int staminaPerParry = 1;
@@ -164,6 +164,8 @@ namespace JungleDegree.BlowsPerMinute
         [SerializeField, Range(0, 100)] private int furyDamagePerfect = 2;
         [SerializeField, Range(1, 200)] private int furyTightMs = 60;
         [SerializeField, Range(1, 8)] private int furyMaxBlowsPerBeat = 4;
+        [Tooltip("Life it loses when its fury ends, whatever the player did: bounds a fight that only defends (T46).")]
+        [SerializeField, Range(1, 100)] private int furyExhaustion = FightTuning.DefaultFuryExhaustion;
 
         public string DisplayName => displayName;
         public Color EyeIdle => eyeIdle;
@@ -208,7 +210,7 @@ namespace JungleDegree.BlowsPerMinute
 
         /// <summary>The fight's numbers, for the referee (pure logic).</summary>
         public FightTuning Tuning => new FightTuning(strikeDamage, life, stamina, staminaPerDodge, staminaPerParry, counterDamage,
-            counterDamagePerfect, furyDamage, furyDamagePerfect, furyTightMs, furyMaxBlowsPerBeat);
+            counterDamagePerfect, furyDamage, furyDamagePerfect, furyTightMs, furyMaxBlowsPerBeat, furyExhaustion);
 
         /// <summary>Fills the look (the Editor's builder; nothing calls it at run time).</summary>
         public void SetLook(string name, string[] pieces, Pose[] posesInOrder, DamageStage[] damage)

@@ -115,6 +115,14 @@ def rehearsal_cue(kind, tonic):
     return synth.mix(ping * 0.55, knock * 0.45)
 
 
+def beat_tick(tonic):
+    """The fury's beat (L.7b): a short dry wooden tick on every beat, soft and high so it sits over the song's drums and
+    cannot be taken for a blow (the blow is the fury's kick). It only says "now"."""
+    seconds = 0.07
+    knock = synth.lowpass(synth.sine(synth.midi(tonic + 52), seconds), 3000.0) * synth.env_ad(seconds, 0.0008, 70.0)
+    return synth.mix(knock * 0.7, synth.tick(908, 2200.0, 7000.0) * 0.5)
+
+
 def effects():
     tonic = ROOKIE["tonic"]
     cues = {name: rehearsal_cue(kind, tonic) for name, kind in REHEARSAL_SOUNDS}
@@ -129,6 +137,7 @@ def effects():
                             synth.clank(synth.midi(tonic + 38), 0.14, 906, 34.0) * 0.4),
         "Furia": synth.mix(synth.driven_kick(0.16, 260.0, 80.0, gain=2.2), synth.clap(907, 0.12) * 0.6,
                            synth.zap(1800.0, 600.0, 0.06) * 0.3),
+        "Compasso": beat_tick(tonic),
         "Gongo": gong(),
         "Nocaute": synth.mix(gong(2.8, 82.0), cheer(2.8, 910) * 0.8),
         "Vitoria": synth.mix(notes(synth.square_lead, [12, 19, 24, 31], 0.14), cheer(1.6, 920) * 0.5),

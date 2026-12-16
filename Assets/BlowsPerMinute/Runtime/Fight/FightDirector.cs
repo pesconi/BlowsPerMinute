@@ -17,6 +17,8 @@ namespace JungleDegree.BlowsPerMinute
         public AudioClip hit;
         public AudioClip counter;
         public AudioClip fury;
+        [Tooltip("The beat tick heard on every beat of the fury (T46): it shows when to hit, with the song's own clock.")]
+        public AudioClip compasso;
         public AudioClip gong;
         public AudioClip knockOut;
         public AudioClip victory;
@@ -24,7 +26,7 @@ namespace JungleDegree.BlowsPerMinute
         [Tooltip("The rehearsal's sound of each kind (D9), in the order of FightKind.")]
         public AudioClip[] rehearsal;
 
-        public bool IsComplete => parry != null && dodge != null && hit != null && counter != null && fury != null && gong != null
+        public bool IsComplete => parry != null && dodge != null && hit != null && counter != null && fury != null && compasso != null && gong != null
             && knockOut != null && victory != null && defeat != null && rehearsal != null && rehearsal.Length == FightKinds.Count
             && Array.IndexOf(rehearsal, null) < 0;
     }
@@ -102,7 +104,7 @@ namespace JungleDegree.BlowsPerMinute
         [SerializeField] private StageMoment moment = StageMoment.Live;
         [Tooltip("The kit's device-run recorder: when the farm opens the app with its extras, one fight plays by itself and is measured.")]
         [SerializeField] private DeviceRunRecorder deviceRun;
-        [Tooltip("The rewarded ad's continue and doubling and the interstitial between fights (L.7); empty: no ads.")]
+        [Tooltip("The rewarded ad's doubling and the interstitial between fights (L.7); empty: no ads.")]
         [SerializeField] private AdsFlow ads;
         [Tooltip("The opponent the farm fights (its definition's name): the farm cannot pass launch arguments, and the boss is the heaviest fight.")]
         [SerializeField] private string deviceRunOpponent = "Rei";
@@ -125,19 +127,19 @@ namespace JungleDegree.BlowsPerMinute
         private BeatMap map;
         private int[] hudParts;
         private Phase phase;
-        private bool defeatHeld;
-        private double defeatBeat;
         private FightPayout lastPaid;
         private string lastPayoutText = string.Empty;
         private bool autoplay;
         private bool farmRun;
         private int autoNext;
         private int furyNext;
+        private int autoFuryEpisode;
         private int lastWindEvent = -1;
         private int warmUpTouches;
         private double lastWarmUpBeat;
         private double phaseSince;
-        private bool gongScheduled;
+        private int tickNext;
+        private int tickEpisode;
         private bool frozen;
         private double freezeBeat = -1d;
         private Vector3 flashScale;
@@ -187,7 +189,6 @@ namespace JungleDegree.BlowsPerMinute
             result.FightAgain += FightAgainRequested;
             result.MenuChosen += MenuRequested;
             result.OpponentChange += OpponentChangeRequested;
-            result.ContinueRequested += ContinueRequested;
             result.DoubleRequested += DoubleRequested;
             result.PrivacyRequested += PrivacyRequested;
             guide.Started += StartRound;
@@ -291,12 +292,12 @@ namespace JungleDegree.BlowsPerMinute
             map = song.ReadChart();
             GestureSettings settings = gestures.Recognizer != null ? gestures.Recognizer.Settings : GestureSettings.Default;
             ChartRules rules = FightKinds.Rules(definition.Parry.ToHitWindows(), definition.Dodge.ToHitWindows(), settings);
-            song.TryGetPart(SongRole.Pause, out int pauseFirst, out int pauseEnd);
+            int furyBeats = song.TryGetPart(SongRole.Pause, out int pauseFirst, out int pauseEnd) ? pauseEnd - pauseFirst : FightReferee.DefaultFuryBeats;
             song.TryGetPart(SongRole.End, out int endBeat, out _);
-            referee = new FightReferee(map, rules, definition.Tuning.WithLifePercent(fight.LifePercent), pauseFirst, pauseEnd, endBeat, definition.AnswerRules);
+            referee = new FightReferee(map, rules, definition.Tuning.WithLifePercent(fight.LifePercent), furyBeats, endBeat, definition.AnswerRules);
             timeline = new StrikeTimeline(map, definition.WindUpBeats);
             rehearsal = new RehearsalPlan(map, Rehearsals(song), song.BeatsPerBar, definition.Rehearsal);
-            tapErrors = new double[map.EventCount + (pauseEnd - pauseFirst)];
+            tapErrors = new double[FightReferee.ErrorCapacity];
             StrikeCards.FirstBeats(map, firstCardBeats);
             hudParts = HudParts(song);
             fightTrail = BeatTrail.FromChart(map);
@@ -327,7 +328,6 @@ namespace JungleDegree.BlowsPerMinute
                 result.MenuChosen -= MenuRequested;
                 DetachMenus();
                 result.OpponentChange -= OpponentChangeRequested;
-                result.ContinueRequested -= ContinueRequested;
                 result.DoubleRequested -= DoubleRequested;
                 result.PrivacyRequested -= PrivacyRequested;
             }
@@ -535,12 +535,31 @@ namespace JungleDegree.BlowsPerMinute
             }
         }
 
+        // What belongs to one pass of the song (the strikes' cursors, the rehearsal's, the fury's tick).
+        private void ResetPassState()
+        {
+            autoNext = 0;
+            lastWindEvent = -1;
+            cueNext = 0;
+            tickNext = 0;
+            furyNext = 0;
+        }
+
+        // T46: the song is the fight's metronome, not its clock: when the pass ends it starts over (the kit has no gapless
+        // loop yet, so there is a short seam) and the fight goes on until someone is knocked out.
+        private void NextPass()
+        {
+            beat.Play(song);
+            referee.BeginPass();
+            ResetPassState();
+            openTouch.Clear();
+        }
+
         private void StartFight()
         {
             phase = Phase.Fight;
             phaseSince = Now;
             frozen = false;
-            defeatHeld = false;
             if (!autoplay && ads != null)
             {
                 ads.FightStarted(song.SongName, rung);
@@ -548,11 +567,9 @@ namespace JungleDegree.BlowsPerMinute
 
             referee.Restart();
             motion.Clear();
-            autoNext = 0;
-            furyNext = 2 * referee.PauseFirstBeat;
-            lastWindEvent = -1;
-            cueNext = 0;
-            gongScheduled = false;
+            ResetPassState();
+            tickEpisode = 0;
+            autoFuryEpisode = 0;
             openTouch.Clear();
             ShowFighters(true);
             uiInput.SetActive(false);
@@ -571,7 +588,7 @@ namespace JungleDegree.BlowsPerMinute
         {
             phase = Phase.Result;
             FightScore score = referee.Score;
-            int stars = score.Stars(map.EventCount);
+            int stars = score.Stars();
             if (!autoplay)
             {
                 LatencyStore.Save(profile); // the fine tune of the fight (the autoplay's touches are not the player's)
@@ -593,24 +610,14 @@ namespace JungleDegree.BlowsPerMinute
             }
 
             FightLog.Write(FightLog.Line(DateTime.UtcNow, song.SongName, referee, stars, profile, lastRecentreMs));
-            // A defeat that may be continued (L.7) is paid only when the player gives it up (SettleDefeat).
-            defeatHeld = defeatHeld && ads != null && ads.ContinueReady;
-            if (!defeatHeld && beat.IsHeld)
-            {
-                beat.Freeze(defeatBeat); // the ad went away meanwhile: the held song stops for good
-            }
-
             lastPaid = default;
-            lastPayoutText = defeatHeld ? string.Empty : Settle(score, stars);
+            lastPayoutText = Settle(score, stars);
             hud.ShowPlates(false);
             uiInput.SetActive(true);
             DrawStage(false);
             result.Show(referee, stars, profile.LatencyMs(profile.Current), lastPayoutText);
             RefreshOffers();
-            if (!defeatHeld)
-            {
-                beat.PlayNow(score.End == FightEnd.Defeat ? sounds.defeat : sounds.victory);
-            }
+            beat.PlayNow(score.End == FightEnd.Defeat ? sounds.defeat : sounds.victory);
 
             if (farmRun)
             {
@@ -628,7 +635,7 @@ namespace JungleDegree.BlowsPerMinute
                 return string.Empty;
             }
 
-            lastPaid = save.Record(rung, score, map.EventCount, false);
+            lastPaid = save.Record(rung, score, score.Defences + score.StrikesTaken, false);
             ProfileStore.Save(save);
             if (ads != null)
             {
@@ -638,29 +645,11 @@ namespace JungleDegree.BlowsPerMinute
             return GuideWords.Payout(lastPaid, save.Coins);
         }
 
-        // The player gave the held defeat up (any button but the continue): it is paid now and the music stops for good.
-        private void SettleDefeat()
-        {
-            if (!defeatHeld)
-            {
-                return;
-            }
-
-            defeatHeld = false;
-            beat.Freeze(defeatBeat);
-            Settle(referee.Score, referee.Score.Stars(map.EventCount));
-        }
-
         private void RefreshOffers()
         {
-            bool paid = !autoplay && !defeatHeld && lastPaid.Coins > 0;
-            result.SetOffers(defeatHeld && ads != null && ads.ContinueReady, paid && ads != null && ads.DoubleReady,
-                ads != null && ads.PrivacyOptionsRequired);
-            if (defeatHeld)
-            {
-                ads.Offered(AdsFlow.ContinuePlacement);
-            }
-            else if (paid && ads != null && ads.DoubleReady)
+            bool paid = !autoplay && lastPaid.Coins > 0;
+            result.SetOffers(paid && ads != null && ads.DoubleReady, ads != null && ads.PrivacyOptionsRequired);
+            if (paid && ads != null && ads.DoubleReady)
             {
                 ads.Offered(AdsFlow.DoublePlacement);
             }
@@ -668,7 +657,6 @@ namespace JungleDegree.BlowsPerMinute
 
         private void FightAgainRequested()
         {
-            SettleDefeat();
             if (ads == null || autoplay)
             {
                 StartFight();
@@ -680,70 +668,17 @@ namespace JungleDegree.BlowsPerMinute
 
         private void MenuRequested()
         {
-            SettleDefeat();
             EnterMenu();
         }
 
         private void OpponentChangeRequested()
         {
-            SettleDefeat();
             NextOpponent();
-        }
-
-        private void ContinueRequested()
-        {
-            if (!defeatHeld || ads == null)
-            {
-                return;
-            }
-
-            ads.Ask(AdsFlow.ContinuePlacement, earned =>
-            {
-                if (!earned || !defeatHeld)
-                {
-                    RefreshOffers();
-                    return;
-                }
-
-                ResumeFight();
-            });
-        }
-
-        // The ad was watched: the hero is back at full life and the music comes back from the start of the bar it stopped in,
-        // after its lead, with the strikes from there pending again (the part's count-in is that lead).
-        private void ResumeFight()
-        {
-            double from = beat.HeldBarStartSeconds;
-            if (double.IsNaN(from) || !referee.ContinueFrom(from))
-            {
-                defeatHeld = false;
-                beat.Freeze(defeatBeat);
-                Settle(referee.Score, referee.Score.Stars(map.EventCount));
-                RefreshOffers();
-                return;
-            }
-
-            defeatHeld = false;
-            phase = Phase.Fight;
-            phaseSince = Now;
-            frozen = false;
-            motion.Clear();
-            autoNext = map.FirstAtOrAfter(from);
-            furyNext = Math.Max(2 * referee.PauseFirstBeat, (int)Math.Ceiling(2d * from / referee.SecondsPerBeat));
-            lastWindEvent = -1;
-            cueNext = 0;
-            gongScheduled = false;
-            openTouch.Clear();
-            ShowFighters(true);
-            uiInput.SetActive(false);
-            result.Hide();
-            hud.ShowPlates(true);
-            beat.Continue();
         }
 
         private void DoubleRequested()
         {
-            if (ads == null || defeatHeld || lastPaid.Coins <= 0)
+            if (ads == null || lastPaid.Coins <= 0)
             {
                 return;
             }
@@ -888,9 +823,10 @@ namespace JungleDegree.BlowsPerMinute
                 }
 
                 ScheduleRehearsal(songBeat);
-                if (!gongScheduled && songBeat >= referee.EndBeat - 2d && !referee.Score.IsOver)
+                ScheduleFuryTicks(songBeat);
+                if (referee.PassComplete || beat.HasEnded) // the second: the clip ran out before the pass's end (a hold, a short song)
                 {
-                    gongScheduled = beat.PlayAt(sounds.gong, referee.EndBeat);
+                    NextPass();
                 }
 
                 if (!autoplay && songBeat >= 0d)
@@ -916,7 +852,13 @@ namespace JungleDegree.BlowsPerMinute
         {
             while (autoNext < map.EventCount && map.Seconds(autoNext) <= songSeconds)
             {
-                if (moment == StageMoment.Hit && autoNext == 0)
+                if (referee.InFury(map.Beat(autoNext)))
+                {
+                    autoNext++; // the opponent is in its fury: this strike is not thrown
+                    continue;
+                }
+
+                if (moment == StageMoment.Hit && autoNext == 0 && referee.Passes == 1)
                 {
                     autoNext++; // the hit's shot lets the first strike through
                     continue;
@@ -935,7 +877,13 @@ namespace JungleDegree.BlowsPerMinute
             }
 
             // The robot's fury: a blow on every beat and half beat (twice the "em cheio" of the one-a-beat days).
-            while (referee.Score.Lethargic && furyNext < 2 * referee.PauseEndBeat && 0.5d * furyNext <= songBeat)
+            if (autoFuryEpisode != referee.FuryEpisodes)
+            {
+                autoFuryEpisode = referee.FuryEpisodes;
+                furyNext = 2 * referee.FuryStartBeat;
+            }
+
+            while (referee.Score.Lethargic && furyNext < 2 * referee.FuryEndBeat && 0.5d * furyNext <= songBeat)
             {
                 double blowBeat = 0.5d * furyNext;
                 Answered(referee.Answer((int)FightKind.Straight, blowBeat * referee.SecondsPerBeat), Move.Parry, blowBeat, true);
@@ -1117,25 +1065,23 @@ namespace JungleDegree.BlowsPerMinute
                     motion.Jab(referee.BeatOf(note.EventIndex) + 1d);
                     hud.Pop("CONTRA!", note.Amount, counterColor);
                     break;
-                case FightNews.PauseBegan:
-                    if (note.Amount == 1)
-                    {
-                        motion.Daze(songBeat);
-                        hud.Pop("ELE CANSOU!", 0, counterColor);
-                    }
-                    else if (opponent.HasArmor)
-                    {
-                        hud.Pop("ARMADURA CAIU!", 0, counterColor);
-                    }
-
+                case FightNews.FuryBegan:
+                    motion.Daze(songBeat);
+                    hud.Pop("ELE CANSOU!", 0, counterColor);
                     if (opponent.HasArmor)
                     {
+                        hud.Pop("ARMADURA CAIU!", 0, counterColor);
                         GameHaptics.Pulse(120, 255);
                     }
 
                     break;
-                case FightNews.PauseEnded:
+                case FightNews.FuryEnded:
                     motion.WakeUp(songBeat);
+                    if (note.Amount > 0)
+                    {
+                        hud.Pop("EXAUSTO!", note.Amount, counterColor);
+                    }
+
                     break;
                 case FightNews.Ended:
                     phase = Phase.Ending;
@@ -1148,16 +1094,7 @@ namespace JungleDegree.BlowsPerMinute
                     }
                     else if (referee.Score.End == FightEnd.Defeat)
                     {
-                        defeatBeat = songBeat;
-                        if (!autoplay && ads != null && ads.ContinueReady)
-                        {
-                            defeatHeld = true;
-                            beat.Hold(songBeat); // held, not stopped: the continue brings it back from the start of the bar
-                        }
-                        else
-                        {
-                            beat.Freeze(songBeat);
-                        }
+                        beat.Freeze(songBeat);
                     }
 
                     break;
@@ -1177,28 +1114,12 @@ namespace JungleDegree.BlowsPerMinute
         }
 
         // ---- the stage ------------------------------------------------------------------------------------------------
-        /// <summary>
-        /// D12 B stage 2: the fury layer (the pause's drums, doubled; silent outside the pause) is heard while the opponent
-        /// is lethargic, and from one beat before the pause when the stamina is already gone, so the pause's first hit is
-        /// not cut by the frame that starts the pause.
-        /// </summary>
-        private bool FuryMusicWanted(double songBeat, bool fury)
-        {
-            if (fury)
-            {
-                return true;
-            }
-
-            return phase == Phase.Fight && !frozen && referee.Score.OpponentStamina == 0
-                && songBeat >= referee.PauseFirstBeat - 1 && songBeat < referee.PauseFirstBeat;
-        }
-
         private void ShowStage(double now)
         {
             double songBeat = beat.Beat;
             float pulse = beat.Pulse;
             bool fury = phase == Phase.Fight && referee.Score.Lethargic;
-            beat.SetFuryMusic(FuryMusicWanted(songBeat, fury));
+            beat.SetFuryMusic(fury);
             lights.Show(pulse);
             crowd.Show(songBeat, beat.BeatsPerBar, fury);
             if (phase == Phase.Guide || phase == Phase.Menu)
@@ -1210,7 +1131,7 @@ namespace JungleDegree.BlowsPerMinute
                 return;
             }
 
-            StrikeMotion strike = songBeat >= 0d ? timeline.At(songBeat) : default;
+            StrikeMotion strike = songBeat >= 0d && !fury ? timeline.At(songBeat) : default;
             if (strike.WindEvent >= 0 && strike.WindEvent != lastWindEvent && phase == Phase.Fight)
             {
                 lastWindEvent = strike.WindEvent;
@@ -1225,7 +1146,7 @@ namespace JungleDegree.BlowsPerMinute
             opponent.ShowDamage(opponent.Definition.DamageReached(referee.Score.LifeFraction));
             if (opponent.HasArmor)
             {
-                opponent.ShowArmor(songBeat < referee.PauseFirstBeat);
+                opponent.ShowArmor(referee.FuryEpisodes == 0);
             }
 
             opponent.Show(strike, motion.HurtAt(songBeat), motion.DazedAt(songBeat), pulse, songBeat,
@@ -1257,6 +1178,32 @@ namespace JungleDegree.BlowsPerMinute
                 : score.End == FightEnd.KnockOut || score.Lethargic ? BibopziFace.Happy
                 : score.End == FightEnd.Defeat ? BibopziFace.Defeat
                 : BibopziFace.Effort);
+        }
+
+        // T46: in the fury the song may not be on a part that marks the beat, so every beat of it gets a tick, scheduled on the
+        // song a beat ahead like the rehearsal's cues: the sound is what tells the player when to hit.
+        private void ScheduleFuryTicks(double songBeat)
+        {
+            if (!referee.Score.Lethargic || referee.Score.IsOver)
+            {
+                return;
+            }
+
+            if (tickEpisode != referee.FuryEpisodes)
+            {
+                tickEpisode = referee.FuryEpisodes;
+                tickNext = Math.Max(referee.FuryStartBeat, (int)Math.Ceiling(songBeat));
+            }
+
+            while (tickNext < referee.FuryEndBeat && tickNext <= songBeat + 1d)
+            {
+                if (tickNext >= songBeat)
+                {
+                    beat.PlayAt(sounds.compasso, tickNext, 1f, essential: true);
+                }
+
+                tickNext++;
+            }
         }
 
         // The rehearsal's sounds (D9), scheduled on the song a beat ahead; a cue already past is skipped.

@@ -74,8 +74,8 @@ namespace JungleDegree.BlowsPerMinute.Tests
         [Test]
         public void ARewardGrowsWithStarsPrecisionAndTierAndADefeatStillPays()
         {
-            int decision = FightReward.Of(FightEnd.Decision, 1, 0, 40, 1).Coins;
-            int better = FightReward.Of(FightEnd.Decision, 2, 20, 40, 1).Coins;
+            int decision = FightReward.Of(FightEnd.KnockOut, 1, 0, 40, 1).Coins;
+            int better = FightReward.Of(FightEnd.KnockOut, 2, 20, 40, 1).Coins;
             int knockout = FightReward.Of(FightEnd.KnockOut, 3, 40, 40, 1).Coins;
             Assert.Less(decision, better);
             Assert.Less(better, knockout);

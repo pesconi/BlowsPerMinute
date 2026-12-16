@@ -1,15 +1,13 @@
 using System;
 using JungleDegree.StudioKit.Ads;
 using JungleDegree.StudioKit.Analytics;
-using JungleDegree.StudioKit.Levels;
 using UnityEngine;
 
 namespace JungleDegree.BlowsPerMinute
 {
     /// <summary>
-    /// The ads and the measure of the fight (L.7, GDD 6.2 and 6.3), on the kit's pieces: the rewarded ad to continue after a
-    /// defeat (once per fight, only with an ad loaded) and to double the coins of a result, the interstitial between
-    /// fights (never while the music plays; its limits are data), the privacy options (UMP) and the minimal metrics (only
+    /// The ads and the measure of the fight (L.7, GDD 6.2 and 6.3), on the kit's pieces: the rewarded ad to double the
+    /// coins of a result (L.7b: there is no ad to continue after a defeat), the interstitial between fights (never while the music plays; its limits are data), the privacy options (UMP) and the minimal metrics (only
     /// with the player's consent). The music is held for the time an ad is on the screen and comes back from the start of
     /// its bar. With no loaded ad nothing is offered. Test builds use only Google's test units (the ad units asset is empty).
     /// </summary>
@@ -17,14 +15,11 @@ namespace JungleDegree.BlowsPerMinute
     public sealed class AdsFlow : MonoBehaviour
     {
         /// <summary>Where the rewarded ad is offered (the metric's placement).</summary>
-        public const string ContinuePlacement = "continue";
         public const string DoublePlacement = "double_coins";
 
         [SerializeField] private StageBeat beat;
         [SerializeField] private RewardedAdService rewarded;
         [SerializeField] private InterstitialAdService interstitial;
-        [Tooltip("The continue after a defeat: once per fight (GDD 6.2); the session's limit is a safety net.")]
-        [SerializeField] private RetryOffer continueOffer = new RetryOffer(1, 1, 50);
         [Tooltip("Interstitials between fights: how many fights and seconds before the first and between two (the kit's defaults).")]
         [SerializeField] private InterstitialPacing pacing = new InterstitialPacing();
         [SerializeField] private bool interstitialsOn = true;
@@ -34,9 +29,6 @@ namespace JungleDegree.BlowsPerMinute
 
         public bool PrivacyOptionsRequired => MobileAdsGate.PrivacyOptionsRequired;
 
-        /// <summary>A rewarded ad is loaded and the fight still has its continue.</summary>
-        public bool ContinueReady => !askBusy && RewardedReady && continueOffer.CanOffer;
-
         /// <summary>A rewarded ad is loaded: the result may offer to double the coins.</summary>
         public bool DoubleReady => !askBusy && RewardedReady;
 
@@ -44,14 +36,13 @@ namespace JungleDegree.BlowsPerMinute
 
         private void Awake()
         {
-            if (beat == null || rewarded == null || interstitial == null || !continueOffer.IsValid || !pacing.IsValid)
+            if (beat == null || rewarded == null || interstitial == null || !pacing.IsValid)
             {
                 Debug.LogError("[Ads] the flow is missing its pieces or has invalid limits: no ads", this);
                 enabled = false;
                 return;
             }
 
-            continueOffer = continueOffer.Fresh();
             PlayerMetrics.Install(Debug.isDebugBuild ? new LogMetricsSink() : new NullMetricsSink());
             MobileAdsGate.ConsentFlowFinished += AllowMeasurementIfConsented;
         }
@@ -68,7 +59,7 @@ namespace JungleDegree.BlowsPerMinute
             MobileAdsGate.ConsentFlowFinished -= AllowMeasurementIfConsented;
         }
 
-        /// <summary>The player's own fight starts: its continue is back and the measure notes it.</summary>
+        /// <summary>The player's own fight starts: the measure notes it.</summary>
         public void FightStarted(string fightId, int rung)
         {
             if (!enabled)
@@ -76,7 +67,6 @@ namespace JungleDegree.BlowsPerMinute
                 return;
             }
 
-            continueOffer.BeginAttempt();
             fightStart = Time.realtimeSinceStartupAsDouble;
             PlayerMetrics.LevelStarted(fightId, 1, rung + 1);
         }
@@ -104,18 +94,11 @@ namespace JungleDegree.BlowsPerMinute
 
         /// <summary>
         /// Shows the rewarded ad for <paramref name="placement"/>; the music is held while it is on the screen.
-        /// <paramref name="done"/> is called once, with true only when the reward was earned (a continue is then spent).
+        /// <paramref name="done"/> is called once, with true only when the reward was earned.
         /// </summary>
         public void Ask(string placement, Action<bool> done)
         {
             if (!enabled || askBusy || !RewardedReady)
-            {
-                done?.Invoke(false);
-                return;
-            }
-
-            bool forContinue = placement == ContinuePlacement;
-            if (forContinue && !continueOffer.CanOffer)
             {
                 done?.Invoke(false);
                 return;
@@ -130,11 +113,6 @@ namespace JungleDegree.BlowsPerMinute
                 beat.HoldForAd(false);
                 bool earned = result == RewardedAdResult.Earned;
                 PlayerMetrics.RewardedAd(placement, earned ? PlayerMetrics.Earned : PlayerMetrics.NotEarned);
-                if (earned && forContinue)
-                {
-                    continueOffer.TryClaim(out _);
-                }
-
                 done?.Invoke(earned);
             });
         }

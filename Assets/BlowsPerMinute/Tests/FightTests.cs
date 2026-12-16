@@ -9,10 +9,9 @@ namespace JungleDegree.BlowsPerMinute.Tests
     public sealed class FightTests
     {
         // 120 bpm (half a second a beat): a jab on beat 2, a hook from the left on 4, one from the right on 6, a jab on 8;
-        // the pause on beats 10 to 13; a jab on 14; the end on beat 16.
+        // a jab on 14; a pass of 16 beats; a fury lasts 4 beats.
         private const string Chart = "B1|120|4|8:0;16:2;24:3;32:0;56:0";
-        private const int PauseFirst = 10;
-        private const int PauseEnd = 14;
+        private const int FuryBeats = 4;
         private const int End = 16;
 
         private static FightTuning Tuning(int life = 20, int stamina = 4) => new FightTuning(1, life, stamina, 1, 1, 3, 4, 3, 4);
@@ -23,7 +22,7 @@ namespace JungleDegree.BlowsPerMinute.Tests
         private static FightReferee Referee(FightTuning tuning)
         {
             Assert.IsTrue(BeatMap.TryRead(Chart, out BeatMap map), Chart);
-            return new FightReferee(map, Rules(), tuning, PauseFirst, PauseEnd, End);
+            return new FightReferee(map, Rules(), tuning, FuryBeats, End);
         }
 
         private static void PlayTo(FightReferee referee, double beat)
@@ -45,13 +44,15 @@ namespace JungleDegree.BlowsPerMinute.Tests
             Assert.AreEqual(0, score.OpponentStamina);
             Assert.AreEqual(2, score.Defences);
             Assert.AreEqual(1, score.PerfectDefences);
-            Assert.AreEqual(0, score.Fury(true), "no fury before the pause");
-            score.BeginPause();
+            Assert.AreEqual(0, score.Fury(true), "no fury blow before the fury");
+            score.BeginFury();
             Assert.IsTrue(score.Lethargic);
             Assert.AreEqual(4, score.Fury(true));
-            score.EndPause();
+            Assert.AreEqual(FightTuning.DefaultFuryExhaustion, score.EndFury(), "the fury leaves it exhausted");
             Assert.IsFalse(score.Lethargic);
             Assert.AreEqual(2, score.OpponentStamina);
+            Assert.AreEqual(20 - 4 - FightTuning.DefaultFuryExhaustion, score.OpponentLife);
+            Assert.AreEqual(0, score.EndFury(), "nothing to end");
         }
 
         [Test]
@@ -65,78 +66,34 @@ namespace JungleDegree.BlowsPerMinute.Tests
             }
 
             Assert.AreEqual(FightEnd.Defeat, score.End);
-            Assert.AreEqual(0, score.Stars(10));
-        }
-
-        // ---- the continue after a defeat (L.7) ----------------------------------------------------------------------------
-        [Test]
-        public void AContinueRestoresTheLifeOnlyAfterADefeat()
-        {
-            var score = new FightScore(Tuning());
-            score.Take();
-            score.Revive();
-            Assert.AreEqual(FightScore.HeroHalfHearts - 1, score.HeroLife, "a hurt hero that did not lose is left as he is");
-            for (int i = 0; i < FightScore.HeroHalfHearts; i++)
-            {
-                score.Take();
-            }
-
-            Assert.AreEqual(FightEnd.Defeat, score.End);
-            score.Revive();
-            Assert.AreEqual(FightEnd.None, score.End);
-            Assert.IsFalse(score.IsOver);
-            Assert.AreEqual(FightScore.HeroHalfHearts, score.HeroLife);
-            Assert.AreEqual(FightScore.HeroHalfHearts, score.StrikesTaken, "what the fight counted stays (the strikes that took life)");
+            Assert.AreEqual(0, score.Stars());
         }
 
         [Test]
-        public void TheContinueTakesTheStrikesFromTheBarOnAsPendingAgain()
+        public void TheStarsFollowTheHeartsLeftAtTheKnockOut()
         {
-            FightReferee referee = Referee(Tuning());
-            Assert.IsFalse(referee.ContinueFrom(2d), "no continue while the fight is not lost");
-            PlayTo(referee, 5d); // the jab on beat 2 and the hook on 4 land: nothing was answered
-            Assert.IsTrue(referee.Landed(0) && referee.Landed(1));
-            while (!referee.Score.IsOver)
+            Assert.AreEqual(0, new FightScore(Tuning()).Stars(), "a fight that is not won has none");
+            foreach ((int taken, int stars) in new[] { (0, 3), (2, 3), (3, 2), (5, 2), (6, 1), (7, 1) })
             {
-                referee.Score.Take();
-            }
+                var score = new FightScore(Tuning(life: 3));
+                for (int i = 0; i < taken; i++)
+                {
+                    score.Take();
+                }
 
-            Assert.AreEqual(FightEnd.Defeat, referee.Score.End);
-            Assert.IsFalse(referee.ContinueFrom(double.NaN));
-            Assert.IsFalse(referee.ContinueFrom(-1d));
-            Assert.IsTrue(referee.ContinueFrom(2d), "back to beat 4 (half a second a beat)");
-            Assert.AreEqual(FightEnd.None, referee.Score.End);
-            Assert.AreEqual(FightScore.HeroHalfHearts, referee.Score.HeroLife);
-            Assert.IsTrue(referee.Landed(0), "before the bar: decided already");
-            Assert.IsFalse(referee.Landed(1), "from the bar: pending again");
-            for (int i = 0; i <= 40; i++)
-            {
-                referee.Update(2d + i / 20d);
+                score.Counter(false);
+                Assert.AreEqual(FightEnd.KnockOut, score.End);
+                Assert.AreEqual(stars, score.Stars(), taken + " half hearts taken");
             }
-
-            Assert.IsTrue(referee.Landed(1), "an unanswered strike lands again");
-            Assert.Less(referee.Score.HeroLife, FightScore.HeroHalfHearts);
-            Assert.AreEqual(FightEnd.None, referee.Score.End, "the fight goes on");
         }
 
         [Test]
-        public void TheStarsFollowTheEnd()
+        public void TheExhaustionOfTheFuryCanKnockOutTheOpponent()
         {
-            var score = new FightScore(Tuning(life: 3));
-            score.Counter(false);
+            var score = new FightScore(Tuning(life: 5));
+            score.BeginFury();
+            Assert.AreEqual(5, score.EndFury(), "it cannot lose more than it has");
             Assert.AreEqual(FightEnd.KnockOut, score.End);
-            Assert.AreEqual(3, score.Stars(10));
-
-            var decided = new FightScore(Tuning());
-            for (int i = 0; i < 8; i++)
-            {
-                decided.Defend(FightKind.Straight, false);
-            }
-
-            decided.SongEnded();
-            Assert.AreEqual(FightEnd.Decision, decided.End);
-            Assert.AreEqual(2, decided.Stars(10));
-            Assert.AreEqual(1, decided.Stars(11));
         }
 
         [Test]
@@ -144,6 +101,7 @@ namespace JungleDegree.BlowsPerMinute.Tests
         {
             Assert.IsNotNull(new FightTuning(0, 20, 4, 1, 1, 3, 4, 3, 4).Validate());
             Assert.IsNotNull(new FightTuning(1, 20, 4, 1, 1, 5, 4, 3, 4).Validate(), "a perfect counter hurts at least as much");
+            Assert.IsNotNull(new FightTuning(1, 20, 4, 1, 1, 3, 4, 3, 4, 60, 4, 0).Validate(), "a fury that costs nothing leaves a defence-only fight endless");
             Assert.IsNull(Tuning().Validate());
         }
 
@@ -186,7 +144,7 @@ namespace JungleDegree.BlowsPerMinute.Tests
         private static FightReferee FeintReferee()
         {
             Assert.IsTrue(BeatMap.TryRead(FeintChart, out BeatMap map), FeintChart);
-            return new FightReferee(map, Rules(), Tuning(), PauseFirst, PauseEnd, End);
+            return new FightReferee(map, Rules(), Tuning(), FuryBeats, End);
         }
 
         [Test]
@@ -236,15 +194,58 @@ namespace JungleDegree.BlowsPerMinute.Tests
         }
 
         [Test]
-        public void ATiredOpponentTakesFuryBlowsInThePause()
+        public void SpentStaminaStartsTheFuryOnTheBeatAndTheDataEndsIt()
         {
-            FightReferee referee = Referee(Tuning(life: 40, stamina: 4));
-            AnswerAllBefore(referee, PauseFirst);
-            PlayTo(referee, PauseFirst + 0.01d);
+            FightReferee referee = Referee(Tuning(life: 40, stamina: 2));
+            var bout = new Bout(referee);
+            bout.To(3.9d);
+            Assert.IsFalse(referee.Score.Lethargic, "one defence only: the stamina is not spent");
+            bout.To(4.05d);
+            Assert.IsTrue(referee.Score.Lethargic, "the second defence spent it");
+            Assert.AreEqual(4, referee.FuryStartBeat);
+            Assert.AreEqual(4 + FuryBeats, referee.FuryEndBeat);
+            Assert.AreEqual(1, referee.FuryEpisodes);
+            Assert.IsTrue(referee.InFury(5d));
+            Assert.IsFalse(referee.InFury(8d));
+            bout.To(8.05d);
+            Assert.IsFalse(referee.Score.Lethargic);
+            Assert.AreEqual(2, referee.Score.OpponentStamina, "the stamina is back");
+            FightNote ended = LastNews(referee, FightNews.FuryEnded);
+            Assert.AreEqual(FightNews.FuryEnded, ended.News);
+            Assert.AreEqual(FightTuning.DefaultFuryExhaustion, ended.Amount, "and it is exhausted");
+        }
+
+        [Test]
+        public void TheStrikesOfTheFuryAreNotThrown()
+        {
+            FightReferee referee = Referee(Tuning(life: 99, stamina: 2));
+            var bout = new Bout(referee);
+            bout.To(16.01d);
+            Assert.AreEqual(0, referee.Score.StrikesTaken);
+            Assert.IsFalse(referee.Landed(2), "the hook on beat 6 is in the fury");
+            Assert.AreEqual(4, referee.Score.Defences, "the five strikes but the one of the fury, not thrown");
+        }
+
+        [Test]
+        public void TheFuryDoesNotDependOnTheSongsTime()
+        {
+            FightReferee referee = Referee(Tuning(life: 99, stamina: 100));
+            var bout = new Bout(referee);
+            bout.To(16.01d);
+            Assert.AreEqual(0, referee.FuryEpisodes, "a boss with stamina left is never in its fury, whatever the beat");
+            Assert.IsTrue(referee.PassComplete);
+        }
+
+        [Test]
+        public void ATiredOpponentTakesFuryBlows()
+        {
+            FightReferee referee = Referee(Tuning(life: 40, stamina: 2));
+            var bout = new Bout(referee);
+            bout.To(4.05d);
             Assert.IsTrue(referee.Score.Lethargic);
             int lifeBefore = referee.Score.OpponentLife;
             int errorsBefore = referee.ErrorCount;
-            double onBeat = (PauseFirst + 1) * 0.5d;
+            double onBeat = (referee.FuryStartBeat + 1) * 0.5d;
             FightReply fury = referee.Answer((int)FightKind.Straight, onBeat + 0.02d);
             Assert.AreEqual(ReplyKind.Fury, fury.Kind, "em cheio: inside the tight window of a beat");
             Assert.AreEqual(HitVerdict.Perfect, fury.Verdict);
@@ -256,18 +257,14 @@ namespace JungleDegree.BlowsPerMinute.Tests
             FightReply half = referee.Answer((int)FightKind.Straight, onBeat + 0.25d + 0.01d);
             Assert.AreEqual(ReplyKind.Fury, half.Kind, "the half beat is a beat too");
             Assert.AreEqual(errorsBefore + 2, referee.ErrorCount, "only the em cheio taps are measured");
-            PlayTo(referee, PauseEnd + 0.01d);
-            Assert.IsFalse(referee.Score.Lethargic);
-            Assert.AreEqual(4, referee.Score.OpponentStamina);
         }
 
         [Test]
         public void FuryBlowsPastTheCapOfABeatTakeNoLife()
         {
-            FightReferee referee = Referee(new FightTuning(1, 99, 4, 1, 1, 3, 4, 3, 4, 60, 2));
-            AnswerAllBefore(referee, PauseFirst);
-            PlayTo(referee, PauseFirst + 0.01d);
-            double onBeat = (PauseFirst + 1) * 0.5d;
+            FightReferee referee = Referee(new FightTuning(1, 99, 2, 1, 1, 3, 4, 3, 4, 60, 2));
+            new Bout(referee).To(4.05d);
+            double onBeat = (referee.FuryStartBeat + 1) * 0.5d;
             Assert.AreEqual(4, referee.Answer((int)FightKind.Straight, onBeat).Damage);
             Assert.AreEqual(3, referee.Answer((int)FightKind.Straight, onBeat + 0.05d).Damage);
             int life = referee.Score.OpponentLife;
@@ -278,24 +275,23 @@ namespace JungleDegree.BlowsPerMinute.Tests
         }
 
         [Test]
-        public void ATapOutsideTheTightWindowIsALooseBlowAndATapOutsideThePauseIsNotABlow()
+        public void ATapOutsideTheTightWindowIsALooseBlowAndATapOutsideTheFuryIsNotABlow()
         {
-            FightReferee referee = Referee(new FightTuning(1, 99, 4, 1, 1, 3, 4, 3, 4, 40, 4));
-            AnswerAllBefore(referee, PauseFirst);
-            PlayTo(referee, PauseFirst + 0.01d);
-            double onBeat = (PauseFirst + 1) * 0.5d;
+            FightReferee referee = Referee(new FightTuning(1, 99, 2, 1, 1, 3, 4, 3, 4, 40, 4));
+            new Bout(referee).To(4.05d);
+            double onBeat = (referee.FuryStartBeat + 1) * 0.5d;
             Assert.AreEqual(ReplyKind.Blow, referee.Answer((int)FightKind.Straight, onBeat + 0.05d).Kind, "past 40 ms");
             Assert.AreEqual(ReplyKind.Fury, referee.Answer((int)FightKind.Straight, onBeat - 0.035d).Kind, "35 ms early still counts");
+            Assert.AreNotEqual(ReplyKind.Fury, referee.Answer((int)FightKind.Straight, (referee.FuryEndBeat + 1) * 0.5d).Kind, "after the fury it is a parry again");
         }
 
         [Test]
-        public void PerfectFuryOnEveryHalfBeatKnocksTheOpponentOutInThePause()
+        public void PerfectFuryOnEveryHalfBeatKnocksTheOpponentOutInTheFury()
         {
-            // 4 beats = 8 half beats of 4 life each.
-            FightReferee referee = Referee(Tuning(life: 32, stamina: 4));
-            AnswerAllBefore(referee, PauseFirst);
-            PlayTo(referee, PauseFirst + 0.01d);
-            for (int half = 2 * PauseFirst; half < 2 * PauseEnd && !referee.Score.IsOver; half++)
+            // 4 beats = 8 half beats of 4 life each; the parry of beat 2 counters for 4 more.
+            FightReferee referee = Referee(Tuning(life: 32, stamina: 2));
+            new Bout(referee).To(4.05d);
+            for (int half = 2 * referee.FuryStartBeat; half < 2 * referee.FuryEndBeat && !referee.Score.IsOver; half++)
             {
                 referee.Answer((int)FightKind.Straight, half * 0.25d);
             }
@@ -303,38 +299,165 @@ namespace JungleDegree.BlowsPerMinute.Tests
             Assert.AreEqual(FightEnd.KnockOut, referee.Score.End);
         }
 
+        // ---- the passes, and the end only by a knock-out or a defeat (T46) --------------------------------------------------
         [Test]
-        public void TheSongsEndIsADecisionAndTheNotesSayIt()
+        public void TheSongsEndStartsAnotherPassNotADecision()
         {
-            FightReferee referee = Referee(Tuning(life: 100));
-            AnswerAllBefore(referee, End);
-            PlayTo(referee, End + 0.1d);
-            Assert.AreEqual(FightEnd.Decision, referee.Score.End);
-            FightNote last = default;
-            while (referee.TryTakeNote(out FightNote note))
+            FightReferee referee = Referee(Tuning(life: 100, stamina: 100));
+            var bout = new Bout(referee);
+            bout.To(15.9d);
+            Assert.IsFalse(referee.PassComplete);
+            bout.To(16.01d);
+            Assert.IsTrue(referee.PassComplete);
+            Assert.AreEqual(FightEnd.None, referee.Score.End, "the song's end decides nothing");
+            Assert.AreEqual(1, referee.Passes);
+            int defences = referee.Score.Defences;
+            referee.BeginPass();
+            bout.NextPass();
+            Assert.AreEqual(2, referee.Passes);
+            Assert.IsFalse(referee.PassComplete);
+            Assert.IsFalse(referee.Landed(0));
+            bout.To(16.01d);
+            Assert.AreEqual(2 * defences, referee.Score.Defences, "the same strikes are defended again, the score keeps adding");
+            Assert.IsTrue(referee.PassComplete);
+            Assert.AreEqual(FightEnd.None, referee.Score.End);
+        }
+
+        [Test]
+        public void AHeroWhoDoesNothingLosesInAFewPasses()
+        {
+            FightReferee referee = Referee(Tuning(life: 100, stamina: 100));
+            var bout = new Bout(referee, answering: false);
+            for (int pass = 0; pass < 6 && !referee.Score.IsOver; pass++)
             {
-                last = note;
+                bout.To(16.01d);
+                if (referee.PassComplete)
+                {
+                    referee.BeginPass();
+                    bout.NextPass();
+                }
             }
 
-            Assert.AreEqual(FightNews.Ended, last.News);
-            Assert.AreEqual((int)FightEnd.Decision, last.Amount);
-            Assert.AreEqual(0d, referee.MeanError, 1e-9);
-            Assert.AreEqual(5, referee.Histogram.CountAt(referee.Histogram.BinCount / 2));
+            Assert.AreEqual(FightEnd.Defeat, referee.Score.End);
+            Assert.AreEqual(0, referee.Score.Stars());
+            Assert.LessOrEqual(referee.Passes, 3, "five strikes a pass, eight half hearts");
+        }
+
+        // The chart of only dodges: no parry, so no counter hurts the opponent: the only life it loses is the fury's exhaustion.
+        private const string DodgesChart = "B1|120|4|16:2;24:3;32:2;48:3;56:2";
+
+        [Test]
+        public void AHeroWhoOnlyDefendsEndsTheFightByTheExhaustionOfTheFuries()
+        {
+            Assert.IsTrue(BeatMap.TryRead(DodgesChart, out BeatMap map), DodgesChart);
+            var referee = new FightReferee(map, Rules(), Tuning(life: 20, stamina: 2), FuryBeats, End);
+            var bout = new Bout(referee);
+            for (int pass = 0; pass < 12 && !referee.Score.IsOver; pass++)
+            {
+                bout.To(16.01d);
+                if (referee.PassComplete)
+                {
+                    referee.BeginPass();
+                    bout.NextPass();
+                }
+            }
+
+            Assert.AreEqual(FightEnd.KnockOut, referee.Score.End, "defending is slower than hitting, but it ends");
+            Assert.AreEqual(0, referee.Score.StrikesTaken);
+            Assert.AreEqual(3, referee.Score.Stars());
+            Assert.AreEqual(4, referee.FuryEpisodes, "20 life, 6 of exhaustion a fury: four of them");
+            Assert.LessOrEqual(referee.Passes, 8);
         }
 
         [Test]
-        public void AChartWithAStrikeInThePauseIsRefused()
+        public void ABossWithFullStaminaThatNobodyHurtsKeepsFightingAndIsNeverStuck()
         {
-            Assert.IsTrue(BeatMap.TryRead("B1|120|4|8:0;44:0", out BeatMap map));
-            Assert.Throws<System.ArgumentException>(() => new FightReferee(map, Rules(), Tuning(), PauseFirst, PauseEnd, End));
+            // The old bug: back from the ad with the stamina full, the boss stood still until the window passed, then could not
+            // be killed and the music ended the fight. Now there is no window: the stamina decides, and the song loops.
+            FightReferee referee = Referee(Tuning(life: 100, stamina: 100));
+            var bout = new Bout(referee);
+            for (int pass = 0; pass < 5; pass++)
+            {
+                bout.To(16.01d);
+                Assert.IsTrue(referee.PassComplete, "pass " + pass + " ends and the next one starts");
+                Assert.IsFalse(referee.Score.IsOver);
+                referee.BeginPass();
+                bout.NextPass();
+            }
+
+            Assert.AreEqual(6, referee.Passes);
+            Assert.AreEqual(0, referee.FuryEpisodes);
         }
 
-        private static void AnswerAllBefore(FightReferee referee, double beat)
+        [Test]
+        public void AFuryThatDoesNotFitBeforeTheEndWaitsForTheNextPass()
         {
-            BeatMap map = referee.Map;
-            for (int i = 0; i < map.EventCount && map.Beat(i) < beat; i++)
+            FightReferee referee = Referee(Tuning(life: 99, stamina: 4));
+            var bout = new Bout(referee);
+            bout.To(16.01d); // defences on 2, 4, 6, 8 spent the stamina: the fury ran 8 to 12 ... and the last jab, on 14, is not enough
+            Assert.AreEqual(1, referee.FuryEpisodes);
+            Assert.IsFalse(referee.Score.Lethargic);
+            referee.BeginPass();
+            bout.NextPass();
+            bout.To(8.05d);
+            Assert.AreEqual(2, referee.FuryEpisodes, "the next pass has its fury again");
+        }
+
+        private static FightNote LastNews(FightReferee referee, FightNews news)
+        {
+            FightNote found = default;
+            while (referee.TryTakeNote(out FightNote note))
             {
-                Assert.AreEqual(ReplyKind.Defence, referee.Answer(map.Kind(i), map.Seconds(i)).Kind);
+                if (note.News == news)
+                {
+                    found = note;
+                }
+            }
+
+            return found;
+        }
+
+        // A player at the glass: every strike is defended perfectly (or none, when not answering) as the song reaches it,
+        // and the referee is updated every twentieth of a second. The strikes of a fury are not thrown, so they are left alone.
+        private sealed class Bout
+        {
+            private readonly FightReferee referee;
+            private readonly bool answering;
+            private int next;
+            private int step;
+
+            public Bout(FightReferee referee, bool answering = true)
+            {
+                this.referee = referee;
+                this.answering = answering;
+            }
+
+            public void NextPass()
+            {
+                next = 0;
+                step = 0;
+            }
+
+            public void To(double beat)
+            {
+                BeatMap map = referee.Map;
+                int last = (int)System.Math.Round(beat * 10d);
+                for (; step <= last; step++)
+                {
+                    double seconds = step / 20d;
+                    while (next < map.EventCount && map.Seconds(next) <= seconds + 1e-9)
+                    {
+                        if (answering && map.Kind(next) != (byte)FightKind.Feint && !referee.Score.IsOver
+                            && !referee.InFury(map.Beat(next)))
+                        {
+                            referee.Answer(map.Kind(next), map.Seconds(next));
+                        }
+
+                        next++;
+                    }
+
+                    referee.Update(seconds);
+                }
             }
         }
 
@@ -400,71 +523,113 @@ namespace JungleDegree.BlowsPerMinute.Tests
         [TestCase("Piao")]
         [TestCase("Malandro")]
         [TestCase("Martelo")]
-        public void ThePerfectFightKnocksTheOpponentOutInThePause(string id)
+        [TestCase("Rei")]
+        public void ThePerfectRobotKnocksEveryOpponentOutWithinAFewPasses(string id)
         {
-            double koBeat = PerfectFight(id, out FightReferee referee, out int pauseFirst, out int pauseEnd);
-            Assert.AreEqual(FightEnd.KnockOut, referee.Score.End);
-            Assert.Less(koBeat, pauseEnd, "a perfect fight ends in the pause");
-            Assert.Greater(koBeat, pauseFirst);
-            if (id == Opponents.Rebite.Id) // the captures' moments are beats of its song
-            {
-                Assert.Greater(koBeat, StageMoments.BeatOf(StageMoment.Lethargy) + 0.5d, "the lethargy shot comes before the knockout");
-                Assert.GreaterOrEqual(StageMoments.BeatOf(StageMoment.Lethargy), pauseFirst);
-            }
+            double koBeat = PerfectFight(id, out FightReferee referee);
+            Assert.AreEqual(FightEnd.KnockOut, referee.Score.End, id + ": life left " + referee.Score.OpponentLife);
+            Assert.Greater(koBeat, 0d);
+            Assert.GreaterOrEqual(referee.FuryEpisodes, 1, "the stamina brought the fury");
+            Assert.AreEqual(3, referee.Score.Stars(), "perfect defences take no heart");
+            Assert.LessOrEqual(referee.Passes, MaxRobotPasses, id);
         }
 
-        /// <summary>The perfect robot's fight against <paramref name="id"/>; returns the beat it ended on (-1: never).</summary>
-        private static double PerfectFight(string id, out FightReferee referee, out int pauseFirst, out int pauseEnd)
+        private const int MaxRobotPasses = 4;
+
+        /// <summary>
+        /// The perfect robot's fight against <paramref name="id"/>, over as many passes as it takes: every strike defended
+        /// perfectly, a blow on every half beat of a fury. Returns the beat of the whole fight it ended on (-1: never).
+        /// </summary>
+        private static double PerfectFight(string id, out FightReferee referee)
         {
             var opponent = FightCharts.Load(Opponents.Named(id));
             Assert.IsNull(opponent.Validate());
             SongDefinition song = opponent.Song;
-            Assert.IsTrue(song.TryGetPart(SongRole.Pause, out pauseFirst, out pauseEnd));
+            int furyBeats = song.TryGetPart(SongRole.Pause, out int pauseFirst, out int pauseEnd) ? pauseEnd - pauseFirst : FightReferee.DefaultFuryBeats;
             Assert.IsTrue(song.TryGetPart(SongRole.End, out int end, out _));
             BeatMap map = song.ReadChart();
-            referee = new FightReferee(map, FightCharts.RulesOf(opponent), opponent.Tuning, pauseFirst, pauseEnd, end);
-            int next = 0;
+            referee = new FightReferee(map, FightCharts.RulesOf(opponent), opponent.Tuning, furyBeats, end, opponent.AnswerRules);
             double koBeat = -1d;
-            long lastHalf = -1;
-            for (double beat = 0d; beat < end + 1d && koBeat < 0d; beat += 0.02d)
+            for (int pass = 0; pass < MaxRobotPasses + 2 && koBeat < 0d; pass++)
             {
-                double seconds = beat * referee.SecondsPerBeat;
-                while (next < map.EventCount && map.Seconds(next) <= seconds)
+                int next = 0;
+                long lastHalf = -1;
+                for (double beat = 0d; beat < end + 1d && koBeat < 0d && !referee.PassComplete; beat += 0.02d)
                 {
-                    if (map.Kind(next) != (byte)FightKind.Feint) // a feint is left alone
+                    double seconds = beat * referee.SecondsPerBeat;
+                    while (next < map.EventCount && map.Seconds(next) <= seconds)
                     {
-                        referee.Answer(map.Kind(next), map.Seconds(next));
+                        if (map.Kind(next) != (byte)FightKind.Feint && !referee.InFury(map.Beat(next))) // a feint is left alone
+                        {
+                            referee.Answer(map.Kind(next), map.Seconds(next));
+                        }
+
+                        next++;
                     }
 
-                    next++;
+                    long half = (long)System.Math.Round(beat * 2d);
+                    if (referee.InFury(beat) && half != lastHalf && System.Math.Abs(beat * 2d - half) < 0.021d)
+                    {
+                        lastHalf = half;
+                        referee.Answer((int)FightKind.Straight, half * 0.5d * referee.SecondsPerBeat);
+                    }
+
+                    referee.Update(seconds);
+                    if (referee.Score.IsOver)
+                    {
+                        koBeat = pass * (double)end + beat;
+                    }
                 }
 
-                long half = (long)System.Math.Round(beat * 2d);
-                if (referee.Score.Lethargic && half != lastHalf && System.Math.Abs(beat * 2d - half) < 0.021d)
+                if (koBeat < 0d)
                 {
-                    lastHalf = half;
-                    referee.Answer((int)FightKind.Straight, half * 0.5d * referee.SecondsPerBeat);
-                }
-
-                referee.Update(seconds);
-                if (referee.Score.IsOver)
-                {
-                    koBeat = beat;
+                    Assert.IsTrue(referee.PassComplete, id + ": the pass ends before the song does");
+                    referee.BeginPass();
                 }
             }
 
             return koBeat;
         }
 
-        [Test]
-        public void TheBossSurvivesThePauseAndFallsInTheFinalPhase()
+        [TestCase("Rebite")]
+        [TestCase("Rei")]
+        public void ARobotThatOnlyDefendsStillEndsTheFight(string id)
         {
-            double koBeat = PerfectFight(Opponents.Rei.Id, out FightReferee referee, out int pauseFirst, out int pauseEnd);
-            Assert.AreEqual(FightEnd.KnockOut, referee.Score.End, "life left " + referee.Score.OpponentLife);
-            Assert.Greater(koBeat, pauseEnd, "phase 2 is played: a perfect fight does not end in the pause");
-            Assert.IsTrue(FightCharts.Load(Opponents.Rei).Song.TryGetPart(SongRole.End, out int end, out _));
-            Assert.Less(koBeat, end, "and it ends before the song's last bar");
-            Assert.Greater(pauseFirst, 0);
+            var opponent = FightCharts.Load(Opponents.Named(id));
+            SongDefinition song = opponent.Song;
+            int furyBeats = song.TryGetPart(SongRole.Pause, out int pauseFirst, out int pauseEnd) ? pauseEnd - pauseFirst : FightReferee.DefaultFuryBeats;
+            Assert.IsTrue(song.TryGetPart(SongRole.End, out int end, out _));
+            BeatMap map = song.ReadChart();
+            var referee = new FightReferee(map, FightCharts.RulesOf(opponent), opponent.Tuning, furyBeats, end, opponent.AnswerRules);
+            const int PassLimit = 40;
+            for (int pass = 0; pass < PassLimit && !referee.Score.IsOver; pass++)
+            {
+                int next = 0;
+                for (double beat = 0d; beat < end + 1d && !referee.PassComplete && !referee.Score.IsOver; beat += 0.02d)
+                {
+                    double seconds = beat * referee.SecondsPerBeat;
+                    while (next < map.EventCount && map.Seconds(next) <= seconds)
+                    {
+                        if (map.Kind(next) != (byte)FightKind.Feint && !referee.InFury(map.Beat(next)))
+                        {
+                            referee.Answer(map.Kind(next), map.Seconds(next));
+                        }
+
+                        next++;
+                    }
+
+                    referee.Update(seconds); // never a tap in the fury
+                }
+
+                if (referee.PassComplete)
+                {
+                    referee.BeginPass();
+                }
+            }
+
+            Assert.AreEqual(FightEnd.KnockOut, referee.Score.End, id + " after " + referee.Passes + " passes");
+            Assert.Less(referee.Passes, PassLimit, "not infinite: it took " + referee.Passes + " passes");
+            Assert.Greater(referee.Passes, 1, "and slower than hitting");
         }
 
         [Test]

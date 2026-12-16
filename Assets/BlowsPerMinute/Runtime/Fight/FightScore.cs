@@ -6,7 +6,7 @@ namespace JungleDegree.BlowsPerMinute
     public readonly struct FightTuning
     {
         public FightTuning(int strikeDamage, int life, int stamina, int staminaPerDodge, int staminaPerParry, int counterDamage,
-            int counterDamagePerfect, int furyDamage, int furyDamagePerfect, int furyTightMs = 60, int furyMaxBlowsPerBeat = 4)
+            int counterDamagePerfect, int furyDamage, int furyDamagePerfect, int furyTightMs = 60, int furyMaxBlowsPerBeat = 4, int furyExhaustion = DefaultFuryExhaustion)
         {
             StrikeDamage = strikeDamage;
             Life = life;
@@ -19,7 +19,11 @@ namespace JungleDegree.BlowsPerMinute
             FuryDamagePerfect = furyDamagePerfect;
             FuryTightMs = furyTightMs;
             FuryMaxBlowsPerBeat = furyMaxBlowsPerBeat;
+            FuryExhaustion = furyExhaustion;
         }
+
+        /// <summary>The exhaustion an old definition (without the number) gets, life.</summary>
+        public const int DefaultFuryExhaustion = 6;
 
         /// <summary>Half hearts a strike that lands takes from the hero.</summary>
         public int StrikeDamage { get; }
@@ -46,10 +50,16 @@ namespace JungleDegree.BlowsPerMinute
         /// <summary>Most blows per beat that still take life; the ones past it only sound and show.</summary>
         public int FuryMaxBlowsPerBeat { get; }
 
+        /// <summary>
+        /// Life the opponent loses when its fury ends, whatever the player did in it (T46): it is what makes a fight that only
+        /// defends end too, in a number of passes the data bounds.
+        /// </summary>
+        public int FuryExhaustion { get; }
+
         /// <summary>The same fight with the opponent's life at <paramref name="percent"/> of it (the ladder's tiers, T43).</summary>
         public FightTuning WithLifePercent(int percent) => new FightTuning(StrikeDamage, Math.Max(1, Life * percent / 100), Stamina,
             StaminaPerDodge, StaminaPerParry, CounterDamage, CounterDamagePerfect, FuryDamage, FuryDamagePerfect, FuryTightMs,
-            FuryMaxBlowsPerBeat);
+            FuryMaxBlowsPerBeat, FuryExhaustion);
 
         /// <summary>Null when the numbers make a fight, otherwise what is wrong.</summary>
         public string Validate()
@@ -65,9 +75,9 @@ namespace JungleDegree.BlowsPerMinute
             }
 
             if (StaminaPerDodge < 0 || StaminaPerParry < 0 || CounterDamage < 0 || FuryDamage < 0
-                || CounterDamagePerfect < CounterDamage || FuryDamagePerfect < FuryDamage || FuryTightMs < 1 || FuryMaxBlowsPerBeat < 1)
+                || CounterDamagePerfect < CounterDamage || FuryDamagePerfect < FuryDamage || FuryTightMs < 1 || FuryMaxBlowsPerBeat < 1 || FuryExhaustion < 1)
             {
-                return "costs and damages must be positive, the perfect ones at least the good ones";
+                return "costs and damages must be positive, the perfect ones at least the good ones, the fury's exhaustion at least 1";
             }
 
             return null;
@@ -79,29 +89,27 @@ namespace JungleDegree.BlowsPerMinute
     {
         None = 0,
 
-        /// <summary>The opponent's life reached zero: victory, three stars.</summary>
+        /// <summary>The opponent's life reached zero: victory, one to three stars by the hearts left (T46: the only victory).</summary>
         KnockOut = 1,
-
-        /// <summary>The song ended with the hero standing: victory by points, one or two stars by accuracy.</summary>
-        Decision = 2,
 
         /// <summary>The hero's hearts reached zero.</summary>
         Defeat = 3,
     }
 
     /// <summary>
-    /// The fight's score (GDD 3.5 and 3.6): the hero's hearts, the opponent's life and stamina, lethargy and how it ends.
-    /// Every defence tires the opponent; a parry's counter and every fury blow take its life; a strike that lands takes the
-    /// hero's hearts. Stamina spent before the pause makes the opponent lethargic through it (the hero strikes on every
-    /// beat) and comes back when it ends. Pure arithmetic, no allocation.
+    /// The fight's score (GDD 3.5 and 3.6, T46): the hero's hearts, the opponent's life and stamina, fury and how it ends
+    /// (only a knock-out or a defeat). Every defence tires the opponent; a parry's counter and every fury blow take its life;
+    /// a strike that lands takes the hero's hearts. Stamina spent makes the opponent lethargic, in its fury (the hero strikes
+    /// on every beat); the stamina comes back when it ends, and the fury's exhaustion takes some life. Pure arithmetic, no allocation.
     /// </summary>
     public sealed class FightScore
     {
         /// <summary>Four hearts on the HUD, in halves.</summary>
         public const int HeroHalfHearts = 8;
 
-        /// <summary>Accuracy (defences over strikes) that earns the second star of a decision.</summary>
-        public const double TwoStarAccuracy = 0.8d;
+        /// <summary>Hearts left (in halves) at the knock-out for the third star, and for the second.</summary>
+        public const int ThreeStarHearts = 6;
+        public const int TwoStarHearts = 3;
 
         private readonly FightTuning tuning;
 
@@ -175,21 +183,6 @@ namespace JungleDegree.BlowsPerMinute
             OpponentStamina = Math.Max(0, OpponentStamina - cost);
         }
 
-        /// <summary>
-        /// The rewarded ad's continue (L.7): a defeat is undone and the hero is back at full life; everything else the
-        /// fight counted stays. Nothing changes for a fight that did not end in a defeat.
-        /// </summary>
-        public void Revive()
-        {
-            if (End != FightEnd.Defeat)
-            {
-                return;
-            }
-
-            HeroLife = HeroHalfHearts;
-            End = FightEnd.None;
-        }
-
         /// <summary>A strike landed on the hero; returns the half hearts it took.</summary>
         public int Take()
         {
@@ -233,40 +226,37 @@ namespace JungleDegree.BlowsPerMinute
             return Hurt(perfect ? tuning.FuryDamagePerfect : tuning.FuryDamage);
         }
 
-        /// <summary>The pause starts: lethargic if the stamina is spent.</summary>
-        public void BeginPause()
+        /// <summary>The stamina is spent: the opponent falls into its fury (nothing when the fight is over or it is there already).</summary>
+        public void BeginFury()
         {
-            Lethargic = !IsOver && OpponentStamina == 0;
+            Lethargic = !IsOver;
         }
 
-        /// <summary>The pause ends: the lethargy is over and the stamina comes back.</summary>
-        public void EndPause()
+        /// <summary>
+        /// The fury ends: the stamina comes back and the opponent loses the exhaustion's life (it can be the knock-out).
+        /// Returns that life; 0 when the opponent was not in its fury.
+        /// </summary>
+        public int EndFury()
         {
+            if (!Lethargic)
+            {
+                return 0;
+            }
+
             Lethargic = false;
             OpponentStamina = tuning.Stamina;
+            return IsOver ? 0 : Hurt(tuning.FuryExhaustion);
         }
 
-        /// <summary>The song ended: a decision, if nothing ended the fight before.</summary>
-        public void SongEnded()
+        /// <summary>Stars of the fight (GDD 3.6, T46): none for a defeat, by the hearts left for a knock-out.</summary>
+        public int Stars()
         {
-            if (!IsOver)
+            if (End != FightEnd.KnockOut)
             {
-                End = FightEnd.Decision;
+                return 0;
             }
-        }
 
-        /// <summary>Stars of the fight against a chart of <paramref name="strikes"/> strikes (GDD 3.6).</summary>
-        public int Stars(int strikes)
-        {
-            switch (End)
-            {
-                case FightEnd.KnockOut:
-                    return 3;
-                case FightEnd.Decision:
-                    return strikes > 0 && (double)Defences / strikes >= TwoStarAccuracy ? 2 : 1;
-                default:
-                    return 0;
-            }
+            return HeroLife >= ThreeStarHearts ? 3 : HeroLife >= TwoStarHearts ? 2 : 1;
         }
 
         private int Hurt(int damage)

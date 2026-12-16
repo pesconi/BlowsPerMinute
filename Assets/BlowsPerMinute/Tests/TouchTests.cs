@@ -30,7 +30,7 @@ namespace JungleDegree.BlowsPerMinute.Tests
             OpponentDefinition rebite = Rebite();
             Assert.IsTrue(BeatMap.TryRead(Chart, out BeatMap map), Chart);
             ChartRules rules = FightKinds.Rules(rebite.Parry.ToHitWindows(), rebite.Dodge.ToHitWindows(), GestureSettings.Default);
-            return new FightReferee(map, rules, rebite.Tuning, 10, 14, 16, rebite.AnswerRules);
+            return new FightReferee(map, rules, rebite.Tuning, 4, 16, rebite.AnswerRules);
         }
 
         private static GestureEvent Tap(double time) => new GestureEvent(GestureKind.Tap, SwipeDirection.None, time, time, 0f, 0f);

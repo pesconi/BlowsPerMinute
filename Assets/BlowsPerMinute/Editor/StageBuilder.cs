@@ -186,6 +186,7 @@ namespace JungleDegree.BlowsPerMinute.Editor
                 hit = SongImport.Effect("Golpe"),
                 counter = SongImport.Effect("Contra"),
                 fury = SongImport.Effect("Furia"),
+                compasso = SongImport.Effect("Compasso"),
                 gong = SongImport.Effect("Gongo"),
                 knockOut = SongImport.Effect("Nocaute"),
                 victory = SongImport.Effect("Vitoria"),
@@ -206,6 +207,7 @@ namespace JungleDegree.BlowsPerMinute.Editor
             property.FindPropertyRelative("hit").objectReferenceValue = sounds.hit;
             property.FindPropertyRelative("counter").objectReferenceValue = sounds.counter;
             property.FindPropertyRelative("fury").objectReferenceValue = sounds.fury;
+            property.FindPropertyRelative("compasso").objectReferenceValue = sounds.compasso;
             property.FindPropertyRelative("gong").objectReferenceValue = sounds.gong;
             property.FindPropertyRelative("knockOut").objectReferenceValue = sounds.knockOut;
             property.FindPropertyRelative("victory").objectReferenceValue = sounds.victory;

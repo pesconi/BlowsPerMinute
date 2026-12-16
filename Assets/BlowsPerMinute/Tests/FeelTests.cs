@@ -47,7 +47,7 @@ namespace JungleDegree.BlowsPerMinute.Tests
             Assert.IsTrue(BeatMap.TryRead(Chart, out BeatMap map), Chart);
             ChartRules rules = FightKinds.Rules(HitWindows.FromMilliseconds(45, 90, 150), HitWindows.FromMilliseconds(60, 130, 180),
                 GestureSettings.Default);
-            return new FightReferee(map, rules, new FightTuning(1, 20, 4, 1, 1, 3, 4, 3, 4), 10, 14, 16, answerRules);
+            return new FightReferee(map, rules, new FightTuning(1, 20, 4, 1, 1, 3, 4, 3, 4), 4, 16, answerRules);
         }
 
         private static GestureEvent Swipe(SwipeDirection direction, double time) =>
@@ -243,7 +243,7 @@ namespace JungleDegree.BlowsPerMinute.Tests
             Assert.IsTrue(song.TryGetPart(SongRole.Pause, out int pauseFirst, out int pauseEnd));
             Assert.IsTrue(song.TryGetPart(SongRole.End, out int end, out _));
             BeatMap map = song.ReadChart();
-            var referee = new FightReferee(map, FightCharts.RulesOf(opponent), opponent.Tuning, pauseFirst, pauseEnd, end,
+            var referee = new FightReferee(map, FightCharts.RulesOf(opponent), opponent.Tuning, pauseEnd - pauseFirst, end,
                 opponent.AnswerRules);
             double damageShot = StageMoments.BeatOf(StageMoment.Damage);
             double furyShot = StageMoments.BeatOf(StageMoment.Fury);
@@ -267,14 +267,12 @@ namespace JungleDegree.BlowsPerMinute.Tests
                 if (!damageChecked && beat >= damageShot)
                 {
                     damageChecked = true;
-                    Assert.IsFalse(referee.Score.Lethargic, "the damage shot comes before the fury");
                     Assert.AreEqual(opponent.DamageStageCount, opponent.DamageReached(referee.Score.LifeFraction), "every stage shows");
                 }
             }
 
             Assert.IsTrue(damageChecked);
-            Assert.IsTrue(referee.Score.Lethargic, "the fury shot is in the lethargy");
-            Assert.IsFalse(referee.Score.IsOver, "and before the knockout");
+            Assert.GreaterOrEqual(referee.FuryEpisodes, 1, "the stamina has brought the fury by the fury shot (T46: no longer a fixed beat)");
         }
     }
 }

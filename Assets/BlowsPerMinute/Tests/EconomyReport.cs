@@ -60,8 +60,8 @@ namespace JungleDegree.BlowsPerMinute.Tests
 
         public static readonly PlayerKind[] Kinds =
         {
-            new PlayerKind("Iniciante (decisão, 1 estrela, 15% perfeitas, 30% de derrotas)", FightEnd.Decision, 1, 0.15, 0.30),
-            new PlayerKind("Regular (decisão, 2 estrelas, 40% perfeitas, 10% de derrotas)", FightEnd.Decision, 2, 0.40, 0.10),
+            new PlayerKind("Iniciante (nocaute, 1 estrela, 15% perfeitas, 30% de derrotas)", FightEnd.KnockOut, 1, 0.15, 0.30),
+            new PlayerKind("Regular (nocaute, 2 estrelas, 40% perfeitas, 10% de derrotas)", FightEnd.KnockOut, 2, 0.40, 0.10),
             new PlayerKind("Craque (nocaute, 3 estrelas, 80% perfeitas, 0% de derrotas)", FightEnd.KnockOut, 3, 0.80, 0.00),
         };
 

@@ -169,3 +169,4 @@ MonoBehaviour:
   furyDamagePerfect: 2
   furyTightMs: 60
   furyMaxBlowsPerBeat: 4
+  furyExhaustion: 6

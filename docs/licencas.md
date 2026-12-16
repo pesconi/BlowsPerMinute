@@ -50,6 +50,7 @@ usuário na página de escuta da L.3 antes de serem dados como aprovados. Licen�
 | `Assets/BlowsPerMinute/Audio/Efeito_Golpe.wav` | idem | idem |
 | `Assets/BlowsPerMinute/Audio/Efeito_Contra.wav` | idem | idem |
 | `Assets/BlowsPerMinute/Audio/Efeito_Furia.wav` | idem | idem |
+| `Assets/BlowsPerMinute/Audio/Efeito_Compasso.wav` | `py -3 -X utf8 Tools/audio/faixa_rebite.py` (síntese própria, determinística) | L.7b: o tique que marca cada batida durante a fúria do adversário; **aguarda a escuta do usuário** (regra 5). |
 | `Assets/BlowsPerMinute/Audio/Efeito_Gongo.wav` | idem | idem |
 | `Assets/BlowsPerMinute/Audio/Efeito_Nocaute.wav` | idem | idem |
 | `Assets/BlowsPerMinute/Audio/Efeito_Vitoria.wav` | idem | idem |

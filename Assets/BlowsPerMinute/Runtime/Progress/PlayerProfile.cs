@@ -92,7 +92,7 @@ namespace JungleDegree.BlowsPerMinute
                 return new FightPayout(0, 0, false, false, FrontierRung);
             }
 
-            int stars = score.Stars(strikes);
+            int stars = score.Stars();
             bool won = stars > 0;
             int before = Fights.UnlockedCount;
             if (won)

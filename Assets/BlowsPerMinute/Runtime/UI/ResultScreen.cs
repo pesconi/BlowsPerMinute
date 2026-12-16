@@ -8,7 +8,7 @@ using UnityEngine.UI;
 namespace JungleDegree.BlowsPerMinute
 {
     /// <summary>
-    /// The end of a fight: how it ended (knockout, decision, defeat), the stars, the counts, and the player's timing as a
+    /// The end of a fight: how it ended (knockout or defeat: the fight has no other end), the stars, the counts, and the player's timing as a
     /// histogram of the timed touches (10 ms bins, early on the left) with the mean error and the spread written under it
     /// (the calibration's acceptance is read here). Two buttons: fight again and the menu. Written once when shown.
     /// </summary>
@@ -24,8 +24,6 @@ namespace JungleDegree.BlowsPerMinute
         [SerializeField] private Button fightButton;
         [SerializeField] private Button menuButton;
         [SerializeField] private Button opponentButton;
-        [Tooltip("The rewarded ad's continue after a defeat (L.7): shown only when an ad is loaded and the fight still has it.")]
-        [SerializeField] private Button continueButton;
         [Tooltip("The rewarded ad's doubling of the coins (L.7): shown only on a win paid to the player, with an ad loaded.")]
         [SerializeField] private Button doubleButton;
         [Tooltip("The privacy options (UMP): shown only where the player's region asks for it.")]
@@ -44,8 +42,6 @@ namespace JungleDegree.BlowsPerMinute
 
         public event Action OpponentChange;
 
-        public event Action ContinueRequested;
-
         public event Action DoubleRequested;
 
         public event Action PrivacyRequested;
@@ -55,7 +51,7 @@ namespace JungleDegree.BlowsPerMinute
         private void Awake()
         {
             ready = page != null && title != null && stars.Length == 3 && counts != null && bars.Length > 0 && timing != null
-                && fightButton != null && menuButton != null && opponentButton != null && continueButton != null && doubleButton != null
+                && fightButton != null && menuButton != null && opponentButton != null && doubleButton != null
                 && privacyButton != null;
             if (!ready)
             {
@@ -67,21 +63,19 @@ namespace JungleDegree.BlowsPerMinute
             fightButton.onClick.AddListener(() => FightAgain?.Invoke());
             menuButton.onClick.AddListener(() => MenuChosen?.Invoke());
             opponentButton.onClick.AddListener(() => OpponentChange?.Invoke());
-            continueButton.onClick.AddListener(() => ContinueRequested?.Invoke());
             doubleButton.onClick.AddListener(() => DoubleRequested?.Invoke());
             privacyButton.onClick.AddListener(() => PrivacyRequested?.Invoke());
             page.SetActive(false);
         }
 
         /// <summary>Which of the ad buttons the result offers (the director decides from the ads flow and the fight).</summary>
-        public void SetOffers(bool offerContinue, bool offerDouble, bool offerPrivacy)
+        public void SetOffers(bool offerDouble, bool offerPrivacy)
         {
             if (!ready)
             {
                 return;
             }
 
-            continueButton.gameObject.SetActive(offerContinue);
             doubleButton.gameObject.SetActive(offerDouble);
             privacyButton.gameObject.SetActive(offerPrivacy);
         }
@@ -121,7 +115,7 @@ namespace JungleDegree.BlowsPerMinute
             }
 
             FightScore score = referee.Score;
-            title.text = score.End == FightEnd.KnockOut ? "NOCAUTE!" : score.End == FightEnd.Decision ? "VITÓRIA POR PONTOS" : "DERROTA";
+            title.text = score.End == FightEnd.KnockOut ? "NOCAUTE!" : "DERROTA";
             for (int i = 0; i < stars.Length; i++)
             {
                 stars[i].color = i < starCount ? starOn : starOff;
