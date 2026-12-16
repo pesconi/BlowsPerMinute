@@ -103,6 +103,8 @@ namespace JungleDegree.BlowsPerMinute
 
         private OpponentRig opponent;
         private int chosen;
+        private int rung;
+        private PlayerProfile save;
         private LatencyProfile profile;
         private LatencyCalibration calibration;
         private readonly WarmUpFlow flow = new WarmUpFlow();
@@ -150,7 +152,8 @@ namespace JungleDegree.BlowsPerMinute
                 return;
             }
 
-            string problem = warmUpSong.Validate();
+            string problem = roster.Length != Ladder.FighterCount ? "the roster must have one rig per fighter of the ladder" : Ladder.Validate() ?? ShopCatalog.Validate();
+            problem = problem ?? warmUpSong.Validate();
             for (int i = 0; problem == null && i < roster.Length; i++)
             {
                 problem = roster[i].Definition.Validate();
@@ -184,7 +187,9 @@ namespace JungleDegree.BlowsPerMinute
             int askedId = Debug.isDebugBuild ? OpponentChoice.FromArguments(arguments, Array.ConvertAll(roster, rig => rig.Definition.name)) : -1;
             bool onFarm = deviceRun != null && deviceRun.IsDeviceRun;
             int farmId = onFarm ? Array.FindIndex(roster, rig => string.Equals(rig.Definition.name, deviceRunOpponent, StringComparison.OrdinalIgnoreCase)) : -1;
-            Prepare(askedId >= 0 ? askedId : farmId >= 0 ? farmId : OpponentChoice.Load(roster.Length));
+            save = ProfileStore.Load();
+            int fighterId = askedId >= 0 ? askedId : farmId;
+            Prepare(fighterId >= 0 ? Ladder.FirstRungOf(fighterId) : save.FrontierRung);
             StageMoment asked = StageMoments.FromArguments(arguments, out string error);
             if (error != null)
             {
@@ -227,9 +232,12 @@ namespace JungleDegree.BlowsPerMinute
             return roster.Length > 0 && Array.TrueForAll(roster, rig => rig != null && rig.Definition != null);
         }
 
-        // Everything a fight against one opponent reads, made outside the fight (no allocation while it runs).
-        private void Prepare(int index)
+        // Everything a fight of one rung of the ladder reads, made outside the fight (no allocation while it runs).
+        private void Prepare(int ladderRung)
         {
+            rung = ladderRung;
+            LadderRung fight = Ladder.At(ladderRung);
+            int index = fight.Fighter;
             chosen = index;
             opponent = roster[index];
             for (int i = 0; i < roster.Length; i++)
@@ -247,7 +255,7 @@ namespace JungleDegree.BlowsPerMinute
             ChartRules rules = FightKinds.Rules(definition.Parry.ToHitWindows(), definition.Dodge.ToHitWindows(), settings);
             song.TryGetPart(SongRole.Pause, out int pauseFirst, out int pauseEnd);
             song.TryGetPart(SongRole.End, out int endBeat, out _);
-            referee = new FightReferee(map, rules, definition.Tuning, pauseFirst, pauseEnd, endBeat, definition.AnswerRules);
+            referee = new FightReferee(map, rules, definition.Tuning.WithLifePercent(fight.LifePercent), pauseFirst, pauseEnd, endBeat, definition.AnswerRules);
             timeline = new StrikeTimeline(map, definition.WindUpBeats);
             rehearsal = new RehearsalPlan(map, Rehearsals(song), song.BeatsPerBar, definition.Rehearsal);
             tapErrors = new double[map.EventCount + (pauseEnd - pauseFirst)];
@@ -255,12 +263,14 @@ namespace JungleDegree.BlowsPerMinute
             hudParts = HudParts(song);
             fightTrail = BeatTrail.FromChart(map);
             ShowWindows(song);
-            hud.ShowFoeName(definition.DisplayName);
-            guide.ShowOpponent(definition.DisplayName);
-            result.ShowOpponent(definition.DisplayName);
+            string foe = fight.Tier == 1 ? definition.DisplayName : definition.DisplayName + " " + fight.Tier;
+            hud.ShowFoeName(foe);
+            guide.ShowOpponent(foe);
+            result.ShowOpponent(foe);
         }
 
-        // The button of the rules page and of the result: the next one of the roster, never during a fight.
+        // The button of the rules page and of the result: the next open fight of the ladder (the first after the last), never
+        // during a fight.
         private void NextOpponent()
         {
             if (phase != Phase.Guide && phase != Phase.Result)
@@ -268,9 +278,7 @@ namespace JungleDegree.BlowsPerMinute
                 return;
             }
 
-            int next = OpponentChoice.Next(chosen, roster.Length);
-            OpponentChoice.Save(next);
-            Prepare(next);
+            Prepare(Ladder.NextUnlocked(rung, save.Fights.UnlockedCount));
         }
 
         private void OnDestroy()
@@ -428,10 +436,19 @@ namespace JungleDegree.BlowsPerMinute
             }
 
             FightLog.Write(FightLog.Line(DateTime.UtcNow, song.SongName, referee, stars, profile, lastRecentreMs));
+            string payout = string.Empty;
+            if (!autoplay)
+            {
+                // The autoplay's fights (captures, the farm) are not the player's: they pay nothing and open nothing.
+                FightPayout paid = save.Record(rung, score, map.EventCount, false);
+                ProfileStore.Save(save);
+                payout = GuideWords.Payout(paid, save.Coins);
+            }
+
             hud.ShowPlates(false);
             uiInput.SetActive(true);
             DrawStage(false);
-            result.Show(referee, stars, profile.LatencyMs(profile.Current));
+            result.Show(referee, stars, profile.LatencyMs(profile.Current), payout);
             beat.PlayNow(score.End == FightEnd.Defeat ? sounds.defeat : sounds.victory);
             if (farmRun)
             {

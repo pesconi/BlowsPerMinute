@@ -1,28 +1,14 @@
 using System;
-using UnityEngine;
 
 namespace JungleDegree.BlowsPerMinute
 {
     /// <summary>
-    /// Which opponent of the roster the player fights: kept between launches, and asked by <see cref="Argument"/> on a
-    /// development build (captures). Anything unknown is the first one.
+    /// Which opponent of the roster a development build fights when asked by <see cref="Argument"/> (captures). The player's
+    /// own progress (which fight of the ladder is next) is the <see cref="PlayerProfile"/>.
     /// </summary>
     public static class OpponentChoice
     {
-        public const string Key = "bpm.opponent";
         public const string Argument = "-bpmOpponent";
-
-        public static int Load(int count) => Clamp(PlayerPrefs.GetInt(Key, 0), count);
-
-        public static void Save(int index)
-        {
-            PlayerPrefs.SetInt(Key, index);
-            PlayerPrefs.Save();
-        }
-
-        public static int Clamp(int index, int count) => index >= 0 && index < count ? index : 0;
-
-        public static int Next(int index, int count) => count > 0 ? (Clamp(index, count) + 1) % count : 0;
 
         /// <summary>The index of the id after <see cref="Argument"/> among <paramref name="ids"/> (any case), or −1.</summary>
         public static int FromArguments(string[] arguments, string[] ids)

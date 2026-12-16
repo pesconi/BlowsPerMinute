@@ -74,7 +74,7 @@ namespace JungleDegree.BlowsPerMinute
         }
 
         /// <summary>Shows the fight's result (allocates its texts once: the end of a fight, not a frame).</summary>
-        public void Show(FightReferee referee, int starCount, double latencyMs)
+        public void Show(FightReferee referee, int starCount, double latencyMs, string payout)
         {
             if (!ready)
             {
@@ -91,6 +91,7 @@ namespace JungleDegree.BlowsPerMinute
             CultureInfo invariant = CultureInfo.InvariantCulture;
             counts.text = string.Format(invariant, "Defesas {0} ({1} perfeitas)\nGolpes levados {2}\nContra-ataques {3}   Fúria {4}",
                 score.Defences, score.PerfectDefences, score.StrikesTaken, score.Counters, score.FuryBlows);
+            counts.text += payout.Length == 0 ? string.Empty : "\n" + payout;
 
             ErrorHistogram histogram = referee.Histogram;
             int tallest = 1;

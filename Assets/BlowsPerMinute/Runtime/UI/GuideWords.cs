@@ -21,6 +21,13 @@ namespace JungleDegree.BlowsPerMinute
         /// <summary>The caption of the button that changes the opponent (rules page and result).</summary>
         public static string OpponentCaption(string opponentName) => "ADVERSÁRIO: " + opponentName;
 
+        /// <summary>The result's coin line (L.6): what the fight paid, the purse, and the fight it opened.</summary>
+        public static string Payout(FightPayout paid, int purse)
+        {
+            string line = "+" + paid.Coins + " moedas (total " + purse + ")";
+            return paid.Opened ? line + "\nNOVA LUTA LIBERADA" : line;
+        }
+
         [Header("On the bag")]
         public string bagLine = "TOQUE JUNTO COM\nCADA BATIDA";
         public string counterLabel = "TOQUES DE 16";

@@ -46,6 +46,11 @@ namespace JungleDegree.BlowsPerMinute
         /// <summary>Most blows per beat that still take life; the ones past it only sound and show.</summary>
         public int FuryMaxBlowsPerBeat { get; }
 
+        /// <summary>The same fight with the opponent's life at <paramref name="percent"/> of it (the ladder's tiers, T43).</summary>
+        public FightTuning WithLifePercent(int percent) => new FightTuning(StrikeDamage, Math.Max(1, Life * percent / 100), Stamina,
+            StaminaPerDodge, StaminaPerParry, CounterDamage, CounterDamagePerfect, FuryDamage, FuryDamagePerfect, FuryTightMs,
+            FuryMaxBlowsPerBeat);
+
         /// <summary>Null when the numbers make a fight, otherwise what is wrong.</summary>
         public string Validate()
         {

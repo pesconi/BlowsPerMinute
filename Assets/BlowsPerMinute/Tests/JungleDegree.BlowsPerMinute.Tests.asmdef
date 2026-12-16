@@ -8,6 +8,7 @@
         "UnityEditor.TestRunner",
         "JungleDegree.StudioKit.Editor",
         "JungleDegree.StudioKit.Rhythm",
+        "JungleDegree.StudioKit.Levels",
         "JungleDegree.StudioKit.Toon",
         "JungleDegree.StudioCast",
         "JungleDegree.StudioKit.RhythmInput",
