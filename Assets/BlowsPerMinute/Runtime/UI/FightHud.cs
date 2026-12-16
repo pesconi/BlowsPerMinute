@@ -41,7 +41,14 @@ namespace JungleDegree.BlowsPerMinute
         // More than the longest text the HUD shows (a card line).
         private const int PrewarmCharacters = 72;
 
-        private static readonly string[] PartNames = { "ROUND 1", "ROUND 2", "PAUSA", "FINAL", "FIM", "SOQUE!" };
+        /// <summary>What <see cref="ShowPart"/> shows for the pause between the rounds.</summary>
+        public const int PausePart = 0;
+
+        /// <summary>What <see cref="ShowPart"/> shows while the opponent is lethargic: the cue to hit him.</summary>
+        public const int LethargyPart = -1;
+
+        // The names of the first rounds are built once; a longer fight builds a name when its round begins.
+        private static readonly string[] RoundNames = BuildRoundNames(24);
 
         // The new strike cards, by StrikeCards group: title and two lines (GDD 3.4: each new strike presented once).
         private static readonly string[] CardTitles = { "GOLPE NOVO: DIRETO", "GOLPE NOVO: GANCHO", "GOLPE NOVO: POR CIMA", "GOLPE NOVO: RASTEIRO", "FINTA: NÃO RESPONDA" };
@@ -61,7 +68,7 @@ namespace JungleDegree.BlowsPerMinute
         private int shownHalfHearts = -1;
         private float shownLife = -1f;
         private float shownStamina = -1f;
-        private int shownPart = -1;
+        private int shownPart = int.MinValue;
         private BibopziFace shownFace = (BibopziFace)255;
         private float shownEdge = -1f;
         private int shownCard = int.MinValue;
@@ -69,9 +76,6 @@ namespace JungleDegree.BlowsPerMinute
         private Vector2 furyRingSize;
         private bool ready;
         private bool held;
-
-        /// <summary>The part names <see cref="ShowPart"/> takes by index.</summary>
-        public static int PartCount => PartNames.Length;
 
         private void Awake()
         {
@@ -182,16 +186,31 @@ namespace JungleDegree.BlowsPerMinute
             }
         }
 
-        /// <summary>The part's name: 0 round 1, 1 round 2, 2 pause, 3 final, 4 end, 5 the lethargy's "hit him".</summary>
+        /// <summary>The round's name: n ≥ 1 is "ROUND n" (the count goes on across the song's passes), <see cref="PausePart"/> the pause, <see cref="LethargyPart"/> the lethargy's "hit him".</summary>
         public void ShowPart(int part)
         {
-            if (!ready || part == shownPart || part < 0 || part >= PartNames.Length)
+            if (!ready || part == shownPart)
             {
                 return;
             }
 
             shownPart = part;
-            partText.text = PartNames[part];
+            partText.text = part == PausePart ? "PAUSA"
+                : part == LethargyPart ? "SOQUE!"
+                : part > 0 && part < RoundNames.Length ? RoundNames[part]
+                : part > 0 ? "ROUND " + part
+                : string.Empty;
+        }
+
+        private static string[] BuildRoundNames(int count)
+        {
+            var names = new string[count];
+            for (int i = 1; i < count; i++)
+            {
+                names[i] = "ROUND " + i;
+            }
+
+            return names;
         }
 
         public void ShowFace(BibopziFace next)

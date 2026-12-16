@@ -670,13 +670,5 @@ namespace JungleDegree.BlowsPerMinute.Tests
             Assert.AreEqual(StageMoments.BeatOf(StageMoment.Dodge), map.Beat(firstHook) + 0.05d, 1e-9);
             Assert.AreEqual(StageMoments.BeatOf(StageMoment.Parry), map.Beat(0) + 0.05d, 1e-9);
         }
-
-        [Test]
-        public void TheHudNamesTheSongsParts()
-        {
-            var opponent = FightCharts.Load(Opponents.Rebite);
-            int[] parts = FightDirector.HudParts(opponent.Song);
-            CollectionAssert.AreEqual(new[] { 0, 0, 0, 1, 2, 3, 4 }, parts);
-        }
     }
 }

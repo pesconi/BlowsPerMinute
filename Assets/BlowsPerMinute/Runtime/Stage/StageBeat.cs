@@ -16,12 +16,17 @@ namespace JungleDegree.BlowsPerMinute
     /// time is turned into a song time the same way (<see cref="SongSecondsAt"/>). Effects that sound with the beat are
     /// scheduled on the song (<see cref="PlayAt"/>); a reply to a touch plays at once (<see cref="PlayNow"/>). Every view of
     /// the stage reads these values; nothing here allocates per frame. A capture can <see cref="Freeze"/> the beat.
+    /// A looping song (the fight, T48) plays on two <see cref="ScheduledAudio"/> decks by turns: the kit has no gapless loop
+    /// or seek, so the next pass is started on the idle deck, scheduled to begin where the playing one ends (about one frame
+    /// early at most, never late), and the song position folds back to the start while <see cref="Pass"/> counts the turn.
     /// </summary>
     [DefaultExecutionOrder(100)]
     [DisallowMultipleComponent]
     public sealed class StageBeat : MonoBehaviour
     {
         [SerializeField] private ScheduledAudio scheduledAudio;
+        [Tooltip("The second deck of a looping song: the next pass starts on it before the first ends (see the summary).")]
+        [SerializeField] private ScheduledAudio loopAudio;
         [Tooltip("From the frame's start to the glass (ms): measured on the OPPO, 22 ms from the GPU's end to the screen plus " +
             "about a frame before it (decision T15). The picture shows the song this much ahead of now.")]
         [SerializeField, Range(0, 120)] private int displayLatencyMs = 40;
@@ -35,6 +40,11 @@ namespace JungleDegree.BlowsPerMinute
         private bool musicOn = true;
         private bool soundOn = true;
         private bool musicForced;
+        private ScheduledAudio[] decks;
+        private int active;
+        private bool looping;
+        private bool queued;
+        private double passSeconds;
 
         /// <summary>Song position heard now, in beats from the song's start (negative before it starts or when stopped).</summary>
         public double Beat { get; private set; } = -1d;
@@ -57,14 +67,25 @@ namespace JungleDegree.BlowsPerMinute
 
         public bool IsFrozen => frozen;
 
-        /// <summary>True while the song plays (the clock has a song time).</summary>
-        public bool IsPlaying => scheduledAudio != null && scheduledAudio.State == SongState.Playing;
+        /// <summary>The passes of a looping song heard since <see cref="Play"/> began: 0 in the first, up one at each turn.</summary>
+        public int Pass { get; private set; }
 
-        /// <summary>True once the song played to its end.</summary>
-        public bool HasEnded => scheduledAudio != null && scheduledAudio.State == SongState.Ended;
+        /// <summary>The pass the frame shown belongs to: <see cref="Pass"/>, or one more in the instant the picture is ahead of the sound.</summary>
+        public int PicturePass { get; private set; }
+
+        /// <summary>True while the song plays (the clock has a song time).</summary>
+        public bool IsPlaying => decks != null && (Deck.State == SongState.Playing || (queued && Next.State == SongState.Playing));
+
+        /// <summary>True once a song that does not loop played to its end.</summary>
+        public bool HasEnded => decks != null && !looping && Deck.State == SongState.Ended;
 
         /// <summary>The output in use (for its latency profile).</summary>
-        public AudioOutputKind Output => scheduledAudio != null ? scheduledAudio.Output : AudioOutputKind.Speaker;
+        public AudioOutputKind Output => decks != null ? Deck.Output : AudioOutputKind.Speaker;
+
+        // The deck that plays now and the one that takes the next pass.
+        private ScheduledAudio Deck => decks[active];
+
+        private ScheduledAudio Next => decks[1 - active];
 
         /// <summary>1 on a beat, cubic fall to 0 before the next; 0 for a negative beat.</summary>
         public static float PulseAt(double beat)
@@ -88,17 +109,33 @@ namespace JungleDegree.BlowsPerMinute
         /// <summary>Loads a song and plays it from its first sample (allocates the clock: a song start, not a frame).</summary>
         /// <param name="next">The song.</param>
         /// <param name="musicAlways">True when the song is the player's guide to the beat (the warm-up): it sounds even with the music off.</param>
-        public void Play(SongDefinition next, bool musicAlways = false)
+        /// <param name="loop">True when the song starts over, with no seam, each time it ends (the fight): see <see cref="Pass"/>.</param>
+        public void Play(SongDefinition next, bool musicAlways = false, bool loop = false)
         {
-            if (scheduledAudio == null || next == null || latency == null)
+            if (scheduledAudio == null || loopAudio == null || next == null || latency == null)
             {
-                throw new InvalidOperationException("The beat needs its scheduled audio, a song and a latency profile.");
+                throw new InvalidOperationException("The beat needs its two decks, a song and a latency profile.");
             }
 
+            StopDecks();
             song = next;
             frozen = false;
-            scheduledAudio.Release(ScheduledAudioHold.Game | ScheduledAudioHold.Ad); // a held defeat does not hold the next song
+            active = 0;
+            queued = false;
+            looping = loop;
+            Pass = 0;
+            for (int i = 0; i < decks.Length; i++)
+            {
+                decks[i].Release(ScheduledAudioHold.Game | ScheduledAudioHold.Ad); // a held defeat does not hold the next song
+            }
+
             scheduledAudio.Load(next.Layers, next.BeatsPerMinute, next.BeatsPerBar);
+            if (loop)
+            {
+                loopAudio.Load(next.Layers, next.BeatsPerMinute, next.BeatsPerBar);
+            }
+
+            passSeconds = scheduledAudio.Transport.LengthSeconds;
             furyMusic = false;
             musicForced = musicAlways;
             ApplyMusic();
@@ -147,21 +184,20 @@ namespace JungleDegree.BlowsPerMinute
 
             bool audible = musicOn || musicForced;
             AudioClip[] layers = song.Layers;
-            for (int i = 0; i < layers.Length; i++)
+            for (int d = 0; d < (looping ? decks.Length : 1); d++)
             {
-                bool on = audible && (i != song.FuryLayer || furyMusic);
-                scheduledAudio.SetLayerVolume(i, on ? 1f : 0f);
+                for (int i = 0; i < layers.Length; i++)
+                {
+                    bool on = audible && (i != song.FuryLayer || furyMusic);
+                    decks[d].SetLayerVolume(i, on ? 1f : 0f);
+                }
             }
         }
 
         /// <summary>Stops the song and every scheduled sound.</summary>
         public void Stop()
         {
-            if (scheduledAudio != null)
-            {
-                scheduledAudio.Stop();
-            }
-
+            StopDecks();
             Show(-1d);
         }
 
@@ -170,11 +206,7 @@ namespace JungleDegree.BlowsPerMinute
         {
             frozen = true;
             frozenBeat = beat;
-            if (scheduledAudio != null)
-            {
-                scheduledAudio.Stop();
-            }
-
+            StopDecks();
             Show(beat);
         }
 
@@ -183,49 +215,58 @@ namespace JungleDegree.BlowsPerMinute
         {
             if (on)
             {
-                scheduledAudio.Hold(ScheduledAudioHold.Ad);
+                CancelQueued(); // the next pass is scheduled again, from the new start, when the song is back
             }
-            else
+
+            for (int i = 0; i < decks.Length; i++)
             {
-                scheduledAudio.Release(ScheduledAudioHold.Ad);
+                if (on)
+                {
+                    decks[i].Hold(ScheduledAudioHold.Ad);
+                }
+                else
+                {
+                    decks[i].Release(ScheduledAudioHold.Ad);
+                }
             }
         }
 
         /// <summary>Song seconds heard at a system time (a touch's event time); NaN when no song is playing.</summary>
         public double SongSecondsAt(double systemSeconds)
         {
-            BeatClock clock = scheduledAudio != null ? scheduledAudio.Clock : null;
-            return IsPlaying && clock != null && clock.IsReady && clock.IsSongStarted
-                ? clock.SongSecondsAt(systemSeconds, latency.CurrentLatencySeconds)
+            return TryClockFor(out BeatClock clock, out double offset)
+                ? PassFold.Fold(clock.SongSecondsAt(systemSeconds, latency.CurrentLatencySeconds) + offset, passSeconds, queued)
                 : double.NaN;
         }
 
         /// <summary>The playing song's clock (for the calibration), or null.</summary>
-        public BeatClock Clock => scheduledAudio != null ? scheduledAudio.Clock : null;
+        public BeatClock Clock => decks != null ? Deck.Clock : null;
 
         /// <summary>Schedules an effect to sound at a song beat (false when it is too late to be on time).</summary>
         public bool PlayAt(AudioClip clip, double beat, float volume = 1f, bool essential = false)
         {
-            return song != null && scheduledAudio.PlayAt(clip, beat * 60d / song.BeatsPerMinute, soundOn || essential ? volume : 0f);
+            return song != null && Deck.PlayAt(clip, beat * 60d / song.BeatsPerMinute, soundOn || essential ? volume : 0f);
         }
 
         /// <summary>Plays an effect now (a reply to a touch, or something the song does not know in advance).</summary>
         public void PlayNow(AudioClip clip, float volume = 1f, bool essential = false)
         {
-            scheduledAudio.PlayNow(clip, soundOn || essential ? volume : 0f);
+            Deck.PlayNow(clip, soundOn || essential ? volume : 0f);
         }
 
         private void Awake()
         {
-            if (scheduledAudio == null)
+            if (scheduledAudio == null || loopAudio == null)
             {
-                Debug.LogError("[Stage] the beat needs the scheduled audio", this);
+                Debug.LogError("[Stage] the beat needs its two decks of scheduled audio", this);
                 enabled = false;
                 return;
             }
 
+            decks = new[] { scheduledAudio, loopAudio };
             onOutputChanged = output => latency?.SetCurrent(output);
             scheduledAudio.OutputChanged += onOutputChanged;
+            loopAudio.OutputChanged += onOutputChanged;
         }
 
         private void OnDestroy()
@@ -234,6 +275,95 @@ namespace JungleDegree.BlowsPerMinute
             {
                 scheduledAudio.OutputChanged -= onOutputChanged;
             }
+
+            if (loopAudio != null && onOutputChanged != null)
+            {
+                loopAudio.OutputChanged -= onOutputChanged;
+            }
+        }
+
+        // ---- the loop ---------------------------------------------------------------------------------------------------
+        private void StopDecks()
+        {
+            queued = false;
+            if (decks == null)
+            {
+                return;
+            }
+
+            for (int i = 0; i < decks.Length; i++)
+            {
+                decks[i].Stop();
+            }
+        }
+
+        private void CancelQueued()
+        {
+            if (queued)
+            {
+                Next.Stop();
+                queued = false;
+            }
+        }
+
+        // The clock to read a song time from, and what to add to what it says to have the time on the playing deck's timeline:
+        // once the next pass is scheduled its clock is read (it is already running, with its start ahead, so it reads a negative
+        // time before the turn), because the playing deck's clock stops when its last sample is out, a latency before it is heard.
+        private bool TryClockFor(out BeatClock clock, out double offset)
+        {
+            offset = 0d;
+            clock = null;
+            if (decks == null || song == null)
+            {
+                return false;
+            }
+
+            if (queued && Usable(Next.Clock))
+            {
+                clock = Next.Clock;
+                offset = passSeconds;
+                return true;
+            }
+
+            if (Deck.State == SongState.Playing && Usable(Deck.Clock))
+            {
+                clock = Deck.Clock;
+                return true;
+            }
+
+            return false;
+        }
+
+        private static bool Usable(BeatClock clock) => clock != null && clock.IsReady && clock.IsSongStarted;
+
+        // Schedules the next pass on the idle deck when the playing one is within the lead of its end. The start is taken at
+        // the frame before the exact moment, so it falls before the end by less than a frame (an overlap of silence and
+        // tail) and never after it (a gap).
+        private void ScheduleNextPass()
+        {
+            if (queued || Deck.State == SongState.Paused)
+            {
+                return;
+            }
+
+            SongTransport transport = Deck.Transport;
+            double end = transport.SongStartAudioTime + transport.LengthSeconds;
+            double frame = Math.Min(Math.Max(Time.unscaledDeltaTime, 0.004d), 0.05d);
+            if (Deck.State == SongState.Playing && AudioSettings.dspTime < end - Next.LeadSeconds - frame)
+            {
+                return;
+            }
+
+            Next.Play();
+            queued = Next.State == SongState.Playing;
+        }
+
+        // The next pass is the playing one from the instant it is heard: the pass counts and the position folds back.
+        private void Turn()
+        {
+            active = 1 - active;
+            queued = false;
+            Pass++;
         }
 
         private void Update()
@@ -244,13 +374,49 @@ namespace JungleDegree.BlowsPerMinute
                 return;
             }
 
+            if (looping && song != null)
+            {
+                ServeLoop();
+            }
+
             double now = Time.realtimeSinceStartupAsDouble;
-            double heard = song != null ? SongSecondsAt(now) : double.NaN;
-            double picture = double.IsNaN(heard)
-                ? double.NaN
-                : FightSync.PictureSeconds(scheduledAudio.Clock, now, latency.CurrentLatencySeconds, DisplaySeconds);
+            double heard = TryClockFor(out BeatClock clock, out double offset)
+                ? clock.SongSecondsAt(now, latency.CurrentLatencySeconds) + offset
+                : double.NaN;
+            if (queued && heard >= passSeconds)
+            {
+                Turn();
+                heard -= passSeconds;
+            }
+
+            double picture = double.NaN;
+            PicturePass = Pass;
+            if (!double.IsNaN(heard) && TryClockFor(out clock, out offset))
+            {
+                double seen = FightSync.PictureSeconds(clock, now, latency.CurrentLatencySeconds, DisplaySeconds) + offset;
+                picture = PassFold.Fold(seen, passSeconds, queued);
+                if (picture != seen)
+                {
+                    PicturePass++; // the frame shown is already in the next pass, before the heard song is
+                }
+            }
+
             Show(double.IsNaN(picture) ? -1d : picture * song.BeatsPerMinute / 60d);
             HeardSeconds = double.IsNaN(heard) ? -1d : heard;
+        }
+
+        // A scheduled pass the kit stopped (the app went to the background) is dropped to be scheduled again.
+        private void ServeLoop()
+        {
+            if (queued && Next.State != SongState.Playing)
+            {
+                CancelQueued();
+            }
+
+            if (!queued && Deck.State != SongState.Stopped)
+            {
+                ScheduleNextPass();
+            }
         }
 
         private void Show(double beat)

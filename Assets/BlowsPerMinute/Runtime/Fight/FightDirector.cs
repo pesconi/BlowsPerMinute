@@ -58,7 +58,6 @@ namespace JungleDegree.BlowsPerMinute
 
         private const double WarmUpOutcomeSeconds = 2.2d;
         private const double ResultDelaySeconds = 2.5d;
-        private const int LethargyPart = 5;
         private int stageLayers = ~0;
 
         private enum Phase
@@ -130,7 +129,8 @@ namespace JungleDegree.BlowsPerMinute
         private readonly FightMotion motion = new FightMotion();
         private SongDefinition song;
         private BeatMap map;
-        private int[] hudParts;
+        private int[] roundParts;
+        private int passSeen;
         private Phase phase;
         private FightPayout lastPaid;
         private string lastPayoutText = string.Empty;
@@ -309,7 +309,7 @@ namespace JungleDegree.BlowsPerMinute
             rehearsal = new RehearsalPlan(map, Rehearsals(song), song.BeatsPerBar, definition.Rehearsal);
             tapErrors = new double[FightReferee.ErrorCapacity];
             StrikeCards.FirstBeats(map, firstCardBeats);
-            hudParts = HudParts(song);
+            roundParts = RoundParts(song);
             fightTrail = BeatTrail.FromChart(map);
             furyTrail = BeatTrail.Taps(0, endBeat);
             trailInFury = false;
@@ -558,13 +558,17 @@ namespace JungleDegree.BlowsPerMinute
             furyNext = 0;
         }
 
-        // T46: the song is the fight's metronome, not its clock: when the pass ends it starts over (the kit has no gapless
-        // loop yet, so there is a short seam) and the fight goes on until someone is knocked out.
-        private void NextPass()
+        // T48: the song is the fight's metronome, not its clock: it starts over with no seam (the stage's two decks take turns,
+        // the position folds back to the start) and the fight goes on until someone is knocked out. The score, the stamina,
+        // the fury and the animations stay as they are; only what belongs to a pass starts again: the strikes, the cursors
+        // and the moves of the pass that ended (all of them over by then: the last bar carries no strike), which would else
+        // replay on the same beats of the next pass.
+        private void TurnPass()
         {
-            beat.Play(song);
+            passSeen = beat.Pass;
             referee.BeginPass();
             ResetPassState();
+            motion.Clear();
             openTouch.Clear();
         }
 
@@ -581,6 +585,7 @@ namespace JungleDegree.BlowsPerMinute
             referee.Restart();
             motion.Clear();
             ResetPassState();
+            passSeen = 0;
             tickEpisode = 0;
             autoFuryEpisode = 0;
             openTouch.Clear();
@@ -590,7 +595,7 @@ namespace JungleDegree.BlowsPerMinute
             result.Hide();
             hud.ShowPlates(true);
             ShowWindows(song);
-            beat.Play(song);
+            beat.Play(song, loop: true);
             if (!beat.PlayAt(sounds.gong, 0d))
             {
                 beat.PlayNow(sounds.gong);
@@ -800,6 +805,11 @@ namespace JungleDegree.BlowsPerMinute
             double songBeat = songSeconds >= 0d ? songSeconds / referee.SecondsPerBeat : -1d;
             if (phase == Phase.Fight && !frozen)
             {
+                if (beat.Pass != passSeen)
+                {
+                    TurnPass();
+                }
+
                 while (gestures.TryTake(out GestureEvent gesture))
                 {
                     openTouch.Take(gesture);
@@ -838,11 +848,6 @@ namespace JungleDegree.BlowsPerMinute
                 ScheduleRehearsal(songBeat);
                 ScheduleFilledStrikes(songBeat);
                 ScheduleFuryTicks(songBeat);
-                if (referee.PassComplete || beat.HasEnded) // the second: the clip ran out before the pass's end (a hold, a short song)
-                {
-                    NextPass();
-                }
-
                 if (!autoplay && songBeat >= 0d)
                 {
                     seenCards = StrikeCards.SeenBy(songBeat, firstCardBeats, seenCards);
@@ -1186,7 +1191,7 @@ namespace JungleDegree.BlowsPerMinute
             hud.ShowLife(score.LifeFraction);
             hud.ShowStamina(score.StaminaFraction);
             int part = songBeat >= 0d ? song.PartAtBeat(songBeat) : 0;
-            hud.ShowPart(score.Lethargic ? LethargyPart : part >= 0 ? hudParts[part] : 0);
+            hud.ShowPart(score.Lethargic ? FightHud.LethargyPart : RoundLabel.Of(roundParts, part, beat.PicturePass));
             hud.ShowEdge(0.7f * weights.Recoil);
             hud.ShowFace(weights.Recoil > 0.2f ? BibopziFace.Ouch
                 : score.End == FightEnd.KnockOut || score.Lethargic ? BibopziFace.Happy
@@ -1327,24 +1332,34 @@ namespace JungleDegree.BlowsPerMinute
             }
         }
 
-        /// <summary>The HUD's part (0 round 1, 1 round 2, 2 pause, 3 final, 4 end) of each part of the song.</summary>
-        public static int[] HudParts(SongDefinition fightSong)
+        /// <summary>
+        /// The round each part of the song belongs to inside a pass (see <see cref="RoundLabel"/>): the fight parts count
+        /// 0, 1, ...; the count-in and the intro belong to the round that follows, the last bar to the last round, the pause
+        /// to none (<see cref="RoundLabel.Pause"/>).
+        /// </summary>
+        public static int[] RoundParts(SongDefinition fightSong)
         {
             var parts = new int[fightSong.PartCount];
             int fights = 0;
             for (int i = 0; i < parts.Length; i++)
             {
+                if (fightSong.PartAt(i).role == SongRole.Fight)
+                {
+                    parts[i] = fights++;
+                }
+            }
+
+            for (int i = 0; i < parts.Length; i++)
+            {
                 switch (fightSong.PartAt(i).role)
                 {
                     case SongRole.Fight:
-                        parts[i] = fights == 0 ? 0 : fights == 1 ? 1 : 3;
-                        fights++;
                         break;
                     case SongRole.Pause:
-                        parts[i] = 2;
+                        parts[i] = RoundLabel.Pause;
                         break;
                     case SongRole.End:
-                        parts[i] = 4;
+                        parts[i] = Math.Max(0, fights - 1);
                         break;
                     default:
                         parts[i] = 0;

@@ -218,7 +218,22 @@ namespace JungleDegree.BlowsPerMinute.Editor
 
         private static StageBeat Beat(int layerCount)
         {
-            var go = new GameObject("Music", typeof(ScheduledAudio), typeof(StageBeat));
+            var go = new GameObject("Music", typeof(StageBeat));
+            ScheduledAudio first = Deck(go.transform, "Deck 1", layerCount);
+            ScheduledAudio second = Deck(go.transform, "Deck 2", layerCount); // the next pass of a looping song (T48)
+
+            var beat = go.GetComponent<StageBeat>();
+            var stage = new SerializedObject(beat);
+            stage.FindProperty("scheduledAudio").objectReferenceValue = first;
+            stage.FindProperty("loopAudio").objectReferenceValue = second;
+            stage.ApplyModifiedPropertiesWithoutUndo();
+            return beat;
+        }
+
+        private static ScheduledAudio Deck(Transform parent, string name, int layerCount)
+        {
+            var go = new GameObject(name, typeof(ScheduledAudio));
+            go.transform.SetParent(parent, false);
             var layers = new UnityEngine.Object[layerCount];
             for (int i = 0; i < layerCount; i++)
             {
@@ -237,12 +252,7 @@ namespace JungleDegree.BlowsPerMinute.Editor
             Fill(serialized.FindProperty("voices"), voices);
             serialized.FindProperty("holdAfterBackground").boolValue = false;
             serialized.ApplyModifiedPropertiesWithoutUndo();
-
-            var beat = go.GetComponent<StageBeat>();
-            var stage = new SerializedObject(beat);
-            stage.FindProperty("scheduledAudio").objectReferenceValue = scheduled;
-            stage.ApplyModifiedPropertiesWithoutUndo();
-            return beat;
+            return scheduled;
         }
 
         private static AudioSource Source(Transform parent, string name)
