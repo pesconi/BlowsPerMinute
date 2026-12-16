@@ -21,7 +21,7 @@ namespace JungleDegree.BlowsPerMinute.Editor
     /// the warm-up's words over the bag and the result page (stars, counts, the timing histogram, the buttons), with the
     /// UI's event system. Since L.4a also the new strike's card and the fury's look (an orange edge, "FÚRIA!", a beating tap ring and its line). The fight drives them (<see cref="FightHud"/>, <see cref="GuideScreen"/>, <see cref="ResultScreen"/>).
     /// </summary>
-    public static class StageHud
+    public static partial class StageHud
     {
         public const string FontFolder = "Assets/BlowsPerMinute/Fonts";
         public const string FontPath = FontFolder + "/LilitaOne-Regular.ttf";
@@ -156,6 +156,9 @@ namespace JungleDegree.BlowsPerMinute.Editor
             public BeatTrailView Trail;
             public ResultScreen Result;
             public GuideScreen Guide;
+            public MenuScreen Menu;
+            public SettingsScreen Settings;
+            public ShopScreen Shop;
             public GameObject UiInput;
         }
 
@@ -317,11 +320,15 @@ namespace JungleDegree.BlowsPerMinute.Editor
             Fill(serialized.FindProperty("plates"), new UnityEngine.Object[] { heroPlate.gameObject, foePlate.gameObject, roundPlate.gameObject });
             serialized.ApplyModifiedPropertiesWithoutUndo();
 
+            Sprite[] hats = HatPortraits();
             return new Screens
             {
                 Trail = trail,
                 Hud = hud,
                 Guide = GuidePages(builder, skin, root),
+                Menu = MenuPage(builder, root, hats),
+                Settings = SettingsPage(builder, root),
+                Shop = ShopPage(builder, skin, root, hats),
                 Result = ResultPage(builder, skin, root),
                 UiInput = UiInput(),
             };
@@ -509,8 +516,8 @@ namespace JungleDegree.BlowsPerMinute.Editor
 
             (Button fight, _) = builder.PillButton("Fight", c, new Vector2(0.5f, 0.5f), new Vector2(0f, -460f),
                 new Vector2(720f, 140f), colors.Primary, "LUTAR DE NOVO", 64);
-            (Button warmUp, _) = builder.PillButton("WarmUp", content, new Vector2(0.5f, 0f), new Vector2(0f, 120f),
-                new Vector2(720f, 120f), HeroPaint, "AQUECER E CALIBRAR", 48);
+            (Button warmUp, _) = builder.PillButton("Menu", content, new Vector2(0.5f, 0f), new Vector2(0f, 120f),
+                new Vector2(720f, 120f), HeroPaint, "MENU", 48);
             (Button foe, _) = builder.PillButton("Opponent", content, new Vector2(0.5f, 0f), new Vector2(0f, 275f),
                 new Vector2(720f, 110f), colors.Ink, "-", 44);
 
@@ -535,7 +542,7 @@ namespace JungleDegree.BlowsPerMinute.Editor
             Fill(serialized.FindProperty("bars"), bars);
             serialized.FindProperty("timing").objectReferenceValue = timing;
             serialized.FindProperty("fightButton").objectReferenceValue = fight;
-            serialized.FindProperty("warmUpButton").objectReferenceValue = warmUp;
+            serialized.FindProperty("menuButton").objectReferenceValue = warmUp;
             serialized.FindProperty("opponentButton").objectReferenceValue = foe;
             serialized.FindProperty("continueButton").objectReferenceValue = continueAd;
             serialized.FindProperty("doubleButton").objectReferenceValue = doubleAd;

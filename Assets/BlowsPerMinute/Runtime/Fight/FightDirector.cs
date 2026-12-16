@@ -63,6 +63,7 @@ namespace JungleDegree.BlowsPerMinute
         {
             Idle,
             Guide,
+            Menu,
             Fight,
             Ending,
             Result,
@@ -84,6 +85,9 @@ namespace JungleDegree.BlowsPerMinute
         [SerializeField] private FightHud hud;
         [SerializeField] private ResultScreen result;
         [SerializeField] private GuideScreen guide;
+        [SerializeField] private MenuScreen menu;
+        [SerializeField] private SettingsScreen settingsScreen;
+        [SerializeField] private ShopScreen shop;
         [Tooltip("The UI's event system: on for the guide's and the result's buttons, off during the fight.")]
         [SerializeField] private GameObject uiInput;
         [SerializeField] private SongDefinition warmUpSong;
@@ -150,7 +154,7 @@ namespace JungleDegree.BlowsPerMinute
         private void Start()
         {
             if (beat == null || gestures == null || !RosterProblemFree() || hands == null || bag == null || lights == null
-                || crowd == null || trailView == null || flash == null || hud == null || result == null || guide == null || uiInput == null || warmUpSong == null
+                || crowd == null || trailView == null || flash == null || hud == null || result == null || guide == null || menu == null || settingsScreen == null || shop == null || uiInput == null || warmUpSong == null
                 || !sounds.IsComplete)
             {
                 Debug.LogError("[Fight] director: missing pieces", this);
@@ -181,7 +185,7 @@ namespace JungleDegree.BlowsPerMinute
             warmUpTrail = BeatTrail.Taps(WarmUpFirstBeat, Math.Max(warmUpBeats, 0));
             flashScale = flash.transform.localScale;
             result.FightAgain += FightAgainRequested;
-            result.WarmUpAgain += WarmUpAgainRequested;
+            result.MenuChosen += MenuRequested;
             result.OpponentChange += OpponentChangeRequested;
             result.ContinueRequested += ContinueRequested;
             result.DoubleRequested += DoubleRequested;
@@ -191,6 +195,9 @@ namespace JungleDegree.BlowsPerMinute
             guide.FightChosen += ChooseFight;
             guide.RedoChosen += RedoWarmUp;
             guide.OpponentChange += NextOpponent;
+            settings = GameSettings.Load();
+            beat.SetMix(settings.Music, settings.Sound);
+            AttachMenus();
 
             string[] arguments = Environment.GetCommandLineArgs();
             int askedId = Debug.isDebugBuild ? OpponentChoice.FromArguments(arguments, Array.ConvertAll(roster, rig => rig.Definition.name)) : -1;
@@ -199,6 +206,7 @@ namespace JungleDegree.BlowsPerMinute
             save = ProfileStore.Load();
             int fighterId = askedId >= 0 ? askedId : farmId;
             Prepare(fighterId >= 0 ? Ladder.FirstRungOf(fighterId) : save.FrontierRung);
+            hands.SetWrapColor(ShopCatalog.WrapColors[save.Worn(ShopKind.Wrap)]);
             StageMoment asked = StageMoments.FromArguments(arguments, out string error);
             if (error != null)
             {
@@ -226,9 +234,30 @@ namespace JungleDegree.BlowsPerMinute
                 OpenGuide(true);
                 StartRound();
             }
+            else if (moment == StageMoment.Menu || moment == StageMoment.Settings || moment == StageMoment.Shop)
+            {
+                EnterMenu();
+                if (moment == StageMoment.Settings)
+                {
+                    OpenSettings();
+                }
+                else if (moment == StageMoment.Shop)
+                {
+                    OpenShop();
+                }
+            }
             else if (moment == StageMoment.Live && !autoplay)
             {
-                OpenGuide(WarmUpFlow.NeedsWarmUp(profile, beat.Output, saved));
+                bool needsWarmUp = WarmUpFlow.NeedsWarmUp(profile, beat.Output, saved);
+                if (needsWarmUp)
+                {
+                    OpenGuide(true);
+                }
+                else
+                {
+                    flow.Open(false); // the rules page is one tap away in the settings
+                    EnterMenu();
+                }
             }
             else
             {
@@ -282,7 +311,7 @@ namespace JungleDegree.BlowsPerMinute
         // during a fight.
         private void NextOpponent()
         {
-            if (phase != Phase.Guide && phase != Phase.Result)
+            if (phase != Phase.Guide && phase != Phase.Menu && phase != Phase.Result)
             {
                 return;
             }
@@ -295,7 +324,8 @@ namespace JungleDegree.BlowsPerMinute
             if (result != null)
             {
                 result.FightAgain -= FightAgainRequested;
-                result.WarmUpAgain -= WarmUpAgainRequested;
+                result.MenuChosen -= MenuRequested;
+                DetachMenus();
                 result.OpponentChange -= OpponentChangeRequested;
                 result.ContinueRequested -= ContinueRequested;
                 result.DoubleRequested -= DoubleRequested;
@@ -347,6 +377,115 @@ namespace JungleDegree.BlowsPerMinute
             }
         }
 
+        // ---- the menu (L.8): the menu, the shop and the settings are pages of one phase over the bag and the hands -------------
+        private GameSettings settings;
+
+        private void AttachMenus()
+        {
+            menu.FightChosen += MenuFight;
+            menu.OpponentChange += NextOpponent;
+            menu.ShopChosen += OpenShop;
+            menu.SettingsChosen += OpenSettings;
+            shop.Changed += ShopChanged;
+            shop.Back += ShowMenu;
+            settingsScreen.Changed += SettingsChanged;
+            settingsScreen.CalibrateChosen += CalibrateFromSettings;
+            settingsScreen.PrivacyChosen += PrivacyRequested;
+            settingsScreen.Back += ShowMenu;
+        }
+
+        private void DetachMenus()
+        {
+            if (menu == null || shop == null || settingsScreen == null)
+            {
+                return;
+            }
+
+            menu.FightChosen -= MenuFight;
+            menu.OpponentChange -= NextOpponent;
+            menu.ShopChosen -= OpenShop;
+            menu.SettingsChosen -= OpenSettings;
+            shop.Changed -= ShopChanged;
+            shop.Back -= ShowMenu;
+            settingsScreen.Changed -= SettingsChanged;
+            settingsScreen.CalibrateChosen -= CalibrateFromSettings;
+            settingsScreen.PrivacyChosen -= PrivacyRequested;
+            settingsScreen.Back -= ShowMenu;
+        }
+
+        private void EnterMenu()
+        {
+            phase = Phase.Menu;
+            phaseSince = Now;
+            frozen = false;
+            ShowFighters(false);
+            uiInput.SetActive(true);
+            result.Hide();
+            guide.Hide();
+            hud.ShowPlates(false);
+            ShowMenu();
+        }
+
+        private void ShowMenu()
+        {
+            shop.Hide();
+            settingsScreen.Hide();
+            menu.Show(save.Coins, shop.HatPortrait(save.Worn(ShopKind.Hat)));
+        }
+
+        private void OpenShop()
+        {
+            menu.Hide();
+            shop.Show(save);
+        }
+
+        private void OpenSettings()
+        {
+            menu.Hide();
+            settingsScreen.Show(settings.Music, settings.Sound, GameHaptics.Enabled, ads != null && ads.PrivacyOptionsRequired);
+        }
+
+        private void MenuFight()
+        {
+            if (phase != Phase.Menu)
+            {
+                return;
+            }
+
+            menu.Hide();
+            if (ads == null || autoplay)
+            {
+                StartFight();
+                return;
+            }
+
+            ads.ShowBetweenFights(StartFight); // between fights, never over the music; it always calls back
+        }
+
+        private void ShopChanged()
+        {
+            ProfileStore.Save(save);
+            hands.SetWrapColor(ShopCatalog.WrapColors[save.Worn(ShopKind.Wrap)]);
+        }
+
+        private void SettingsChanged(bool music, bool sound, bool vibration)
+        {
+            settings.Music = music;
+            settings.Sound = sound;
+            settings.Save();
+            beat.SetMix(music, sound);
+            if (vibration != GameHaptics.Enabled)
+            {
+                GameHaptics.SetEnabled(vibration);
+            }
+        }
+
+        private void CalibrateFromSettings()
+        {
+            settingsScreen.Hide();
+            OpenGuide(true);
+        }
+
         // From the warm-up page, or again after a refused round: the kit's second round, or a new first one.
         private void StartRound()
         {
@@ -360,7 +499,7 @@ namespace JungleDegree.BlowsPerMinute
             warmUpTouches = 0;
             lastWarmUpBeat = WarmUpFirstBeat - 1;
             bool second = calibration.State == CalibrationState.RetryOffered;
-            beat.Play(warmUpSong);
+            beat.Play(warmUpSong, musicAlways: true); // the beat the player taps to
             if (second)
             {
                 calibration.Retry(WarmUpFirstBeat);
@@ -539,10 +678,10 @@ namespace JungleDegree.BlowsPerMinute
             ads.ShowBetweenFights(StartFight); // between fights, never over the music; it always calls back
         }
 
-        private void WarmUpAgainRequested()
+        private void MenuRequested()
         {
             SettleDefeat();
-            RedoWarmUp();
+            EnterMenu();
         }
 
         private void OpponentChangeRequested()
@@ -651,6 +790,12 @@ namespace JungleDegree.BlowsPerMinute
             {
                 case Phase.Guide:
                     UpdateGuide(now);
+                    break;
+                case Phase.Menu:
+                    while (gestures.TryTake(out _))
+                    {
+                    }
+
                     break;
                 case Phase.Fight:
                 case Phase.Ending:
@@ -1056,7 +1201,7 @@ namespace JungleDegree.BlowsPerMinute
             beat.SetFuryMusic(FuryMusicWanted(songBeat, fury));
             lights.Show(pulse);
             crowd.Show(songBeat, beat.BeatsPerBar, fury);
-            if (phase == Phase.Guide)
+            if (phase == Phase.Guide || phase == Phase.Menu)
             {
                 bag.Show(now);
                 hands.Show(default, pulse);
@@ -1122,7 +1267,7 @@ namespace JungleDegree.BlowsPerMinute
                 double cue = rehearsal.Beat(cueNext);
                 if (cue >= songBeat)
                 {
-                    beat.PlayAt(sounds.rehearsal[(int)rehearsal.Kind(cueNext)], cue);
+                    beat.PlayAt(sounds.rehearsal[(int)rehearsal.Kind(cueNext)], cue, essential: true); // the cue that teaches a new strike
                 }
 
                 cueNext++;

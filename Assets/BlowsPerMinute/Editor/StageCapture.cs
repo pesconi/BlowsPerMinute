@@ -1,6 +1,8 @@
 using System;
 using System.IO;
 using JungleDegree.StudioKit.Toon;
+using JungleDegree.StudioKit.UI;
+using UnityEngine.UI;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -64,6 +66,99 @@ namespace JungleDegree.BlowsPerMinute.Editor
                 hud.planeDistance = 0.1f;
                 Render(camera, Path.Combine(dir, camera.name.Replace(' ', '_') + ".png"));
             }
+        }
+
+        /// <summary>
+        /// Stills of the menu, the settings, the shop and the result page on the four formats of <see cref="ScreenFit"/>
+        /// (the canvas laid flat in front of an orthographic camera), for checking the screens against the art standard:
+        ///   -executeMethod JungleDegree.BlowsPerMinute.Editor.StageCapture.CapturePagesAndQuit [-bpmCaptureDir C:\temp\lutador\telas]
+        /// </summary>
+        public static void CapturePagesAndQuit()
+        {
+            ProjectSetup.BatchRun("page capture", () => CapturePages(OutputDir(Environment.GetCommandLineArgs())));
+        }
+
+        public static void CapturePages(string dir)
+        {
+            Directory.CreateDirectory(dir);
+            EditorSceneManager.OpenScene(ProjectSetup.ScenePath, OpenSceneMode.Single);
+            var menu = UnityEngine.Object.FindAnyObjectByType<MenuScreen>(FindObjectsInactive.Include);
+            Canvas canvas = menu.GetComponentInParent<Canvas>();
+            canvas.renderMode = RenderMode.WorldSpace;
+            var scaler = canvas.GetComponent<CanvasScaler>();
+            if (scaler != null)
+            {
+                scaler.enabled = false;
+            }
+
+            var pages = new (string name, Component owner)[]
+            {
+                ("menu", menu),
+                ("ajustes", UnityEngine.Object.FindAnyObjectByType<SettingsScreen>(FindObjectsInactive.Include)),
+                ("loja", UnityEngine.Object.FindAnyObjectByType<ShopScreen>(FindObjectsInactive.Include)),
+                ("resultado", UnityEngine.Object.FindAnyObjectByType<ResultScreen>(FindObjectsInactive.Include)),
+            };
+            // The screens fill themselves when shown in play; here Awake and Show are called by hand, as the director does.
+            foreach ((string _, Component owner) in pages)
+            {
+                owner.GetType().GetMethod("Awake", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
+                    ?.Invoke(owner, null);
+            }
+
+            var profile = new PlayerProfile();
+            menu.Show(profile.Coins, UnityEngine.Object.FindAnyObjectByType<ShopScreen>(FindObjectsInactive.Include).HatPortrait(0));
+            menu.ShowOpponent("CAPANGA");
+            UnityEngine.Object.FindAnyObjectByType<SettingsScreen>(FindObjectsInactive.Include).Show(true, false, true, true);
+            UnityEngine.Object.FindAnyObjectByType<ShopScreen>(FindObjectsInactive.Include).Show(profile);
+            foreach ((string _, Component owner) in pages)
+            {
+                ((GameObject)new SerializedObject(owner).FindProperty("page").objectReferenceValue).SetActive(false);
+            }
+
+            var cameraObject = new GameObject("Page Camera");
+            Camera camera = cameraObject.AddComponent<Camera>();
+            camera.orthographic = true;
+            camera.clearFlags = CameraClearFlags.SolidColor;
+            camera.backgroundColor = new Color(0.16f, 0.13f, 0.12f);
+            camera.cullingMask = ~0;
+            var rect = (RectTransform)canvas.transform;
+            rect.position = new Vector3(0f, 5000f, 0f);
+            rect.localScale = Vector3.one * 0.001f;
+            canvas.worldCamera = camera;
+            foreach ((string name, Component owner) in pages)
+            {
+                var page = (GameObject)new SerializedObject(owner).FindProperty("page").objectReferenceValue;
+                for (int shape = 0; shape < ScreenFit.Heights.Length; shape++)
+                {
+                    int height = ScreenFit.Heights[shape];
+                    rect.sizeDelta = new Vector2(ScreenFit.Width, height);
+                    camera.orthographicSize = height * 0.0005f;
+                    camera.transform.SetPositionAndRotation(new Vector3(0f, 5000f, -2f), Quaternion.identity);
+                    page.SetActive(true);
+                    RenderSized(camera, Path.Combine(dir, name + "_" + ScreenFit.ShapeNames[shape].Replace(':', 'x') + ".png"),
+                        ScreenFit.Width, height);
+                    page.SetActive(false);
+                }
+            }
+        }
+
+        private static void RenderSized(Camera camera, string path, int width, int height)
+        {
+            var target = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 };
+            camera.targetTexture = target;
+            camera.aspect = (float)width / height;
+            Canvas.ForceUpdateCanvases();
+            camera.Render();
+            RenderTexture.active = target;
+            var image = new Texture2D(width, height, TextureFormat.RGB24, false);
+            image.ReadPixels(new Rect(0, 0, width, height), 0, 0);
+            image.Apply();
+            File.WriteAllBytes(path, image.EncodeToPNG());
+            RenderTexture.active = null;
+            camera.targetTexture = null;
+            UnityEngine.Object.DestroyImmediate(image);
+            UnityEngine.Object.DestroyImmediate(target);
+            Debug.Log(ProjectSetup.LogPrefix + "capture " + path);
         }
 
         private static void Render(Camera camera, string path)

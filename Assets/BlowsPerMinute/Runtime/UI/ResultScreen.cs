@@ -10,7 +10,7 @@ namespace JungleDegree.BlowsPerMinute
     /// <summary>
     /// The end of a fight: how it ended (knockout, decision, defeat), the stars, the counts, and the player's timing as a
     /// histogram of the timed touches (10 ms bins, early on the left) with the mean error and the spread written under it
-    /// (the calibration's acceptance is read here). Two buttons: fight again and warm up again. Written once when shown.
+    /// (the calibration's acceptance is read here). Two buttons: fight again and the menu. Written once when shown.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class ResultScreen : MonoBehaviour
@@ -22,7 +22,7 @@ namespace JungleDegree.BlowsPerMinute
         [SerializeField] private RectTransform[] bars = Array.Empty<RectTransform>();
         [SerializeField] private TMP_Text timing;
         [SerializeField] private Button fightButton;
-        [SerializeField] private Button warmUpButton;
+        [SerializeField] private Button menuButton;
         [SerializeField] private Button opponentButton;
         [Tooltip("The rewarded ad's continue after a defeat (L.7): shown only when an ad is loaded and the fight still has it.")]
         [SerializeField] private Button continueButton;
@@ -40,7 +40,7 @@ namespace JungleDegree.BlowsPerMinute
 
         public event Action FightAgain;
 
-        public event Action WarmUpAgain;
+        public event Action MenuChosen;
 
         public event Action OpponentChange;
 
@@ -55,7 +55,7 @@ namespace JungleDegree.BlowsPerMinute
         private void Awake()
         {
             ready = page != null && title != null && stars.Length == 3 && counts != null && bars.Length > 0 && timing != null
-                && fightButton != null && warmUpButton != null && opponentButton != null && continueButton != null && doubleButton != null
+                && fightButton != null && menuButton != null && opponentButton != null && continueButton != null && doubleButton != null
                 && privacyButton != null;
             if (!ready)
             {
@@ -65,7 +65,7 @@ namespace JungleDegree.BlowsPerMinute
             }
 
             fightButton.onClick.AddListener(() => FightAgain?.Invoke());
-            warmUpButton.onClick.AddListener(() => WarmUpAgain?.Invoke());
+            menuButton.onClick.AddListener(() => MenuChosen?.Invoke());
             opponentButton.onClick.AddListener(() => OpponentChange?.Invoke());
             continueButton.onClick.AddListener(() => ContinueRequested?.Invoke());
             doubleButton.onClick.AddListener(() => DoubleRequested?.Invoke());

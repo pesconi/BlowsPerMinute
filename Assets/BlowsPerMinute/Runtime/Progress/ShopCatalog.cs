@@ -1,5 +1,6 @@
 using System;
 using JungleDegree.StudioCast;
+using UnityEngine;
 
 namespace JungleDegree.BlowsPerMinute
 {
@@ -43,6 +44,17 @@ namespace JungleDegree.BlowsPerMinute
             new ShopItem("branca", "BRANCA", 260),
         };
 
+        /// <summary>The shader's _WrapColor of each of <see cref="Wraps"/>, in the same order (the first is the one the hands start with).</summary>
+        public static readonly Color32[] WrapColors =
+        {
+            new Color32(0x27, 0xB3, 0x9E, 0xFF),
+            new Color32(0xD8, 0x36, 0x2F, 0xFF),
+            new Color32(0xF2, 0xC2, 0x30, 0xFF),
+            new Color32(0x8A, 0x4F, 0xD6, 0xFF),
+            new Color32(0xF2, 0x8A, 0x2E, 0xFF),
+            new Color32(0xF1, 0xEC, 0xE0, 0xFF),
+        };
+
         /// <summary>Hats, in the order of the studio cast's (the first, "base", is no hat).</summary>
         public static readonly ShopItem[] Hats =
         {
@@ -50,7 +62,7 @@ namespace JungleDegree.BlowsPerMinute
             new ShopItem("chef", "COZINHEIRO", 150),
             new ShopItem("cap", "BONÉ", 200),
             new ShopItem("straw", "PALHA", 250),
-            new ShopItem("hardhat", "CAPACETE DE OBRA", 300),
+            new ShopItem("hardhat", "CAPACETE", 300),
             new ShopItem("miner", "MINEIRO", 350),
             new ShopItem("fire", "BOMBEIRO", 400),
             new ShopItem("heli", "PILOTO", 500),
@@ -96,6 +108,11 @@ namespace JungleDegree.BlowsPerMinute
                         return kind + ": item " + i + " has no id or name, a repeated id or a price that is not positive";
                     }
                 }
+            }
+
+            if (WrapColors.Length != Wraps.Length)
+            {
+                return "every wrap needs its colour";
             }
 
             foreach (ShopItem hat in Hats)

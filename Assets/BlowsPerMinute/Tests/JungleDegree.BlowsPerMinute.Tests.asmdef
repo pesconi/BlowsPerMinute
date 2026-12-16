@@ -13,6 +13,7 @@
         "JungleDegree.StudioCast",
         "JungleDegree.StudioKit.RhythmInput",
         "UnityEngine.UI",
+        "JungleDegree.StudioKit.UI",
         "JungleDegree.StudioKit.DeviceRun.Player"
     ],
     "includePlatforms": [

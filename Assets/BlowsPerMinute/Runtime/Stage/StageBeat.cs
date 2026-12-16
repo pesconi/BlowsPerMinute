@@ -32,6 +32,9 @@ namespace JungleDegree.BlowsPerMinute
         private bool frozen;
         private double frozenBeat;
         private bool furyMusic;
+        private bool musicOn = true;
+        private bool soundOn = true;
+        private bool musicForced;
 
         /// <summary>Song position heard now, in beats from the song's start (negative before it starts or when stopped).</summary>
         public double Beat { get; private set; } = -1d;
@@ -83,7 +86,9 @@ namespace JungleDegree.BlowsPerMinute
         }
 
         /// <summary>Loads a song and plays it from its first sample (allocates the clock: a song start, not a frame).</summary>
-        public void Play(SongDefinition next)
+        /// <param name="next">The song.</param>
+        /// <param name="musicAlways">True when the song is the player's guide to the beat (the warm-up): it sounds even with the music off.</param>
+        public void Play(SongDefinition next, bool musicAlways = false)
         {
             if (scheduledAudio == null || next == null || latency == null)
             {
@@ -95,11 +100,8 @@ namespace JungleDegree.BlowsPerMinute
             scheduledAudio.Release(ScheduledAudioHold.Game | ScheduledAudioHold.Ad); // a held defeat does not hold the next song
             scheduledAudio.Load(next.Layers, next.BeatsPerMinute, next.BeatsPerBar);
             furyMusic = false;
-            if (next.FuryLayer >= 0)
-            {
-                scheduledAudio.SetLayerVolume(next.FuryLayer, 0f);
-            }
-
+            musicForced = musicAlways;
+            ApplyMusic();
             latency.SetCurrent(scheduledAudio.Output);
             scheduledAudio.Play();
             Show(-1d);
@@ -117,7 +119,39 @@ namespace JungleDegree.BlowsPerMinute
             }
 
             furyMusic = on;
-            scheduledAudio.SetLayerVolume(song.FuryLayer, on ? 1f : 0f);
+            ApplyMusic();
+        }
+
+        /// <summary>
+        /// The player's mix (L.8): the music (every layer of the song) and the effects (what <see cref="PlayAt"/> and
+        /// <see cref="PlayNow"/> play, but the cues marked essential). The music keeps playing at volume 0 when it is off, so the
+        /// clock and the rules do not change.
+        /// </summary>
+        public void SetMix(bool music, bool sound)
+        {
+            soundOn = sound;
+            if (music != musicOn)
+            {
+                musicOn = music;
+                ApplyMusic();
+            }
+        }
+
+        // Every layer at the music's volume; the fury layer only while the fury plays.
+        private void ApplyMusic()
+        {
+            if (song == null || scheduledAudio == null)
+            {
+                return;
+            }
+
+            bool audible = musicOn || musicForced;
+            AudioClip[] layers = song.Layers;
+            for (int i = 0; i < layers.Length; i++)
+            {
+                bool on = audible && (i != song.FuryLayer || furyMusic);
+                scheduledAudio.SetLayerVolume(i, on ? 1f : 0f);
+            }
         }
 
         /// <summary>Stops the song and every scheduled sound.</summary>
@@ -208,15 +242,15 @@ namespace JungleDegree.BlowsPerMinute
         public BeatClock Clock => scheduledAudio != null ? scheduledAudio.Clock : null;
 
         /// <summary>Schedules an effect to sound at a song beat (false when it is too late to be on time).</summary>
-        public bool PlayAt(AudioClip clip, double beat, float volume = 1f)
+        public bool PlayAt(AudioClip clip, double beat, float volume = 1f, bool essential = false)
         {
-            return song != null && scheduledAudio.PlayAt(clip, beat * 60d / song.BeatsPerMinute, volume);
+            return song != null && scheduledAudio.PlayAt(clip, beat * 60d / song.BeatsPerMinute, soundOn || essential ? volume : 0f);
         }
 
         /// <summary>Plays an effect now (a reply to a touch, or something the song does not know in advance).</summary>
-        public void PlayNow(AudioClip clip, float volume = 1f)
+        public void PlayNow(AudioClip clip, float volume = 1f, bool essential = false)
         {
-            scheduledAudio.PlayNow(clip, volume);
+            scheduledAudio.PlayNow(clip, soundOn || essential ? volume : 0f);
         }
 
         private void Awake()

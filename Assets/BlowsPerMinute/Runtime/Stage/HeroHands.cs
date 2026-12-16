@@ -97,11 +97,29 @@ namespace JungleDegree.BlowsPerMinute
         private Solved solvedRecoil;
         private bool ready;
         private Vector3 shake;
+        private MaterialPropertyBlock wrapBlock;
+
+        private static readonly int WrapColorId = Shader.PropertyToID("_WrapColor");
 
         /// <summary>Sets the poses (the Editor's builder; the art sheet's numbers).</summary>
         public void SetPoses(PoseSet set)
         {
             poses = set;
+        }
+
+        /// <summary>Dyes the wraps (the shop's choice, L.8): the shader's _WrapColor on the four pieces, by a property block (no
+        /// material is copied).</summary>
+        public void SetWrapColor(Color color)
+        {
+            wrapBlock ??= new MaterialPropertyBlock();
+            wrapBlock.SetColor(WrapColorId, color);
+            foreach (Transform piece in new[] { forearmRight, handRight, forearmLeft, handLeft })
+            {
+                if (piece != null && piece.TryGetComponent(out Renderer renderer))
+                {
+                    renderer.SetPropertyBlock(wrapBlock);
+                }
+            }
         }
 
         /// <summary>A small camera offset (metres, eye space) added on top of the pose: the hit's shake.</summary>

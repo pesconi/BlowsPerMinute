@@ -146,7 +146,7 @@ namespace JungleDegree.BlowsPerMinute.Tests
             {
                 Single<StageBoot>(), Single<StageBeat>(), Single<HeroHands>(), Single<RingLights>(),
                 Single<CrowdBeat>(), Single<BagRig>(), Single<FightDirector>(), Single<FightHud>(), Single<ResultScreen>(),
-                Single<GuideScreen>(),
+                Single<GuideScreen>(), Single<MenuScreen>(), Single<SettingsScreen>(), Single<ShopScreen>(),
             };
             foreach (MonoBehaviour component in ours)
             {
